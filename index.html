@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Blockrealm v3.11</title>
+<title>Blockrealm v3.2</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -229,7 +229,7 @@ body.hq #c{filter:saturate(1.16) contrast(1.07) brightness(1.03)}
 </div></div>
 
 <div id="hire" class="ov" hidden><div class="card wcard"><h1>Barracks</h1><p class="tag" id="hnote"></p><div class="tabs" id="htabs"></div><div id="hgrid"></div><button class="mid" id="hclose" style="width:100%">BACK TO BATTLE</button></div></div>
-<div id="rack" class="ov" hidden><div class="card wcard"><h1>Weapon rack</h1><p class="tag" id="rnote"></p><div class="tabs" id="rtabs"></div><div id="rgrid"></div><button class="mid" id="rclose" style="width:100%">BACK TO BATTLE</button></div></div>
+<div id="rack" class="ov" hidden><div class="card wcard"><h1 id="rtitle">Weapon rack</h1><p class="tag" id="rnote"></p><div class="tabs" id="rtabs"></div><div id="rgrid"></div><button class="mid" id="rclose" style="width:100%">BACK TO BATTLE</button></div></div>
 <div id="defs" class="ov" hidden><div class="card wcard"><h1>Defenses</h1><p class="tag" id="dnote">Towers and traps cost resources and gold. Barracks cost XP and keep training troops for you.</p><div class="tabs" id="dtabs"></div><div id="dgrid"></div><button class="mid" id="dclose" style="width:100%">BACK TO BATTLE</button></div></div>
 <div id="pow" class="ov" hidden><div class="card wcard"><h1>Powers</h1><p class="tag">Expensive, battle-changing spells. Unlock them in the Armory with XP, then cast them with gold. Each has a cooldown.</p><div class="tabs" id="ptabs"></div><div id="pgrid"></div><button class="mid" id="pclose" style="width:100%">BACK TO BATTLE</button></div></div>
 <div id="credits" class="ov" hidden style="z-index:32"><div class="card crcard"><h1>CREDITS</h1>
@@ -315,7 +315,7 @@ const savePS=()=>{try{if(ACC){const a=loadAccs(),u=a[ACC.toLowerCase()];if(u){u.
 const TESTER=()=>{try{return String(nick).trim().toLowerCase()=='whiteboards'}catch(e){return false}};let testLvl=1;
 const OWN=new Proxy({},{get:(t,k)=>TESTER()||!!PS.own[k]});
 const owns=id=>!id||TESTER()||!!PS.own[id];
-let HERO=false,heroWave=false;let MODE='solo',NET=null,CRED=null,CU=null,NID=0,curMap=PS.map;
+let HERO=false,heroWave=false,TOWN={sh:0,ar:0,ench:null};let MODE='solo',NET=null,CRED=null,CU=null,NID=0,curMap=PS.map;
 
 /* ---------- renderer (tuned for low-power GPUs) ---------- */
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;
@@ -397,17 +397,20 @@ const BMr=new THREE.MeshBasicMaterial({color:0xe5484d}),BMb=new THREE.MeshBasicM
 const road=new Uint8Array(MAXN*MAXN);const setR=(x,z)=>{if(x>=0&&z>=0&&x<N&&z<N)road[z*N+x]=1};
 const hL=(z,a,b)=>{for(let x=a;x<=b;x++)setR(x,z)},vL=(x,a,b)=>{for(let z=a;z<=b;z++)setR(x,z)};
 let OC,EC,OG,EG,ES,TABLE,TABLE2,PADS;
-const KR=()=>HERO?6:3;let FRONTZ=0;
-function layRoads(){road.fill(0);const m=N>>1;OC=[m,HERO?N-10:N-8];EC=[m,7];OG=(OC[1]-KR())*N+m;EG=(EC[1]+3)*N+m;ES=(EC[1]+2)*N+m;TABLE=HERO?[m+2,OC[1]+2]:[m-5,OC[1]-6];TABLE2=[m+5,EC[1]+5];FRONTZ=HERO?OC[1]-KR()-2:OC[1]-5;
+const KR=()=>HERO?6:3;let FRONTZ=0,WX0=0,WX1=0,WZ0=0,WZ1=0,HB=[];
+function layRoads(){road.fill(0);const m=N>>1;OC=[m,HERO?N-10:N-8];EC=[m,7];OG=(OC[1]-KR())*N+m;EG=(EC[1]+3)*N+m;ES=(EC[1]+2)*N+m;TABLE=HERO?[m+2,OC[1]+2]:[m-5,OC[1]-6];TABLE2=[m+5,EC[1]+5];FRONTZ=HERO?OC[1]-KR()-2:OC[1]-5;HB=[];
+  if(HERO){WX0=3;WX1=N-4;WZ0=(N>>1)+3;WZ1=N-3;OC=[m,WZ0+Math.round((WZ1-WZ0)*.55)];OG=WZ0*N+m;TABLE=[m+2,OC[1]+2];FRONTZ=WZ0-2;const Z=OC[1]+.5;
+    HB=[{k:'smith',n:'Smithy',x:m-10.5,z:Z-5,w:4,d:3},{k:'medic',n:'Infirmary',x:m+11.5,z:Z-5,w:4,d:3},{k:'ench',n:'Enchanter',x:m-16.5,z:Z+3.5,w:3,d:3},{k:'lumber',n:'Lumber yard',x:m+17.5,z:Z+3.5,w:4,d:3},{k:'bar',n:'Barracks',x:m-9.5,z:Z+5.5,w:4,d:3},{k:'mine',n:'Mine',x:m+10.5,z:Z+5.5,w:3,d:3}]}
   PADS=[[m-9,OC[1]-11],[m+9,OC[1]-11],[m-9,EC[1]+12],[m+9,EC[1]+12]];
-  vL(m,EC[1]+4,OC[1]-KR()-1);hL(EC[1]+6,6,N-6);hL(FRONTZ,6,N-6);vL(6,EC[1]+6,FRONTZ);vL(N-6,EC[1]+6,FRONTZ);hL(m,6,N-6);
+  vL(m,EC[1]+4,HERO?WZ0-1:OC[1]-KR()-1);if(HERO){vL(m,WZ0+1,OC[1]-2);hL(OC[1]-4,m-12,m+12)}hL(EC[1]+6,6,N-6);hL(FRONTZ,6,N-6);vL(6,EC[1]+6,FRONTZ);vL(N-6,EC[1]+6,FRONTZ);hL(m,6,N-6);
   if(N>48){vL(m-12,EC[1]+6,FRONTZ);vL(m+12,EC[1]+6,FRONTZ);PADS.push([m-17,m+1],[m+17,m+1])}}
 layRoads();
 const tileAt=(x,z)=>Math.min(N-1,Math.max(0,z|0))*N+Math.min(N-1,Math.max(0,x|0));
 const cheb=(ax,az,bx,bz)=>Math.max(Math.abs(ax-bx),Math.abs(az-bz));
 const ang=(a,b)=>{let d=a-b;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;return d};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const nearCastle=(x,z,d)=>cheb(x,z,OC[0],OC[1])<(HERO?Math.max(d,KR()+2):d)||cheb(x,z,EC[0],EC[1])<d;
+const inBld=(x,z,pad=1)=>HB.some(b=>Math.abs(x+.5-b.x)<b.w/2+pad&&Math.abs(z+.5-b.z)<b.d/2+pad);
+const nearCastle=(x,z,d)=>cheb(x,z,OC[0],OC[1])<(HERO?Math.max(d,6):d)||cheb(x,z,EC[0],EC[1])<d||(HERO&&(inBld(x,z,1.5)||((x==WX0||x==WX1||z==WZ0||z==WZ1)&&x>=WX0&&x<=WX1&&z>=WZ0&&z<=WZ1)||(z>=WZ0&&z<=WZ0+8&&(Math.abs(x-OC[0])<7||x<=WX0+3||x>=WX1-3))));
 
 /* ---------- ground: one shader plane, war-path drawn into a data texture ---------- */
 let ownData,ownTex,rdData,rdTex;
@@ -447,7 +450,8 @@ const sand=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0xdcc68f}));s
 /* ---------- walls: 1 stone wall, 2 barricade, 3 enemy gate, 4 our gate, 5 fortress ---------- */
 const wallF=new Uint8Array(MAXN*MAXN),wallHP=new Float32Array(MAXN*MAXN),wallLv=new Uint8Array(MAXN*MAXN),blockT=new Uint8Array(MAXN*MAXN);
 const wallTeam=t=>t==3||t>=6?'e':t==5?null:'p';
-const ringTiles=[];function layFort(){ringTiles.length=0;blockT.fill(0);for(const[cx,cz]of[OC,EC]){const RR=cx==OC[0]&&cz==OC[1]?KR():3;for(let dz=-RR;dz<=RR;dz++)for(let dx=-RR;dx<=RR;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!=RR)continue;const i=(cz+dz)*N+cx+dx;if(i!=OG&&i!=EG)ringTiles.push(i)}}
+const ringTiles=[];function layFort(){ringTiles.length=0;blockT.fill(0);if(HERO){for(let z=WZ0;z<=WZ1;z++)for(let x=WX0;x<=WX1;x++)if(x==WX0||x==WX1||z==WZ0||z==WZ1){const i=z*N+x;if(i!=OG)ringTiles.push(i)}}
+  for(const[cx,cz]of[OC,EC]){if(HERO&&cx==OC[0]&&cz==OC[1])continue;const RR=3;for(let dz=-RR;dz<=RR;dz++)for(let dx=-RR;dx<=RR;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!=RR)continue;const i=(cz+dz)*N+cx+dx;if(i!=OG&&i!=EG)ringTiles.push(i)}}
   for(const[cx,cz]of[OC,EC])for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(!(HERO&&cx==OC[0]&&cz==OC[1]&&(dx||dz)))blockT[(cz+dz)*N+cx+dx]=1;
   for(const i of ringTiles)blockT[i]=1;blockT[TABLE[1]*N+TABLE[0]]=1;if(MODE=='pvp')blockT[TABLE2[1]*N+TABLE2[0]]=1}
 layFort();
@@ -640,6 +644,7 @@ const PERM=[
   ['Skins','sk_obsidian','Obsidian',null,'Pitch-black tunic and cape.'],['Skins','sk_rgold','Royal gold',null,'Shining gold tunic and cape.'],['Skins','sk_crystal','Crystal',null,'Sparkling crystal tunic and cape.'],
   ['Mage elements','el_crystal','Crystal',null,'Only from Mythic chests (super rare). Sends a wave of crystal that traps enemies, hurts them over time, then shatters into shards that explode.'],
   ['Mage elements','el_void','Void',null,'Only from Exotic chests (1 in 10,000). Portals, a dark aura, dark-energy orbs that end in an EMP blast, and dark clones. Has its own ability buttons.'],
+  ['Pets','pet_fox','Fox',300,'A quick little fox that follows you everywhere and nips at enemies.'],['Pets','pet_wolf','Wolf',400,'A loyal wolf that fights by your side.'],['Pets','pet_boar','Boar',600,'A tough boar with tusks.'],['Pets','pet_eagle','Eagle',800,'Flies over you and dives at enemies.'],['Pets','pet_bear','Bear',900,'A huge bear that can take lots of hits.'],['Pets','pet_lion','Lion',1500,'The king of beasts. Very strong.'],['Pets','pet_dragon','Baby Dragon',null,'The rarest pet! Only from Mythic and Exotic chests. Flies, bites and breathes fire.'],
   ['Chests','luck1','Chest luck I',1500,'Rare prizes in chests are 1.5× as likely, and amounts are bigger.'],['Chests','luck2','Chest luck II',4000,'Rare prizes 2× as likely.','luck1'],['Chests','luck3','Chest luck III',9000,'Rare prizes 3× as likely.','luck2']].map(([cat,id,n,x,d,req])=>({cat,id,n,x:x==null?null:x*2,d,req}));
 
 /* ---------- weapons, recipes, army, powers ---------- */
@@ -737,7 +742,8 @@ const WAND={barb:{n:'Barbarian',hp:900,spd:4.4,dmg:60,cd:1.1,sc:1.2,cost:{gold:4
   oath:{n:'Oathbreaker',hp:1100,spd:3.8,dmg:70,cd:1.2,sc:1.15,cost:{gold:650,iron:20,bone:10},d:'A fallen knight with a huge polearm and a terrifying aura.'},
   dragon:{n:'Dragon',hp:6000,spd:4.3,dmg:130,cd:1.1,sc:1,cost:{gold:1800,iron:40,crystal:15},d:'Very rare! Iron-plated scales take 50% less damage. Breathes fire, blasts enemies back with its wings and pierces them with spikes and horns. Only stays for 1 minute.'}};
 const CARA={wagon:{n:'Caravan',hp:900,spd:1.2,siege:1},cguard:{n:'Caravan guard',hp:200,spd:3.8,dmg:16,cd:.9}};
-const SUMM={minion:{n:'Minion',hp:45,spd:4,dmg:8,cd:.8,sc:.75},rskel:{n:'Risen skeleton',hp:55,spd:3.6,dmg:10,cd:.9},ninja:{n:'Ninja',hp:70,spd:6.2,dmg:15,cd:.45,sc:.9}};
+const PETS={pet_fox:{n:'Fox',hp:220,spd:6.8,dmg:16,cd:.55,sc:.7},pet_wolf:{n:'Wolf',hp:360,spd:6.4,dmg:26,cd:.7,sc:.8},pet_boar:{n:'Boar',hp:600,spd:5.6,dmg:34,cd:.9,sc:.85},pet_bear:{n:'Bear',hp:1100,spd:5,dmg:50,cd:1.1,sc:1.15},pet_eagle:{n:'Eagle',hp:320,spd:7,dmg:30,cd:.7,sc:.8,fly:1},pet_lion:{n:'Lion',hp:1400,spd:6.2,dmg:70,cd:.9,sc:1.1},pet_dragon:{n:'Baby Dragon',hp:4000,spd:6.4,dmg:140,cd:.9,sc:.5,fly:1}};const PETK=Object.keys(PETS);
+const SUMM={...PETS,minion:{n:'Minion',hp:45,spd:4,dmg:8,cd:.8,sc:.75},rskel:{n:'Risen skeleton',hp:55,spd:3.6,dmg:10,cd:.9},ninja:{n:'Ninja',hp:70,spd:6.2,dmg:15,cd:.45,sc:.9}};
 const POW={meteor:{n:'Meteor storm',c:1000,cd:30,lock:'p_meteor',d:'Rains meteors on the biggest enemy group near you, burning nearly all of them.'},
   tsunami:{n:'Tsunami',c:900,cd:30,lock:'p_tsunami',d:'A great wave rolls out from your castle and sweeps every enemy back to theirs.'},
   storm:{n:'Lightning storm',c:800,cd:25,lock:'p_storm',d:'14 bolts strike enemies all over the field.'},
@@ -830,16 +836,18 @@ function floorAt(x,z,y){let h=0;for(const f of KEEP.flr)if(f.h>h&&f.h<=y+.6&&x>=
 function keepCollide(u){for(const b of KEEP.sol){if(u.y>=b.y1-.05||u.y+1.7<=b.y0)continue;const r=u.rad;if(u.x<b.x0-r||u.x>b.x1+r||u.z<b.z0-r||u.z>b.z1+r)continue;
   const cx=Math.max(b.x0,Math.min(b.x1,u.x)),cz=Math.max(b.z0,Math.min(b.z1,u.z)),dx=u.x-cx,dz=u.z-cz,d=Math.hypot(dx,dz);
   if(d>1e-4){if(d<r){u.x=cx+dx/d*r;u.z=cz+dz/d*r}}else{const l=u.x-b.x0,rt=b.x1-u.x,t=u.z-b.z0,bb=b.z1-u.z,m=Math.min(l,rt,t,bb);if(m==l)u.x=b.x0-r;else if(m==rt)u.x=b.x1+r;else if(m==t)u.z=b.z0-r;else u.z=b.z1+r}}}
-function buildKeep(){if(KEEP.g){scene.remove(KEEP.g);KEEP.g=null}KEEP.sol=[];KEEP.flr=[];KEEP.ramps=[];KEEP.lt=[];KEEP.rack=null;KEEP.on=HERO;castleP.g.visible=!HERO;castleP.r=castleP.rad=HERO?.9:1.75;if(!HERO)return;
+function buildKeep(){if(KEEP.g){scene.remove(KEEP.g);KEEP.g=null}KEEP.sol=[];KEEP.flr=[];KEEP.ramps=[];KEEP.lt=[];KEEP.rack=null;KEEP.spots=[];KEEP.npc=[];KEEP.on=HERO;castleP.g.visible=!HERO;castleP.r=castleP.rad=HERO?.9:1.75;if(!HERO)return;
   const cx=OC[0],cz=OC[1],X=cx+.5,Z=cz+.5,b=new GB(),d=new GB(),R=KR(),SOL=(x0,x1,z0,z1,y1,y0=0,vis=true,tile=1,col)=>{KEEP.sol.push({x0,x1,z0,z1,y0,y1});if(vis)b.box(x1-x0,y1-y0,z1-z0,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,tile,col)};
   // outer walls with walkway on top
-  for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!=R)continue;const x=cx+dx,z=cz+dz;KEEP.flr.push({x0:x,x1:x+1,z0:z,z1:z+1,h:KH});
-    if(dx==0&&dz==-R){b.box(1.3,KH-2.05,1,x+.5,2.05+(KH-2.05)/2,z+.5,1);b.box(.2,KH,1,x-.1,KH/2,z+.5,1);b.box(.2,KH,1,x+1.1,KH/2,z+.5,1)}else b.box(1,KH,1,x+.5,KH/2,z+.5,1);
+  for(let z=WZ0;z<=WZ1;z++)for(let x=WX0;x<=WX1;x++){if(!(x==WX0||x==WX1||z==WZ0||z==WZ1))continue;const dx=x==WX0?-R:x==WX1?R:0,dz=z==WZ0?-R:z==WZ1?R:0;KEEP.flr.push({x0:x,x1:x+1,z0:z,z1:z+1,h:KH});
+    if(z*N+x==OG){b.box(1.3,KH-2.05,1,x+.5,2.05+(KH-2.05)/2,z+.5,1);b.box(.2,KH,1,x-.1,KH/2,z+.5,1);b.box(.2,KH,1,x+1.1,KH/2,z+.5,1)}else b.box(1,KH,1,x+.5,KH/2,z+.5,1);
     const ox=Math.abs(dx)==R?Math.sign(dx)*.4:0,oz=Math.abs(dz)==R?Math.sign(dz)*.4:0;if((x+z)%2==0)b.box(ox?.2:.46,.42,oz?.2:.46,x+.5+ox,KH+.21,z+.5+oz,1);
-    if(dz==-R&&(dx==-R||dx==R||dx==-3||dx==3)){d.box(.06,1.4,.06,x+.5,KH+.7,z+.5,0,0x6b4a2b);d.box(.05,.5,.7,x+.5,KH+1.1,z+.5+.36,0,BLUE)}}
+    if(dz==-R&&(x-cx)%6==3){d.box(.06,1.4,.06,x+.5,KH+.7,z+.5,0,0x6b4a2b);d.box(.05,.5,.7,x+.5,KH+1.1,z+.5+.36,0,BLUE)}}
+  for(const[x0,x1,z0,z1]of[[WX0,WX1+1,WZ0,WZ0+.14],[WX0,WX1+1,WZ1+.86,WZ1+1],[WX0,WX0+.14,WZ0,WZ1+1],[WX1+.86,WX1+1,WZ0,WZ1+1]])KEEP.sol.push({x0,x1,z0,z1,y0:KH,y1:KH+.9});
   // stairs up to the walls (west and east)
-  for(const sx of[-1,1]){const x0=sx<0?cx-R+1:cx+R-1-.9+1,x1=x0+.9,z0=cz-R+1,z1=cz+1.4;KEEP.ramps.push({x0,x1,z0,z1,h0:KH,h1:0,ax:'z'});KEEP.sol.push({x0,x1,z0:z0+.4,z1:z0+(z1-z0)*.45,y0:0,y1:KH*.5});
-    const n=10;for(let i=0;i<n;i++){const za=z0+(z1-z0)*i/n,zb=z0+(z1-z0)*(i+1)/n,h=KH*(1-(i+.5)/n)+.05;b.box(x1-x0,h,zb-za,(x0+x1)/2,h/2,(za+zb)/2,13,0xbab2a6)}}
+  const stair=(x0,x1,z0,z1)=>{KEEP.ramps.push({x0,x1,z0,z1,h0:KH,h1:0,ax:'z'});const n=12;for(let i=0;i<n;i++){const za=z0+(z1-z0)*i/n,zb=z0+(z1-z0)*(i+1)/n,h=KH*(1-(i+.5)/n)+.05;b.box(x1-x0,h,zb-za,(x0+x1)/2,h/2,(za+zb)/2,13,0xbab2a6);if(h>.45)KEEP.sol.push({x0,x1,z0:za,z1:zb,y0:0,y1:h-.4})}
+    for(const rx of[x0,x1])for(let i=0;i<5;i++){const q=z0+(z1-z0)*(i+.5)/5;d.box(.06,.6,.06,rx,KH*(1-(i+.5)/5)+.3,q,0,0x6b4a2b)}};
+  stair(cx-4.6,cx-2.6,WZ0+1,WZ0+7.5);stair(cx+3.6,cx+5.6,WZ0+1,WZ0+7.5);stair(WX0+1,WX0+3,WZ0+1,WZ0+7.5);stair(WX1-2,WX1,WZ0+1,WZ0+7.5);
   // the keep
   const kx0=X-3.5,kx1=X+3.5,kz0=Z-1.5,kz1=Z+3.5,t=.3;
   SOL(kx0,X-1.2,kz0-t/2,kz0+t/2,KH2);SOL(X+1.2,kx1,kz0-t/2,kz0+t/2,KH2);SOL(X-1.2,X+1.2,kz0-t/2,kz0+t/2,KH2,2.15);
@@ -848,21 +856,36 @@ function buildKeep(){if(KEEP.g){scene.remove(KEEP.g);KEEP.g=null}KEEP.sol=[];KEE
   for(const[x0,x1,z0,z1]of[[kx0-.45,kx1+.45,kz0-.45,kz0+.45],[kx0-.45,kx1+.45,kz1-.45,kz1+.45],[kx0-.45,kx0+.45,kz0,kz1],[kx1-.45,kx1+.45,kz0,kz1]]){KEEP.flr.push({x0,x1,z0,z1,h:KH2});b.box(x1-x0,.12,z1-z0,(x0+x1)/2,KH2-.06,(z0+z1)/2,1)}
   for(let i=0;i<14;i++){const q=i/13;b.box(.22,.36,.22,kx0-.35+q*(kx1-kx0+.7),KH2+.18,kz0-.38,1);b.box(.22,.36,.22,kx0-.35+q*(kx1-kx0+.7),KH2+.18,kz1+.38,1)}
   // stairs inside the throne hall up to the keep roof walkway
-  {const x0=X+.55,x1=X+1.4,z0=Z+.45,z1=kz1-.45;KEEP.ramps.push({x0,x1,z0,z1,h0:0,h1:KH2,ax:'z'});KEEP.sol.push({x0,x1,z0:z0+(z1-z0)*.55,z1,y0:0,y1:KH2*.5});
-    const n=9;for(let i=0;i<n;i++){const za=z0+(z1-z0)*i/n,zb=z0+(z1-z0)*(i+1)/n,h=KH2*(i+.5)/n+.05;b.box(x1-x0,h,zb-za,(x0+x1)/2,h/2,(za+zb)/2,7)}}
+  {const x0=X+.55,x1=X+1.4,z0=Z+.45,z1=kz1-.45;KEEP.ramps.push({x0,x1,z0,z1,h0:0,h1:KH2,ax:'z'});
+    const n=9;for(let i=0;i<n;i++){const za=z0+(z1-z0)*i/n,zb=z0+(z1-z0)*(i+1)/n,h=KH2*(i+.5)/n+.05;b.box(x1-x0,h,zb-za,(x0+x1)/2,h/2,(za+zb)/2,7);if(h>.45)KEEP.sol.push({x0,x1,z0:za,z1:zb,y0:0,y1:h-.4})}}
   // floors, carpet, throne
   d.box(kx1-kx0,.04,kz1-kz0,X,.02,Z+1,13,0xc8bfae);d.box(1.1,.05,5.6,X,.04,Z-1.2,0,0x9b1c1c);d.box(1.2,.05,.6,X,.045,Z-4.2,0,0x9b1c1c);
   d.box(1.0,.3,1,X,.15,Z+.4,1,0xd8c8a0);d.box(.8,.5,.7,X,.55,Z+.45,0,0x9b1c1c);d.box(.95,1.2,.15,X,1.0,Z+.85,0,0x9b1c1c);d.box(.12,.12,.12,X-.4,1.65,Z+.85,0,0xffcf40);d.box(.12,.12,.12,X+.4,1.65,Z+.85,0,0xffcf40);d.box(.3,.22,.1,X,1.75,Z+.85,0,0xffcf40);
   // armory: weapon rack + armor stands
   const rx=X-2.55,rz=kz1-.45;d.box(1.5,1.3,.12,rx,.95,rz+.1,7);d.box(1.5,.1,.3,rx,.4,rz-.05,7);for(let i=0;i<5;i++){const q=rx-.6+i*.3;d.box(.06,1.0,.06,q,.95,rz-.05,0,i%2?0xcfd6dc:0xb0b8c0);d.box(.2,.05,.05,q,.55,rz-.05,0,0x6b4a2b)}
-  KEEP.rack={x:rx,z:rz-.45};SOL(rx-.75,rx+.75,rz-.2,rz+.2,1.5,0,false);
+  KEEP.rack={x:rx,z:rz-.45};KEEP.spots=[{x:rx,z:rz-.45,k:'rack'}];SOL(rx-.75,rx+.75,rz-.2,rz+.2,1.5,0,false);
   for(const sx of[-3.0,-2.0]){d.box(.4,.6,.3,X+sx,1.2,Z-.6,0,0xb0b8c0);d.box(.28,.28,.28,X+sx,1.65,Z-.6,0,0x9aa3ab);d.box(.06,.9,.06,X+sx,.45,Z-.6,0,0x6b4a2b)}
   // forge: furnace + anvil (crafting table is in this room)
   d.box(.9,1.1,.7,X+2.75,.55,kz1-.55,1,0x6a5a50);d.box(.5,.35,.1,X+2.75,.4,kz1-.92,0,0xff7a1a);d.box(.5,.3,.3,X+2.4,.3,Z-.7,14);d.box(.7,.12,.32,X+2.4,.5,Z-.7,14);
   // torches + banners
   for(const[tx,tz]of[[X-1.3,kz0-.2],[X+1.3,kz0-.2],[X-1.4,Z+2],[X+1.4,Z+2]]){d.box(.08,.4,.08,tx,1.6,tz,0,0x3a2a1a);d.box(.13,.16,.13,tx,1.86,tz,0,0xffb020);KEEP.lt.push([tx,1.95,tz])}
   for(const bx of[X-.7,X+.7])d.box(.5,1.2,.05,bx,1.5,kz1-.2,0,0x3c6fd1);
-  const g=new THREE.Group();g.add(new THREE.Mesh(b.geo(),MA),new THREE.Mesh(d.geo(),MA));const fl=new THREE.PointLight(0xffa040,.9,9);fl.position.set(X,2.2,Z+1);g.add(fl);KEEP.g=g;scene.add(g)}
+  const npcs=[];
+  for(const B of HB){const hw=B.w/2,hd=B.d/2,fz=B.z-hd;KEEP.sol.push({x0:B.x-hw,x1:B.x+hw,z0:B.z-hd,z1:B.z+hd,y0:0,y1:2.4});
+    const wc={smith:0x8a7a6a,medic:0xeeeeee,ench:0x7a5ab0,lumber:0x9a6a3a,bar:0xc79a62,mine:0x8d8a84}[B.k],rc={smith:0x5a3a2a,medic:0xc0392b,ench:0x3a1a6a,lumber:0x6b4423,bar:0x3c6fd1,mine:0x555555}[B.k];
+    if(B.k=='ench'){for(let i=0;i<4;i++)b.box(B.w-i*.3,1.1,B.d-i*.3,B.x,.55+i*1.1,B.z,1,wc);d.cone(1.4,1.6,B.x,5.2,B.z,0,rc);d.box(.3,.3,.3,B.x,6.2,B.z,0,0xb48cff)}
+    else{b.box(B.w,2.4,B.d,B.x,1.2,B.z,B.k=='lumber'||B.k=='bar'?7:1,wc);d.box(B.w+.4,.25,B.d+.4,B.x,2.5,B.z,8,rc);d.box(B.w-.4,.25,B.d-.6,B.x,2.75,B.z,8,rc);d.box(B.w-1.2,.25,B.d-1.4,B.x,3,B.z,8,rc)}
+    d.box(.7,1.3,.06,B.x,.65,fz-.02,9);d.box(1.2,.35,.05,B.x,1.75,fz-.03,0,rc);
+    const nz=fz-.9,cfg=B.k=='smith'?Object.assign({},CFG.mace,{tunic:0x5a3a22,helm:'hair',hair:0x2b1d12,cape:null}):B.k=='medic'?CFG.medic:B.k=='ench'?Object.assign({},CFG.mmedic,{tunic:0x6a3ab0,robe:0x6a3ab0}):B.k=='lumber'?CFG.lumber:B.k=='mine'?CFG.miner:CFG.soldier;
+    npcs.push(['npc_'+B.k,cfg,B.x+.9,nz]);
+    if(B.k=='smith'){d.box(.5,.3,.3,B.x-.6,.3,nz+.1,14);d.box(.7,.12,.32,B.x-.6,.5,nz+.1,14);d.box(.8,.9,.6,B.x+1.5,.45,fz-.35,1,0x6a5a50);d.box(.4,.3,.05,B.x+1.5,.5,fz-.66,0,0xff7a1a);KEEP.lt.push([B.x+1.5,.9,fz-.5]);KEEP.spots.push({x:B.x+.9,z:nz-.3,k:'smith'})}
+    if(B.k=='medic'){d.box(.6,.15,.15,B.x,2.0,fz-.05,0,0xffffff);d.box(.15,.6,.15,B.x,2.0,fz-.05,0,0xc0392b);d.box(1.2,.3,.6,B.x-1,.2,nz+.1,0,0xf2f2f2);KEEP.spots.push({x:B.x+.9,z:nz-.3,k:'medic',r:3.5})}
+    if(B.k=='ench'){for(let i=0;i<3;i++)d.box(.15,.15,.15,B.x-1+i,.08,nz+.2,0,[0xff7a1a,0x9fe6ff,0x7bff5a][i]);KEEP.spots.push({x:B.x+.9,z:nz-.3,k:'ench'})}
+    if(B.k=='lumber')for(let i=0;i<3;i++)d.box(1.6,.28,.28,B.x-.4,.15+i*.28,fz-.6,7,null,0);
+    if(B.k=='mine')for(let i=0;i<4;i++)d.box(.4,.3,.4,B.x-1+i*.4,.15,fz-.5,10)}
+  for(const[k,cfg,x,z]of npcs){const G=uGeo(k,cfg),q=new THREE.Group(),pv=G.pv||{};q.add(new THREE.Mesh(G.body,MA));for(const[nm,geo,dx,dy]of[['lL',G.leg,-.12,.72],['lR',G.leg,.12,.72],['aL',G.aL,-.34,1.3],['aR',G.aR,.34,1.3]])if(geo){const m=new THREE.Mesh(geo,MA),p=pv[nm]||[dx,dy,0];m.position.set(p[0],p[1],p[2]);if(nm=='aR'&&k=='npc_smith')m.rotation.x=-.9;q.add(m)}
+    q.position.set(x,0,z);q.rotation.y=PI;q.scale.setScalar(.95);(KEEP.npc=KEEP.npc||[]).push(q);d.box(.001,.001,.001,0,0,0,0,0)}
+  const g=new THREE.Group();g.add(new THREE.Mesh(b.geo(),MA),new THREE.Mesh(d.geo(),MA));for(const q of KEEP.npc||[])g.add(q);const fl=new THREE.PointLight(0xffa040,.9,9);fl.position.set(X,2.2,Z+1);g.add(fl);KEEP.g=g;scene.add(g)}
 function mkCastle(team,[cx,cz],gate){const c={team,x:cx+.5,z:cz+.5,r:1.75,lv:1,hp:2500,max:2500,gate,gateMax:1500,isCastle:true,y:0,dead:false,inv:false,cd:1,g:new THREE.Group(),shk:0,rad:1.75};
   const[bg,rg]=castleGeo(1,team=='e');c.base=new THREE.Mesh(bg,MA);c.roof=new THREE.Mesh(rg,team=='e'?ROOFE:ROOF);c.g.add(c.base,c.roof);c.g.position.set(c.x,0,c.z);scene.add(c.g);return c}
 const castleP=mkCastle('p',OC,OG),castleE=mkCastle('e',EC,EG);
@@ -986,6 +1009,12 @@ function uGeo(key,o){if(UG[key])return UG[key];const b=new GB(),k=o.kind,lea=0x6
     const ld=new GB();for(const sx of[-.22,.22])ld.box(.07,.07,3,sx,0,1.4,3);for(let k2=0;k2<9;k2++)ld.box(.44,.05,.05,0,0,.15+k2*.33,3);ld.box(.05,.05,.3,-.3,0,2.95,0,steel).box(.05,.05,.3,.3,0,2.95,0,steel);
     for(const sx of[-1,1])b.box(.08,.08,.08,sx*.3,.9,.6,0,steel);
     return UG[key]={body:b.geo(),aR:ld.geo(),pv:{aR:[0,.75,-.7]}}}
+  if(k=='quad'){const c=o.col,B=o.bulk||1,w=.36*B,h=.38*B,L=.95*B;b.box(w,h,L,0,.62,0,0,c);b.box(w*.85,h*.85,.36,0,.8,L/2+.12,0,c);b.box(w*.5,w*.4,o.snout||.25,0,.72,L/2+.36,0,new THREE.Color(c).multiplyScalar(.8).getHex());b.box(.06,.06,.04,0,.78,L/2+.5,0,0x111111);
+    for(const sx of[-1,1]){b.box(.05,.05,.03,sx*w*.28,.88,L/2+.3,0,0x111111);if(o.ears)b.box(.08,.14,.05,sx*w*.32,1.02,L/2+.08,0,c);if(o.tusk)b.box(.04,.12,.04,sx*w*.22,.66,L/2+.5,0,0xf0e6cc)}
+    if(o.mane)b.box(w*1.25,h*1.2,.3,0,.85,L/2,0,o.mane);if(o.tail)b.box(.08,.08,o.tail,0,.75,-L/2-o.tail/2,0,o.mane||c,0,.4);
+    const lg=new GB();for(const sx of[-1,1])lg.box(.11*B,.45,.12*B,sx*w*.33,-.22,0,0,new THREE.Color(c).multiplyScalar(.85).getHex());return UG[key]={body:b.geo(),leg:lg.geo(),pv:{lL:[0,.46,L*.32],lR:[0,.46,-L*.32]}}}
+  if(k=='bird'){const c=o.col;b.box(.3,.3,.55,0,.4,0,0,c);b.box(.24,.24,.24,0,.6,.3,0,0xf2f2f2);b.box(.08,.06,.14,0,.56,.48,0,0xffc030);b.box(.24,.04,.3,0,.4,-.38,0,c);
+    const wg=new GB().box(.7,.05,.35,-.35,0,0,0,c).geo(),wg2=new GB().box(.7,.05,.35,.35,0,0,0,c).geo();return UG[key]={body:b.geo(),leg:null,aL:wg,aR:wg2,pv:{aL:[-.14,.48,0],aR:[.14,.48,0]}}}
   if(k=='horse'){const hc=0x7a5230;b.box(.5,.55,1.25,0,1,0,0,hc);b.box(.28,.55,.3,0,1.35,.6,0,hc,0,-.5);b.box(.26,.28,.55,0,1.62,.85,0,hc);b.box(.06,.3,.4,0,1.55,.55,0,0x2b1d12);
     b.box(.1,.5,.1,0,1,-.7,0,0x2b1d12,0,.6);b.box(.56,.1,.5,0,1.32,-.05,0,0x7a2b1b);b.box(.44,.5,.26,0,1.65,-.05,tt,tc);b.box(.34,.34,.34,0,2.1,-.05,0,skin);b.box(.38,.16,.38,0,2.3,-.05,0,steel);
     for(const sx of[-1,1])b.box(.14,.4,.18,sx*.3,1.25,-.05,0,pants);
@@ -1035,7 +1064,8 @@ function uGeo(key,o){if(UG[key])return UG[key];const b=new GB(),k=o.kind,lea=0x6
   else if(w=='staffw'){aR.box(.05,.05,1.3,0,-.6,.4,0,0x6b4a2b);aR.box(.16,.16,.16,0,-.6,1.1,0,o.orb||0x9fe8ff)}
   const aL=new GB();aL.box(.16,.28,.18,0,-.12,0,tt,tc);aL.box(.14,.32,.16,0,-.42,0,0,skin);if(o.shield){aL.box(.05,.52,.42,-.1,-.42,.06,8,o.sc||tc);aL.box(.06,.12,.12,-.13,-.42,.06,0,steel)}
   return UG[key]={body:b.geo(),leg:leg.geo(),aR:aR.geo(),aL:aL.geo()}}
-const CFG={lumber:{tunic:BLUE,helm:'hair',hair:0x5a3a22,weapon:'axe'},miner:{tunic:BLUE,helm:'hard',weapon:'pick'},
+const CFG={pet_fox:{kind:'quad',col:0xd8742a,ears:1,tail:.5,bulk:.8,snout:.3},pet_wolf:{kind:'quad',col:0x8a8a8a,ears:1,tail:.45,bulk:.9,snout:.3},pet_boar:{kind:'quad',col:0x5a3a22,tusk:1,tail:.15,bulk:1.15,snout:.25},pet_bear:{kind:'quad',col:0x4a2e18,ears:1,tail:.1,bulk:1.4,snout:.22},pet_lion:{kind:'quad',col:0xd8a84a,mane:0x8a5a1a,tail:.55,bulk:1.15,snout:.22},pet_eagle:{kind:'bird',col:0x6b4a2b},pet_dragon:{kind:'dragon'},
+  lumber:{tunic:BLUE,helm:'hair',hair:0x5a3a22,weapon:'axe'},miner:{tunic:BLUE,helm:'hard',weapon:'pick'},
   soldier:{tunic:BLUE,helm:'steel',weapon:'sword',shield:1},bowman:{tunic:BLUE,helm:'hood',weapon:'bow'},spear:{tunic:BLUE,helm:'steel',weapon:'spear'},
   mace:{tunic:BLUE,helm:'steel',weapon:'mace'},merc:{tunic:0x7a5a3a,helm:'hair',hair:0x2b1d12,weapon:'sword',blen:.85},kami:{tunic:0x2b2b2b,helm:'hair',hair:0x111111,barrel:1},
   medic:{tunic:0xf4f4f4,helm:'hair',hair:0x5a3a22,cross:1},mmedic:{tunic:0x7b4bb3,robe:0x7b4bb3,helm:'mage',hatC:0x5a2f8a,cross:1,crossC:0xffffff,weapon:'staffw',orb:0x7ef08a},
@@ -1162,7 +1192,7 @@ let sprintTog=false,atkHeld=false,act={},shake=0,shots=[],fxs=[],puds=[],have={}
 let yaw=PI,pitch=.85,camD=10;const lookT=new THREE.Vector3(N/2,0,N/2);
 const popRes={};function gain(k,n){INV[k]+=n;popRes[k]=time+.6}
 function addXP(n,why){n=Math.round(n*(boostNow||1));if(n<=0)return;PS.xp+=n;runXP+=n;savePS();msg(`+${n} XP${why?' · '+why:''}`,'good')}
-const heroDmg=()=>(1+(OWN.h_dmg1?.15:0)+(OWN.h_dmg2?.15:0)+(OWN.h_dmg3?.25:0)+(OWN.h_dmg4?.35:0)+(OWN.h_dmg5?.5:0));
+const heroDmg=()=>(1+.15*(TOWN.sh||0))*(1+(OWN.h_dmg1?.15:0)+(OWN.h_dmg2?.15:0)+(OWN.h_dmg3?.25:0)+(OWN.h_dmg4?.35:0)+(OWN.h_dmg5?.5:0));
 
 /* ---------- power-up gems & pads ---------- */
 const PU={speed:{col:0xffd24a,name:'Speed',t:9,msg:'Speed boost!'},rage:{col:0xff4d4d,name:'Rage',t:9,msg:'Rage! Double damage'},shield:{col:0x5ee7ff,name:'Shield',t:7,msg:'Shield! Nothing can hurt you'},
@@ -1226,9 +1256,10 @@ function hurt(v,d,src,o){if(v.dead||v.inv>0||(v.player&&v.dashT>0))return;if(v.k
   if(v.cursedT>0)d*=1.5;if(v.kind=='monk'&&Math.random()<.3){burst(v.x,v.y+1.2,v.z,0xffffff,3,.5);return}
   if(!v.siege&&skyTeam(v.team)){if(Math.random()<.2){burst(v.x,v.y+1.2,v.z,0xbfe3ff,4,.6);return}if(d>=25&&Math.random()<.35){v.ghostT=.8;burst(v.x,v.y+1.2,v.z,0xffffff,8,.8);return}}
   if(v.form)d*=1-.4*(1-Math.max(0,v.hp)/v.max);
-  if(v.player){if(have.armor)d*=.6;if(PS.cls=='knight')d*=.85}
+  if(v.player){if(have.armor)d*=.6;if(PS.cls=='knight')d*=.85;if(v===P&&TOWN.ar)d*=1-.1*TOWN.ar}
   const byMe=!!(P&&src&&(src===P||src.own===P)&&v!==P&&v.team!=P.team);let crit=false;if(byMe&&Math.random()<((src===P&&curW().crit)||.12)){d*=2;crit=true}if(byMe&&src===P&&!curW().ranged){slowT=Math.max(slowT,crit?.09:.045);shake=Math.max(shake,Math.min(.35,d/220))}if(byMe)v.lastP=time;
   if(d>=1&&P&&v.team&&(byMe||(v.team!=P.team&&dist(v,P)<14))&&SET.dn!==false)dmgNum(v,d,crit?2:byMe?1:0);
+  if(byMe&&TOWN.ench&&!v.dead){const E=ENCH[TOWN.ench];if(E.o)status(v,E.o,src);if(TOWN.ench=='storm'&&Math.random()<.3)chainBolt({x:v.x,y:v.y+1,z:v.z,team:P.team},v,d*.4,2,P.team);if(TOWN.ench=='vamp')P.hp=Math.min(P.max,P.hp+d*.1)}
   v.hp-=d;v.hit=.15;if(src){const dx=v.x-src.x,dz=v.z-src.z,l=Math.hypot(dx,dz)||1,kb=v.boss||v.siege?0:v.player?5:6;v.kx=dx/l*kb;v.kz=dz/l*kb}
   burst(v.x,v.y+1.1*v.s,v.z,v.kind=='skel'||v.kind=='lich'?0xe6e1cf:v.siege?0xa0703c:0xb02020,4);status(v,o,src);
   if(v.player){shake=.25;$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,120);sfx('hurt');P.lastHurt=time}
@@ -1480,6 +1511,21 @@ function fireDef(t,tg,st,T,h){const FT=foe(T);
 function removeTower(t){scene.remove(t.g);if(!t.trap)blockT[t.tz*N+t.tx]=0;flowDirty=true;t.dead=1;towers=towers.filter(q=>q!==t)}
 function bkStep(t,dt){const B=BLD[t.type];t.mine=t.mine.filter(u=>!u.dead&&u.team==t.team);if(t.mine.length>=B.cap){t.spT=Math.min(t.spT,B.every);return}
   if((t.spT-=dt)>0)return;t.spT=B.every;const k=B.unit[(t.n=(t.n||0)+1)%B.unit.length],u=spawnTroop(k,t.team,null);u.x=t.x;u.z=t.z+.9;t.mine.push(u);burst(t.x,1,t.z+.8,BLUE,10,1)}
+const SMITH={sh:{n:'Sharpen weapons',c:[150,300,500,800,1200],d:'+15% damage for every weapon, per level.'},ar:{n:'Forge armor',c:[200,450,800],d:'Take 10% less damage, per level.'}};
+const ENCH={fire:{n:'Fire',g:300,o:{burn:[10,3]},d:'Hits set enemies on fire.'},frost:{n:'Frost',g:300,o:{slow:2.5},d:'Hits slow enemies down a lot.'},poison:{n:'Poison',g:300,o:{pois:[9,4]},d:'Hits poison enemies.'},storm:{n:'Lightning',g:450,d:'Hits sometimes zap lightning to 2 more enemies.'},vamp:{n:'Vampire',g:500,d:'Every hit heals you a little.'}};
+function stepTown(dt){if(!KEEP.on)return;for(const sp of KEEP.spots)if(sp.k=='medic'){for(const u of units)if(!u.dead&&u.team=='p'&&u.hp<u.max&&Math.hypot(u.x-sp.x,u.z-sp.z)<sp.r){u.hp=Math.min(u.max,u.hp+(u.player?14:8)*dt);if(Math.random()<dt*3)burst(u.x,u.y+1.6,u.z,0x7bff5a,1,.3)}}}
+function heroStart(){if(!HERO||isGuest())return;const bar=HB.find(b=>b.k=='bar'),lm=HB.find(b=>b.k=='lumber'),mn=HB.find(b=>b.k=='mine');
+  for(let i=0;i<3;i++){const u=spawnTroop('soldier','p',null);u.x=bar.x+(i-1)*.8;u.z=bar.z-bar.d/2-1.2}for(const[B,k]of[[lm,'lumber'],[lm,'lumber'],[mn,'miner'],[mn,'miner']]){const u=spawnTroop(k,'p',null);u.x=B.x+rnd(-1,1);u.z=B.z-B.d/2-1.4}}
+function petAI(u,dt){const m=u.master;if(!m||(m.dead&&!m.player)||(m.remote&&!units.includes(m))){u.vx=u.vz=0;return}const T=u.team;let tg=null,bd=7.5;
+  if(!m.dead)for(const v of units)if(!v.dead&&v.team&&v.team!=T&&!(v.moonT>0)){const d=Math.hypot(v.x-m.x,v.z-m.z);if(d<bd){bd=d;tg=v}}
+  if(tg){const d=dist(u,tg)-tg.rad;if(d<u.reach){u.vx=u.vz=0;u.face=Math.atan2(tg.x-u.x,tg.z-u.z);if(u.atkCd<=0)swing(u)}else steer(u,tg,u.reach*.85+tg.rad,true);
+    if(u.kind=='pet_dragon'&&(u.brT=(u.brT||2)-dt)<=0&&dist(u,tg)<6){u.brT=3;for(const v of units)if(!v.dead&&v.team&&v.team!=T&&dist(u,v)<6&&Math.abs(ang(Math.atan2(v.x-u.x,v.z-u.z),u.face))<.6)hurt(v,u.dmg*1.2,u,{burn:[12,4]});for(let k=0;k<6;k++){const q=k/6;burst(u.x+Math.sin(u.face)*(1+q*4),1.8-q,u.z+Math.cos(u.face)*(1+q*4),k%2?0xff9a1a:0xffd84a,5,.8)}sfx('boom')}return}
+  const f=m.face||0,fx=m.x-Math.sin(f)*1.5+Math.cos(f)*1.1,fz=m.z-Math.cos(f)*1.5-Math.sin(f)*1.1,d=Math.hypot(fx-u.x,fz-u.z);
+  if(d>12||Math.abs((m.y||0)-u.y)>1.5&&d>3){u.x=fx;u.z=fz;if(!u.fly)u.y=m.y||0;burst(u.x,.6,u.z,0xffffff,6,.6)}if(d>.8){steer(u,{x:fx,z:fz},.5,false);const sp=Math.hypot(u.vx,u.vz);if(sp>0&&d>3){const k=Math.min(1.6,d/3);u.vx*=k;u.vz*=k}}else{u.vx=u.vz=0;u.face=f}}
+function spawnPet(k,m,own){if(!PETS[k])return null;const u=addUnit(k,m.x+1,m.z+1,{team:m.team});u.pet=1;u.master=m;u.own=own||null;const L=1+Math.min(100,level||1)*.03;u.max=u.hp=Math.round(u.max*L);u.dmg*=L;setTag(u,'🐾 '+PETS[k].n,m.team);burst(u.x,1,u.z,0xffffff,12,1);return u}
+function stepPets(dt){if(isGuest()||!P)return;const want=[];if(PS.pet&&owns(PS.pet))want.push([P,PS.pet,null,'me']);if(NET&&NET.live)for(const G of NET.peers.values())if(G.pet&&G.proxy&&!G.proxy.dead)want.push([G.proxy,G.pet,G.peer,G]);
+  for(const[m,k,own,key]of want){const o=key=='me'?P:key;if(o.petU&&!o.petU.dead&&o.petU.kind==k)continue;if(o.petU&&!o.petU.dead)o.petU.dead=true;if(o.petU&&o.petU.dead&&!o.petWait){o.petWait=20;if(key=='me')msg(`Your ${PETS[k].n} was knocked out! Back in 20s`,'bad')}
+    if((o.petWait=(o.petWait||0)-dt)>0)continue;o.petWait=0;o.petU=spawnPet(k,m,own)}}
 function rangedShot(u,t,W,mul){const src={x:u.x+Math.sin(u.face)*.5,y:u.y+1.4,z:u.z+Math.cos(u.face)*.5,team:u.team,own:u},d=W.dmg*mul,FT=foe(u.team),ty=t.isCastle?1.6:(t.y||0)+1;
   if(W.ranged=='arrow'||W.ranged=='sling'){shoot('arrow',src,t,d,{burn:W.burn||have.firearr?[7,3]:null,pois:have.poisarr?[8,4]:null,kb:W.kb||(W.ranged=='sling'?2:0)});
     if(W.ranged=='sling'){const s=shots[shots.length-1];if(s){s.m.geometry=ballGeo;s.m.scale.setScalar(.35)}}sfx(W.ranged=='sling'?'swish':'arrow');return}
@@ -1734,10 +1780,10 @@ function hire(k){if(HERO){msg('No troops in Hero Mode! Build Barracks with XP in
 function ownerElem(G){if(G)return CLSK[G.ci]=='mage'?G.el:null;return PS.cls=='mage'?PS.elem:null}
 function spawnTroop(k,T,G){const c=T=='p'?OC:EC,d=T=='p'?-1:1,el=ownerElem(G),form=FORMS[el]&&FORMABLE.has(k)?el:null,u=addUnit(k,c[0]+.5+rnd(-1.5,1.5),c[1]+.5+d*5+rnd(-.5,.5),{team:T,form});u.own=G?G.peer:null;
   const dm=1+(perk(T,'t_drill1')?.2:0)+(perk(T,'t_drill2')?.2:0)+(perk(T,'t_drill3')?.3:0);u.max*=dm;u.hp*=dm;if(u.dmg)u.dmg*=dm;burst(u.x,1,u.z,T=='p'?BLUE:RED,8);return u}
-function findUpg(){upTgt=null;if(!P||P.dead)return;if(KEEP.rack&&Math.abs(P.y)<.6&&Math.hypot(P.x-KEEP.rack.x,P.z-KEEP.rack.z)<1.6){upTgt={rack:1};return}for(const u of units)if(u.wander&&!u.dead&&dist(P,u)<3.2){upTgt={wand:u};return}const T=myTeam(),MC=castleOf(T),MP=T=='p'?OC:EC;let bd=1.9;for(const t of towers)if(t.lv<5&&t.team==T&&UPC[t.type]){const d=dist(P,t)-t.r;if(d<bd){bd=d;upTgt={t}}}
+function findUpg(){upTgt=null;if(!P||P.dead)return;if(KEEP.on&&Math.abs(P.y)<.6)for(const sp of KEEP.spots)if(sp.k!='medic'&&Math.hypot(P.x-sp.x,P.z-sp.z)<1.8){upTgt={rack:1,sk:sp.k};return}for(const u of units)if(u.wander&&!u.dead&&dist(P,u)<3.2){upTgt={wand:u};return}const T=myTeam(),MC=castleOf(T),MP=T=='p'?OC:EC;let bd=1.9;for(const t of towers)if(t.lv<5&&t.team==T&&UPC[t.type]){const d=dist(P,t)-t.r;if(d<bd){bd=d;upTgt={t}}}
   if(!upTgt&&MC.lv<5&&dist(P,MC)-MC.r<4.5&&cheb(P.x|0,P.z|0,MP[0],MP[1])<=4)upTgt={c:1};
   if(!upTgt){const ws=[],tx=P.x|0,tz=P.z|0,st=T=='p'?1:6;for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N)continue;const i=z*N+x;if(wallF[i]==st&&wallLv[i]==1)ws.push(i)}if(ws.length)upTgt={w:ws}}}
-function upLabel(){if(!upTgt)return'';if(upTgt.rack)return'Open the weapon rack|Buy knight weapons with gold';if(upTgt.wand){const w=WAND[upTgt.wand.wkind];return`Hire the ${w.n}: ${w.d}|${Object.entries(w.cost).map(([k,v])=>v+' '+k).join(', ')}`}const MC=castleOf(myTeam());if(upTgt.w)return`Fortify ${upTgt.w.length} wall${upTgt.w.length>1?'s':''}|${upTgt.w.length} stone`;
+function upLabel(){if(!upTgt)return'';if(upTgt.rack)return upTgt.sk=='smith'?'Talk to the smith|Sharpen weapons and forge armor':upTgt.sk=='ench'?'Visit the enchanter|Enchant your weapon':'Open the weapon rack|Buy knight weapons with gold';if(upTgt.wand){const w=WAND[upTgt.wand.wkind];return`Hire the ${w.n}: ${w.d}|${Object.entries(w.cost).map(([k,v])=>v+' '+k).join(', ')}`}const MC=castleOf(myTeam());if(upTgt.w)return`Fortify ${upTgt.w.length} wall${upTgt.w.length>1?'s':''}|${upTgt.w.length} stone`;
   if(upTgt.c)return`Upgrade castle and gate to Lv ${MC.lv+1}|${UPC.castle[MC.lv-1]} gold`;const t=upTgt.t;return`Upgrade ${BLD[t.type].n.toLowerCase()} to Lv ${t.lv+1}|${UPC[t.type][t.lv-1]} gold`}
 function fortify(ws){for(const i of ws){wallLv[i]=2;wallHP[i]=350}wallsDirty=true}
 function upCastle(c){setCastleLv(c,c.lv+1);const om=c.max,pm=MODE=='pvp';c.max=[2500,3500,4500,6000,8000][c.lv-1]*(pm?1.6:1);c.hp+=c.max-om;c.gateMax=[1500,2200,3000,4000,5200][c.lv-1]*(pm?1.2:1);
@@ -1756,7 +1802,7 @@ $('wand').addEventListener('click',e=>{if(e.target.closest('#wx')){closeWand();r
 const _pv=new THREE.Vector3();function scr(x,y,z){_pv.set(x,y,z).project(cam);return _pv.z<1?{x:(_pv.x+1)/2*innerWidth,y:(1-_pv.y)/2*innerHeight}:null}
 function pickWander(cx,cy){let best=null,bd=46;for(const u of units){if(!u.wander||u.dead)continue;const a=scr(u.x,u.y+.2,u.z),b=scr(u.x,u.y+3.2,u.z);if(!a||!b)continue;
   const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((cx-a.x)*dx+(cy-a.y)*dy)/L)),d=Math.hypot(cx-a.x-t*dx,cy-a.y-t*dy);if(d<bd){bd=d;best=u}}return best}
-function doUpg(){if(state!='play'||!upTgt)return;if(upTgt.rack){openOv('rack');return}
+function doUpg(){if(state!='play'||!upTgt)return;if(upTgt.rack){TAB.rack=upTgt.sk=='smith'?'smith':upTgt.sk=='ench'?'ench':'mel';openOv('rack');return}
   if(upTgt.wand){buyWand(upTgt.wand);return}
   if(upTgt.w){const ws=[];for(const i of upTgt.w){if(INV.stone<1)break;INV.stone--;ws.push(i)}const n=ws.length;if(n){if(isGuest())netAct(['F',...ws]);else fortify(ws);msg(`${n} wall${n>1?'s':''} fortified`,'good');sfx('build')}else{msg('Need stone','bad');sfx('no')}}
   else{const MC=castleOf(myTeam()),c=upTgt.c?UPC.castle[MC.lv-1]:UPC[upTgt.t.type][upTgt.t.lv-1];if(INV.gold<c){msg(`Need ${c} gold`,'bad');sfx('no');return}INV.gold-=c;
@@ -1867,6 +1913,7 @@ function step(dt){time+=dt;levelStep(dt);
     else if(u.wander){u.vx=u.wdir*1.4;u.vz=0;u.face=u.wdir>0?PI/2:-PI/2;u.wT=(u.wT||0)+dt;if(u.wT>5&&(u.wdir>0?u.x>N-.8:u.x<.8)){u.dead=true;continue}}
     else if(u.cv)caravanAI(u,dt);
     else if(u.fearT>0){const c=castleOf(u.team);steer(u,{x:c.x,z:c.z+(u.team=='p'?-5:5)},1,false)}
+    else if(u.pet)petAI(u,dt);
     else if(EN[u.kind]&&!(u.infT>0))enemyAI(u,dt);else{allyAI(u,dt);if(u.kind=='necrom'||u.kind=='king'||u.kind=='herald'||u.kind=='eleph'||WAND[u.kind])troopAbility(u,dt)}
     if(u.atkT>0){if(!u._a){u._a=1;u.aSeq=(u.aSeq||0)+1}}else u._a=0;
     if(u.blockW>=0&&u.atkCd<=0&&wallF[u.blockW]&&!u.player&&u.stunT<=0&&!(u.kind=='ram')&&!(u.heal)&&u.kind!='stower'&&u.kind!='cata'){const j=u.blockW;u.face=Math.atan2(j%N+.5-u.x,(j/N|0)+.5-u.z);u.atkCd=u.cd||1;u.atkT=.001;hitWall(j,(u.dmg||8)*((EN[u.kind]||{}).wall||1))}
@@ -1969,7 +2016,7 @@ const HCAT=[['work','⛏ Workers',['lumber','miner']],['troops','⚔ Soldiers',[
 const XFORGE={xf1:{g:100,x:8},xf2:{g:500,x:45},xf3:{g:2000,x:200}};
 const PCAT=[['boom','💥 Destruction',['meteor','storm','blackhole']],['ctrl','🌀 Control',['tsunami','frost','poison']],['help','💚 Support',['heal']],['forge','🔥 XP Forge',['xf1','xf2','xf3']]];
 const CCAT=[['tools','⛏ Tools & armor',['pick','armor']],['melee','⚔ Melee',['wsword','ssword','isword','club','stick','pfork','axe','vaxe','lsword','poniard','lsaber']],['ranged','🏹 Ranged & magic',['sling','bow','vbow','cbow','musket','rifle','shotgun','minigun','bazooka','nuke','gas','plasma','voidl','vstaff','staff']],['ammo','➶ Ammo',['firearr','poisarr']],['pots','🧪 Potions',['pot_heal','pot_str','pot_tele','pot_fly']],['ages','⏳ Ages',['agef','age1','age2','age3','age5','age4','age6','age7','age8']]];
-const ACAT=[['Chests','🎁 Chests'],['Heroes','Heroes'],['Hero upgrades','Upgrades'],['Troop upgrades','Troops'],['Mage elements','Mages'],['Army','Army'],['Towers','Towers'],['Powers','Powers'],['Skins','Skins']];
+const ACAT=[['Chests','🎁 Chests'],['Pets','🐾 Pets'],['Heroes','Heroes'],['Hero upgrades','Upgrades'],['Troop upgrades','Troops'],['Mage elements','Mages'],['Army','Army'],['Towers','Towers'],['Powers','Powers'],['Skins','Skins']];
 const armCat=p=>p.id.startsWith('t_drill')?'Troop upgrades':p.cat;
 const TAB={hire:'all',pow:'all',craft:'all',arm:'Chests'};
 function tabBar(el,key,list,counts){$(el).innerHTML=list.map(([id,lb])=>`<button class="chip2${TAB[key]==id?' on':''}" data-tk="${key}" data-tab="${id}">${lb}${counts&&counts[id]!=null?` <em>${counts[id]}</em>`:''}</button>`).join('')}
@@ -1996,7 +2043,7 @@ function chestHTML(){psFix();const xpps=XPM.filter(m=>PS.xpp[m]>0);
   <div class="xpps">${xpps.length?xpps.map(m=>`<button class="chip2" data-xpp="${m}">Drink ×${m} XP potion <em>(${PS.xpp[m]} left)</em></button>`).join(''):'<span class="ost">No XP potions yet. They only come from chests. Drink one and every bit of XP you earn in your next game is multiplied.</span>'}</div>`}
 function drinkXP(m){psFix();if(!(PS.xpp[m]>0))return;if(PS.boost){msg(`You already have a ×${PS.boost} boost waiting. Play a game first!`,'bad');sfx('no');return}PS.xpp[m]--;PS.boost=m;savePS();sfx('cap');msg(`×${m} XP for your whole next game!`,'big good');renderArm()}
 function rollChest(ti){psFix();const C=CHESTS[ti],L=luckL(),am=1+(L-1)*.35,out=[],pick=w=>{let t=w.reduce((a,b)=>a+b,0),r=Math.random()*t;for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0};
-  const spec=[['el_star','Star mage',[0,0,.02,.035,.06],2500],['el_crystal','Crystal mage',[0,0,0,.005,.012],3500],['el_void','VOID MAGE',[0,0,0,0,.0001],6000]];
+  const spec=[['pet_dragon','Baby Dragon pet',[0,0,0,.01,.03],3000],['el_star','Star mage',[0,0,.02,.035,.06],2500],['el_crystal','Crystal mage',[0,0,0,.005,.012],3500],['el_void','VOID MAGE',[0,0,0,0,.0001],6000]];
   for(const[id,n,ch,comp]of spec){if(Math.random()<ch[ti]*L){if(owns(id)){out.push({t:'xp',v:comp,why:`${n} (already owned)`})}else{PS.own[id]=true;out.push({t:'mage',n,id})}}}
   const W=[40-ti*4,30-ti*2,24-ti,(6+ti*2.5)*L,(8+ti*4)*Math.sqrt(L)];
   for(let r=0;r<C.rolls;r++){const k=pick(W);
@@ -2025,7 +2072,7 @@ function renderArm(){$('armxp').textContent=TESTER()?'🧪 Test account: everyth
   if(!ACAT.some(c=>c[0]==TAB.arm))TAB.arm='Heroes';const cnt={};for(const[c]of ACAT){const ps=PERM.filter(p=>armCat(p)==c);cnt[c]=`${ps.filter(p=>owns(p.id)).length}/${ps.length}`}tabBar('atabs','arm',ACAT,cnt);h='<div class="gridc">';
   for(const p of PERM){if(armCat(p)!=TAB.arm)continue;
     const own=owns(p.id),reqOk=!p.req||owns(p.req),co=p.x==null,can=!own&&!co&&reqOk&&PS.xp>=p.x;
-    h+=`<button class="hc${own?' own':can?'':' no'}" data-id="${p.id}"${own?' aria-pressed="true"':''}>${co?CHICO('#8a4dd8'):ICO.xp}<b>${p.n}</b><span>${p.d}${!reqOk?' Needs the level before it.':''}</span><small>${own?'Owned':co?'🎁 Chest only':`${p.x} XP`}</small></button>`}
+    h+=`<button class="hc${own?' own':can?'':' no'}" data-id="${p.id}"${own?' aria-pressed="true"':''}>${co?CHICO('#8a4dd8'):ICO.xp}<b>${p.n}</b><span>${p.d}${!reqOk?' Needs the level before it.':''}</span><small>${p.cat=='Pets'&&own?(PS.pet==p.id?'🐾 Following you · tap to leave home':'Owned · tap to bring along'):own?'Owned':co?'🎁 Chest only':`${p.x} XP`}</small></button>`}
   if(TAB.arm=='Chests')h=chestHTML()+'<div class="cat">CHEST LUCK</div>'+h;
   $('agrid').innerHTML=h+'</div>'}
 function openOv(id){if(id=='arm'){renderArm();$('arm').hidden=false;return}if(state!='play')return;if(id=='hire'&&HERO)id='defs';state=id;resetJoy();if(id=='hire')renderHire();else if(id=='defs')renderDefs();else if(id=='rack')renderRack();else renderPow();$(id).hidden=false}
@@ -2034,15 +2081,22 @@ $('hgrid').addEventListener('click',e=>{const u=e.target.closest('.wu');if(u){bu
 $('hgrid').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.w){if(d.open)WOPEN.add(d.dataset.w);else WOPEN.delete(d.dataset.w)}},true);
 $('pgrid').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b)return;if(b.dataset.f){const xf=XFORGE[b.dataset.f];if(INV.gold<xf.g){msg(`Need ${xf.g} gold`,'bad');sfx('no');return}INV.gold-=xf.g;if(isGuest())netAct(['X',xf.g]);addXP(xf.x,'XP forge');sfx('craft');renderPow();return}castPow(b.dataset.k);if(state=='pow')renderPow()});
 $('agrid').addEventListener('change',e=>{if(e.target.id=='chq')setQty(e.target.value)});
-$('agrid').addEventListener('click',e=>{const cq=e.target.closest('[data-cq]');if(cq){setQty(chestQty+(+cq.dataset.cq));return}if(e.target.id=='chq')return;const ch=e.target.closest('[data-chest]');if(ch){openChest(+ch.dataset.chest);return}const xp=e.target.closest('[data-xpp]');if(xp){drinkXP(+xp.dataset.xpp);return}const b=e.target.closest('.hc');if(!b)return;const p=PERM.find(q=>q.id==b.dataset.id);if(!p||owns(p.id))return;if(p.x==null){msg('This only comes from chests!','bad');sfx('no');return}
+$('agrid').addEventListener('click',e=>{const cq=e.target.closest('[data-cq]');if(cq){setQty(chestQty+(+cq.dataset.cq));return}if(e.target.id=='chq')return;const ch=e.target.closest('[data-chest]');if(ch){openChest(+ch.dataset.chest);return}const xp=e.target.closest('[data-xpp]');if(xp){drinkXP(+xp.dataset.xpp);return}const b=e.target.closest('.hc');if(!b)return;const p=PERM.find(q=>q.id==b.dataset.id);if(p&&p.cat=='Pets'&&owns(p.id)){PS.pet=PS.pet==p.id?null:p.id;savePS();sfx('cap');msg(PS.pet?`${p.n} will follow you into battle!`:'No pet for now','good');renderArm();return}if(!p||owns(p.id))return;if(p.x==null){msg('This only comes from chests!','bad');sfx('no');return}
   if(p.req&&!owns(p.req)){sfx('no');return}if(PS.xp<p.x){sfx('no');return}PS.xp-=p.x;PS.own[p.id]=true;savePS();sfx('cap');renderArm();if(state=='menu'||state=='over')renderTitle()});
 $('hclose').onclick=()=>closeOv('hire');$('pclose').onclick=()=>closeOv('pow');$('aclose').onclick=()=>{$('arm').hidden=true};
 $('armyb').hidden=false;$('armyb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openOv('hire')});
 $('powb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openOv('pow')});
 $('rclose').onclick=()=>closeOv('rack');TAB.rack='mel';
-function renderRack(){tabBar('rtabs','rack',[['mel','⚔ Melee'],['rng','🏹 Ranged']]);$('rnote').textContent='Knight weapons. Buy once with gold and they stay for this game. Your best 2 melee and 3 ranged weapons go on your hotbar.';
+function renderRack(){$('rtitle').textContent=TAB.rack=='smith'?'Smithy':TAB.rack=='ench'?'Enchanter':'Weapon rack';tabBar('rtabs','rack',[['mel','⚔ Melee'],['rng','🏹 Ranged'],['smith','🔨 Smith'],['ench','✨ Enchanter']]);
+  if(TAB.rack=='smith'){$('rnote').textContent='The smith makes all your weapons stronger and forges armor. Upgrades last for this game.';
+    $('rgrid').innerHTML='<div class="gridc">'+Object.entries(SMITH).map(([k,S])=>{const lv=TOWN[k],mx=lv>=S.c.length,c=S.c[lv];return`<button class="hc${mx?' own':INV.gold<c?' no':''}" data-sm="${k}">${k=='sh'?ICO.isword:ICO.armor}<b>${S.n} ${mx?'(max)':'→ level '+(lv+1)}</b><span>${S.d} Now level ${lv}.</span><small>${mx?'✓ Max level':`${ICO.gold}${c}`}</small></button>`}).join('')+'</div>';return}
+  if(TAB.rack=='ench'){$('rnote').textContent='The enchanter puts one magic power on all your weapons. A new enchantment replaces the old one.';
+    $('rgrid').innerHTML='<div class="gridc">'+Object.entries(ENCH).map(([k,E])=>`<button class="hc${TOWN.ench==k?' own':INV.gold<E.g?' no':''}" data-en="${k}">${ICO.crystal}<b>${E.n} enchantment</b><span>${E.d}</span><small>${TOWN.ench==k?'✓ Active':`${ICO.gold}${E.g}`}</small></button>`).join('')+'</div>';return}
+  $('rnote').textContent='Knight weapons. Buy once with gold and they stay for this game. Your best 2 melee and 3 ranged weapons go on your hotbar.';
   $('rgrid').innerHTML='<div class="gridc">'+(TAB.rack=='rng'?KRNG:KMEL).map(k=>{const W=WP[k],own=have[k];return`<button class="hc${own?' own':INV.gold<W.g?' no':''}" data-rk="${k}">${ICO[k]}<b>${W.n}</b><span>${W.d} ${W.ranged?'':`Damage ${W.dmg}, reach ${W.reach}.`}</span><small>${own?'✓ Yours':`${ICO.gold}${W.g}`}</small></button>`}).join('')+'</div>'}
-$('rgrid').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk,W=WP[k];if(have[k])return;if(INV.gold<W.g){msg(`Need ${W.g} gold`,'bad');sfx('no');return}INV.gold-=W.g;if(isGuest())netAct(['X',W.g]);have[k]=true;equip();const hb=hotbar(),i=hb.indexOf(k);if(i>=0&&i<4){sel=i;equip()}msg(`${W.n} equipped!`,'good');sfx('craft');renderRack()});
+$('rgrid').addEventListener('click',e=>{const sm=e.target.closest('[data-sm]');if(sm){const k=sm.dataset.sm,S=SMITH[k],c=S.c[TOWN[k]];if(c==null)return;if(INV.gold<c){msg(`Need ${c} gold`,'bad');sfx('no');return}INV.gold-=c;if(isGuest())netAct(['X',c]);TOWN[k]++;msg(`${S.n}: level ${TOWN[k]}!`,'good');sfx('craft');renderRack();return}
+  const en=e.target.closest('[data-en]');if(en){const k=en.dataset.en,E=ENCH[k];if(TOWN.ench==k)return;if(INV.gold<E.g){msg(`Need ${E.g} gold`,'bad');sfx('no');return}INV.gold-=E.g;if(isGuest())netAct(['X',E.g]);TOWN.ench=k;msg(`${E.n} enchantment on your weapons!`,'good');sfx('spell');renderRack();return}
+  const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk,W=WP[k];if(have[k])return;if(INV.gold<W.g){msg(`Need ${W.g} gold`,'bad');sfx('no');return}INV.gold-=W.g;if(isGuest())netAct(['X',W.g]);have[k]=true;equip();const hb=hotbar(),i=hb.indexOf(k);if(i>=0&&i<4){sel=i;equip()}msg(`${W.n} equipped!`,'good');sfx('craft');renderRack()});
 $('defb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openOv('defs')});$('dclose').onclick=()=>closeOv('defs');
 const DCAT=[['tw','🗼 Towers',['archer','cannon','mage','ballista','flame','tesla','frost','mortar','sentry']],['trap','🪤 Traps',['spike','mine']],['bk','🏰 Barracks (XP)',Object.keys(BLD).filter(isBk)]];TAB.defs='tw';
 function renderDefs(){tabBar('dtabs','defs',DCAT.map(c=>[c[0],c[1]]));const c=DCAT.find(q=>q[0]==TAB.defs)||DCAT[0];
@@ -2210,6 +2264,7 @@ function hostAct(G,a){const T=G.team,spend=n=>{n=Math.max(0,n);if(MODE=='pvp'){i
     case'D':if(MODE=='pvp')gain('gold',50);break;
     case'N':if(G.proxy)spawnNinjas(G.proxy);break;
     case'X':spend(num(a[2],0,5000,0));break;
+    case'E':{const k=PETK[a[2]|0];if(k&&G.pet!==k){G.pet=k;if(G.petU)G.petU.dead=true;G.petU=null;G.petWait=1}break}
     case'Q':if(G.proxy&&time-(G.qT??-99)>40){G.qT=time;vClones(G.proxy)}break;
     case'K':{const id=WUK[a[2]|0],w=WUPS[id];if(w&&!WUP[T][id]&&(!w.req||WUP[T][w.req])&&spend(w.g))WUP[T][id]=true;break}
     case'Y':{const k=HK[a[2]|0];if(k&&MYS_TROOPS.includes(k)&&time-(G.yT??-99)>6){G.yT=time;const tr=units.filter(u=>!u.dead&&u.own==G.peer&&!u.siege&&!u.work&&!u.summ).length;if(tr<16){const u=spawnTroop(k,T,G);if(G.proxy){u.x=G.proxy.x;u.z=G.proxy.z}}}break}
@@ -2278,6 +2333,7 @@ function playEv(e){const t=e[1],a=num(e[2],-99,999,0),b=num(e[3],-99,999,0);
 function guestStart(h){MODE=h.m=='pvp'?'pvp':'coop';HERO=MODE=='coop'&&h.hm==1;NET.live=true;NET.gid=h.gid;NET.q=[];NET.dm0=null;NET.hl0=null;NET.rs0=null;NET.overSeen=null;
   NET.evq=Array.isArray(h.ev)&&h.ev.length?h.ev[h.ev.length-1][0]:0;NET.msq=Array.isArray(h.ms)&&h.ms.length?h.ms[h.ms.length-1][0]:0;NET.wl=NET.tw=NET.nd=NET.pd=null;
   newGame({n:num(h.N,32,MAXN,48)|0,seed:num(h.sd,0,1e10,1),map:MAPS[h.map]?h.map:'meadow',team:MODE=='pvp'?'e':'p'});heroUI();NET.pups=new Map();
+  clearInterval(guestStart.pi);guestStart.pi=setInterval(()=>{if(NET&&NET.live&&isGuest()&&PS.pet&&owns(PS.pet))netAct(['E',PETK.indexOf(PS.pet)]);else if(!NET)clearInterval(guestStart.pi)},4000);
   state='play';for(const id of['ov','pause','craft','hire','pow','arm','mapov'])$(id).hidden=true;
   msg(MODE=='pvp'?'PvP: you are RED. Destroy the blue castle!':'Co-op: defend the castle together!','big good')}
 function hostGone(){if(NET&&!NET.sawHost&&!NET.live){const c=NET.code.toUpperCase();leaveNet();lobNote=`No game found with code ${c}. Check the code and try again.`;renderLobby();return}
@@ -2369,7 +2425,7 @@ function lobbyPlayers(){const names=[[nick+' (you)',NET.role=='host']];if(NET.nr
   return names.map(([n,h])=>`<span class="chip2">${esc(n)}${h?' · host':''}</span>`).join('')}
 function renderLobby(){const w=$('lobw'),pb=$('play');if(!w)return;
   for(const b of document.querySelectorAll('[data-md]'))b.classList.toggle('on',b.dataset.md==(NET?NET.mode:selMode));
-  if((selMode=='solo'||selMode=='hero')&&!NET){const hh=selMode=='hero'?`<p class="lnote"><b>Hero Mode:</b> defend your castle from the inside. Climb the stairs onto the walls, fight in the courtyard, buy knight weapons at the weapon rack in the keep, or walk out the gate to meet them. No army helps you (only Barracks bought with XP). Endless waves come from every side. Play it online with friends in Co-op too. Best: <b>${PS.heroBest||0}</b> waves.</p>`:'';if(w._h!==hh){w._h=hh;w.innerHTML=hh}if(pb)pb.hidden=false;return}if(pb)pb.hidden=true;
+  if((selMode=='solo'||selMode=='hero')&&!NET){const hh=selMode=='hero'?`<p class="lnote"><b>Hero Mode:</b> defend a huge castle town that covers your half of the island. Climb the stairs onto the walls, fight in the courtyard, buy knight weapons at the weapon rack in the keep, or walk out the gate to meet them. No army helps you (only Barracks bought with XP). Endless waves come from every side. Play it online with friends in Co-op too. Best: <b>${PS.heroBest||0}</b> waves.</p>`:'';if(w._h!==hh){w._h=hh;w.innerHTML=hh}if(pb)pb.hidden=false;return}if(pb)pb.hidden=true;
   const what=m=>m=='pvp'?'PvP match':'co-op game';let h=lobNote?`<p class="lnote bad">${esc(lobNote)}</p>`:'';
   const srvBox=`<div class="lrow"><input id="lsrv" placeholder="blockrealm-xxxx.onrender.com" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url"><button class="mid" id="lsrvgo">CONNECT</button></div>`;
   if(!room&&(roomState=='file'||roomState=='srvfail'))h+=(roomState=='srvfail'?`<p class="lnote bad">Couldn't reach <b>${esc(srvAddr)}</b>. Check the address. If your server was asleep, it can take about a minute to wake up, so tap Connect again.</p>`
@@ -2401,7 +2457,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1>BLOCK<em>REALM</em> <small class="ver">v3.11</small></h1>
+  c.innerHTML=`<h1>BLOCK<em>REALM</em> <small class="ver">v3.2</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer all 100 levels on any of 6 maps.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button></div><div id="lobw"></div>
@@ -2462,10 +2518,10 @@ function newGame(o={}){
     mkPool(x,z,r,TH.haz=='lava'?14:9,TH.haz,1e9,'all');k++}
   if(MODE=='pvp'){for(const c of[castleP,castleE]){setCastleLv(c,1);c.max=c.hp=4000;c.gateMax=1800;wallHP[c.gate]=1800;c.inv=true;c.g.position.y=0}INV.gold=200;phaseT=45}
   if(MODE=='pvp')HERO=false;heroWave=false;
-  P=makePlayer(o.team||'p');P.order='follow';P.holdAt={x:P.x,z:P.z};P.lastHurt=-9;P.flyT=0;equip();buildKeep();if(HERO){P.max=Math.round(P.max*1.6);P.hp=P.max;castleE.inv=true;phaseT=25;castleP.max=castleP.hp=4000;castleP.gateMax=2400;wallHP[OG]=2400;INV.gold+=240}spawnCivs();if(MODE=='solo')for(let k=0;k<3;k++)spawnPU();
+  P=makePlayer(o.team||'p');P.order='follow';P.holdAt={x:P.x,z:P.z};P.lastHurt=-9;P.flyT=0;equip();buildKeep();TOWN={sh:0,ar:0,ench:null};if(HERO){P.max=Math.round(P.max*1.6);P.hp=P.max;castleE.inv=true;phaseT=30;castleP.max=castleP.hp=4000;castleP.gateMax=2400;wallHP[OG]=2400;INV.gold+=240;heroStart()}spawnCivs();if(MODE=='solo')for(let k=0;k<3;k++)spawnPU();
   ICO.mstaff=`<svg viewBox="0 0 16 16"><path d="M3 15L11 5" stroke="#6b4423" stroke-width="2"/><circle cx="12" cy="4" r="3" fill="#${ELEM[PS.elem].col.toString(16).padStart(6,'0')}"/></svg>`;WP.mstaff.n=ELEM[PS.elem].n+' Staff';
   computeFlow(flowE,OC,'e');computeFlow(flowA,EC,'p');paintPath();flowDirty=false;yaw=P.team=='e'?PI:0;pitch=.85;lookT.set(P.x,0,P.z);for(const k in hc)delete hc[k]}
-function initRun(){runInit=true;psFix();let t=[];if(PS.boost){boostNow=PS.boost;PS.boost=0;t.push(`×${boostNow} XP all game`)}
+function initRun(){runInit=true;psFix();if(P){P.petU=null;P.petWait=1.5}if(isGuest()&&PS.pet&&owns(PS.pet))netAct(['E',PETK.indexOf(PS.pet)]);let t=[];if(PS.boost){boostNow=PS.boost;PS.boost=0;t.push(`×${boostNow} XP all game`)}
   if(PS.bank&&!isGuest()){gain('gold',PS.bank);t.push(`${PS.bank} bank gold`);PS.bank=0}let pc=0;for(const k in PS.stash){if(PS.stash[k]>0&&POTS[k]){POTN[k]=(POTN[k]||0)+PS.stash[k];pc+=PS.stash[k]}}if(pc){PS.stash={};t.push(`${pc} potions`);equip()}
   if(t.length){savePS();setTimeout(()=>msg('🎁 Chest prizes: '+t.join(', '),'big good'),600)}}
 function finishRun(){const lo=Math.floor(INV.gold/3+(INV.wood+INV.stone)/10+INV.iron/3+INV.crystal+INV.bone/3);if(lo>0)addXP(lo,'leftover gold and resources');const xp=(40*level+Math.floor(stats.kills/2)+stats.bosses*30)*TH.xp;addXP(xp,'game over');return xp}
@@ -2477,6 +2533,7 @@ function showVictory(){state='over';$('card').innerHTML=`<h1>VICTORY<em>!</em></
   <div class="go"><button class="big" id="keepon">KEEP PLAYING</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`;$('ov').hidden=false}
 function start(){if(NET){if(NET.role=='host')hostStart();return}if(selMode!='solo'&&selMode!='hero')return;saveNick();initAudio();MODE='solo';HERO=selMode=='hero';
   newGame();heroUI();state='play';for(const id of['ov','pause','craft','hire','pow','arm','defs'])$(id).hidden=true;
+  if(HERO){msg('Defend your castle town! Climb the stairs onto the walls.','good');setTimeout(()=>msg('Visit the smith, enchanter and weapon rack. The medic heals you.'),2600);setTimeout(()=>msg('Waves come from every side. Hold the throne as long as you can!'),5200);return}
   msg('Hit trees and rocks to gather, then craft at the table (C)','good');setTimeout(()=>msg('Build defences, hire an army in the Barracks'),2600);setTimeout(()=>msg('When the timer ends, break their gate and destroy their castle!'),5200)}
 function toTitle(){if(state=='play'||state=='pause')finishRun();leaveNet();newGame();state='menu';for(const id of['pause','craft','hire','pow','mapov','defs','rack'])$(id).hidden=true;renderTitle();$('ov').hidden=false}
 function resetJoy(){joy.id=null;joy.x=joy.y=0;cp.id=null;atkHeld=false;for(const k in K)K[k]=0;$('jk').style.transform='';const jb=$('joy');jb.classList.remove('on');jb.style.left=jb.style.top=jb.style.bottom=''}
@@ -2513,7 +2570,7 @@ function tune(dt,now){fAcc+=dt;fN++;if(fAcc<1.5)return;const fps=fN/fAcc;fAcc=0;
   if(SET.q=='auto'&&!document.hidden){if(fps<47&&autoS>.6){autoS=Math.max(.6,+(autoS-.1).toFixed(2));lastDrop=now;resize()}else if(fps>57&&autoS<autoCap&&now-lastDrop>8000){autoS=Math.min(autoCap,+(autoS+.05).toFixed(2));resize()}}
   if(SET.fps)$('fpsv').textContent=`${Math.round(fps)} fps · ${Math.round(prFor()*100)}% resolution`}
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw)*(slowT>0?.35:1);last=now;lastSim=performance.now();
-  if(state=='play'&&!runInit)initRun();stepShadows(Math.min(.05,raw));stepDN(Math.min(.05,raw));if(P)stepVoid(state=='play'?dt:0);const live=state=='play'||(!!NET&&NET.live&&['pause','map','craft','hire','pow','wand','defs','rack'].includes(state));
+  if(state=='play'&&!runInit)initRun();if(state=='play')stepPets(Math.min(.05,raw)),stepTown(Math.min(.05,raw));stepShadows(Math.min(.05,raw));stepDN(Math.min(.05,raw));if(P)stepVoid(state=='play'?dt:0);const live=state=='play'||(!!NET&&NET.live&&['pause','map','craft','hire','pow','wand','defs','rack'].includes(state));
   if(live){if(isGuest())guestStep(dt);else step(dt);if((hudT+=dt)>.1){hudT=0;hud()}if((mmT+=dt)>.35){mmT=0;drawWorld(mc,4,false);drawOnline()}}
   if((state=='hire'||state=='pow'||state=='wand')&&(panT-=raw)<=0){panT=1;if(state=='pow')renderPow();if(state=='wand'){if(!wTgt||wTgt.dead||!wTgt.wander){closeWand();msg('He left the island.','bad')}else renderWand()}}
   netTick(dt);syncOnline(dt);if(state=='menu'&&(ostT-=dt)<=0){ostT=.5;updOst();renderLobby()}
