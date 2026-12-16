@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Blockrealm v3.1</title>
+<title>Blockrealm v3.11</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -148,6 +148,7 @@ svg{display:block}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.tabs .chip2{min-height:34px;font-size:12.5px}.tabs .chip2 em{font-style:normal;opacity:.65;font-weight:600}.grp+.grp{margin-top:4px}.rlh{font:700 12px Cinzel,serif;color:#fff;background:#5a5a5a;padding:5px 8px;letter-spacing:1px;position:sticky;top:0;z-index:1}
 .wst{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.wst span{font:700 12.5px Rubik,sans-serif;background:#f3ead8;border:2px solid #2b2420;border-radius:999px;padding:4px 10px}#wcost{font-size:16px;margin:4px 0 2px}
 .chest b{color:var(--cc)}.hc.chest{border-color:var(--cc);box-shadow:inset 0 0 0 2px var(--cc)}.prz{display:flex;flex-direction:column;gap:4px;font:600 13px Rubik,sans-serif;color:#3a3028;margin:2px 0 8px}.xpps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.xpps em{font-style:normal;opacity:.7}
+.chq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px;font:600 13px Rubik,sans-serif}.chq input{width:74px;font:700 16px Rubik,sans-serif;padding:6px 8px;border:2px solid #2b2420;border-radius:8px;text-align:center;user-select:text;-webkit-user-select:text}.chlist{max-height:46vh;overflow:auto}
 .chcard{text-align:center}.chbox{width:150px;height:150px;margin:6px auto}.chbox svg{width:100%;height:100%}.chbox.shake{animation:chs .13s infinite alternate}.chbox.open svg{transform:scale(1.12) rotate(-4deg);transition:transform .3s}
 @keyframes chs{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(7deg) scale(1.04)}}.chlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;text-align:left}
 .chlist li{font:700 15px Rubik,sans-serif;padding:9px 12px;border:2px solid #2b2420;border-radius:10px;background:#fff;opacity:0;animation:chi .4s forwards}.chlist li.pr{background:#fff2c4;border-color:#c89a00}.chlist li.pm{background:linear-gradient(90deg,#2a1a3a,#8a4dd8);color:#fff;font-size:18px;border-color:#000}
@@ -552,6 +553,7 @@ const ICO={club:wI('<path d="M3 14l6-6" stroke="#6b4a2b" stroke-width="2"/><rect
   musket:wI('<path d="M1 12l3-2h11" stroke="#5a5a60" stroke-width="2"/><path d="M1 12l5-3" stroke="#6b4a2b" stroke-width="3"/>'),rifle:wI('<path d="M1 11h4l2-2h8" stroke="#2b2b30" stroke-width="2.5"/><path d="M1 11l4 1" stroke="#3a2a1a" stroke-width="3"/>'),
   shotgun:wI('<path d="M1 11l4-2h10" stroke="#3a3a40" stroke-width="3"/><path d="M1 11l4 1" stroke="#6b4a2b" stroke-width="3"/>'),
   lsaber:wI('<path d="M13 2L6 9" stroke="#6ff6ff" stroke-width="2.5"/><path d="M6 9l-3 3" stroke="#9aa3ab" stroke-width="2.5"/>'),plasma:wI('<rect x="2" y="7" width="8" height="4" fill="#e8eef2"/><rect x="9" y="8" width="5" height="2" fill="#6ff6ff"/><circle cx="14" cy="9" r="1.5" fill="#6ff6ff"/>'),
+  agef:AGI('#d8b84a'),stick:wI('<path d="M4 20L19 5" stroke="#8a6a40" stroke-width="2.2"/><path d="M19 5l2-3-3 1z" fill="#c8a070"/>'),pfork:wI('<path d="M4 21L15 10" stroke="#8a6a40" stroke-width="2"/><path d="M13 8l6-6M15 10l6-6M11 6l6-6" stroke="#9aa3ab" stroke-width="1.6"/>'),
   age1:AGI('#c8a060'),age2:AGI('#9aa3ab'),age3:AGI('#b08a3a'),age4:AGI('#5a7a4a'),age5:AGI('#5a6b4a'),age6:AGI('#b8e04a'),age7:AGI('#6ff6ff'),age8:AGI('#8a4dd8'),
   greatsword:wI('<path d="M3 21L19 5" stroke="#dfe6ea" stroke-width="3"/><path d="M4 16l4 4" stroke="#6b4a2b" stroke-width="2.5"/>'),halberd:wI('<path d="M2 22L18 6" stroke="#6b4a2b" stroke-width="2"/><path d="M15 3l6 2-4 6z" fill="#c8d0d6"/>'),
   warhammer:wI('<path d="M4 21L14 11" stroke="#6b4a2b" stroke-width="2.4"/><rect x="11" y="3" width="8" height="8" transform="rotate(45 15 7)" fill="#7a8088"/>'),flail:wI('<path d="M3 21l6-6" stroke="#6b4a2b" stroke-width="2.4"/><path d="M9 15l4-5" stroke="#888" stroke-dasharray="1.5 1"/><circle cx="16" cy="7" r="4" fill="#55555c"/>'),
@@ -594,7 +596,7 @@ const ELEM={fire:{n:'Fire',col:0xff8a2a,dmg:26,aoe:1.6,burn:[8,3]},lightning:{n:
   shadow:{n:'Shadow',col:0x8a4dd8,dmg:14,aoe:1.2,infect:8,lock:'el_shadow'},pure:{n:'Pure light',col:0xfff3b0,dmg:24,aoe:1.8,stun:1.5,blind:4,beam:1,lock:'el_pure'},
   sensei:{n:'Sensei',col:0xc8a060,dmg:22,staff:1,lock:'el_sensei'},
   sky:{n:'Sky',col:0xbfe3ff,dmg:22,aoe:1.4,blind:3,lock:'el_sky'},moon:{n:'Moon',col:0xb48cff,dmg:34,aoe:1.2,moon:1,lock:'el_moon'},star:{n:'Star',col:0xfff3a0,dmg:30,aoe:1.5,stun:.8,lock:'el_star'},
-  crystal:{n:'Crystal',col:0xc890ff,dmg:95,crystal:1,lock:'el_crystal'},void:{n:'Void',col:0x8a4dd8,dmg:46,aoe:1.6,slow:1.5,lock:'el_void'}};
+  crystal:{n:'Crystal',col:0xc890ff,dmg:95*250,crystal:1,lock:'el_crystal'},void:{n:'Void',col:0x8a4dd8,dmg:46*50,aoe:1.6,slow:1.5,lock:'el_void'}};
 const FORMS={earth:{n:'Earthen dwarves',o:{skin:0xb08a62,tunic:0x7a5a3a,tTile:0,pants:0x5a4030,boot:0x3a2a1a,helm:'steel',beard:0x8a5a2a,vein:0xff9a3a,eye:0xff9a3a}},
   water:{n:'Watery mermen',o:{skin:0x5ab8c8,tunic:0x1f6f8b,tTile:0,pants:0x1f6f8b,boot:0x2a8a9b,helm:'hair',hair:0x1a4a5a,vein:0x7fe8ff,eye:0x7fe8ff}},
   star:{n:'Starry elves',o:{skin:0xf2e8d8,tunic:0xf4f0ff,tTile:0,pants:0xd8d0f0,helm:'hair',hair:0xf8f0c0,ears:1,vein:0xfff3a0,eye:0xfff3a0}},
@@ -638,7 +640,7 @@ const PERM=[
   ['Skins','sk_obsidian','Obsidian',null,'Pitch-black tunic and cape.'],['Skins','sk_rgold','Royal gold',null,'Shining gold tunic and cape.'],['Skins','sk_crystal','Crystal',null,'Sparkling crystal tunic and cape.'],
   ['Mage elements','el_crystal','Crystal',null,'Only from Mythic chests (super rare). Sends a wave of crystal that traps enemies, hurts them over time, then shatters into shards that explode.'],
   ['Mage elements','el_void','Void',null,'Only from Exotic chests (1 in 10,000). Portals, a dark aura, dark-energy orbs that end in an EMP blast, and dark clones. Has its own ability buttons.'],
-  ['Chests','luck1','Chest luck I',1500,'Rare prizes in chests are 1.5× as likely, and amounts are bigger.'],['Chests','luck2','Chest luck II',4000,'Rare prizes 2× as likely.','luck1'],['Chests','luck3','Chest luck III',9000,'Rare prizes 3× as likely.','luck2']].map(([cat,id,n,x,d,req])=>({cat,id,n,x,d,req}));
+  ['Chests','luck1','Chest luck I',1500,'Rare prizes in chests are 1.5× as likely, and amounts are bigger.'],['Chests','luck2','Chest luck II',4000,'Rare prizes 2× as likely.','luck1'],['Chests','luck3','Chest luck III',9000,'Rare prizes 3× as likely.','luck2']].map(([cat,id,n,x,d,req])=>({cat,id,n,x:x==null?null:x*2,d,req}));
 
 /* ---------- weapons, recipes, army, powers ---------- */
 const LET={W:'wood',S:'stone',I:'iron',B:'bone',C:'crystal'};
@@ -671,12 +673,16 @@ const REC=[
   {id:'pot_heal',n:'Healing Potion',p:['...','.W.','.B.'],d:'Drink to restore all your health.',pot:'heal'},{id:'pot_str',n:'Strength Potion',p:['...','.I.','.B.'],d:'Double damage for 20 seconds.',pot:'str'},
   {id:'pot_tele',n:'Teleport Strike Potion',p:['.C.','.B.','.B.'],d:'Blink from enemy to enemy, striking up to 8 of them so fast they can\'t fight back.',pot:'tele'},
   {id:'pot_fly',n:'Flight Potion',p:['W.W','.I.','B.B'],d:'Fly for 18 seconds. Attacks drop cannonballs that hit harder the higher you fly. Jump to climb.',pot:'fly'}];
+{const M=[0,2,3,4,6,5,7,8,9];for(const r of REC){if(r.age!=null)r.age=M[r.age];if(r.adv)r.adv=M[r.adv]}
+  const a4=REC.find(r=>r.id=='age4'),a5=REC.find(r=>r.id=='age5');[a4.p,a5.p]=[a5.p,a4.p];[a4.x,a5.x]=[a5.x,a4.x];
+  REC.splice(REC.findIndex(r=>r.id=='age1'),0,{id:'agef',n:'Enter the Farming Age',adv:1,p:['WWW','.S.','.W.'],x:{wood:15,stone:8,gold:25},d:'Advance to the Farming Age and unlock the sharpened stick and pitchfork.'},
+   {id:'stick',n:'Sharpened Stick',p:['..W','.W.','W..'],age:1,d:'Farming Age. A pointy stick with long reach for 16 damage.'},{id:'pfork',n:'Pitchfork',p:['WSW','.W.','.W.'],age:1,d:'Farming Age. Long reach, and its prongs can hit 2 enemies at once for 24 damage.'})}
 const POTS={tele:{n:'Teleport Strike',key:'Z'},fly:{n:'Flight',key:'X'},heal:{n:'Healing',key:'V'},str:{n:'Strength',key:'B'}};
 const WP={fist:{n:'Fists',dmg:6,reach:1.4,cd:.35,arc:1.1},wsword:{n:'Wooden Sword',dmg:14,reach:1.75,cd:.32,arc:1.2},ssword:{n:'Stone Sword',dmg:20,reach:1.75,cd:.32,arc:1.2},
   isword:{n:'Iron Sword',dmg:30,reach:1.8,cd:.32,arc:1.2},axe:{n:'Battle Axe',dmg:40,reach:2,cd:.6,arc:1.7},bow:{n:'Bow',dmg:18,cd:.45,ranged:'arrow',range:12},
   staff:{n:'Fire Staff',cd:.9,ranged:'magic',range:11,el:'fire'},pmace:{n:'Holy Mace',dmg:26,reach:1.95,cd:.55,arc:1.7},rbow:{n:"Ranger's Bow",dmg:16,cd:.36,ranged:'arrow',range:13,burn:1},
   mstaff:{n:'Elemental Staff',cd:.7,ranged:'magic',range:11},
-  club:{n:'Stone Club',dmg:18,reach:1.7,cd:.42,arc:1.3},sling:{n:'Slingshot',dmg:15,cd:.5,ranged:'sling',range:10},
+  club:{n:'Stone Club',dmg:18,reach:1.7,cd:.42,arc:1.3},stick:{n:'Sharpened Stick',dmg:16,reach:2.2,cd:.4,arc:.8},pfork:{n:'Pitchfork',dmg:24,reach:2.5,cd:.5,arc:.9,multi:1},sling:{n:'Slingshot',dmg:15,cd:.5,ranged:'sling',range:10},
   vaxe:{n:'Viking Axe',dmg:34,reach:1.9,cd:.48,arc:1.6},vbow:{n:'Viking Bow',dmg:24,cd:.42,ranged:'arrow',range:13},
   lsword:{n:'Longsword',dmg:46,reach:2,cd:.34,arc:1.3},cbow:{n:'Crossbow',dmg:55,cd:.85,ranged:'arrow',range:15,kb:3},
   poniard:{n:'Poniard',dmg:40,reach:1.55,cd:.18,arc:1},musket:{n:'Musket',dmg:130,cd:1.5,ranged:'gun',range:16,big:1},
@@ -698,7 +704,7 @@ const WP={fist:{n:'Fists',dmg:6,reach:1.4,cd:.35,arc:1.1},wsword:{n:'Wooden Swor
   minigun:{n:'Minigun',dmg:26,cd:.09,ranged:'gun',range:15,mini:1},bazooka:{n:'Bazooka',dmg:170,cd:1.6,ranged:'rocket',range:16,aoe:2.4},
   nuke:{n:'Nuke Launcher',dmg:900,cd:7,ranged:'nuke',range:20},gas:{n:'Gas Grenades',dmg:34,cd:1.5,ranged:'gas',range:12},
   voidl:{n:'Void Launcher',dmg:260,cd:2.2,ranged:'voidl',range:17},vstaff:{n:'Staff of the Void',dmg:120,cd:.42,ranged:'vstaff',range:18,pierce:3}};
-const AGES=['Stone','Viking','Medieval','Renaissance','Common','Cold War','Nuclear','Plasma','Void'];let AGE=0;
+const AGES=['Stone','Farming','Viking','Medieval','Renaissance','Cold War','Common','Nuclear','Plasma','Void'];let AGE=0;
 const HIRE={lumber:{n:'Lumberjack',g:30,hp:60,spd:3.8,dmg:6,cd:1.1,work:'tree',d:'Chops trees on your side of the island and brings you wood. Runs home from danger.'},
   miner:{n:'Miner',g:40,hp:70,spd:3.4,dmg:6,cd:1.3,work:'rock',d:'Mines rocks for stone on your side of the island. Buy Worker upgrades to mine iron, gold and crystal ore. Runs home from danger.'},
   soldier:{n:'Swordsman',g:25,hp:70,spd:3.8,dmg:9,cd:.85,d:'Cheap, reliable foot soldier.'},
@@ -1114,6 +1120,8 @@ const WG={};
   WG.shotgun=new GB().box(.08,.12,.4,0,-.6,.08,0,0x6b4a2b).box(.1,.07,.8,0,-.55,.55,0,0x3a3a40).geo();
   WG.lsaber=new GB().box(.07,.07,.25,0,-.6,.1,0,0x9aa3ab).box(.05,.05,1.15,0,-.6,.8,0,0x6ff6ff).geo();
   WG.plasma=new GB().box(.1,.14,.5,0,-.6,.2,0,0xe8eef2).box(.08,.08,.5,0,-.55,.6,0,0x6ff6ff).box(.12,.12,.12,0,-.55,.9,0,0x6ff6ff).geo();
+  WG.stick=new GB().box(.06,.06,1.5,0,-.6,.5,0,0x8a6a40).box(.04,.04,.18,0,-.6,1.3,0,0xc8a070).geo();
+  WG.pfork=new GB().box(.06,.06,1.6,0,-.6,.5,0,0x8a6a40).box(.4,.05,.05,0,-.6,1.3,0,0x9aa3ab).box(.04,.04,.4,-.17,-.6,1.5,0,0x9aa3ab).box(.04,.04,.4,0,-.6,1.5,0,0x9aa3ab).box(.04,.04,.4,.17,-.6,1.5,0,0x9aa3ab).geo();
   WG.greatsword=new GB().box(.08,.08,.35,0,-.6,-.05,0,0x6b4a2b).box(.5,.08,.08,0,-.6,.15,14).box(.12,.04,1.6,0,-.6,1,0,0xdfe6ea).geo();
   WG.halberd=new GB().box(.06,.06,2.6,0,-.6,.7,0,0x6b4a2b).box(.06,.42,.3,0,-.5,1.95,0,0xc8d0d6).box(.04,.04,.35,0,-.6,2.15,0,0xc8d0d6).geo();
   WG.warhammer=new GB().box(.07,.07,1.3,0,-.6,.45,0,0x6b4a2b).box(.42,.3,.3,0,-.6,1.1,0,0x7a8088).geo();
@@ -1348,7 +1356,7 @@ function chainBolt(src,first,dmg,n,team){let cur=first,from={x:src.x,y:src.y,z:s
 let atkSeq=0;
 const hotbar=()=>{const s=[],swd=have.isword?'isword':have.ssword?'ssword':have.wsword?'wsword':null;
   if(PS.cls=='knight')s.push(swd||'fist');else{s.push(PS.cls=='paladin'?'pmace':PS.cls=='ranger'?'rbow':'mstaff');if(swd)s.push(swd)}
-  const am=['lsaber','poniard','lsword','vaxe','club'].find(k=>have[k]);if(am)s.push(am);
+  const am=['lsaber','poniard','lsword','vaxe','pfork','stick','club'].find(k=>have[k]);if(am)s.push(am);
   let mk=0;for(const k of KMEL)if(have[k]&&mk<2){s.push(k);mk++}
   let n=0;for(const k of['vstaff','voidl','nuke','plasma','longbow','rxbow','fbomb','javelin','taxe','gas','bazooka','minigun','rifle','shotgun','musket','cbow','vbow','sling'])if(have[k]&&n<3){s.push(k);n++}
   for(const k of['axe','bow','staff'])if(have[k])s.push(k);return s};
@@ -1357,23 +1365,28 @@ const CRYM=new THREE.MeshLambertMaterial({color:0xc890ff,emissive:0x5a2a9a,trans
 const CRYSP=new GB().box(.22,.9,.22,0,.45,0,0,0xffffff,0,.2).box(.16,.6,.16,.2,.3,.1,0,0xffffff,.6,-.45).box(.15,.55,.15,-.2,.28,-.08,0,0xffffff,-.5,.5).geo();
 function crystalWave(u,t,dmg){const T=u.team,FT=foe(T),a=Math.atan2(t.x-u.x,t.z-u.z),L=Math.min(16,Math.hypot(t.x-u.x,t.z-u.z)+2.5),hit=new Set();let d=.8,last=0,ch=false;sfx('spell');
   addFx(null,dt=>{d+=dt*13;const x=u.x+Math.sin(a)*d,z=u.z+Math.cos(a)*d;
-    while(last<d-.55){last+=.55;const px=u.x+Math.sin(a)*last+rnd(-.3,.3),pz=u.z+Math.cos(a)*last+rnd(-.3,.3),m=new THREE.Mesh(CRYSP,CRYM);m.position.set(px,0,pz);m.rotation.y=Math.random()*TAU;let lt=0;
-      addFx(m,q=>{lt+=q;const k=lt<.15?lt/.15:lt>1.1?Math.max(0,(1.5-lt)/.4):1;m.scale.set(k*1.2,k*rnd(1,1.5),k*1.2);return lt<1.5});burst(px,.4,pz,0xc890ff,2,.5)}
-    for(const v of units)if(!v.dead&&v.team==FT&&!hit.has(v)&&Math.hypot(v.x-x,v.z-z)<1.1+v.rad){hit.add(v);encase(v,dmg,T,u)}
-    if(!ch)for(const c of[castleP,castleE])if(c.team==FT&&!c.inv&&Math.hypot(c.x-x,c.z-z)<c.r+.8){ch=true;hitCastle(c,dmg*3);burst(x,1.5,z,0xc890ff,20,1.4)}
+    while(last<d-.45){last+=.45;for(let w=-1;w<=1;w++){const side=w*1.1,px=u.x+Math.sin(a)*last+Math.cos(a)*side+rnd(-.3,.3),pz=u.z+Math.cos(a)*last-Math.sin(a)*side+rnd(-.3,.3),m=new THREE.Mesh(CRYSP,CRYM);m.position.set(px,0,pz);m.rotation.y=Math.random()*TAU;let lt=0;
+      addFx(m,q=>{lt+=q;const k=lt<.15?lt/.15:lt>1.1?Math.max(0,(1.5-lt)/.4):1;m.scale.set(k*1.2,k*rnd(1,1.5),k*1.2);return lt<1.5});burst(px,.4,pz,0xc890ff,2,.5)}}
+    for(const v of units)if(!v.dead&&v.team==FT&&!hit.has(v)&&Math.hypot(v.x-x,v.z-z)<2.6+v.rad){hit.add(v);encase(v,dmg,T,u)}
+    if(!ch)for(const c of[castleP,castleE])if(c.team==FT&&!c.inv&&Math.hypot(c.x-x,c.z-z)<c.r+2.6){ch=true;hitCastle(c,dmg*3);burst(x,1.5,z,0xc890ff,20,1.4)}
     return d<L})}
 function encase(v,dmg,T,src){if(v.cry)return;v.cry=1;status(v,{stun:2.6,slow:3});const m=new THREE.Mesh(BOX,CRYM),sc=v.s||1;m.scale.set(1.15*sc,2.1*sc,1.15*sc);let t=0,tk=0;sfx('hit');
   addFx(m,dt=>{t+=dt;tk+=dt;m.position.set(v.x,v.y+1.02*sc,v.z);m.rotation.y+=dt*.4;if(tk>=.5&&!v.dead){tk=0;hurt(v,dmg*.25,src)}
     if(t<2.6&&!v.dead)return true;v.cry=0;const x=v.x,z=v.z;for(let k=0;k<3;k++)burst(x,1+k*.4,z,k?0xc890ff:0xffffff,18,1.8);sfx('hit');
-    for(const w of units)if(!w.dead&&w.team==foe(T)&&Math.hypot(w.x-x,w.z-z)<2.2+w.rad)hurt(w,dmg*.8,{x,z},{kb:3});
-    setTimeout(()=>boom(x,z,2.6,dmg*1.3,T,0xc890ff,null,src),350);return false})}
+    for(const w of units)if(!w.dead&&w.team==foe(T)&&Math.hypot(w.x-x,w.z-z)<3+w.rad)hurt(w,dmg*.8,{x,z},{kb:3});
+    shardRain(x,z,dmg,T,src);return false})}
+const SHRG=new THREE.OctahedronGeometry(.16);
+function shardRain(x,z,dmg,T,src){const sh=[];for(let i=0;i<12;i++){const m=new THREE.Mesh(SHRG,CRYM);const a=Math.random()*TAU,r=rnd(.3,2.4);m.userData={x:x+Math.sin(a)*r,z:z+Math.cos(a)*r,y:rnd(1.2,3),vy:0,sp:rnd(2,6)};m.scale.set(1,rnd(1.6,2.6),1);sh.push(m)}
+  const g=new THREE.Group();for(const m of sh)g.add(m);let t=0,blown=false;
+  addFx(g,dt=>{t+=dt;for(const m of sh){const u=m.userData;if(t<2){u.y+=Math.sin(t*3+u.sp)*.004;m.rotation.y+=dt*u.sp;m.rotation.x+=dt*u.sp*.5;if(Math.random()<.03)burst(u.x,u.y,u.z,0xe0c0ff,1,.15)}else{u.vy-=24*dt;u.y=Math.max(.1,u.y+u.vy*dt)}m.position.set(u.x,u.y,u.z)}
+    if(t>=2&&!blown&&sh.every(m=>m.userData.y<=.1)){blown=true;for(const m of sh){burst(m.userData.x,.3,m.userData.z,0xc890ff,6,1.2)}boom(x,z,3.4,dmg*1.3,T,0xc890ff,{kb:6},src);ringFx(x,z,0xc890ff);shake=Math.max(shake,.4);return false}return t<4})}
 /* ---- void mage abilities ---- */
 const VAB=[{n:'Portal',k:'J',cd:14},{n:'Dark orb',k:'K',cd:22},{n:'Aura',k:'L',cd:18},{n:'Clones',k:'O',cd:45}];let vCD=[0,0,0,0],vAuraT=0;
 const isVoid=()=>P&&!P.dead&&PS.cls=='mage'&&PS.elem=='void'&&owns('el_void');
 const DARKM=MA.clone();DARKM.color.setHex(0x6a4a9a);DARKM.emissive=new THREE.Color(0x1a0a2a);
 const VDISC=new THREE.Mesh(new THREE.CircleGeometry(1,28).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0x14081f,transparent:true,opacity:.92,depthWrite:false}));
 function portalMesh(x,y,z,r,down){const g=new THREE.Group(),d=VDISC.clone(),rg=new THREE.Mesh(RING,new THREE.MeshBasicMaterial({color:0xb48cff,transparent:true,depthWrite:false}));if(down){d.rotation.x=PI;}g.add(d,rg);g.position.set(x,y,z);g.userData.r=r;return g}
-function useVoid(i){if(!isVoid()||state!='play')return;if(vCD[i]>0){msg(`${VAB[i].n} ready in ${Math.ceil(vCD[i])}s`,'bad');sfx('no');return}const mul=heroDmg()*(P.fx.str>0?2:1);
+function useVoid(i){if(!isVoid()||state!='play')return;if(vCD[i]>0){msg(`${VAB[i].n} ready in ${Math.ceil(vCD[i])}s`,'bad');sfx('no');return}const mul=50*heroDmg()*(P.fx.str>0?2:1);
   if(i==0){let best=null,bn=0;for(const v of units)if(!v.dead&&v.team==foe(P.team)&&dist(v,P)<16){let n=0;for(const w of units)if(!w.dead&&w.team==v.team&&dist(v,w)<2.8)n++;if(n>bn){bn=n;best=v}}
     if(!best){msg('No enemies close enough for a portal','bad');sfx('no');return}vPortal(best.x,best.z,P.team,mul)}
   else if(i==1){vOrb(P,mul)}
@@ -1399,7 +1412,7 @@ function vClones(c){const T=c.team,have=units.filter(v=>!v.dead&&v.vclone&&v.tea
   if(!pool.length){msg('No one nearby to copy','bad');return}
   for(const v of pool){const m=addUnit(v.kind,v.x+rnd(-.8,.8),v.z+rnd(-.8,.8),{team:T});m.life=20;m.vclone=1;m.own=c.remote||null;m.g.traverse(o=>{if(o.isMesh&&o.material===MA)o.material=DARKM});burst(m.x,1,m.z,0x2a1040,10,1)}
   msg(`👥 ${pool.length} dark clones fight for you!`,'big good');netEv('r',c.x,c.z,0x2a1040)}
-function stepVoid(dt){for(let i=0;i<4;i++)if(vCD[i]>0)vCD[i]-=dt;if(vAuraT>0&&P&&!P.dead){vAuraT-=dt;stepVoid.tk=(stepVoid.tk||0)+dt;const mul=heroDmg();
+function stepVoid(dt){for(let i=0;i<4;i++)if(vCD[i]>0)vCD[i]-=dt;if(vAuraT>0&&P&&!P.dead){vAuraT-=dt;stepVoid.tk=(stepVoid.tk||0)+dt;const mul=50*heroDmg();
     if(Math.random()<.9){const a=Math.random()*TAU,r=rnd(1,4.5);burst(P.x+Math.sin(a)*r,rnd(.2,1.8),P.z+Math.cos(a)*r,Math.random()<.5?0x8a4dd8:0x111111,1,.15)}
     if(stepVoid.tk>=.25){stepVoid.tk=0;for(const v of units)if(!v.dead&&v.team==foe(P.team)&&dist(v,P)<4.5+v.rad)hurt(v,60*mul,P)}}
   const vb=$('vbar');const on=isVoid()&&state=='play';if(vb.hidden==on)vb.hidden=!on;if(on)for(let i=0;i<4;i++){const b=vb.children[i],c=Math.max(0,vCD[i]);b.classList.toggle('cd',c>0);b.querySelector('b').textContent=c>0?Math.ceil(c):'';b.classList.toggle('on',i==2&&vAuraT>0)}}
@@ -1955,7 +1968,7 @@ const WOPEN=new Set();
 const HCAT=[['work','⛏ Workers',['lumber','miner']],['troops','⚔ Soldiers',['soldier','bowman','spear','mace','merc','cav','champ','flyk','giant','kami']],['support','✚ Support & leaders',['medic','mmedic','herald','necrom','king']],['siege','🏰 Siege',['cata','ram','stower','seeper','grap','xbow','eleph']]];
 const XFORGE={xf1:{g:100,x:8},xf2:{g:500,x:45},xf3:{g:2000,x:200}};
 const PCAT=[['boom','💥 Destruction',['meteor','storm','blackhole']],['ctrl','🌀 Control',['tsunami','frost','poison']],['help','💚 Support',['heal']],['forge','🔥 XP Forge',['xf1','xf2','xf3']]];
-const CCAT=[['tools','⛏ Tools & armor',['pick','armor']],['melee','⚔ Melee',['wsword','ssword','isword','club','axe','vaxe','lsword','poniard','lsaber']],['ranged','🏹 Ranged & magic',['sling','bow','vbow','cbow','musket','rifle','shotgun','minigun','bazooka','nuke','gas','plasma','voidl','vstaff','staff']],['ammo','➶ Ammo',['firearr','poisarr']],['pots','🧪 Potions',['pot_heal','pot_str','pot_tele','pot_fly']],['ages','⏳ Ages',['age1','age2','age3','age4','age5','age6','age7','age8']]];
+const CCAT=[['tools','⛏ Tools & armor',['pick','armor']],['melee','⚔ Melee',['wsword','ssword','isword','club','stick','pfork','axe','vaxe','lsword','poniard','lsaber']],['ranged','🏹 Ranged & magic',['sling','bow','vbow','cbow','musket','rifle','shotgun','minigun','bazooka','nuke','gas','plasma','voidl','vstaff','staff']],['ammo','➶ Ammo',['firearr','poisarr']],['pots','🧪 Potions',['pot_heal','pot_str','pot_tele','pot_fly']],['ages','⏳ Ages',['agef','age1','age2','age3','age5','age4','age6','age7','age8']]];
 const ACAT=[['Chests','🎁 Chests'],['Heroes','Heroes'],['Hero upgrades','Upgrades'],['Troop upgrades','Troops'],['Mage elements','Mages'],['Army','Army'],['Towers','Towers'],['Powers','Powers'],['Skins','Skins']];
 const armCat=p=>p.id.startsWith('t_drill')?'Troop upgrades':p.cat;
 const TAB={hire:'all',pow:'all',craft:'all',arm:'Chests'};
@@ -1977,7 +1990,7 @@ const CHICO=c=>`<svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="12
 const luckL=()=>owns('luck3')?3:owns('luck2')?2:owns('luck1')?1.5:1;
 function psFix(){PS.xpp=PS.xpp&&typeof PS.xpp=='object'?PS.xpp:{};PS.stash=PS.stash&&typeof PS.stash=='object'?PS.stash:{};PS.bank=+PS.bank||0;PS.boost=+PS.boost||0}
 function chestHTML(){psFix();const xpps=XPM.filter(m=>PS.xpp[m]>0);
-  return`<div class="cat">OPEN A CHEST <em style="font-style:normal;opacity:.7">· rarer chests give more prizes and better odds</em></div><div class="gridc">${CHESTS.map((c,i)=>`<button class="hc chest${PS.xp<c.x&&!TESTER()?' no':''}" data-chest="${i}" style="--cc:${c.c}">${CHICO(c.c)}<b>${c.n} chest</b><span>${['Skins, XP, gold and potions.','More prizes: skins, XP, gold, potions and XP potions.','Big prizes, and a very small chance of the Star mage!','Huge prizes, and a tiny, tiny chance of the Crystal mage!','The best prizes, and a 1 in 10,000 chance of the Void mage!'][i]}</span><small>${c.x} XP</small></button>`).join('')}</div>
+  return`<div class="cat">OPEN A CHEST <em style="font-style:normal;opacity:.7">· rarer chests give more prizes and better odds</em></div><div class="chq"><b>How many?</b><button class="chip2" data-cq="-10">−10</button><button class="chip2" data-cq="-1">−</button><input id="chq" type="number" min="1" max="500" value="${chestQty}" inputmode="numeric"><button class="chip2" data-cq="1">+</button><button class="chip2" data-cq="10">+10</button></div><div class="gridc">${CHESTS.map((c,i)=>`<button class="hc chest${PS.xp<c.x*chestQty&&!TESTER()?' no':''}" data-chest="${i}" style="--cc:${c.c}" ${PS.xp<c.x*chestQty&&!TESTER()?'data-no="1"':''}>${CHICO(c.c)}<b>${c.n} chest</b><span>${['Skins, XP, gold and potions.','More prizes: skins, XP, gold, potions and XP potions.','Big prizes, and a very small chance of the Star mage!','Huge prizes, and a tiny, tiny chance of the Crystal mage!','The best prizes, and a 1 in 10,000 chance of the Void mage!'][i]}</span><small>${chestQty>1?`${chestQty} × ${c.x} = ${(c.x*chestQty).toLocaleString()} XP`:`${c.x} XP`}</small></button>`).join('')}</div>
   <div class="cat">YOUR CHEST PRIZES</div><div class="prz"><span>🏦 Gold for your next game: <b>${PS.bank}</b></span><span>🧪 Potions for your next game: <b>${Object.entries(PS.stash).filter(e=>e[1]>0).map(([k,v])=>`${v} ${POTS[k]?POTS[k].n:k}`).join(', ')||'none'}</b></span>
   <span>✨ XP boost ready for your next game: <b>${PS.boost?'×'+PS.boost:'none'}</b></span></div>
   <div class="xpps">${xpps.length?xpps.map(m=>`<button class="chip2" data-xpp="${m}">Drink ×${m} XP potion <em>(${PS.xpp[m]} left)</em></button>`).join(''):'<span class="ost">No XP potions yet. They only come from chests. Drink one and every bit of XP you earn in your next game is multiplied.</span>'}</div>`}
@@ -1995,14 +2008,18 @@ function rollChest(ti){psFix();const C=CHESTS[ti],L=luckL(),am=1+(L-1)*.35,out=[
   for(const o of out){if(o.t=='xp')PS.xp+=o.v;if(o.t=='gold')PS.bank+=o.v;if(o.t=='pot')PS.stash[o.p]=(PS.stash[o.p]||0)+o.v;if(o.t=='xpp')PS.xpp[o.m]=(PS.xpp[o.m]||0)+1}return out}
 const przTxt=o=>o.t=='xp'?`⭐ ${o.v} XP${o.why?' · '+o.why:''}`:o.t=='gold'?`🪙 ${o.v} gold for your next game`:o.t=='pot'?`🧪 ${o.v} ${POTS[o.p].n} potion${o.v>1?'s':''}`:o.t=='skin'?`👕 New skin: ${o.n}`:o.t=='xpp'?`✨ ×${o.m} XP potion`:`🔮 ${o.n} unlocked!`;
 const przCls=o=>o.t=='mage'?'pm':o.t=='xpp'&&o.m>=10||o.t=='skin'?'pr':'';
-let chestBusy=false;
-function openChest(ti){const C=CHESTS[ti];if(chestBusy)return;if(PS.xp<C.x&&!TESTER()){msg(`You need ${C.x} XP for a ${C.n} chest`,'bad');sfx('no');return}
-  if(!TESTER())PS.xp-=C.x;const out=rollChest(ti);savePS();chestBusy=true;
-  $('chest').style.setProperty('--cc',C.c);$('chn').textContent=`${C.n} chest`;$('chbox').innerHTML=CHICO(C.c);$('chbox').className='chbox shake';$('chlist').innerHTML='';$('chgo').hidden=true;$('chagain').hidden=true;$('chest').hidden=false;sfx('craft');
+let chestBusy=false,chestQty=1;
+function setQty(n){chestQty=Math.max(1,Math.min(500,Math.round(+n)||1));renderArm()}
+function sumPrz(out){const a={xp:0,gold:0,pot:{},skin:[],xpp:{},mage:[],why:[]};for(const o of out){if(o.t=='xp'){a.xp+=o.v;if(o.why)a.why.push(o.why)}else if(o.t=='gold')a.gold+=o.v;else if(o.t=='pot')a.pot[o.p]=(a.pot[o.p]||0)+o.v;else if(o.t=='skin')a.skin.push(o.n);else if(o.t=='xpp')a.xpp[o.m]=(a.xpp[o.m]||0)+1;else if(o.t=='mage')a.mage.push(o.n)}
+  const L=[];for(const n of a.mage)L.push(['pm',`🔮 ${n} unlocked!`]);for(const m of[100,10,5,3,2])if(a.xpp[m])L.push([m>=10?'pr':'',`✨ ×${m} XP potion${a.xpp[m]>1?` × ${a.xpp[m]}`:''}`]);for(const n of a.skin)L.push(['pr',`👕 New skin: ${n}`]);
+  if(a.xp)L.push(['',`⭐ ${a.xp.toLocaleString()} XP${a.why.length?` (includes ${a.why.join(', ')})`:''}`]);if(a.gold)L.push(['',`🪙 ${a.gold.toLocaleString()} gold for your next game`]);for(const k in a.pot)L.push(['',`🧪 ${a.pot[k]} ${POTS[k].n} potion${a.pot[k]>1?'s':''}`]);return L}
+function openChest(ti){const C=CHESTS[ti],q=chestQty,cost=C.x*q;if(chestBusy)return;if(PS.xp<cost&&!TESTER()){msg(`You need ${cost.toLocaleString()} XP for ${q>1?q+' '+C.n+' chests':'a '+C.n+' chest'}. You have ${PS.xp.toLocaleString()}.`,'bad');sfx('no');return}
+  if(!TESTER())PS.xp-=cost;let out=[];for(let i=0;i<q;i++)out=out.concat(rollChest(ti));savePS();chestBusy=true;
+  $('chest').style.setProperty('--cc',C.c);$('chn').textContent=q>1?`${q} ${C.n} chests`:`${C.n} chest`;$('chbox').innerHTML=CHICO(C.c);$('chbox').className='chbox shake';$('chlist').innerHTML='';$('chgo').hidden=true;$('chagain').hidden=true;$('chest').hidden=false;sfx('craft');
   setTimeout(()=>{$('chbox').className='chbox open';sfx('cap');burstUI();
-    $('chlist').innerHTML=out.sort((a,b)=>(b.t=='mage')-(a.t=='mage')).map((o,i)=>`<li class="${przCls(o)}" style="animation-delay:${i*.18}s">${przTxt(o)}</li>`).join('');
+    $('chlist').innerHTML=(q>1?sumPrz(out):out.sort((a,b)=>(b.t=='mage')-(a.t=='mage')).map(o=>[przCls(o),przTxt(o)])).map(([c,t],i)=>`<li class="${c}" style="animation-delay:${Math.min(i,12)*.15}s">${t}</li>`).join('');
     if(out.some(o=>o.t=='mage'))setTimeout(()=>{sfx('horn');msg(`🔮 ${out.find(o=>o.t=='mage').n} unlocked! Pick it in Mage elements.`,'big good')},400);
-    $('chgo').hidden=false;$('chagain').hidden=false;$('chagain').textContent=`OPEN ANOTHER (${C.x} XP)`;$('chagain').dataset.t=ti;$('chagain').disabled=PS.xp<C.x&&!TESTER();chestBusy=false;renderArm()},1300)}
+    $('chgo').hidden=false;$('chagain').hidden=false;$('chagain').textContent=q>1?`OPEN ${q} MORE (${cost.toLocaleString()} XP)`:`OPEN ANOTHER (${C.x} XP)`;$('chagain').dataset.t=ti;$('chagain').disabled=PS.xp<cost&&!TESTER();chestBusy=false;renderArm()},1300)}
 function burstUI(){const b=$('chbox');b.animate([{filter:'drop-shadow(0 0 0 #fff)'},{filter:'drop-shadow(0 0 28px var(--cc))'},{filter:'drop-shadow(0 0 10px var(--cc))'}],{duration:900,fill:'forwards'})}
 function renderArm(){$('armxp').textContent=TESTER()?'🧪 Test account: everything is unlocked.':`You have ${PS.xp} XP.`;let h='',cat='';
   if(!ACAT.some(c=>c[0]==TAB.arm))TAB.arm='Heroes';const cnt={};for(const[c]of ACAT){const ps=PERM.filter(p=>armCat(p)==c);cnt[c]=`${ps.filter(p=>owns(p.id)).length}/${ps.length}`}tabBar('atabs','arm',ACAT,cnt);h='<div class="gridc">';
@@ -2016,7 +2033,8 @@ function closeOv(id){$(id).hidden=true;if(state==id)state='play'}
 $('hgrid').addEventListener('click',e=>{const u=e.target.closest('.wu');if(u){buyWup(u.dataset.u);return}const b=e.target.closest('.hc');if(b)hire(b.dataset.k)});
 $('hgrid').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.w){if(d.open)WOPEN.add(d.dataset.w);else WOPEN.delete(d.dataset.w)}},true);
 $('pgrid').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b)return;if(b.dataset.f){const xf=XFORGE[b.dataset.f];if(INV.gold<xf.g){msg(`Need ${xf.g} gold`,'bad');sfx('no');return}INV.gold-=xf.g;if(isGuest())netAct(['X',xf.g]);addXP(xf.x,'XP forge');sfx('craft');renderPow();return}castPow(b.dataset.k);if(state=='pow')renderPow()});
-$('agrid').addEventListener('click',e=>{const ch=e.target.closest('[data-chest]');if(ch){openChest(+ch.dataset.chest);return}const xp=e.target.closest('[data-xpp]');if(xp){drinkXP(+xp.dataset.xpp);return}const b=e.target.closest('.hc');if(!b)return;const p=PERM.find(q=>q.id==b.dataset.id);if(!p||owns(p.id))return;if(p.x==null){msg('This only comes from chests!','bad');sfx('no');return}
+$('agrid').addEventListener('change',e=>{if(e.target.id=='chq')setQty(e.target.value)});
+$('agrid').addEventListener('click',e=>{const cq=e.target.closest('[data-cq]');if(cq){setQty(chestQty+(+cq.dataset.cq));return}if(e.target.id=='chq')return;const ch=e.target.closest('[data-chest]');if(ch){openChest(+ch.dataset.chest);return}const xp=e.target.closest('[data-xpp]');if(xp){drinkXP(+xp.dataset.xpp);return}const b=e.target.closest('.hc');if(!b)return;const p=PERM.find(q=>q.id==b.dataset.id);if(!p||owns(p.id))return;if(p.x==null){msg('This only comes from chests!','bad');sfx('no');return}
   if(p.req&&!owns(p.req)){sfx('no');return}if(PS.xp<p.x){sfx('no');return}PS.xp-=p.x;PS.own[p.id]=true;savePS();sfx('cap');renderArm();if(state=='menu'||state=='over')renderTitle()});
 $('hclose').onclick=()=>closeOv('hire');$('pclose').onclick=()=>closeOv('pow');$('aclose').onclick=()=>{$('arm').hidden=true};
 $('armyb').hidden=false;$('armyb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openOv('hire')});
@@ -2383,7 +2401,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1>BLOCK<em>REALM</em> <small class="ver">v3.1</small></h1>
+  c.innerHTML=`<h1>BLOCK<em>REALM</em> <small class="ver">v3.11</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer all 100 levels on any of 6 maps.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button></div><div id="lobw"></div>
@@ -2450,7 +2468,7 @@ function newGame(o={}){
 function initRun(){runInit=true;psFix();let t=[];if(PS.boost){boostNow=PS.boost;PS.boost=0;t.push(`×${boostNow} XP all game`)}
   if(PS.bank&&!isGuest()){gain('gold',PS.bank);t.push(`${PS.bank} bank gold`);PS.bank=0}let pc=0;for(const k in PS.stash){if(PS.stash[k]>0&&POTS[k]){POTN[k]=(POTN[k]||0)+PS.stash[k];pc+=PS.stash[k]}}if(pc){PS.stash={};t.push(`${pc} potions`);equip()}
   if(t.length){savePS();setTimeout(()=>msg('🎁 Chest prizes: '+t.join(', '),'big good'),600)}}
-function finishRun(){const lo=Math.floor(INV.gold/15+(INV.wood+INV.stone)/10+INV.iron/3+INV.crystal+INV.bone/3);if(lo>0)addXP(lo,'leftover gold and resources');const xp=(40*level+Math.floor(stats.kills/2)+stats.bosses*30)*TH.xp;addXP(xp,'game over');return xp}
+function finishRun(){const lo=Math.floor(INV.gold/3+(INV.wood+INV.stone)/10+INV.iron/3+INV.crystal+INV.bone/3);if(lo>0)addXP(lo,'leftover gold and resources');const xp=(40*level+Math.floor(stats.kills/2)+stats.bosses*30)*TH.xp;addXP(xp,'game over');return xp}
 function endGame(){if(state=='over')return;const prev=state;state='over';if(isHost())NET.over=1;const onl=!!(NET&&NET.live),host=onl&&NET.role=='host';const t=Math.floor(time),tm=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;finishRun();
   $('card').innerHTML=HERO?`<h1>THE HERO <em>FELL</em></h1><p class="stat">You held your castle alone for <b>${level-1}</b> wave${level==2?'':'s'} and defeated <b>${stats.kills}</b> enemies and <b>${stats.bosses}</b> bosses in <b>${tm}</b>.<br>Best Hero record: <b>${PS.heroBest||0}</b> waves.<br>XP earned this game: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b>.</p><div class="go"><button class="big" id="again">PLAY AGAIN</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`:`<h1>YOUR CASTLE <em>FELL</em></h1><p class="stat">You reached level <b>${level}</b>, destroyed <b>${stats.levels}</b> enemy castle${stats.levels==1?'':'s'}, defeated <b>${stats.kills}</b> enemies and <b>${stats.bosses}</b> bosses in <b>${tm}</b>.<br>
   XP earned this game: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b> to spend in the Armory.</p><div class="go">${onl&&!host?'<p class="lnote" style="flex:1">Waiting for the host to start the next game…</p>':'<button class="big" id="again">PLAY AGAIN</button>'}<button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">${onl?'LEAVE':'TITLE'}</button></div>`;
@@ -2544,7 +2562,7 @@ $('upg').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation
 $('crb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openCraft()});
 $('go').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state=='play')startBattle()});
 $('mmw').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openMap()});$('mapx').onclick=closeMap;
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName=='INPUT'){if(e.code=='Enter'||e.key=='Enter'){if(e.target.closest&&e.target.closest('#acct'))acSubmit();else if(e.target.id=='lcode')joinByCode();else if(e.target.id=='lsrv')connectServer(e.target.value);else if(!NET&&(selMode=='solo'||selMode=='hero'))start()}return}
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName=='INPUT'){if(e.code=='Enter'||e.key=='Enter'){if(e.target.id=='chq'){setQty(e.target.value);return}if(e.target.closest&&e.target.closest('#acct'))acSubmit();else if(e.target.id=='lcode')joinByCode();else if(e.target.id=='lsrv')connectServer(e.target.value);else if(!NET&&(selMode=='solo'||selMode=='hero'))start()}return}
   if(e.code=='Escape'){e.preventDefault();if(!$('credits').hidden){$('credits').hidden=true;return}if(state=='wand'){closeWand();return}if(!$('acct').hidden){$('acct').hidden=true;return}if(!$('arm').hidden){$('arm').hidden=true;return}if(state=='map')closeMap();else if(state=='craft')closeCraft();else if(state=='hire'||state=='pow')closeOv(state);else if(state=='play')pauseGame();else if(state=='pause')resume();return}
   if(e.code=='KeyM'){if(state=='map')closeMap();else openMap();return}
   if(e.code=='KeyC'){if(state=='craft')closeCraft();else openCraft();return}
