@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Blockrealm v3.5</title>
+<title>Blockrealm v3.6</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -337,12 +337,15 @@ const sky=new THREE.Mesh(skyG,new THREE.MeshBasicMaterial({vertexColors:true,sid
 function setSky(h,t){const pa=skyG.attributes.position,ca=skyG.attributes.color,a=new THREE.Color(h),b=new THREE.Color(t),c=new THREE.Color();
   for(let i=0;i<pa.count;i++){c.copy(a).lerp(b,Math.pow(Math.max(0,pa.getY(i)/98),.55));ca.setXYZ(i,c.r,c.g,c.b)}ca.needsUpdate=true}
 const MAPS={
-  meadow:{n:'Green Meadow',d:'The classic island.',xp:1,diff:1,g:'#5e9c3e',gs:['#6fae4a','#4f8a32','#7cbc55','#5a9a3a'],rg:'#5a554f',r:0x9c9486,w:'#2f7fb8',sky:[0xcfe6f3,0x3f86cf],hemiG:0x6b7a4a,sand:0xdcc68f,cloud:0xffffff,tree:'meadow',rock:0xffffff,bc:0xffffff,tuft:[0x74b848,0x5c9a3a],flow:[0xffe066,0xff6b8a,0xffffff,0xb48cff],kings:['gking','lich','necro']},
-  desert:{n:'Sunscorch Desert',d:'Cacti, snakes and blinding sandstorms.',xp:1.2,diff:1.1,g:'#d6bb78',gs:['#e2c98a','#c9a868','#ead7a0','#bf9c5c'],rg:'#8a6e48',r:0xd8b878,w:'#3a9ac8',sky:[0xf6e6c0,0x5a9ad8],hemiG:0xa08a5a,sand:0xe6cf98,cloud:0xfff6e6,tree:'desert',rock:0xe8c890,bc:0xb0d080,tuft:[0xb8a060,0x9a8a50],flow:[0xff6b8a,0xffe066],kings:['sandk','gking','infernal'],tint:{gob:{skin:0xc8a060,tunic:0x8a5a2a}},mix:{snake:.15,orc:.05},storm:1},
-  ice:{n:'Frozen Peaks',d:'Everything slides on the ice, and enemy hits freeze you.',xp:1.3,diff:1.2,g:'#e3edf3',gs:['#ffffff','#c8dbe8','#d8e6f0','#b8d0e0'],rg:'#5a6a78',r:0xb8cad8,w:'#9fd0ea',wl:'rgba(255,255,255,.45)',sky:[0xeaf3fa,0x7fa8d0],hemiG:0x9fb0c0,sand:0xf2f6fa,cloud:0xffffff,tree:'ice',rock:0xd8e8f4,bc:0xd8ecff,tuft:[0xffffff,0xd0e6f4],flow:[0x9fe8ff],kings:['frost','lich','necro'],tint:{gob:{skin:0x9fd8ff,tunic:0xf0f6fa},orc:{skin:0x8ab0c8,tunic:0xd8e6f0}},hit:{slow:1.5},slip:1,mix:{dk:.06}},
-  poison:{n:'Toxic Swamp',d:'Toxic pools hurt anyone who wades in. Enemy hits poison you.',xp:1.4,diff:1.25,g:'#4a5a2c',gs:['#5a6e32','#3a4a22','#6a7a3a','#5a3a6a'],rg:'#3a3a30',r:0x7a7a62,w:'#5a8a2a',wl:'rgba(200,255,120,.25)',wEm:0x203a08,sky:[0xb0c290,0x3a5a2a],hemiG:0x4a5a2a,sand:0x6a6a4a,cloud:0xc8d8a8,tree:'poison',rock:0x8a9a72,bc:0xb070d0,tuft:[0x6a8a3a,0x8a4ab0],flow:[0xb06bff,0x7be35a],kings:['plague','necro','lich'],tint:{gob:{skin:0x4a7a2a,tunic:0x5a2a6a},orc:{skin:0x5a7a3a,tunic:0x4a2a5a}},hit:{pois:[4,3]},haz:'pois',mix:{snake:.2}},
-  bone:{n:'Bone Fields',d:'A graveyard of giants. Fallen enemies rise again as skeletons.',xp:1.5,diff:1.3,g:'#8a826c',gs:['#9a927c','#7a725e','#c8c0a8','#6a6252'],rg:'#4a4640',r:0xb8b09c,w:'#3e464e',sky:[0xb8b2c2,0x3e3e52],hemiG:0x6a6252,sand:0xa8a08a,cloud:0xc0bccc,tree:'bone',rock:0xd0c8b0,tuft:[0xe6e1cf,0x8a826c],flow:[0xe6e1cf],kings:['lich','necro','gking'],rise:1,mix:{skel:.25,dk:.06}},
-  fire:{n:'Ember Wastes',d:'Lava pools burn anyone who steps in, and enemy hits set you on fire.',xp:1.6,diff:1.4,g:'#3c2e2a',gs:['#4a3a32','#2a201c','#5a4038','#3a2a24'],rg:'#2a2422',r:0x5a4a46,w:'#ff5a1a',wl:'rgba(255,220,120,.4)',wEm:0x8a2a00,sky:[0x8a5a46,0x2a0e0a],hemiG:0x4a2a1a,sand:0x2a2020,cloud:0x5a4a48,tree:'fire',rock:0x3a3038,tuft:[0x5a4038,0xff6a1a],flow:[0xff8a2a,0xffd36b],kings:['infernal','gking','necro'],tint:{gob:{skin:0xd04a2a,tunic:0x2a1a1a},orc:{skin:0x8a3a2a,tunic:0x2a1a1a}},hit:{burn:[4,2]},haz:'lava',mix:{orc:.08}}};
+  meadow:{n:'Green Meadow',d:'The classic island.',xp:1,diff:1,terrN:5,g:'#5e9c3e',gs:['#6fae4a','#4f8a32','#7cbc55','#5a9a3a'],rg:'#5a554f',r:0x9c9486,w:'#2f7fb8',sky:[0xcfe6f3,0x3f86cf],hemiG:0x6b7a4a,sand:0xdcc68f,cloud:0xffffff,tree:'meadow',rock:0xffffff,bc:0xffffff,tuft:[0x74b848,0x5c9a3a],flow:[0xffe066,0xff6b8a,0xffffff,0xb48cff],kings:['gking','lich','necro']},
+  desert:{n:'Sunscorch Desert',d:'Cacti, snakes and blinding sandstorms.',xp:1.2,diff:1.25,terrN:7,g:'#d6bb78',gs:['#e2c98a','#c9a868','#ead7a0','#bf9c5c'],rg:'#8a6e48',r:0xd8b878,w:'#3a9ac8',sky:[0xf6e6c0,0x5a9ad8],hemiG:0xa08a5a,sand:0xe6cf98,cloud:0xfff6e6,tree:'desert',rock:0xe8c890,bc:0xb0d080,tuft:[0xb8a060,0x9a8a50],flow:[0xff6b8a,0xffe066],kings:['sandk','gking','infernal'],tint:{gob:{skin:0xc8a060,tunic:0x8a5a2a}},mix:{snake:.15,orc:.05},storm:1},
+  ice:{n:'Frozen Peaks',d:'Everything slides on the ice, and enemy hits freeze you.',xp:1.3,diff:1.45,terrN:7,terrC:0xc8e4f4,g:'#e3edf3',gs:['#ffffff','#c8dbe8','#d8e6f0','#b8d0e0'],rg:'#5a6a78',r:0xb8cad8,w:'#9fd0ea',wl:'rgba(255,255,255,.45)',sky:[0xeaf3fa,0x7fa8d0],hemiG:0x9fb0c0,sand:0xf2f6fa,cloud:0xffffff,tree:'ice',rock:0xd8e8f4,bc:0xd8ecff,tuft:[0xffffff,0xd0e6f4],flow:[0x9fe8ff],kings:['frost','lich','necro'],tint:{gob:{skin:0x9fd8ff,tunic:0xf0f6fa},orc:{skin:0x8ab0c8,tunic:0xd8e6f0}},hit:{slow:1.5},slip:1,mix:{dk:.06}},
+  poison:{n:'Toxic Swamp',d:'Toxic pools hurt anyone who wades in. Enemy hits poison you.',xp:1.4,diff:1.6,terrN:8,g:'#4a5a2c',gs:['#5a6e32','#3a4a22','#6a7a3a','#5a3a6a'],rg:'#3a3a30',r:0x7a7a62,w:'#5a8a2a',wl:'rgba(200,255,120,.25)',wEm:0x203a08,sky:[0xb0c290,0x3a5a2a],hemiG:0x4a5a2a,sand:0x6a6a4a,cloud:0xc8d8a8,tree:'poison',rock:0x8a9a72,bc:0xb070d0,tuft:[0x6a8a3a,0x8a4ab0],flow:[0xb06bff,0x7be35a],kings:['plague','necro','lich'],tint:{gob:{skin:0x4a7a2a,tunic:0x5a2a6a},orc:{skin:0x5a7a3a,tunic:0x4a2a5a}},hit:{pois:[4,3]},haz:'pois',mix:{snake:.2}},
+  bone:{n:'Bone Fields',d:'A graveyard of giants. Fallen enemies rise again as skeletons.',xp:1.5,diff:1.8,terrN:8,g:'#8a826c',gs:['#9a927c','#7a725e','#c8c0a8','#6a6252'],rg:'#4a4640',r:0xb8b09c,w:'#3e464e',sky:[0xb8b2c2,0x3e3e52],hemiG:0x6a6252,sand:0xa8a08a,cloud:0xc0bccc,tree:'bone',rock:0xd0c8b0,tuft:[0xe6e1cf,0x8a826c],flow:[0xe6e1cf],kings:['lich','necro','gking'],rise:1,mix:{skel:.25,dk:.06}},
+  fire:{n:'Ember Wastes',d:'Lava pools burn anyone who steps in, and enemy hits set you on fire.',xp:1.6,diff:2,terrN:9,terrC:0x2a2228,g:'#3c2e2a',gs:['#4a3a32','#2a201c','#5a4038','#3a2a24'],rg:'#2a2422',r:0x5a4a46,w:'#ff5a1a',wl:'rgba(255,220,120,.4)',wEm:0x8a2a00,sky:[0x8a5a46,0x2a0e0a],hemiG:0x4a2a1a,sand:0x2a2020,cloud:0x5a4a48,tree:'fire',rock:0x3a3038,tuft:[0x5a4038,0xff6a1a],flow:[0xff8a2a,0xffd36b],kings:['infernal','gking','necro'],tint:{gob:{skin:0xd04a2a,tunic:0x2a1a1a},orc:{skin:0x8a3a2a,tunic:0x2a1a1a}},hit:{burn:[4,2]},haz:'lava',mix:{orc:.08}},
+  sky:{n:'Sky Islands',d:'Floating islands above the clouds. Chasms split the battlefield, harpies swoop in and lightning storms strike anyone.',xp:1.8,diff:2.2,terrN:9,terrK:2,float:1,g:'#7cc25a',gs:['#8ad468','#6ab04a','#9ae078','#78c058'],rg:'#8a8070',r:0xc8bca8,w:'#bfe2f6',sky:[0xdff2ff,0x5aa8f0],hemiG:0x8aa0b8,sand:0x7a6a5a,cloud:0xffffff,tree:'meadow',rock:0xd8d0c0,bc:0xffffff,tuft:[0x8ad468,0x6ab04a],flow:[0xffffff,0xffe066,0x9fd8ff],kings:['skyk','gking','frost'],storm:1,stormC:0xb8c0d0,bolts:1,spec:[['harpy',2,.22],['skypirate',3,.18],['stormel',6,.12],['wyvern',12,.025]]},
+  glacier:{n:'Glacier Storm',d:'A frozen wasteland. Blizzards blind you, the ice is slippery, yetis smash walls and ice wraiths freeze your troops.',xp:2,diff:2.5,terrN:10,terrC:0xbfe0f4,g:'#dbe7ef',gs:['#f4f8fb','#bcd2e2','#cfe0ec','#a8c4d8'],rg:'#4a5a68',r:0xa8bccc,w:'#8fc4e2',wl:'rgba(255,255,255,.5)',sky:[0xd8e4ee,0x5a7898],hemiG:0x8a9cb0,sand:0xeef4f8,cloud:0xf4f8fb,tree:'ice',rock:0xc8dcec,bc:0xd8ecff,tuft:[0xffffff,0xc8dcec],flow:[0x9fe8ff],kings:['frost','frost','lich'],tint:{gob:{skin:0x9fd8ff,tunic:0xf0f6fa},orc:{skin:0x8ab0c8,tunic:0xd8e6f0}},hit:{slow:2.5},slip:1,storm:1,stormC:0xffffff,mix:{dk:.06},spec:[['frostwolf',2,.2],['icewraith',4,.14],['yeti',7,.08]]},
+  volcano:{n:'Molten Core',d:'An erupting volcano. Lava everywhere, meteors fall from the sky, and magma beasts and imps attack in waves.',xp:2.2,diff:2.8,terrN:11,terrC:0x241c20,g:'#2e2222',gs:['#3a2a26','#201614','#4a302a','#2a1c18'],rg:'#1e1818',r:0x4a3a36,w:'#ff4a10',wl:'rgba(255,200,100,.45)',wEm:0xa83a00,sky:[0x7a3a2a,0x1a0606],hemiG:0x4a1a10,sand:0x1e1818,cloud:0x4a3a38,tree:'fire',rock:0x2a2228,bc:0x3a2622,tuft:[0x4a3028,0xff5a10],flow:[0xff7a1a,0xffd36b],kings:['infernal','infernal','necro'],tint:{gob:{skin:0xd04a2a,tunic:0x1a1010},orc:{skin:0x8a2a1a,tunic:0x1a1010}},hit:{burn:[6,3]},haz:'lava',meteor:1,mix:{orc:.1},spec:[['magmaling',2,.22],['fireimp',4,.14],['lavagolem',7,.08]]}};
 let TH=MAPS.meadow;
 
 /* ---------- procedural textures ---------- *//* ---------- procedural textures ---------- */
@@ -452,7 +455,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshLamber
 const sand=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:0xdcc68f}));sand.scale.set(N+6,1,N+6);sand.position.set(N/2,-.53,N/2);scene.add(sand);
 
 /* ---------- walls: 1 stone wall, 2 barricade, 3 enemy gate, 4 our gate, 5 fortress ---------- */
-const wallF=new Uint8Array(MAXN*MAXN),wallHP=new Float32Array(MAXN*MAXN),wallLv=new Uint8Array(MAXN*MAXN),blockT=new Uint8Array(MAXN*MAXN);
+const terr=new Uint8Array(MAXN*MAXN);const wallF=new Uint8Array(MAXN*MAXN),wallHP=new Float32Array(MAXN*MAXN),wallLv=new Uint8Array(MAXN*MAXN),blockT=new Uint8Array(MAXN*MAXN);
 const wallTeam=t=>t==3||t>=6?'e':t==5?null:'p';
 const ringTiles=[];function layFort(){ringTiles.length=0;blockT.fill(0);if(HERO){for(let z=WZ0;z<=WZ1;z++)for(let x=WX0;x<=WX1;x++)if(x==WX0||x==WX1||z==WZ0||z==WZ1){const i=z*N+x;if(i!=OG)ringTiles.push(i)}}
   for(const[cx,cz]of[OC,EC]){if(HERO&&cx==OC[0]&&cz==OC[1])continue;const RR=3;for(let dz=-RR;dz<=RR;dz++)for(let dx=-RR;dx<=RR;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!=RR)continue;const i=(cz+dz)*N+cx+dx;if(i!=OG&&i!=EG)ringTiles.push(i)}}
@@ -463,7 +466,7 @@ let wallsDirty=true;
 function initFort(){for(const i of ringTiles)wallF[i]=5}
 
 /* ---------- resource nodes: trees, rocks, iron ore (instanced) ---------- */
-const nodes=[];const tooClose=(x,z)=>road[tileAt(x,z)]||nearCastle(x|0,z|0,5)||cheb(x|0,z|0,TABLE[0],TABLE[1])<2||cheb(x|0,z|0,TABLE2[0],TABLE2[1])<2||PADS.some(([a,b])=>cheb(a,b,x|0,z|0)<1)||nodes.some(n=>Math.hypot(n.x-x,n.z-z)<1.7);
+const nodes=[];const tooClose=(x,z)=>road[tileAt(x,z)]||terr[tileAt(x,z)]||nearCastle(x|0,z|0,5)||cheb(x|0,z|0,TABLE[0],TABLE[1])<2||cheb(x|0,z|0,TABLE2[0],TABLE2[1])<2||PADS.some(([a,b])=>cheb(a,b,x|0,z|0)<1)||nodes.some(n=>Math.hypot(n.x-x,n.z-z)<1.7);
 function placeNodes(kind,n,f){for(let k=0,t=0;k<n&&t<5000;t++){const x=srnd(1.2,N-1.2),z=srnd(1.2,N-1.2);if(tooClose(x,z)||!f(x,z))continue;
   nodes.push({kind,sub:SR()<.4?1:0,x,z,r:kind=='tree'?.3:.42,hp:kind=='tree'?3:4,max:kind=='tree'?3:4,alive:true,g:1,rt:0,rot:SR()*TAU,sc:srnd(.85,1.15)});k++}}
 const pineG=new GB().box(.22,1.2,.22,0,.6,0,7).cone(.75,1.3,0,1.55,0,6).cone(.55,1,0,2.25,0,6).geo();
@@ -502,7 +505,11 @@ function buildDeco(T){if(decoM){scene.remove(decoM);decoM.geometry.dispose()}con
   for(let i=0;i<NN;i++){if(!road[i])continue;const x=i%N,z=i/N|0;if((x*3+z*5)%13||nearCastle(x,z,5))continue;
     for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N||road[nz*N+nx])continue;
       const lx=x+.5+dx*.46,lz=z+.5+dz*.46;g.box(.08,1.7,.08,lx,.85,lz,0,0x2b2b2b);g.box(.24,.26,.24,lx,1.8,lz,0,0xffe9a8);g.box(.3,.05,.3,lx,1.95,lz,0,0x2b2b2b);break}}
-  const okD=(x,z)=>x>.5&&z>.5&&x<N-.5&&z<N-.5&&!road[tileAt(x,z)]&&!nearCastle(x|0,z|0,5);
+  for(let i=0;i<NN;i++){const t=terr[i];if(!t)continue;const x=i%N,z=i/N|0;
+    if(t==1){const c=T.terrC||T.rock,h=1.1+((x*7+z*13)%5)*.3;g.box(1,h,1,x+.5,h/2,z+.5,13,c,((x+z)%4)*.4);g.box(.7,.5,.7,x+.5+(((x*3)%3)-1)*.1,h+.2,z+.5,13,c,.8);if(T.terrC==0xbfe0f4||T.terrC==0xc8e4f4)g.cone(.3,.9,x+.5,h+.6,z+.5,0,0xe8f8ff)}
+    else{g.box(1,.04,1,x+.5,.02,z+.5,0,0x9fd0f4);g.box(.8,.05,.8,x+.5,.025,z+.5,0,0xc8e6fb);if((x*5+z*3)%3==0)g.box(.5,.06,.4,x+.5,.03,z+.5,0,0xe8f4ff);
+      for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N||terr[nz*N+nx]==2)continue;g.box(dx?.12:1,.25,dz?.12:1,x+.5+dx*.47,.1,z+.5+dz*.47,13,0x8a7a6a)}}}
+  const okD=(x,z)=>x>.5&&z>.5&&x<N-.5&&z<N-.5&&!road[tileAt(x,z)]&&!terr[tileAt(x,z)]&&!nearCastle(x|0,z|0,5);
   for(let k=0;k<Math.round(70*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const c=T.bc||0x3f7a2c,s2=rnd(.7,1.15);g.box(.7*s2,.42*s2,.62*s2,x,.21*s2,z,6,c,Math.random());g.box(.46*s2,.3*s2,.44*s2,x+.12,.5*s2,z-.05,6,c,Math.random());if(Math.random()<.35)for(let j=0;j<3;j++)g.box(.07,.07,.07,x+rnd(-.3,.3),.45*s2,z+rnd(-.3,.3),0,0xe8304a)}
   for(let k=0;k<Math.round(40*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;for(let j=0;j<3;j++)g.box(rnd(.12,.22),rnd(.06,.12),rnd(.12,.2),x+rnd(-.25,.25),.04,z+rnd(-.25,.25),13,T.rock,Math.random())}
   for(let k=0;k<Math.round(26*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const cap=Math.random()<.5?0xd03030:0xc89a5a;g.box(.06,.16,.06,x,.08,z,0,0xf0e6cc);g.box(.2,.08,.2,x,.19,z,0,cap);if(cap==0xd03030)g.box(.04,.02,.04,x+.05,.235,z,0,0xffffff)}
@@ -511,7 +518,7 @@ function buildDeco(T){if(decoM){scene.remove(decoM);decoM.geometry.dispose()}con
   for(const[cx,cz,col]of[[OC[0],OC[1],BLUE],[EC[0],EC[1],0x9b1c1c]])for(const[dx,dz]of[[-3,-3],[3,-3],[-3,3],[3,3]]){const x=cx+dx+.5,z=cz+dz+.5;g.box(.05,1.3,.05,x,3.95,z,0,0x6b4a2b);g.box(.04,.42,.62,x,4.35,z+.32,0,col)}
   for(const[gt,dz]of[[OG,-1],[EG,1]]){const gx=gt%N+.5,gz=(gt/N|0)+.5+dz*.9;for(const sx of[-1.15,1.15]){g.box(.1,1.1,.1,gx+sx,.55,gz,0,0x3a2a1a);g.box(.18,.2,.18,gx+sx,1.18,gz,0,0x2b2b2b);g.box(.12,.18,.12,gx+sx,1.36,gz,0,0xffb020);g.box(.07,.12,.07,gx+sx,1.5,gz,0,0xffe080)}}
   for(const[x,z]of PADS){g.box(.96,.08,.96,x+.5,.04,z+.5,1);g.box(.74,.1,.74,x+.5,.06,z+.5,0,0x63d656);g.box(.4,.11,.4,x+.5,.07,z+.5,0,0xc6ffb8)}
-  for(let k=0;k<Math.round(560*N/48);k++){const x=rnd(.3,N-.3),z=rnd(.3,N-.3);if(road[tileAt(x,z)]||nearCastle(x|0,z|0,4))continue;const c=T.tuft[Math.random()*T.tuft.length|0];
+  for(let k=0;k<Math.round(560*N/48);k++){const x=rnd(.3,N-.3),z=rnd(.3,N-.3);if(road[tileAt(x,z)]||terr[tileAt(x,z)]||nearCastle(x|0,z|0,4))continue;const c=T.tuft[Math.random()*T.tuft.length|0];
     for(let j=0;j<3;j++)g.box(.04,rnd(.2,.34),.04,x+rnd(-.09,.09),.1,z+rnd(-.09,.09),0,c,rnd(0,3),rnd(-.35,.35));
     if(Math.random()<.2)g.box(.09,.07,.09,x,.29,z,0,T.flow[Math.random()*T.flow.length|0])}
   for(const[cx,cz,tint,gt]of[[OC[0],OC[1],0xffffff,OG],[EC[0],EC[1],0x8d8383,EG]]){const gx=gt%N,gz=gt/N|0;
@@ -525,10 +532,19 @@ function buildDeco(T){if(decoM){scene.remove(decoM);decoM.geometry.dispose()}con
   decoM=new THREE.Mesh(g.geo(),MA);scene.add(decoM)}
 const cloudG=new GB();for(let k=0;k<14;k++){const x=rnd(-40,90),z=rnd(-40,90),y=rnd(20,26),w=rnd(4,9);cloudG.box(w,1,w*.6,x,y,z,0);cloudG.box(w*.6,1,w*.45,x+w*.25,y+.7,z+.3,0)}
 const clouds=new THREE.Mesh(cloudG.geo(),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x888888,fog:false}));scene.add(clouds);
+const cloudSea=new THREE.Group();{const m=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xf4f8ff,fog:false}));m.position.y=-14;cloudSea.add(m);const g=new GB();
+  for(let k=0;k<90;k++){const x=rnd(-120,170),z=rnd(-120,170),w=rnd(5,14);g.box(w,rnd(1.5,3),w*.7,x,-12.5,z,0);g.box(w*.6,rnd(1,2.5),w*.5,x+w*.2,-11.4,z+.4,0)}cloudSea.add(new THREE.Mesh(g.geo(),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0xb8c8d8,fog:false})))}cloudSea.visible=false;scene.add(cloudSea);
+let skyIsl=null;function buildSkyIsl(T){if(skyIsl){scene.remove(skyIsl);for(const c of skyIsl.children)c.geometry.dispose();skyIsl=null}cloudSea.visible=!!T.float;water.visible=!T.float;
+  if(!T.float){sand.scale.y=1;sand.position.y=-.53;return}sand.scale.y=5;sand.position.y=-3.03;skyIsl=new THREE.Group();const R0=N*.5;
+  for(let k=0;k<20;k++){const g=new GB(),w=rnd(4,10),d=w*rnd(.7,1.2);g.box(w,.5,d,0,0,0,6,0x7cc25a);g.box(w*.95,.6,d*.95,0,-.55,0,13,0x8a7a6a);g.box(w*.7,.9,d*.7,0,-1.2,0,13,0x7a6a5a);g.box(w*.42,1.1,d*.42,0,-2.1,0,13,0x6a5a4a);g.box(w*.16,1,d*.16,0,-3,0,13,0x5a4a3a);
+    const nt=1+(Math.random()*4|0);for(let j=0;j<nt;j++){const tx=rnd(-w*.35,w*.35),tz=rnd(-d*.35,d*.35);g.box(.22,1,.22,tx,.75,tz,7);g.box(1,.9,1,tx,1.5,tz,6,0x4f9a32);g.box(.6,.5,.6,tx,2.1,tz,6,0x5aa83a)}
+    if(Math.random()<.4){g.box(.9,.8,.9,rnd(-w*.3,w*.3),.65,rnd(-d*.3,d*.3),1,0xd8d0c0)}if(Math.random()<.5)for(let j=0;j<3;j++)g.box(.08,rnd(.6,1.6),.08,rnd(-w*.4,w*.4),-3.2-j*.4,rnd(-d*.4,d*.4),0,0x6a9a4a);
+    const m=new THREE.Mesh(g.geo(),MA);m.userData={a:k/20*TAU+rnd(-.15,.15),r:R0+rnd(6,24),y:rnd(-5,3),sp:rnd(.012,.03)*(k%2?1:-1),ph:rnd(0,TAU)};skyIsl.add(m)}scene.add(skyIsl)}
+function stepSkyIsl(dt){if(!skyIsl)return;const t=performance.now()/1000;for(const m of skyIsl.children){const u=m.userData;u.a+=u.sp*dt;m.position.set(N/2+Math.cos(u.a)*u.r,u.y+Math.sin(t*.5+u.ph)*.7,N/2+Math.sin(u.a)*u.r);m.rotation.y+=dt*.03}}
 const barrier=new THREE.Mesh(new THREE.PlaneGeometry(1,5),new THREE.MeshBasicMaterial({color:0xff4a4a,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}));barrier.scale.x=N;barrier.position.set(N/2,2.5,15);barrier.visible=false;scene.add(barrier);
 function applyTheme(){TH=MAPS[curMap]||MAPS.meadow;paintTheme(TH);setSky(TH.sky[0],TH.sky[1]);scene.fog.color.setHex(TH.sky[0]);hemi.groundColor.setHex(TH.hemiG);
   water.material.emissive.setHex(TH.wEm||0);sand.material.color.setHex(TH.sand);clouds.material.color.setHex(TH.cloud);clouds.material.emissive.copy(new THREE.Color(TH.cloud)).multiplyScalar(.5);
-  const[a,b]=treeGeos(TH);NIM.pine.geometry=a;NIM.oak.geometry=b;NIM.rock.geometry=rockGeo(13,TH.rock);NIM.ore.geometry=rockGeo(10,TH.rock);buildDeco(TH)}
+  const[a,b]=treeGeos(TH);NIM.pine.geometry=a;NIM.oak.geometry=b;NIM.rock.geometry=rockGeo(13,TH.rock);NIM.ore.geometry=rockGeo(10,TH.rock);buildDeco(TH);buildSkyIsl(TH)}
 const gateG=new GB().box(1,1.9,.3,0,.95,0,9).box(1.1,.12,.34,0,.4,0,14).box(1.1,.12,.34,0,1.5,0,14).geo();
 const gmP=new THREE.Mesh(gateG,MA),gmE=new THREE.Mesh(gateG,MA);scene.add(gmP,gmE);let gateM={};
 function placeGates(){gateM={};gateM[OG]=gmP;gateM[EG]=gmE;for(const i of[OG,EG])gateM[i].position.set(i%N+.5,0,(i/N|0)+.5)}placeGates();
@@ -604,13 +620,13 @@ const ELEM={fire:{n:'Fire',col:0xff8a2a,dmg:26,aoe:1.6,burn:[8,3]},lightning:{n:
   shadow:{n:'Shadow',col:0x8a4dd8,dmg:14,aoe:1.2,infect:8,lock:'el_shadow'},pure:{n:'Pure light',col:0xfff3b0,dmg:24,aoe:1.8,stun:1.5,blind:4,beam:1,lock:'el_pure'},
   sensei:{n:'Sensei',col:0xc8a060,dmg:22,staff:1,lock:'el_sensei'},
   sky:{n:'Sky',col:0xbfe3ff,dmg:22,aoe:1.4,blind:3,lock:'el_sky'},moon:{n:'Moon',col:0xb48cff,dmg:34,aoe:1.2,moon:1,lock:'el_moon'},star:{n:'Star',col:0xfff3a0,dmg:30,aoe:1.5,stun:.8,lock:'el_star'},
-  crystal:{n:'Crystal',col:0xc890ff,dmg:95*250,crystal:1,lock:'el_crystal'},void:{n:'Void',col:0x8a4dd8,dmg:46*50,aoe:1.6,slow:1.5,lock:'el_void'}};
+  crystal:{n:'Crystal',col:0xc890ff,dmg:95*40,crystal:1,lock:'el_crystal'},void:{n:'Void',col:0x8a4dd8,dmg:46*20,aoe:1.6,slow:1.5,lock:'el_void'}};
 const _A=(n,cd,t,p)=>{const o=Object.assign({},p||{});if('n'in o){o.q=o.n;delete o.n}return Object.assign(o,{n,cd,t})};
-const ARCT={leg:{nm:'Legendary',plus:1,ch:[0,0,.03,.035,.04,.045,.05,.06,.08,.08],dm:1500,ts:3,comp:3000},legonly:{nm:'Legendary',plus:0,ch:[0,0,.025,0,0,0,0,0,0,0],dm:1500,ts:3,comp:3000},
-  myth:{nm:'Mythic',plus:1,ch:[0,0,0,.012,.016,.02,.025,.03,.04,.04],dm:3000,ts:5,comp:6000},mythonly:{nm:'Mythic',plus:0,ch:[0,0,0,.01,0,0,0,0,0,0],dm:3000,ts:5,comp:6000},
-  myst:{nm:'Mystical',plus:1,ch:[0,0,0,0,0,.012,.015,.02,.03,.03],dm:8000,ts:12,comp:15000,un:1},div:{nm:'Divine',plus:1,ch:[0,0,0,0,0,0,.005,.007,.01,.01],dm:20000,ts:30,comp:40000,un:1},
-  god:{nm:'Godly',plus:1,ch:[0,0,0,0,0,0,0,.002,.004,.004],dm:80000,ts:100,comp:150000,un:1},jack:{nm:'Jackpot',plus:0,ch:[0,0,0,0,0,0,0,0,.0005,.0005],dm:300000,ts:400,comp:1500000,un:1},
-  inf:{nm:'Infernal',plus:0,ch:[0,0,0,0,0,0,0,0,0,.001],dm:6000000,ts:1500,comp:7500000,un:1}};
+const ARCT={leg:{nm:'Legendary',plus:1,ch:[0,0,.03,.035,.04,.045,.05,.06,.08,.08],dm:250,ts:2,comp:3000},legonly:{nm:'Legendary',plus:0,ch:[0,0,.025,0,0,0,0,0,0,0],dm:250,ts:2,comp:3000},
+  myth:{nm:'Mythic',plus:1,ch:[0,0,0,.012,.016,.02,.025,.03,.04,.04],dm:400,ts:2.5,comp:6000},mythonly:{nm:'Mythic',plus:0,ch:[0,0,0,.01,0,0,0,0,0,0],dm:400,ts:2.5,comp:6000},
+  myst:{nm:'Mystical',plus:1,ch:[0,0,0,0,0,.012,.015,.02,.03,.03],dm:700,ts:3,comp:15000,un:1,dr:.5},div:{nm:'Divine',plus:1,ch:[0,0,0,0,0,0,.005,.007,.01,.01],dm:1200,ts:4,comp:40000,un:1,dr:.6},
+  god:{nm:'Godly',plus:1,ch:[0,0,0,0,0,0,0,.002,.004,.004],dm:2500,ts:6,comp:150000,un:1,dr:.7},jack:{nm:'Jackpot',plus:0,ch:[0,0,0,0,0,0,0,0,.0005,.0005],dm:5000,ts:10,comp:1500000,un:1,dr:.8},
+  inf:{nm:'Infernal',plus:0,ch:[0,0,0,0,0,0,0,0,0,.001],dm:100000,ts:20,comp:7500000,un:1,dr:.9}};
 const ARC={
  sand:{n:'Sand',e:'🏜️',tier:'leg',col:0xe0c080,c2:0xb8945a,aoe:1.4,o:{slow:1},ab:[_A('Sand Spears',6,'beam',{L:13,d:3}),_A('Sand Swirl',16,'field',{self:1,r:4.5,dur:8,d:.5,tick:.4,o:{blind:1},sw:1}),_A('Quicksand',14,'field',{r:3.5,dur:6,d:.35,pull:.8,o:{slow:3}}),_A('Dune Wave',10,'cone',{r:8,d:2.5,o:{kb:10}}),_A('Sand Shroud',20,'phase',{dur:3,then:_A('',0,'nova',{r:4,d:1,o:{blind:3}})})]},
  clay:{n:'Clay',e:'🏺',tier:'legonly',col:0xb5653a,c2:0x8a4a2a,aoe:1.5,o:{slow:1.5},ab:[_A('Clay Monsters',25,'summon',{k:'troll',n:2,life:25}),_A('Clay Shell',18,'shield',{r:7,dur:6}),_A('Sticky Mud',14,'field',{r:4,dur:7,d:.2,o:{slow:4}}),_A('Mud Slam',9,'nova',{r:3.5,d:3,o:{stun:1.2}}),_A('Clay Golem',40,'summon',{k:'g_earth',n:1,life:30})]},
@@ -652,7 +668,7 @@ const ARC={
  nano:{n:'Nano',e:'🤖',tier:'god',col:0x8af0ff,c2:0x3a5a6a,aoe:1.8,o:{pois:[60,4]},ab:[_A('Nanite Swarm',12,'field',{r:4.5,dur:8,d:1,sw:1}),_A('Rebuild',40,'heal',{r:999,h:1,castle:1}),_A('Nano Override',24,'charm',{r:8,n:6,dur:15}),_A('Grey Cloud',18,'field',{self:1,r:5,dur:10,d:1,o:{pois:[60,4]}}),_A('Microforge',30,'summon',{k:'g_metal',n:2,life:30,mul:3})]},
  creation:{n:'Creation',e:'🌱',tier:'god',col:0xfff6d8,c2:0x7bff8a,aoe:2,o:{stun:.5},ab:[_A('Genesis Spark',10,'nova',{r:7,d:8,then:_A('',0,'heal',{r:7,h:.3})}),_A('Life Sculpt',35,'heal',{r:999,h:1}),_A('Blueprint Vision',20,'curse',{r:999,dur:12}),_A('Construct Army',40,'summon',{k:['champ','g_light','flyk'],n:6,life:30,mul:3}),_A('Origin Rewrite',22,'exec',{r:10,p:.5,d:10})]},
  contradiction:{n:'Contradiction',e:'♾️',tier:'jack',ch:[0,0,0,0,0,0,0,0,.0005,.0005],col:0xd8d8d8,c2:0x222222,aoe:2.4,o:{stun:1,blind:2},ab:[_A('Dual-State Casting',8,'heal',{r:10,h:.5,then:_A('',0,'nova',{r:8,d:10})}),_A('Paradox Anchor',24,'stop',{r:999,dur:6}),_A('Impossible Rewrite',16,'exec',{r:12,p:.7,d:15}),_A('Contradiction Loop',14,'field',{r:8,dur:8,d:2,pull:1,root:1}),_A('Paradox Ascension',26,'phase',{dur:10,fly:1,then:_A('',0,'field',{self:1,r:5,dur:10,d:2})}),_A('Unseen Light',14,'nova',{r:30,d:3,o:{blind:6}}),_A('Two-Way Time',40,'reset',{then:_A('',0,'stop',{r:10,dur:3})})]},
- chaosorder:{n:'Chaos & Order',e:'☯️',tier:'jack',ch:[0,0,0,0,0,0,0,0,.00025,.00025],dm:600000,col:0xffffff,c2:0x111111,aoe:2.6,o:{stun:1.2},ab:[_A('Entropy Surge',6,'rand',{}),_A('Disorder Field',16,'field',{self:1,r:9,dur:8,d:1.5,rand:1}),_A('Fracture Reality',20,'fracture',{}),_A('Law Imposition',18,'field',{self:1,r:10,dur:8,d:1,root:1}),_A('Perfect Form',30,'heal',{r:999,h:1,then:_A('',0,'buff',{r:999,dur:10})}),_A('Pattern Lock',22,'stop',{r:12,dur:6}),_A('Order Collapse',18,'exec',{r:12,p:.6,d:15}),_A('Absolute Barrier',36,'shield',{r:999,dur:8,then:_A('',0,'phase',{dur:8})})]},
+ chaosorder:{n:'Chaos & Order',e:'☯️',tier:'jack',ch:[0,0,0,0,0,0,0,0,.00025,.00025],dm:10000,col:0xffffff,c2:0x111111,aoe:2.6,o:{stun:1.2},ab:[_A('Entropy Surge',6,'rand',{}),_A('Disorder Field',16,'field',{self:1,r:9,dur:8,d:1.5,rand:1}),_A('Fracture Reality',20,'fracture',{}),_A('Law Imposition',18,'field',{self:1,r:10,dur:8,d:1,root:1}),_A('Perfect Form',30,'heal',{r:999,h:1,then:_A('',0,'buff',{r:999,dur:10})}),_A('Pattern Lock',22,'stop',{r:12,dur:6}),_A('Order Collapse',18,'exec',{r:12,p:.6,d:15}),_A('Absolute Barrier',36,'shield',{r:999,dur:8,then:_A('',0,'phase',{dur:8})})]},
  forces:{n:'Fundamental Forces',e:'⚛️',tier:'inf',col:0xff4a1a,c2:0x4ad8ff,aoe:3,o:{stun:1.5,kb:6},po:{stun:1,kb:8},ab:[
   _A('Gravitic Manipulation',12,'field',{r:6,dur:6,d:1,pull:2.5,sw:1}),
   _A('Electromagnetic Sculpting',8,'chain',{n:10,d:4,then:_A('',0,'nova',{r:6,d:3,o:{stun:1}})}),
@@ -664,7 +680,7 @@ const ARC={
   _A('Fundamental Transmutation',18,'exec',{r:12,p:.7,d:15,gold:1}),
   _A('Force-Thread Constructs',36,'summon',{k:['giant','g_metal','g_light'],n:6,life:30,mul:5}),
   _A('Unified Force Overdrive',45,'phase',{dur:8,fly:1,then:_A('',0,'field',{self:1,fol:0,r:12,dur:2.5,d:3,pull:3,sw:1,then:_A('',0,'chain',{n:15,d:6,then:_A('',0,'nova',{r:16,d:40,o:{stun:4,kb:14},del:2.5})})})})]}};
-for(const[k,M]of Object.entries(ARC)){const T=ARCT[M.tier];M.un=!!T.un;M.ts=T.ts;M.ch=M.ch||T.ch;ELEM[k]=Object.assign({n:M.n,col:M.col,dmg:M.dm||T.dm,aoe:M.aoe,lock:'el_'+k,arc:1},M.o)}
+for(const[k,M]of Object.entries(ARC)){const T=ARCT[M.tier];M.un=!!T.un;M.dr=T.dr||0;M.ts=T.ts;M.ch=M.ch||T.ch;ELEM[k]=Object.assign({n:M.n,col:M.col,dmg:M.dm||T.dm,aoe:M.aoe,lock:'el_'+k,arc:1},M.o)}
 
 const FORMS={earth:{n:'Earthen dwarves',o:{skin:0xb08a62,tunic:0x7a5a3a,tTile:0,pants:0x5a4030,boot:0x3a2a1a,helm:'steel',beard:0x8a5a2a,vein:0xff9a3a,eye:0xff9a3a}},
   water:{n:'Watery mermen',o:{skin:0x5ab8c8,tunic:0x1f6f8b,tTile:0,pants:0x1f6f8b,boot:0x2a8a9b,helm:'hair',hair:0x1a4a5a,vein:0x7fe8ff,eye:0x7fe8ff}},
@@ -784,6 +800,12 @@ const HIRE={lumber:{n:'Lumberjack',g:30,hp:60,spd:3.8,dmg:6,cd:1.1,work:'tree',d
   merc:{n:'Mercenary',g:55,hp:150,spd:4.2,dmg:18,cd:.8,d:'A tough sell-sword who hits harder.'},
   kami:{n:'Kamikaze',g:30,hp:40,spd:5,dmg:80,aoe:2.4,d:'Sprints at the enemy and blows up, hurting gates and walls too.'},
   medic:{n:'Medic',g:45,hp:60,spd:3.8,heal:10,hr:4,d:'Heals nearby troops and you.'},
+  halberd:{n:'Halberdier',g:70,hp:140,spd:3.4,dmg:22,cd:1.3,sc:1.05,d:'A long polearm that sweeps through several enemies at once.'},
+  shieldb:{n:'Shieldbearer',g:65,hp:260,spd:3,dmg:8,cd:1.2,armor:.5,d:'A wall of steel: takes half damage and holds the line.'},
+  xbowman:{n:'Crossbowman',g:55,hp:55,spd:3.6,dmg:22,cd:2.2,range:8,d:'Slow to reload, but every bolt hits hard and from far away.'},
+  berserk:{n:'Berserker',g:85,hp:120,spd:4.6,dmg:24,cd:.6,d:'A wild axe fighter who attacks extremely fast.'},
+  monk:{n:'War Monk',g:75,hp:110,spd:4.8,dmg:13,cd:.55,d:'A quick staff fighter who strikes again and again.'},
+  skyrang:{n:'Sky Ranger',g:170,hp:130,spd:5,dmg:18,cd:1,range:7,fly:1,d:'A winged archer who flies over walls and shoots from above.'},
   cav:{n:'Cavalry',g:90,hp:180,spd:6.5,dmg:22,cd:.9,d:'Fast lancers on horseback.'},
   champ:{n:'Champion',g:120,hp:320,spd:4,dmg:30,cd:.8,lock:'champ',d:'An elite fighter in full plate.'},
   mmedic:{n:'Mage Medic',g:80,hp:70,spd:3.8,heal:24,hr:5,lock:'mmedic',d:'Strong healing magic for everyone nearby.'},
@@ -828,7 +850,7 @@ for(const[k,G]of Object.entries(GOL))MYTH['g_'+k]={n:G.n+' Golem',g:G.g,hp:G.hp|
 const MYW=new Set(['troll','seadrg',...Object.keys(GOL).map(k=>'g_'+k)]);
 for(const k in MYTH)HIRE[k]=Object.assign({lock:'m_'+k,myth:1},MYTH[k]);
 for(const k in MYTH)PERM.push({cat:'Mythical',id:'m_'+k,n:MYTH[k].n,x:MYTH[k].x*2,d:MYTH[k].d});
-for(const[k,M]of Object.entries(ARC)){const T=ARCT[M.tier];PERM.push({cat:'Chest mages',id:'el_'+k,n:M.n+' mage',x:null,d:`${M.e} ${T.nm} chest${T.plus?' and up':' only'}${M.un?' · UNTOUCHABLE':''}. Powers: ${M.ab.map(a=>a.n).join(', ')}.`})}
+for(const[k,M]of Object.entries(ARC)){const T=ARCT[M.tier];PERM.push({cat:'Chest mages',id:'el_'+k,n:M.n+' mage',x:null,d:`${M.e} ${T.nm} chest${T.plus?' and up':' only'}${M.un?` · takes ${Math.round(M.dr*100)}% less damage`:''}. Powers: ${M.ab.map(a=>a.n).join(', ')}.`})}
 const SUMM={...PETS,minion:{n:'Minion',hp:45,spd:4,dmg:8,cd:.8,sc:.75},rskel:{n:'Risen skeleton',hp:55,spd:3.6,dmg:10,cd:.9},ninja:{n:'Ninja',hp:70,spd:6.2,dmg:15,cd:.45,sc:.9}};
 const POW={meteor:{n:'Meteor storm',c:1000,cd:30,lock:'p_meteor',d:'Rains meteors on the biggest enemy group near you, burning nearly all of them.'},
   tsunami:{n:'Tsunami',c:900,cd:30,lock:'p_tsunami',d:'A great wave rolls out from your castle and sweeps every enemy back to theirs.'},
@@ -866,6 +888,9 @@ const PICO={meteor:'<svg viewBox="0 0 24 24"><path d="M2 2l11 11" stroke="#ffd36
 const mythIco=k=>{const M=MYTH[k];if(M.gol){const G=GOL[M.gol],c='#'+G.col.toString(16).padStart(6,'0'),c2='#'+G.c2.toString(16).padStart(6,'0'),a='#'+G.acc.toString(16).padStart(6,'0');
   return`<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="7" fill="${c}"/><rect x="9" y="5" width="2" height="2" fill="${a}"/><rect x="13" y="5" width="2" height="2" fill="${a}"/><rect x="4" y="9" width="16" height="9" fill="${c}"/><rect x="10" y="11" width="4" height="4" fill="${a}"/><rect x="1" y="9" width="4" height="10" fill="${c2}"/><rect x="19" y="9" width="4" height="10" fill="${c2}"/><rect x="6" y="18" width="5" height="5" fill="${c2}"/><rect x="13" y="18" width="5" height="5" fill="${c2}"/></svg>`}
   return`<svg viewBox="0 0 24 24"><text x="12" y="19.5" font-size="19" text-anchor="middle">${M.e}</text></svg>`};for(const k in MYTH)HICO[k]=mythIco(k);
+Object.assign(HICO,{halberd:fig('#3d8bfd',HELM,'<path d="M20 2v20" stroke="#6b4423" stroke-width="2"/><path d="M17 3h6v5h-6z" fill="#b9c2ca"/>'),shieldb:fig('#3d8bfd',HELM,'<rect x="15" y="8" width="8" height="12" rx="2" fill="#8a929a" stroke="#555" stroke-width="1"/>'),
+  xbowman:fig('#3d8bfd',HOOD,'<path d="M16 9h8M20 5v8" stroke="#6b4423" stroke-width="2"/>'),berserk:fig('#8a3a2a','<rect x="7" y="1" width="10" height="3" fill="#c8601a"/>','<path d="M20 4v17" stroke="#6b4423" stroke-width="2"/><path d="M20 4q5 3 0 7z" fill="#b9c2ca"/>'),
+  monk:fig('#e8a030','<rect x="7" y="1" width="10" height="3" fill="#2a1a0a"/>','<path d="M19 2l4 20" stroke="#8a5a32" stroke-width="2"/>'),skyrang:fig('#3d8bfd',HOOD,'<path d="M1 11l6 3M23 11l-6 3" stroke="#fff" stroke-width="3"/><path d="M19 3q5 9 0 18" stroke="#8a5a32" stroke-width="2" fill="none"/>')});
 const BLD={wall:{n:'Walls',c:{stone:2}},barr:{n:'Barricade',c:{wood:3}},archer:{n:'Archer tower',c:{wood:6,stone:4,gold:15}},cannon:{n:'Cannon',c:{stone:8,iron:3,gold:40}},mage:{n:'Mage tower',c:{crystal:2,stone:6,gold:60}},
   ballista:{n:'Ballista',c:{wood:10,iron:4,gold:70},d:'Giant bolts with huge range that pierce through a line of enemies.',cat:'tw'},
   flame:{n:'Flame tower',c:{stone:6,iron:6,crystal:1,gold:90},d:'Short range, but sprays fire that burns everything close by.',cat:'tw'},
@@ -1212,6 +1237,13 @@ const golCfg=(col,c2,acc,top)=>({golem:1,skin:col,tunic:col,tTile:0,pants:c2,boo
 for(const[k,G]of Object.entries(GOL))CFG['g_'+k]=golCfg(G.col,G.c2,G.acc,G.top);
 Object.assign(CFG,{gdragon:{kind:'dragon',scC:0xd4a017,irC:0xfff0a0,blC:0xfff6c8,hnC:0xffffff,wC:0xc8901a},manticore:{kind:'manticore'},sphoenix:{kind:'bird',col:0xd8e0ec,head:0xffffff,beak:0x9ad0ff,wing:0xc8d4e8,tailC:0x9ad0ff,tailL:.8,crest:0xffffff},obasilisk:{kind:'snake',c1:0x1a1424,c2:0x2e2440,hd:0x120c1a,eyeC:0xb44dff,crown:1},
   ivalk:{tunic:0xd4ac0d,tTile:0,helm:'valk',hair:0xf0e0a0,cape:0x6a1a8a,wings:1,weapon:'spear',tip:0xffffff,shield:1,sc:0x6a1a8a},a_storm:golCfg(0x4a5a6a,0x2a3440,0x9fe6ff,'cloud'),a_lightning:golCfg(0xfff3b0,0xd8c060,0xfff27a,'crystal'),
+  harpy:{kind:'bird',col:0x6a4a7a,head:0xe8b48a,beak:0xffc030,wing:0x8a6a9a,tailC:0x5a3a6a,legs:0xd8a060},skypirate:{tunic:0x8a1a1a,tTile:0,helm:'hair',hair:0x2a1a0a,weapon:'sword',beard:0x3a2a1a,cape:0x2a2a3a},
+  stormel:golCfg(0x5a6a8a,0x3a4a6a,0xfff27a,'cloud'),wyvern:{kind:'dragon',scC:0x4a6a4a,irC:0x8a9a7a,blC:0xc8d0a0,hnC:0xe8e0c8,wC:0x3a5a3a},skyk:{tunic:0xd8e8ff,tTile:0,helm:'crown',cape:0x3a6ac8,weapon:'staffw',orb:0xfff27a,beard:0xf0f0f0},
+  magmaling:golCfg(0x3a2a26,0x24181a,0xff6a1a,'flame'),lavagolem:golCfg(0x4a2a1a,0x2a1410,0xff4a1a,'flame'),fireimp:{skin:0xd04a2a,tunic:0x2a1a1a,tTile:0,helm:'hair',hair:0x1a0a0a,ears:1,weapon:'staffw',orb:0xff7a1a,eye:0xffd84a},
+  frostwolf:{kind:'quad',col:0xe8f2fa,ears:1,tail:.45,bulk:1,snout:.3},yeti:{skin:0xf0f6fa,tunic:0xf0f6fa,tTile:0,pants:0xd8e6f0,boot:0xc8d8e4,helm:'hair',hair:0xffffff,tusks:1,weapon:'club',eye:0x3aa0ff},
+  icewraith:{tunic:0xbfe8ff,tTile:0,robe:0xbfe8ff,helm:'mage',hatC:0x7fb8d8,weapon:'staffw',orb:0x9fe8ff,skin:0xd8f0ff,eye:0x3aa0ff},
+  halberd:{tunic:BLUE,helm:'steel',weapon:'polearm'},shieldb:{tunic:BLUE,helm:'steel',weapon:'sword',shield:1,sc:0x8a929a},xbowman:{tunic:BLUE,helm:'hood',weapon:'bow'},
+  berserk:{tunic:0x8a3a2a,tTile:0,helm:'hair',hair:0xc8601a,beard:0xc8601a,weapon:'axe'},monk:{tunic:0xe8a030,tTile:0,helm:'hair',hair:0x2a1a0a,weapon:'bo'},skyrang:{tunic:BLUE,helm:'hood',weapon:'bow',wings:1},
   a_thunder:golCfg(0x4a3a7a,0x2a1a4a,0xffe14a,'horns'),a_hail:golCfg(0xd8e8f8,0x8aa8c8,0xffffff,'crystal'),a_snow:golCfg(0xffffff,0xd8e8f0,0x3aa0ff,'cloud'),a_rain:golCfg(0x5a7a9a,0x3a5a7a,0x7fd8ff,'cloud')});
 const EN={gob:{n:'Goblin',hp:40,spd:3.2,dmg:6,cd:.9,gold:5,s:.78},snake:{n:'Snake',hp:22,spd:3.8,dmg:5,cd:.8,gold:4,s:1},skel:{n:'Skeleton',hp:35,spd:2.6,dmg:6,cd:1.6,gold:6,s:.95,range:6},
   orc:{n:'Orc',hp:140,spd:2,dmg:16,cd:1.2,gold:12,s:1.25,wall:2},dk:{n:'Dark knight',hp:100,spd:2.6,dmg:12,cd:.9,gold:10,s:1.05},
@@ -1219,7 +1251,14 @@ const EN={gob:{n:'Goblin',hp:40,spd:3.2,dmg:6,cd:.9,gold:5,s:.78},snake:{n:'Snak
   gking:{n:'Goblin King',hp:1,spd:2.2,dmg:50,cd:1.3,gold:400,s:2.7,wall:4,boss:1,king:1},lich:{n:'Lich King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
   necro:{n:'Necro King',hp:1,spd:2,dmg:55,cd:1.3,gold:500,s:2.5,wall:4,boss:1,king:1},frost:{n:'Frost King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
   infernal:{n:'Inferno King',hp:1,spd:2.1,dmg:60,cd:1.3,gold:500,s:2.7,wall:4,boss:1,king:1},plague:{n:'Plague King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
-  sandk:{n:'Sand King',hp:1,spd:2.3,dmg:50,cd:1.2,gold:400,s:2.6,wall:4,boss:1,king:1}};
+  sandk:{n:'Sand King',hp:1,spd:2.3,dmg:50,cd:1.2,gold:400,s:2.6,wall:4,boss:1,king:1},
+  harpy:{n:'Harpy',hp:45,spd:4.4,dmg:8,cd:.8,gold:8,s:2.1,fly:1,low:1},skypirate:{n:'Sky Pirate',hp:110,spd:3.1,dmg:14,cd:1,gold:12,s:1.05},
+  stormel:{n:'Storm Elemental',hp:85,spd:2.4,dmg:13,cd:1.5,gold:12,s:1.05,range:7,mag:{c:0xfff27a,o:{stun:.4}}},wyvern:{n:'Wyvern',hp:700,spd:3,dmg:28,cd:1.3,gold:70,s:.55,fly:1,low:1,boss:1},
+  skyk:{n:'Storm King',hp:1,spd:2.2,dmg:55,cd:1.3,gold:500,s:2.6,wall:4,boss:1,king:1},
+  magmaling:{n:'Magmaling',hp:38,spd:4.2,dmg:8,cd:.8,gold:6,s:.75,hit:{burn:[6,3]}},lavagolem:{n:'Lava Golem',hp:420,spd:1.6,dmg:28,cd:1.6,gold:40,s:1.8,wall:3,hit:{burn:[10,3]}},
+  fireimp:{n:'Fire Imp',hp:50,spd:3.2,dmg:11,cd:1.3,gold:9,s:.85,range:7,mag:{c:0xff7a1a,o:{burn:[6,3],aoe:1.2}}},
+  frostwolf:{n:'Frost Wolf',hp:70,spd:4.6,dmg:10,cd:.8,gold:8,s:1.15,hit:{slow:1.5}},yeti:{n:'Yeti',hp:380,spd:2.2,dmg:26,cd:1.5,gold:35,s:1.8,wall:2,hit:{stun:.6}},
+  icewraith:{n:'Ice Wraith',hp:60,spd:2.6,dmg:11,cd:1.4,gold:10,s:1,range:7,mag:{c:0x9fe8ff,o:{slow:2.5}}}};
 const RING=new THREE.RingGeometry(.55,.74,24).rotateX(-PI/2),SPH=new THREE.SphereGeometry(1.05,14,10),BUBM=new THREE.MeshBasicMaterial({color:0x5ee7ff,transparent:true,opacity:.22,depthWrite:false});
 let units=[];
 function playerCfg(t){return heroCfg(PS.cls,teamSkin(PS.skin,t))}
@@ -1308,7 +1347,7 @@ let boostNow=0,runInit=false;let P=null,state='menu',time=0,phase='build',phaseT
 let sprintTog=false,atkHeld=false,act={},shake=0,shots=[],fxs=[],puds=[],have={},sel=0,POTN={},powCD={};
 let yaw=PI,pitch=.85,camD=10;const lookT=new THREE.Vector3(N/2,0,N/2);
 const popRes={};function gain(k,n){INV[k]+=n;popRes[k]=time+.6}
-function addXP(n,why){n=Math.round(n*(boostNow||1));if(n<=0)return;PS.xp+=n;runXP+=n;savePS();msg(`+${n} XP${why?' · '+why:''}`,'good')}
+function addXP(n,why){n=Math.round(n*.5*(boostNow||1));if(n<=0)return;PS.xp+=n;runXP+=n;savePS();msg(`+${n} XP${why?' · '+why:''}`,'good')}
 const heroDmg=()=>(1+.15*(TOWN.sh||0))*(1+(OWN.h_dmg1?.15:0)+(OWN.h_dmg2?.15:0)+(OWN.h_dmg3?.25:0)+(OWN.h_dmg4?.35:0)+(OWN.h_dmg5?.5:0));
 
 /* ---------- power-up gems & pads ---------- */
@@ -1365,7 +1404,7 @@ function stepDN(dt){for(let i=DN.length-1;i>=0;i--){const o=DN[i];o.t+=dt;o.y+=d
   if(stkT>0&&(stkT-=dt)<=0)stk=0;if(slowT>0)slowT-=dt}
 function streak(v){stk++;stkT=2.2;const N2={2:'DOUBLE KILL!',3:'TRIPLE KILL!',5:'RAMPAGE!',8:'UNSTOPPABLE!',12:'GODLIKE!',20:'LEGENDARY!'};if(N2[stk]){const b=$('streak');b.textContent=N2[stk];b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('cap');if(stk>=5)addXP(stk,'kill streak')}
   if(v.boss){slowT=.7;flashUI('#ffffff')}}
-function hurt(v,d,src,o){if(v.dead||v.inv>0||(v.player&&v.dashT>0))return;if(v===P&&arcUn())return;if(v.reflT>0&&src&&src.team&&src.team!=v.team&&src.hp!=null&&!src.dead&&!src.reflT){hurt(src,d*3,v);burst(v.x,v.y+1.2,v.z,0xffffff,4,.6);d*=.15}if(v.kind=='dragon')d*=.5;if(MYTH[v.kind]&&MYTH[v.kind].armor)d*=MYTH[v.kind].armor;if(!v.team&&!v.pup)return;if(v.cv){const w=v.wagon||v;w.alarmT=time+10}
+function hurt(v,d,src,o){if(v.dead||v.inv>0||(v.player&&v.dashT>0))return;if(v===P&&arcUn())d*=1-ARC[PS.elem].dr;if(v.reflT>0&&src&&src.team&&src.team!=v.team&&src.hp!=null&&!src.dead&&!src.reflT){hurt(src,d*3,v);burst(v.x,v.y+1.2,v.z,0xffffff,4,.6);d*=.15}if(v.kind=='dragon')d*=.5;if(HIRE[v.kind]&&HIRE[v.kind].armor&&!v.remote)d*=HIRE[v.kind].armor;if(!v.team&&!v.pup)return;if(v.cv){const w=v.wagon||v;w.alarmT=time+10}
   if(v.pup){if(isGuest()){netAct(['h',v.nid,Math.round(d*10)/10,packO(o)]);v.hit=.15;burst(v.x,v.y+1.1*v.s,v.z,0xb02020,3)}return}
   if(v.remote){const G=NET&&NET.peers.get(v.remote);if(G)G.dm+=d;v.hit=.15;burst(v.x,v.y+1.1*v.s,v.z,0xb02020,3);return}
   if(v.fx.shield>0){burst(v.x,v.y+1.1,v.z,0x5ee7ff,3);return}
@@ -1469,15 +1508,15 @@ const EVO={pet_dragon:{n:'Golden Dragon',sk:'gdragon'},griffin:{n:'Manticore',sk
 const lvId=k=>PETS[k]?k:MYTH[k]?'m_'+k:null;
 const lvOf=k=>{const id=lvId(k);return id?Math.max(1,Math.min(10,(PS.lv&&PS.lv[id])||1)):1};
 const evoOf=k=>EVO[k]||{n:'Ancient '+((PETS[k]||MYTH[k]||{n:'Beast'}).n),tint:0xffd27a};
-const lvCost=(p,lv)=>Math.round((p.x||6000)*.5*lv);
+const lvCost=(p,lv)=>Math.round((p.x||6000)*lv);
 function reskin(u,key,cfg){const G=uGeo(key,cfg),pv=G.pv||{};for(const c of[...u.g.children])if(c!==u.aura&&c!==u.bub)u.g.remove(c);u.body=new THREE.Mesh(G.body,MA);u.g.add(u.body);
   const piv=(geo,nm,dx,dy)=>{const p=new THREE.Group(),q=pv[nm]||[dx,dy,0];p.position.set(q[0],q[1],q[2]);if(geo)p.add(new THREE.Mesh(geo,MA));u.g.add(p);return p};
   u.lL=piv(G.leg,'lL',-.12,.72);u.lR=piv(G.leg,'lR',.12,.72);u.aL=piv(G.aL,'aL',-.34,1.3);u.aR=piv(G.aR,'aR',.34,1.3);u.wR=null;u.wRp=null}
-function applyLv(u){const L=lvOf(u.kind);if(L<=1)return;const f=(1+.15*(L-1))*(L>=10?2:1);u.max=u.hp=Math.round(u.max*f);if(u.dmg)u.dmg*=f;
+function applyLv(u){const L=lvOf(u.kind);if(L<=1)return;const f=(1+.1*(L-1))*(L>=10?1.5:1);u.max=u.hp=Math.round(u.max*f);if(u.dmg)u.dmg*=f;
   if(L>=10){const E=evoOf(u.kind);u.anc=1;u.evo=E;if(E.sk)reskin(u,E.sk,CFG[E.sk]);if(E.tint)tintU(u,E.tint);u.s*=1.15;setTag(u,(u.pet?'🐾 ':'👑 ')+E.n,u.team);for(let k=0;k<3;k++)burst(u.x,.5+k*.6,u.z,0xffd84a,8,1)}}
 function lvHTML(){const L=PERM.filter(p=>(p.cat=='Pets'||p.cat=='Mythical')&&owns(p.id));
   if(!L.length)return'<div class="cat">LEVEL UP</div><p class="note">Unlock a pet (🐾 Pets) or a mythical creature (🦄 Mythical) first, then level it up here with XP.</p>';
-  return'<div class="cat">LEVEL UP WITH XP <em style="font-style:normal;opacity:.7">· +15% health and damage every level · at level 10 they EVOLVE into ancients with double power</em></div><div class="gridc">'+L.map(p=>{const k=p.cat=='Pets'?p.id:p.id.slice(2),lv=lvOf(k),E=evoOf(k),mx=lv>=10,c=lvCost(p,lv),ok=mx||TESTER()||PS.xp>=c;
+  return'<div class="cat">LEVEL UP WITH XP <em style="font-style:normal;opacity:.7">· +10% health and damage every level · at level 10 they EVOLVE into ancients with 50% more power</em></div><div class="gridc">'+L.map(p=>{const k=p.cat=='Pets'?p.id:p.id.slice(2),lv=lvOf(k),E=evoOf(k),mx=lv>=10,c=lvCost(p,lv),ok=mx||TESTER()||PS.xp>=c;
     return`<button class="hc${mx?' own':ok?'':' no'}" data-lv="${p.id}">${p.cat=='Mythical'?HICO[k]:ICO.xp}<b>${mx?'👑 '+E.n:p.n} · Lv ${lv}/10</b><span>${mx?`Evolved from the ${p.n}. Fully upgraded!`:lv==9?`One more level and it evolves into the ${E.n}!`:`At level 10 it evolves into the ${E.n}.`}</span><small>${mx?'✓ Max level':`Level ${lv+1}: ${c.toLocaleString()} XP`}</small></button>`}).join('')+'</div>'}
 function buyLv(id){const p=PERM.find(q=>q.id==id);if(!p)return;const k=p.cat=='Pets'?id:id.slice(2),lv=lvOf(k);if(lv>=10)return;const c=lvCost(p,lv);
   if(PS.xp<c&&!TESTER()){msg(`Need ${c.toLocaleString()} XP for level ${lv+1}`,'bad');sfx('no');return}if(!TESTER())PS.xp-=c;PS.lv=PS.lv&&typeof PS.lv=='object'?PS.lv:{};PS.lv[id]=lv+1;savePS();
@@ -1682,7 +1721,7 @@ function runAb(u,A,D,M,i){const T=u.team,c=A.c||M.col,c2=M.c2||0xffffff,d=(A.d||
   }if(A.then)runAb(u,A.then,D,M,i)};
   if(A.del)setTimeout(go,A.del*1000);else go()}
 function useArc(i){if(!isArc()||state!='play')return;const M=ARC[PS.elem],A=M.ab[i];if(!A)return;if(A.toggle&&aTog[i]){aTog[i]=0;msg(A.n+' off');return}
-  if((aCD[i]||0)>0){msg(`${A.n} ready in ${Math.ceil(aCD[i])}s`,'bad');sfx('no');return}aCD[i]=A.cd;if(A.t!='echo')aLast=i;
+  if((aCD[i]||0)>0){msg(`${A.n} ready in ${Math.ceil(aCD[i])}s`,'bad');sfx('no');return}aCD[i]=A.cd*1.5;if(A.t!='echo')aLast=i;
   runAb(P,A,ELEM[PS.elem].dmg*heroDmg()*(P.fx.str>0||P.fx.rage>0?2:1),M,i);sfx('spell');if(!A.toggle||aTog[i])msg(`${M.e} ${A.n}!`,'good')}
 function stepArc(dt){for(let i=0;i<aCD.length;i++)if(aCD[i]>0)aCD[i]-=dt;if(arcSmk>0)arcSmk-=dt;if(arcPh>0)arcPh-=dt;if(P&&P.reflT>0)P.reflT-=dt;
   const on=isArc()&&state=='play',ab=$('abar');if(ab.hidden==on)ab.hidden=!on;if(!on){if(!isArc())aTog={};return}
@@ -1802,13 +1841,13 @@ function swing(u){const W=u.player?curW():null,FT=foe(u.team),FC=castleOf(FT);u.
     const t=best||{x:u.x+Math.sin(u.face)*W.range,z:u.z+Math.cos(u.face)*W.range,y:0,pt:true,dead:false};
     if(W.ranged=='magic'){magicShot(u,t,W.el||PS.elem,mul);if(u.player&&(W.el||PS.elem)=='crystal')u.atkCd=1.25}
     else rangedShot(u,t,W,mul);return}
-  const dmg=(W?W.dmg:u.dmg)*mul,reach=W?W.reach:u.reach,arc=W?W.arc:(u.kind=='giant'||u.kind=='eleph'||u.kind=='oath'||MYW.has(u.kind)?1.7:1.2);
+  const dmg=(W?W.dmg:u.dmg)*mul,reach=W?W.reach:u.reach,arc=W?W.arc:(u.kind=='giant'||u.kind=='eleph'||u.kind=='oath'||u.kind=='halberd'||MYW.has(u.kind)?1.7:1.2);
   if(u.kind=='eleph'){burst(u.x+Math.sin(u.face)*2,.3,u.z+Math.cos(u.face)*2,0x9a8a70,12,1);if(P&&dist(u,P)<12)shake=Math.max(shake,.2)}
   if(u.player){let best=null,bd=reach+1;for(const v of units)if(!v.dead&&v.team==FT){const d=dist(u,v)-v.rad;if(d<bd){bd=d;best=v}}if(best){u.face=Math.atan2(best.x-u.x,best.z-u.z);u.g.rotation.y=u.face}}
   let any=false;
   for(const v of units)if(!v.dead&&v.team&&v.team!=u.team){if(v.y>1.5&&u.y<1.2&&!u.range)continue;if(Math.abs(u.y-v.y)>(u.fly?3.2:2.1))continue;const dx=v.x-u.x,dz=v.z-u.z,d=Math.hypot(dx,dz)-v.rad;
-    if(d<reach&&(d<.6||Math.abs(ang(Math.atan2(dx,dz),u.face))<arc)){hurt(v,dmg,u,MYTH[u.kind]?MYTH[u.kind].o||null:u.team=='e'?TH.hit:(W&&W.fx)||null);any=true;if(MYTH[u.kind])mythHit(u,v,dmg);
-      if(u.kind=='mace'&&perk(u.team,'a_light')&&Math.random()<.5)chainBolt({x:v.x,y:v.y+1,z:v.z,team:u.team},v,12,2,u.team);if(u.kind!='giant'&&u.kind!='eleph'&&u.kind!='oath'&&u.kind!='barb'&&u.kind!='dragon'&&!MYW.has(u.kind)&&!(W&&(W===WP.pmace||W.multi))&&u.kind!='mace')break}}
+    if(d<reach&&(d<.6||Math.abs(ang(Math.atan2(dx,dz),u.face))<arc)){hurt(v,dmg,u,MYTH[u.kind]?MYTH[u.kind].o||null:u.team=='e'?(EN[u.kind]&&EN[u.kind].hit)||TH.hit:(W&&W.fx)||null);any=true;if(MYTH[u.kind])mythHit(u,v,dmg);
+      if(u.kind=='mace'&&perk(u.team,'a_light')&&Math.random()<.5)chainBolt({x:v.x,y:v.y+1,z:v.z,team:u.team},v,12,2,u.team);if(u.kind!='giant'&&u.kind!='eleph'&&u.kind!='oath'&&u.kind!='barb'&&u.kind!='dragon'&&u.kind!='halberd'&&!MYW.has(u.kind)&&!(W&&(W===WP.pmace||W.multi))&&u.kind!='mace')break}}
   for(const c of[castleP,castleE])if(c.team!=u.team&&!c.inv&&dist(u,c)-c.r<reach+.2){hitCastle(c,dmg);any=true}
   if(u.player&&!any){let bn=null,bd=1.7;for(const n of nodes)if(n.alive&&n.g>=1){const d=Math.hypot(n.x-u.x,n.z-u.z)-n.r;if(d<bd&&(d<.3||Math.abs(ang(Math.atan2(n.x-u.x,n.z-u.z),u.face))<1.3)){bd=d;bn=n}}
     if(bn){u.face=Math.atan2(bn.x-u.x,bn.z-u.z);harvest(bn);any=true}}
@@ -1839,7 +1878,7 @@ function enemyAI(u,dt){
   if((u.think-=dt)<=0){u.think=rnd(.3,.5);let best=null,bd=(u.range?7:3.8)**2;for(const v of units)if(!v.dead&&v.team=='p'&&!(v.moonT>0)&&(u.range||v.y<1.5)){const d=(v.x-u.x)**2+(v.z-u.z)**2;if(d<bd){bd=d;best=v}}u.tgt=best}
   const t=u.tgt;
   if(t&&!t.dead&&dist(u,t)<(u.range?8:6.5)){if(u.range){const d=dist(u,t);if(d>u.range)steer(u,t,u.range,false);else{u.vx=u.vz=0;u.face=Math.atan2(t.x-u.x,t.z-u.z);
-      if(u.atkCd<=0){u.atkCd=u.cd;u.atkT=.001;shoot('arrow',{x:u.x,y:u.y+1.4*u.s,z:u.z,team:'e'},t,u.dmg,TH.hit)}}}else steer(u,t,u.reach*.85+t.rad,true);return}
+      if(u.atkCd<=0){u.atkCd=u.cd;u.atkT=.001;const mg=EN[u.kind]&&EN[u.kind].mag;shoot(mg?'magic':'arrow',{x:u.x,y:u.y+1.4*u.s,z:u.z,team:'e'},t,u.dmg,mg?Object.assign({col:mg.c},mg.o):TH.hit)}}}else steer(u,t,u.reach*.85+t.rad,true);return}
   const c=castleP,dc=dist(u,c)-c.r;
   if(dc<(u.range?u.range-1:.6+u.rad*1.2)&&(u.range||!gateUp(c)||dc<1)){u.vx=u.vz=0;u.face=Math.atan2(c.x-u.x,c.z-u.z);if(u.atkCd<=0){u.atkCd=u.cd;u.atkT=.001;if(u.range)shoot('arrow',{x:u.x,y:u.y+1.4,z:u.z,team:'e'},c,u.dmg);else hitCastle(c,u.dmg)}return}
   if(u.wp&&u.wp.length){u.wpT+=dt;const w=u.wp[0];if(u.wpT>30||Math.hypot(w.x-u.x,w.z-u.z)<1.3){u.wp.shift();if(u.wpT>30)u.wp=null}else{steer(u,w,.1,false);return}}
@@ -1852,6 +1891,7 @@ function kingPower(u,dt){u.kp=(u.kp||0)-dt;if(u.kp>0)return;const near=()=>{let 
     if(u.sk%4==0){for(const v of units)if(!v.dead&&v.team=='p'&&dist(v,u)<7){status(v,{stun:1.5,slow:3});burst(v.x,1,v.z,0x9fe8ff,5)}msg('The Frost King freezes the ground!','bad')}}
   else if(u.kind=='infernal'){u.kp=3;const t=near();if(t)shoot('magic',{x:u.x,y:3,z:u.z,team:'e'},t,45,{aoe:1.8,burn:[10,3],col:0xff5a1a});u.sk=(u.sk||0)+1;if(u.sk%4==0)for(let k=0;k<2;k++)spawnEnemy('orc',u.x+rnd(-2,2),u.z+rnd(-2,2))}
   else if(u.kind=='plague'){u.kp=4;const t=near();if(t){pool(t.x,t.z,2.2,22,'pois',8,'p');msg('The Plague King spills poison!','bad')}}
+  else if(u.kind=='skyk'){u.kp=3;let n=0;for(const v of units)if(!v.dead&&v.team=='p'&&dist(v,u)<11&&n<3){n++;bolt(v.x,20,v.z,v.x,v.y+1,v.z,0xfff6a0);hurt(v,u.dmg*.8,u,{stun:.6})}u.sk=(u.sk||0)+1;if(u.sk%4==0){for(let k=0;k<3;k++)spawnEnemy('harpy',u.x+rnd(-2,2),u.z+rnd(-2,2));msg('The Storm King calls his harpies!','bad')}}
   else{u.kp=6;for(let k=0;k<4;k++)spawnEnemy('snake',u.x+rnd(-2,2),u.z+rnd(-2,2));msg('The Sand King summons snakes!','bad')}}
 $('abar').addEventListener('pointerdown',e=>{const b=e.target.closest('.vb');if(!b)return;e.preventDefault();e.stopPropagation();useArc(+b.dataset.a)});
 $('vbar').addEventListener('pointerdown',e=>{const b=e.target.closest('.vb');if(!b)return;e.preventDefault();e.stopPropagation();useVoid(+b.dataset.v)});
@@ -1930,12 +1970,17 @@ function civStep(c,dt){if(!c.goal||Math.hypot(c.goal.x-c.x,c.goal.z-c.z)<.2){con
 /* ---------- levels ---------- */
 function compose(L,pulse){const out=[],n=Math.min(4+Math.floor(L*1.4)+Math.floor(pulse*1.5),40),M=TH.mix||{};
   for(let k=0;k<n;k++){let t='gob';const r=Math.random();if(L>=2&&r<.22+(M.snake||0))t='snake';if(L>=3&&r>.55-(M.skel||0))t='skel';if(L>=4&&r>.75-(M.orc||0))t='orc';
-    if(L>=6&&r>.88-(M.dk||0))t='dk';if(L>=12&&r>.97-Math.min(.06,L*.0006))t='ogre';out.push(t)}return out}
+    if(L>=6&&r>.88-(M.dk||0))t='dk';if(L>=12&&r>.97-Math.min(.06,L*.0006))t='ogre';for(const[k,ml,c]of TH.spec||[])if(L>=ml&&Math.random()<c){t=k;break}out.push(t)}return out}
 function spawnEnemy(t,x,z){const e=addUnit(t,x==null?EC[0]+.5+rnd(-1.4,1.4):x,z==null?EC[1]+2.4:z);flank(e);return spawnEnemy2(e,t)}
 function flank(e){if(MODE=='pvp'||e.king)return;const fl=HERO?Math.min(.75,.35+level*.02):level>=30?.6:level>=18?.45:level>=8?.3:0;if(Math.random()>=fl)return;const m=N>>1,ln=[6,N-6];if(N>48)ln.push(m-12,m+12);const lx=ln[Math.random()*ln.length|0];
   e.wp=[{x:lx+.5,z:EC[1]+6.5},{x:lx+.5,z:FRONTZ+.5}];e.wpT=0;if(flank.lv!=level){flank.lv=level;bmsg(`⚠ Enemies are coming around the ${lx<m?'left':'right'} side!`,'bad','all')}}
 function spawnEnemy2(e,t){const hx=level>100?Math.pow(1.05,level-100)*(1+.2*(level-100)):1,m=(1+.2*(level-1))*TH.diff*hx,ogre=(600+level*150)*TH.diff*hx;
   e.max=e.hp=Math.round(e.king?ogre*10:t=='ogre'?ogre:e.hp*m);e.dmg=e.dmg*(1+.08*(level-1))*TH.diff*(level>100?1+.15*(level-100):1);e.spd*=Math.min(1.35,1+level*.004);burst(e.x,1,e.z,0x8a3ad0,8);return e}
+let envT=3;function envStrike(x,z,met){x=Math.max(1,Math.min(N-1,x));z=Math.max(1,Math.min(N-1,z));const d=(10+level*2)*TH.diff*(met?.6:.4);
+  const hitAll=(r,o)=>{for(const v of units)if(!v.dead&&!v.civ&&Math.hypot(v.x-x,v.z-z)<r+v.rad)hurt(v,d,{x,z},o)};
+  if(met){const m=new THREE.Mesh(LOBG,new THREE.MeshBasicMaterial({color:0xff6a1a}));m.scale.setScalar(1.6);let y=18,px=x-6;m.position.set(px,y,z);ringFx(x,z,0xff3a0a);
+    addFx(m,dt=>{y-=dt*16;px+=dt*5.3;m.position.set(px,y,z);if(Math.random()<.9)burst(px,y,z,Math.random()<.5?0xff7a1a:0x5a4a48,2,.4);if(y>.3)return true;hitAll(2.4,{burn:[8,3],kb:6});mkPool(x,z,1.4,10,'lava',8,'all');dust(x,z,14);if(P&&dist(P,{x,z})<12)shake=Math.max(shake,.3);sfx('boom');return false})}
+  else{bolt(x,22,z,x,0,z,0xfff6a0);bolt(x+.3,22,z-.2,x,0,z,0xffffff);hitAll(1.8,{stun:.7});burst(x,.5,z,0xfff6a0,12,1);ringFx(x,z,0xfff6a0);flashUI('#e8f0ff')}}
 function startBattle(){if(phase!='build'||MODE=='pvp')return;if(isGuest()){netAct(['S']);return}if(phaseT>3){const b=Math.floor(phaseT*2);gain('gold',b);bmsg(`Early attack: +${b} gold`,'good')}
   phase='battle';castleE.inv=HERO;castleE.g.position.y=0;pulseT=1.5;pulseN=0;spawnQ=[];flowDirty=true;
   if(HERO){heroWave=true;const np=2+Math.floor(level/3);for(let k=1;k<=np;k++)spawnQ.push(...compose(level,k));const ex=Math.round(spawnQ.length*.6*(nPlayers()-1));for(let k=0;k<ex;k++)spawnQ.push(spawnQ[k%spawnQ.length]);}
@@ -2115,14 +2160,14 @@ function phys(u,dt){const rd=road[tileAt(u.x,u.z)]?1.25:1,stun=u.stunT>0;let vx=
   const push=(ox,oz,r)=>{const dx=u.x-ox,dz=u.z-oz;if(Math.abs(dx)>r+1||Math.abs(dz)>r+1)return;const d=Math.hypot(dx,dz),rr=r+u.rad;if(d<rr&&d>1e-4){u.x=ox+dx/d*rr;u.z=oz+dz/d*rr}};
   const airborne=u.fly||(u.player&&u.flyT>0);
   if(!airborne){push(castleP.x,castleP.z,castleP.r);push(castleE.x,castleE.z,castleE.r);for(const t of towers)if(!t.trap)push(t.x,t.z,t.r);push(TABLE[0]+.5,TABLE[1]+.5,.5);if(MODE=='pvp')push(TABLE2[0]+.5,TABLE2[1]+.5,.5);for(const n of nodes)if(n.alive)push(n.x,n.z,n.r)}
-  u.blockW=-1;if(!u.civ&&!airborne){const tx=u.x|0,tz=u.z|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N)continue;const j=z*N+x;if(!wallBlocks(j,u))continue;
+  u.blockW=-1;if(!u.civ&&!airborne){const tx=u.x|0,tz=u.z|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N)continue;const j=z*N+x;if(!terr[j]&&!wallBlocks(j,u))continue;
     if(KEEP.on&&u.y>KH-.4)continue;const cx=Math.max(x+.05,Math.min(x+.95,u.x)),cz=Math.max(z+.05,Math.min(z+.95,u.z)),ddx=u.x-cx,ddz=u.z-cz,d=Math.hypot(ddx,ddz),r=u.rad;
-    if(d<r){if(wallF[j]!=5)u.blockW=j;if(d>1e-4){u.x=cx+ddx/d*r;u.z=cz+ddz/d*r}else{const l=u.x-x,rt=x+1-u.x,t=u.z-z,b=z+1-u.z,m=Math.min(l,rt,t,b);if(m==l)u.x=x-r;else if(m==rt)u.x=x+1+r;else if(m==t)u.z=z-r;else u.z=z+1+r}}}}
+    if(d<r){if(wallF[j]&&wallF[j]!=5)u.blockW=j;if(d>1e-4){u.x=cx+ddx/d*r;u.z=cz+ddz/d*r}else{const l=u.x-x,rt=x+1-u.x,t=u.z-z,b=z+1-u.z,m=Math.min(l,rt,t,b);if(m==l)u.x=x-r;else if(m==rt)u.x=x+1+r;else if(m==t)u.z=z-r;else u.z=z+1+r}}}}
   if(KEEP.on&&!airborne)keepCollide(u);u.x=Math.max(.3,Math.min(N-.3,u.x));u.z=Math.max(.3,Math.min(N-.3,u.z));
   if(u.team&&!u.pup&&!u.remote){const bz=barZ(u.team);if(phase=='build'&&bz!=null&&(u.team=='p'?u.z<bz:u.z>bz)){u.z=bz;if(u.player&&time-(P.barT||0)>3){P.barT=time;msg('The enemy lands are sealed until the battle starts','bad')}}
     const FC=castleOf(foe(u.team));if(u.player&&gateUp(FC)){const dx=u.x-FC.x,dz=u.z-FC.z;if(Math.abs(dx)<4.3&&Math.abs(dz)<4.3){if(Math.abs(dx)>Math.abs(dz))u.x=FC.x+Math.sign(dx)*4.3;else u.z=FC.z+(dz<0?-4.3:4.3);
       if(time-(P.barT||0)>3){P.barT=time;msg('Their fortress is sealed until the gate is broken','bad')}}}}
-  if(u.fly){u.y+=((2.1+Math.sin(time*2+u.off)*.2)-u.y)*Math.min(1,dt*3)}
+  if(u.fly){u.y+=(((EN[u.kind]&&EN[u.kind].low?1.1:2.1)+Math.sin(time*2+u.off)*.2)-u.y)*Math.min(1,dt*3)}
   else if(u.player&&u.flyT>0){u.y+=((u.flyHi?6:3.2)-u.y)*Math.min(1,dt*2.5);u.vy=0}
   else{u.vy-=22*dt;u.y+=u.vy*dt;const gh=KEEP.on?floorAt(u.x,u.z,u.y):0;if(u.y<=gh){if(u.player&&u.vy<-8){dust(u.x,u.z,6);shake=Math.max(shake,.12)}u.y=gh;u.vy=0}}
   animU(u,dt,Math.hypot(vx,vz))}
@@ -2186,10 +2231,11 @@ function visuals(dt){
   let k=0;const keep=[];for(const p of parts){p.vy-=(p.g==null?15:p.g)*dt;if(p.grow)p.s+=dt*.12;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.life-=dt;if(p.life<=0||p.y<-.1)continue;keep.push(p);
     M4.makeScale(p.s,p.s,p.s).setPosition(p.x,p.y,p.z);pIM.setMatrixAt(k,M4);pIM.setColorAt(k,C.setHex(p.col));k++}
   parts=keep;pIM.count=k;if(k){pIM.instanceMatrix.needsUpdate=true;pIM.instanceColor.needsUpdate=true}
-  clouds.position.x=(clouds.position.x+dt*.5)%60;const bz=barZ(myTeam());barrier.visible=state!='menu'&&state!='over'&&phase=='build'&&bz!=null;if(barrier.visible){barrier.position.z=bz;barrier.material.opacity=.12+Math.sin(time*3)*.05}
-  if(TH.storm&&state=='play'){if((stormT-=dt)<=0){if(storm>0){storm=0;stormT=45;msg('The sandstorm passes')}else{storm=1;stormT=12;msg('Sandstorm!','bad')}}}else storm=0;
-  const fn=storm?8:34,ff=storm?26:88;scene.fog.near+=(fn-scene.fog.near)*Math.min(1,dt*2);scene.fog.far+=(ff-scene.fog.far)*Math.min(1,dt*2);
-  if(storm&&parts.length<PMAXQ()-6)for(let k=0;k<3;k++)parts.push({x:lookT.x+rnd(-8,8),y:rnd(.5,4),z:lookT.z+rnd(-8,8),vx:rnd(4,7),vy:0,vz:rnd(-1,1),life:1,s:.08,col:0xd6bb78,g:0});waterT.offset.x=(waterT.offset.x+dt*.02)%1;waterT.offset.y=(waterT.offset.y+dt*.012)%1;
+  clouds.position.x=(clouds.position.x+dt*.5)%60;stepSkyIsl(dt);const bz=barZ(myTeam());barrier.visible=state!='menu'&&state!='over'&&phase=='build'&&bz!=null;if(barrier.visible){barrier.position.z=bz;barrier.material.opacity=.12+Math.sin(time*3)*.05}
+  if(TH.storm&&state=='play'){if((stormT-=dt)<=0){if(storm>0){storm=0;stormT=45;msg(TH.bolts?'The storm passes':TH.stormC==0xffffff?'The blizzard passes':'The sandstorm passes')}else{storm=1;stormT=12;msg(TH.bolts?'⚡ Lightning storm! Bolts strike everyone':TH.stormC==0xffffff?'❄ Blizzard!':'Sandstorm!','bad')}}}else storm=0;
+  if(state=='play'&&phase=='battle'&&((TH.bolts&&storm)||TH.meteor)){envT-=dt;if(envT<=0){envT=TH.meteor?rnd(2.5,5):rnd(.7,1.4);envStrike(lookT.x+rnd(-13,13),lookT.z+rnd(-13,13),!!TH.meteor)}}
+  const fn=storm?(TH.bolts?18:8):34,ff=storm?(TH.bolts?55:26):88;scene.fog.near+=(fn-scene.fog.near)*Math.min(1,dt*2);scene.fog.far+=(ff-scene.fog.far)*Math.min(1,dt*2);
+  if(storm&&parts.length<PMAXQ()-6)for(let k=0;k<3;k++)parts.push({x:lookT.x+rnd(-8,8),y:rnd(.5,4),z:lookT.z+rnd(-8,8),vx:rnd(4,7),vy:0,vz:rnd(-1,1),life:1,s:.08,col:TH.stormC||0xd6bb78,g:0});waterT.offset.x=(waterT.offset.x+dt*.02)%1;waterT.offset.y=(waterT.offset.y+dt*.012)%1;
   if(state!='menu'&&SET.q!='low'&&parts.length<PMAXQ()-20&&Math.random()<dt*14){const hot=TH.lava||curMap=='ember';parts.push({x:lookT.x+rnd(-12,12),y:rnd(.3,3),z:lookT.z+rnd(-12,12),vx:rnd(-.3,.3),vy:hot?rnd(.6,1.4):rnd(.1,.4),vz:rnd(-.3,.3),life:rnd(2,4),s:.05,col:hot?0xff8a2a:0xfff6c8,g:0})}
   if(wallsDirty)rebuildWalls();if(nodesDirty)nodeMatrices();
   for(const c of[castleP,castleE]){if(c.shk>0){c.shk-=dt;c.g.position.x=c.x+rnd(-.06,.06)}else c.g.position.x=c.x}
@@ -2258,8 +2304,8 @@ const WUPS={l1:{n:'Sharp axes',g:100,d:'Lumberjacks bring 2 wood with every chop
 function buyWup(id){const w=WUPS[id],T=myTeam(),W=WUP[T];if(!w||W[id])return;if(w.req&&!W[w.req]){msg(`Buy ${WUPS[w.req].n} first`,'bad');sfx('no');return}if(INV.gold<w.g){msg(`Need ${w.g} gold`,'bad');sfx('no');return}
   INV.gold-=w.g;if(isGuest())netAct(['K',WUK.indexOf(id)]);W[id]=true;msg(`Upgrade bought: ${w.n}!`,'good');sfx('cap');renderHire()}
 const WOPEN=new Set();
-const HCAT=[['work','⛏ Workers',['lumber','miner']],['troops','⚔ Soldiers',['soldier','bowman','spear','mace','merc','cav','champ','flyk','giant','kami']],['support','✚ Support & leaders',['medic','mmedic','herald','necrom','king']],['siege','🏰 Siege',['cata','ram','stower','seeper','grap','xbow','eleph']],['myth','🦄 Mythical',Object.keys(MYTH)]];
-const XFORGE={xf1:{g:100,x:8},xf2:{g:500,x:45},xf3:{g:2000,x:200}};
+const HCAT=[['work','⛏ Workers',['lumber','miner']],['troops','⚔ Soldiers',['soldier','bowman','spear','mace','halberd','shieldb','xbowman','berserk','monk','merc','cav','champ','flyk','skyrang','giant','kami']],['support','✚ Support & leaders',['medic','mmedic','herald','necrom','king']],['siege','🏰 Siege',['cata','ram','stower','seeper','grap','xbow','eleph']],['myth','🦄 Mythical',Object.keys(MYTH)]];
+const XFORGE={xf1:{g:100,x:4},xf2:{g:500,x:22},xf3:{g:2000,x:100}};
 const PCAT=[['boom','💥 Destruction',['meteor','storm','blackhole']],['ctrl','🌀 Control',['tsunami','frost','poison']],['help','💚 Support',['heal']],['forge','🔥 XP Forge',['xf1','xf2','xf3']]];
 const CCAT=[['tools','⛏ Tools & armor',['pick','armor']],['melee','⚔ Melee',['wsword','ssword','isword','club','stick','pfork','axe','vaxe','lsword','poniard','lsaber']],['ranged','🏹 Ranged & magic',['sling','bow','vbow','cbow','musket','rifle','shotgun','minigun','bazooka','nuke','gas','plasma','voidl','vstaff','staff']],['ammo','➶ Ammo',['firearr','poisarr']],['pots','🧪 Potions',['pot_heal','pot_str','pot_tele','pot_fly']],['ages','⏳ Ages',['agef','age1','age2','age3','age5','age4','age6','age7','age8']]];
 const ACAT=[['Chests','🎁 Chests'],['Pets','🐾 Pets'],['Mythical','🦄 Mythical'],['Heroes','Heroes'],['Hero upgrades','Upgrades'],['Troop upgrades','Troops'],['Mage elements','Mages'],['Chest mages','🔮 Chest mages'],['Levels','⬆ Levels'],['Army','Army'],['Towers','Towers'],['Powers','Powers'],['Skins','Skins']];
@@ -2277,26 +2323,26 @@ function renderHire(){const T=myTeam(),mine=u=>!u.dead&&u.team==T&&!u.hero&&!u.s
     return`<div class="wkw">${card}<details class="wud" data-w="${k}"${WOPEN.has(k)?' open':''}><summary>🔧 Upgrade ${k=='lumber'?'lumberjacks':'miners'} <em>${got}/${ids.length}</em></summary>${ids.map(id=>{const w=WUPS[id],own=W[id],rq=w.req&&!W[w.req];return`<button class="wu${own?' own':rq||INV.gold<w.g?' no':''}" data-u="${id}"><b>${w.n}</b><span>${w.d}${rq?` Needs ${WUPS[w.req].n} first.`:''}</span><small>${own?'✓ Owned':`${ICO.gold}${w.g}`}</small></button>`}).join('')}</details></div>`})}
 function renderPow(){tabBar('ptabs','pow',[['all','All'],...PCAT.map(c=>[c[0],c[1]])]);$('pgrid').innerHTML=grouped(PCAT,'pow',k=>{const xf=XFORGE[k];if(xf)return`<button class="hc${INV.gold<xf.g?' no':''}" data-f="${k}">${ICO.xp}<b>Melt ${xf.g} gold</b><span>Turn gold into ${xf.x} XP${boostNow>1?` (×${boostNow} boost: ${xf.x*boostNow} XP)`:''}.</span><small>${ICO.gold}${xf.g} → ${xf.x} XP</small></button>`;const p=POW[k];if(!p)return'';const lock=!owns(p.lock),cd=(powCD[k]||0)-time,no=!lock&&(INV.gold<p.c||cd>0);
   return`<button class="hc${lock?' lock':no?' no':''}" data-k="${k}">${PICO[k]}<b>${p.n}</b><span>${p.d}</span><small>${lock?`Unlock in the Armory`:cd>0?`Ready in ${Math.ceil(cd)}s`:`${ICO.gold}${p.c} · ${p.cd}s cooldown`}</small></button>`})}
-const CHESTS=[{n:'Rare',x:1000,c:'#3d8bfd',rolls:2},{n:'Epic',x:2000,c:'#9a4dff',rolls:3},{n:'Legendary',x:3000,c:'#f2a000',rolls:4},{n:'Mythic',x:4000,c:'#e0306a',rolls:5},{n:'Exotic',x:5000,c:'#18d6c0',rolls:6},{n:'Mystical',x:10000,c:'#ff5ad8',rolls:7},{n:'Divine',x:25000,c:'#ffd84a',rolls:8},{n:'Godly',x:100000,c:'#ff3030',rolls:10},{n:'Jackpot',x:1000000,c:'#39ff88',rolls:14},{n:'Infernal',x:5000000,c:'#ff4a1a',rolls:18}];
-const XPM=[2,3,5,10,100,1000,10000],XPW=[[75,22,3,0,0,0,0],[58,30,10,2,0,0,0],[45,32,17,5.7,.3,0,0],[36,32,21,10,1,0,0],[28,30,25,14.5,2.5,0,0],[20,25,25,18,10,1.8,.2],[15,20,25,20,14,4.5,1.5],[10,15,20,25,20,7,3],[5,10,15,25,25,12,8],[3,7,12,23,27,15,13]];
+const CHESTS=[{n:'Rare',x:1000,c:'#3d8bfd',rolls:1},{n:'Epic',x:2000,c:'#9a4dff',rolls:2},{n:'Legendary',x:3000,c:'#f2a000',rolls:2},{n:'Mythic',x:4000,c:'#e0306a',rolls:3},{n:'Exotic',x:5000,c:'#18d6c0',rolls:3},{n:'Mystical',x:10000,c:'#ff5ad8',rolls:4},{n:'Divine',x:25000,c:'#ffd84a',rolls:4},{n:'Godly',x:100000,c:'#ff3030',rolls:5},{n:'Jackpot',x:1000000,c:'#39ff88',rolls:6},{n:'Infernal',x:5000000,c:'#ff4a1a',rolls:7}];
+const XPM=[2,3,5,10,100],XPW=[[85,14,1,0,0],[72,24,4,0,0],[62,29,8,1,0],[54,32,12,2,0],[46,34,16,3.9,.1],[40,34,20,5.7,.3],[35,34,23,7.5,.5],[30,33,26,10,1],[26,32,28,12.5,1.5],[22,31,30,15,2]];
 const CHICO=c=>`<svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="12" rx="2" fill="${c}"/><path d="M2 11q0-7 10-7t10 7z" fill="${c}" stroke="#000" stroke-opacity=".25"/><rect x="2" y="10" width="20" height="2.4" fill="#2b2420" opacity=".55"/><rect x="10" y="10" width="4" height="5" rx="1" fill="#ffd84a" stroke="#2b2420"/></svg>`;
 const luckL=()=>owns('luck3')?3:owns('luck2')?2:owns('luck1')?1.5:1;
-function psFix(){PS.xpp=PS.xpp&&typeof PS.xpp=='object'?PS.xpp:{};PS.stash=PS.stash&&typeof PS.stash=='object'?PS.stash:{};PS.bank=+PS.bank||0;PS.boost=+PS.boost||0}
+function psFix(){PS.xpp=PS.xpp&&typeof PS.xpp=='object'?PS.xpp:{};for(const m of[1000,10000])if(PS.xpp[m]){PS.xpp[10]=(PS.xpp[10]||0)+PS.xpp[m];delete PS.xpp[m]}if(PS.boost>100)PS.boost=100;PS.stash=PS.stash&&typeof PS.stash=='object'?PS.stash:{};PS.bank=+PS.bank||0;PS.boost=+PS.boost||0}
 function chestHTML(){psFix();const xpps=XPM.filter(m=>PS.xpp[m]>0);
-  return`<div class="cat">OPEN A CHEST <em style="font-style:normal;opacity:.7">· rarer chests give more prizes and better odds</em></div><div class="chq"><b>How many?</b><button class="chip2" data-cq="-1000">−1k</button><button class="chip2" data-cq="-100">−100</button><button class="chip2" data-cq="-10">−10</button><button class="chip2" data-cq="-1">−</button><input id="chq" type="number" min="1" max="100000" value="${chestQty}" inputmode="numeric"><button class="chip2" data-cq="1">+</button><button class="chip2" data-cq="10">+10</button><button class="chip2" data-cq="100">+100</button><button class="chip2" data-cq="1000">+1k</button></div><div class="gridc">${CHESTS.map((c,i)=>`<button class="hc chest${PS.xp<c.x*chestQty&&!TESTER()?' no':''}" data-chest="${i}" style="--cc:${c.c}" ${PS.xp<c.x*chestQty&&!TESTER()?'data-no="1"':''}>${CHICO(c.c)}<b>${c.n} chest</b><span>${['Skins, XP, gold and potions.','More prizes: skins, XP, gold, potions and XP potions.','Big prizes, and a very small chance of the Star mage!','Huge prizes, and a tiny, tiny chance of the Crystal mage!','The best prizes, and a 1 in 10,000 chance of the Void mage!','Vibration, Sound, Pressure and Gravity mages (untouchable!), and ×1,000 XP potions.','25 Divine mages, and ×10,000 XP potions.','Eclipse, Chrono, Nano and Creation: the forces of nature.','The Contradiction mage and the Chaos & Order mage. Super rare: open thousands!','The Fundamental Forces mage: gravity, electromagnetism and the strong and weak nuclear forces. 10× stronger than Chaos & Order. About 1 in 1,000.'][i]}</span><small>${chestQty>1?`${chestQty} × ${c.x} = ${(c.x*chestQty).toLocaleString()} XP`:`${c.x} XP`}</small></button>`).join('')}</div>
+  return`<div class="cat">OPEN A CHEST <em style="font-style:normal;opacity:.7">· rarer chests give more prizes and better odds</em></div><div class="chq"><b>How many?</b><button class="chip2" data-cq="-1000">−1k</button><button class="chip2" data-cq="-100">−100</button><button class="chip2" data-cq="-10">−10</button><button class="chip2" data-cq="-1">−</button><input id="chq" type="number" min="1" max="100000" value="${chestQty}" inputmode="numeric"><button class="chip2" data-cq="1">+</button><button class="chip2" data-cq="10">+10</button><button class="chip2" data-cq="100">+100</button><button class="chip2" data-cq="1000">+1k</button></div><div class="gridc">${CHESTS.map((c,i)=>`<button class="hc chest${PS.xp<c.x*chestQty&&!TESTER()?' no':''}" data-chest="${i}" style="--cc:${c.c}" ${PS.xp<c.x*chestQty&&!TESTER()?'data-no="1"':''}>${CHICO(c.c)}<b>${c.n} chest</b><span>${['Skins, XP, gold and potions.','More prizes: skins, XP, gold, potions and XP potions.','Big prizes, and a very small chance of the Star mage!','Huge prizes, and a tiny, tiny chance of the Crystal mage!','Good prizes, and a tiny chance of the Void mage.','Vibration, Sound, Pressure and Gravity mages (tough to hurt).','25 Divine mages.','Eclipse, Chrono, Nano and Creation: the forces of nature.','The Contradiction mage and the Chaos & Order mage. Super rare: open thousands!','The Fundamental Forces mage: gravity, electromagnetism and the strong and weak nuclear forces. 10× stronger than Chaos & Order. Extremely rare.'][i]}</span><small>${chestQty>1?`${chestQty} × ${c.x} = ${(c.x*chestQty).toLocaleString()} XP`:`${c.x} XP`}</small></button>`).join('')}</div>
   <div class="cat">YOUR CHEST PRIZES</div><div class="prz"><span>🏦 Gold for your next game: <b>${PS.bank}</b></span><span>🧪 Potions for your next game: <b>${Object.entries(PS.stash).filter(e=>e[1]>0).map(([k,v])=>`${v} ${POTS[k]?POTS[k].n:k}`).join(', ')||'none'}</b></span>
   <span>✨ XP boost ready for your next game: <b>${PS.boost?'×'+PS.boost:'none'}</b></span></div>
   <div class="xpps">${xpps.length?xpps.map(m=>`<button class="chip2" data-xpp="${m}">Drink ×${m} XP potion <em>(${PS.xpp[m]} left)</em></button>`).join(''):'<span class="ost">No XP potions yet. They only come from chests. Drink one and every bit of XP you earn in your next game is multiplied.</span>'}</div>`}
 function drinkXP(m){psFix();if(!(PS.xpp[m]>0))return;if(PS.boost){msg(`You already have a ×${PS.boost} boost waiting. Play a game first!`,'bad');sfx('no');return}PS.xpp[m]--;PS.boost=m;savePS();sfx('cap');msg(`×${m} XP for your whole next game!`,'big good');renderArm()}
 function rollChest(ti){psFix();const C=CHESTS[ti],L=luckL(),am=1+(L-1)*.35,out=[],pick=w=>{let t=w.reduce((a,b)=>a+b,0),r=Math.random()*t;for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0};
   const spec=[['pet_dragon','Baby Dragon pet',[0,0,0,.01,.03,.04,.05,.06,.08,.1],3000],['el_star','Star mage',[0,0,.02,.035,.06,.07,.08,.09,.1,.12],2500],['el_crystal','Crystal mage',[0,0,0,.005,.012,.015,.02,.025,.03,.04],3500],['el_void','VOID MAGE',[0,0,0,0,.0001,.0002,.0004,.001,.002,.003],6000]];for(const[k,M]of Object.entries(ARC))spec.push(['el_'+k,M.n.toUpperCase()+' MAGE',M.ch,ARCT[M.tier].comp]);
-  for(const[id,n,ch,comp]of spec){if(Math.random()<ch[ti]*L){if(owns(id)){out.push({t:'xp',v:comp,why:`${n} (already owned)`})}else{PS.own[id]=true;out.push({t:'mage',n,id})}}}
-  const W=[40-ti*4,30-ti*2,24-ti,(6+ti*2.5)*L,(8+ti*4)*Math.sqrt(L)];
+  for(const[id,n,ch,comp]of spec){if(Math.random()<ch[ti]*L*.4){if(owns(id)){out.push({t:'xp',v:Math.round(Math.min(comp*.25,C.x*.5)),why:`${n} (already owned)`})}else{PS.own[id]=true;out.push({t:'mage',n,id})}}}
+  const W=[45-ti*2,35-ti,15,(4+ti)*L,(3+ti*1.2)*Math.sqrt(L)];
   for(let r=0;r<C.rolls;r++){const k=pick(W);
-    if(k==0){const v=Math.round(C.x*(ti>=5?rnd(.05,.12):rnd(.12,.3))*am);out.push({t:'xp',v})}
-    else if(k==1){const v=Math.round(rnd(80,220)*(ti+1)*am);out.push({t:'gold',v})}
-    else if(k==2){const pk=Object.keys(POTS),p=pk[Math.random()*pk.length|0],v=1+(Math.random()*(ti+1)|0);out.push({t:'pot',p,v})}
-    else if(k==3){const sk=PERM.filter(p=>p.cat=='Skins'&&!owns(p.id));if(sk.length){const p=sk[Math.random()*sk.length|0];PS.own[p.id]=true;out.push({t:'skin',n:p.n})}else out.push({t:'xp',v:Math.round(Math.min(C.x*.25,2500)*am)})}
+    if(k==0){const v=Math.round(C.x*rnd(.03,.08)*am);out.push({t:'xp',v})}
+    else if(k==1){const v=Math.round(rnd(50,140)*(ti+1)*.6*am);out.push({t:'gold',v})}
+    else if(k==2){const pk=Object.keys(POTS),p=pk[Math.random()*pk.length|0],v=1+(Math.random()*(ti/2+1)|0);out.push({t:'pot',p,v})}
+    else if(k==3){const sk=PERM.filter(p=>p.cat=='Skins'&&!owns(p.id));if(sk.length){const p=sk[Math.random()*sk.length|0];PS.own[p.id]=true;out.push({t:'skin',n:p.n})}else out.push({t:'xp',v:Math.round(Math.min(C.x*.08,800)*am)})}
     else{const w=XPW[ti].map((x,i)=>i==4?x*L:x),m=XPM[pick(w)];out.push({t:'xpp',m})}}
   for(const o of out){if(o.t=='xp')PS.xp+=o.v;if(o.t=='gold')PS.bank+=o.v;if(o.t=='pot')PS.stash[o.p]=(PS.stash[o.p]||0)+o.v;if(o.t=='xpp')PS.xpp[o.m]=(PS.xpp[o.m]||0)+1}return out}
 const przTxt=o=>o.t=='xp'?`⭐ ${o.v} XP${o.why?' · '+o.why:''}`:o.t=='gold'?`🪙 ${o.v} gold for your next game`:o.t=='pot'?`🧪 ${o.v} ${POTS[o.p].n} potion${o.v>1?'s':''}`:o.t=='skin'?`👕 New skin: ${o.n}`:o.t=='xpp'?`✨ ×${o.m} XP potion`:`🔮 ${o.n} unlocked!`;
@@ -2480,7 +2526,7 @@ function netEv(t,...a){if(!isHost())return;NET.ev.push([++NET.evq,t,...a.map(v=>
 function byNid(id){for(const u of units)if(u.nid===id&&!u.dead)return u;return null}
 function setTag(u,name,team){u.tagName=name;if(team=='n'){if(u.tag)scene.remove(u.tag);const sp=new THREE.Sprite(new THREE.SpriteMaterial({depthWrite:false,transparent:true,map:tagTex(name,'#ffd36b',u.wander?'FOR HIRE · tap him':null)}));sp.scale.set(3.6,.9,1);scene.add(sp);u.tag=sp;return}if(u.tag){scene.remove(u.tag);if(u.tag.material.map)u.tag.material.map.dispose()}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({depthWrite:false,transparent:true,map:tagTex(name,team=='e'?'#ff9a9a':'#a8d0ff')}));sp.scale.set(2.6,.65,1);scene.add(sp);u.tag=sp}
-function puppetAnim(u,dt){const f=Math.min(1,dt*10),ox=u.x,oz=u.z;u.x+=(u.tx-u.x)*f;u.z+=(u.tz-u.z)*f;u.y+=((u.ty!=null?u.ty:u.fly?2.1:0)-u.y)*f;
+function puppetAnim(u,dt){const f=Math.min(1,dt*10),ox=u.x,oz=u.z;u.x+=(u.tx-u.x)*f;u.z+=(u.tz-u.z)*f;u.y+=((u.ty!=null?u.ty:u.fly?(EN[u.kind]&&EN[u.kind].low?1.1:2.1):0)-u.y)*f;
   animU(u,dt,Math.hypot(u.x-ox,u.z-oz)/Math.max(dt,1e-3))}
 function myP(){const o={n:nick,c:CLSK.indexOf(PS.cls),s:SKK.indexOf(PS.skin),e:PS.elem};if(!NET||NET.role!='guest')return o;o.pk=PERKS.map((k,i)=>OWN[k]?i:-1).filter(i=>i>=0);
   if(NET.live&&P){Object.assign(o,{g:NET.gid,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),r:+P.face.toFixed(2),d:P.dead?1:0,a:atkSeq,hp:Math.ceil(Math.max(0,P.hp)),mx:Math.round(P.max),o:P.order,q:NET.q.slice()});
@@ -2704,7 +2750,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1>BLOCK<em>REALM</em> <small class="ver">v3.5</small></h1>
+  c.innerHTML=`<h1>BLOCK<em>REALM</em> <small class="ver">v3.6</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer all 100 levels on any of 6 maps.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button></div><div id="lobw"></div>
@@ -2744,7 +2790,12 @@ function makePlayer(team='p'){const c=castleOf(team),u=addUnit('player',c.x+(NET
   WG.mstaff=new GB().box(.06,.06,1.3,0,-.6,.45,0,0x6b4a2b).box(.18,.18,.18,0,-.6,1.12,0,ELEM[PS.elem].col).geo();
   for(const k in WG){const m=new THREE.Mesh(WG[k],MA);m.userData.k=k;m.visible=false;u.aR.add(m);u.wm.push(m)}
   u.armorM=new THREE.Mesh(armorG,MA);u.armorM.visible=false;u.g.add(u.armorM);u.eshM=new THREE.Mesh(eshG,MA);u.eshM.visible=false;u.aL.add(u.eshM);return u}
-function relayout(n,seed){N=n;NN=N*N;SR=mulberry(seed);layRoads();layFort();mkGroundTex();GU.oT.value=ownTex;GU.mT.value=rdTex;GU.uN.value=N;
+function layTerrain(){terr.fill(0);const T=MAPS[curMap]||MAPS.meadow,K=T.terrK||1,n=Math.round((T.terrN||5)*N/48);const bad=(x,z)=>{if(x<2||z<2||x>N-3||z>N-3)return true;const i=z*N+x;if(road[i]||blockT[i])return true;
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(road[(z+dz)*N+x+dx])return true;if(nearCastle(x,z,6)||cheb(x,z,TABLE[0],TABLE[1])<3||(MODE=='pvp'&&cheb(x,z,TABLE2[0],TABLE2[1])<3)||PADS.some(([a,b])=>cheb(a,b,x,z)<3))return true;
+    if(HERO&&z>=WZ0-3)return true;return z<EC[1]+6||z>OC[1]-5};
+  for(let k=0,t=0;k<n&&t<800;t++){let x=(srnd(3,N-3))|0,z=(srnd(EC[1]+6,OC[1]-5))|0;if(bad(x,z))continue;const sz=3+(SR()*(K==2?7:5)|0);let c=0;
+    for(let j=0;j<sz*3&&c<sz;j++){if(!bad(x,z)&&!terr[z*N+x]){terr[z*N+x]=K==2&&SR()<.15?1:K;blockT[z*N+x]=1;c++}const d=D4[SR()*4|0];x=Math.max(2,Math.min(N-3,x+d[0]));z=Math.max(2,Math.min(N-3,z+d[1]))}if(c)k++}}
+function relayout(n,seed){N=n;NN=N*N;SR=mulberry(seed);layRoads();layFort();layTerrain();mkGroundTex();GU.oT.value=ownTex;GU.mT.value=rdTex;GU.uN.value=N;
   ground.geometry.dispose();ground.geometry=new THREE.PlaneGeometry(N,N).rotateX(-PI/2).translate(N/2,0,N/2);
   sand.scale.set(N+6,1,N+6);sand.position.set(N/2,-.53,N/2);water.position.set(N/2,-.45,N/2);barrier.scale.x=N;barrier.position.x=N/2;
   layNodes();placeGates();for(const[c,q,g]of[[castleP,OC,OG],[castleE,EC,EG]]){c.x=q[0]+.5;c.z=q[1]+.5;c.gate=g;c.g.position.set(c.x,c.g.position.y,c.z)}
@@ -2761,7 +2812,7 @@ function newGame(o={}){
   if(!owns(CLS[PS.cls]&&CLS[PS.cls].lock))PS.cls='knight';if(!owns(ELEM[PS.elem]&&ELEM[PS.elem].lock))PS.elem='fire';if(!owns(SKINS[PS.skin]&&SKINS[PS.skin].lock))PS.skin='royal';
   if(PS.cls=='knight')have.wsword=true;
   if(TESTER()){AGE=AGES.length-1;for(const k of RES)INV[k]=999;INV.gold=99999;for(const r of REC){if(r.adv)continue;if(r.pot)POTN[r.pot]=9;else have[r.id]=true}if(MODE=='solo'&&testLvl>1){level=testLvl;castleE.max=castleE.hp=(3000+level*900)*TH.diff;castleE.gateMax=(900+level*300)*TH.diff;wallHP[EG]=castleE.gateMax;setCastleLv(castleE,level>=40?3:level>=15?2:1)}setTimeout(()=>msg('🧪 Test account: everything unlocked','big good'),300)}
-  if(TH.haz)for(let k=0,t=0;k<Math.round(9*N/48)&&t<500;t++){const x=srnd(10,N-10),z=srnd(EC[1]+8,OC[1]-7),r=srnd(1,1.5),i=tileAt(x,z);if(road[i]||nearCastle(x|0,z|0,6)||nodes.some(n=>Math.hypot(n.x-x,n.z-z)<2)||puds.some(p=>Math.hypot(p.x-x,p.z-z)<4))continue;
+  if(TH.haz)for(let k=0,t=0;k<Math.round(9*N/48)&&t<500;t++){const x=srnd(10,N-10),z=srnd(EC[1]+8,OC[1]-7),r=srnd(1,1.5),i=tileAt(x,z);if(road[i]||terr[i]||nearCastle(x|0,z|0,6)||nodes.some(n=>Math.hypot(n.x-x,n.z-z)<2)||puds.some(p=>Math.hypot(p.x-x,p.z-z)<4))continue;
     mkPool(x,z,r,TH.haz=='lava'?14:9,TH.haz,1e9,'all');k++}
   if(MODE=='pvp'){for(const c of[castleP,castleE]){setCastleLv(c,1);c.max=c.hp=4000;c.gateMax=1800;wallHP[c.gate]=1800;c.inv=true;c.g.position.y=0}INV.gold=200;phaseT=45}
   if(MODE=='pvp')HERO=false;heroWave=false;
@@ -2771,7 +2822,7 @@ function newGame(o={}){
 function initRun(){runInit=true;psFix();if(P){P.petU=null;P.petWait=1.5}if(isGuest()&&PS.pet&&owns(PS.pet))netAct(['E',PETK.indexOf(PS.pet)]);let t=[];if(PS.boost){boostNow=PS.boost;PS.boost=0;t.push(`×${boostNow} XP all game`)}
   if(PS.bank&&!isGuest()){gain('gold',PS.bank);t.push(`${PS.bank} bank gold`);PS.bank=0}let pc=0;for(const k in PS.stash){if(PS.stash[k]>0&&POTS[k]){POTN[k]=(POTN[k]||0)+PS.stash[k];pc+=PS.stash[k]}}if(pc){PS.stash={};t.push(`${pc} potions`);equip()}
   if(t.length){savePS();setTimeout(()=>msg('🎁 Chest prizes: '+t.join(', '),'big good'),600)}}
-function finishRun(){const lo=Math.floor(INV.gold/3+(INV.wood+INV.stone)/10+INV.iron/3+INV.crystal+INV.bone/3);if(lo>0)addXP(lo,'leftover gold and resources');const xp=(40*level+Math.floor(stats.kills/2)+stats.bosses*30)*TH.xp;addXP(xp,'game over');return xp}
+function finishRun(){const lo=Math.floor(INV.gold/10+(INV.wood+INV.stone)/10+INV.iron/3+INV.crystal+INV.bone/3);if(lo>0)addXP(lo,'leftover gold and resources');const xp=(40*level+Math.floor(stats.kills/2)+stats.bosses*30)*TH.xp;addXP(xp,'game over');return xp}
 function endGame(){if(state=='over')return;const prev=state;state='over';if(isHost())NET.over=1;const onl=!!(NET&&NET.live),host=onl&&NET.role=='host';const t=Math.floor(time),tm=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;finishRun();
   $('card').innerHTML=HERO?`<h1>THE HERO <em>FELL</em></h1><p class="stat">You held your castle alone for <b>${level-1}</b> wave${level==2?'':'s'} and defeated <b>${stats.kills}</b> enemies and <b>${stats.bosses}</b> bosses in <b>${tm}</b>.<br>Best Hero record: <b>${PS.heroBest||0}</b> waves.<br>XP earned this game: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b>.</p><div class="go"><button class="big" id="again">PLAY AGAIN</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`:`<h1>YOUR CASTLE <em>FELL</em></h1><p class="stat">You reached level <b>${level}</b>, destroyed <b>${stats.levels}</b> enemy castle${stats.levels==1?'':'s'}, defeated <b>${stats.kills}</b> enemies and <b>${stats.bosses}</b> bosses in <b>${tm}</b>.<br>
   XP earned this game: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b> to spend in the Armory.</p><div class="go">${onl&&!host?'<p class="lnote" style="flex:1">Waiting for the host to start the next game…</p>':'<button class="big" id="again">PLAY AGAIN</button>'}<button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">${onl?'LEAVE':'TITLE'}</button></div>`;
