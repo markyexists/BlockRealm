@@ -1,1 +1,44 @@
-# BlockRealm
+# 🏰 BlockRealm
+
+**A castle tower-defense browser game with online PvP.** Free, no download, no ads.
+
+## ▶ [PLAY NOW](https://blockrealm-b3hj.onrender.com/)
+
+> ⏳ The server sleeps when nobody's playing, so the **first load can take about a minute**. Hang tight, it's not broken!
+
+---
+
+## What is it?
+
+Build up your castle, defend it with towers and mages, and battle your friends online. Earn XP, level up, and unlock new stuff as you play.
+
+- 🛡️ Build walls, barracks, archer towers, cannons and mages
+- ⚔️ Online PvP with friends
+- 🔥 God and Devil mages, fire and water breath, elemental blasts
+- 👹 Famous monsters to fight
+- ⭐ XP and levels to unlock new buildings
+
+## Controls
+
+| Action | Keys |
+|---|---|
+| Move | **WASD** or **Arrow keys** |
+| Attack | **F**, **J** or **Enter** |
+| Build wall | **5** |
+| Build barracks | **6** |
+| Build archer tower | **7** |
+| Build cannon | **8** |
+| Build mage | **9** |
+
+## Current version
+
+**v3.7**: God and Devil mages, real fire/water breath, elemental blasts, gore, famous monsters.
+
+## Found a bug?
+
+Open an [issue](https://github.com/markyexists/BlockRealm/issues) and tell us what happened. If you like the game, hit the ⭐ **Star** button up top!
+
+## Credits
+
+- **Creator:** Mark Yanko
+- **Tester:** Noah Blake
