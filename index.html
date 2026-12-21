@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The World of Agreas v3.91</title>
+<title>The Land of Agreas v4.01</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -412,7 +412,7 @@ function layRoads(){road.fill(0);const m=N>>1;OC=[m,HERO?N-10:N-8];EC=[m,7];OG=(
   if(HERO){WX0=3;WX1=N-4;WZ0=(N>>1)+3;WZ1=N-3;OC=[m,WZ0+Math.round((WZ1-WZ0)*.55)];OG=WZ0*N+m;TABLE=[m+2,OC[1]+2];FRONTZ=WZ0-2;const Z=OC[1]+.5;
     HB=[{k:'smith',n:'Smithy',x:m-10.5,z:Z-5,w:4,d:3},{k:'medic',n:'Infirmary',x:m+11.5,z:Z-5,w:4,d:3},{k:'ench',n:'Enchanter',x:m-16.5,z:Z+3.5,w:3,d:3},{k:'lumber',n:'Lumber yard',x:m+17.5,z:Z+3.5,w:4,d:3},{k:'bar',n:'Barracks',x:m-9.5,z:Z+5.5,w:4,d:3},{k:'mine',n:'Mine',x:m+10.5,z:Z+5.5,w:3,d:3}]}
   PADS=[[m-9,OC[1]-11],[m+9,OC[1]-11],[m-9,EC[1]+12],[m+9,EC[1]+12]];
-  vL(m,EC[1]+4,HERO?WZ0-1:OC[1]-KR()-1);if(HERO){vL(m,WZ0+1,OC[1]-2);hL(OC[1]-4,m-12,m+12)}hL(EC[1]+6,6,N-6);hL(FRONTZ,6,N-6);vL(6,EC[1]+6,FRONTZ);vL(N-6,EC[1]+6,FRONTZ);hL(m,6,N-6);
+  vL(m,EC[1]+4,HERO?WZ0-1:OC[1]-KR()-1);if(HERO){vL(m,WZ0+1,OC[1]-2);hL(OC[1]-4,m-12,m+12)}hL(EC[1]+6,6,N-6);hL(FRONTZ,6,N-6);vL(6,EC[1]+6,FRONTZ);vL(N-6,EC[1]+6,FRONTZ);hL(m,6,N-6);for(const x of[m-1,m+1])vL(x,EC[1]+5,HERO?WZ0-1:OC[1]-KR()-1);vL(7,EC[1]+6,FRONTZ);vL(N-7,EC[1]+6,FRONTZ);hL(m+1,6,N-6);
   if(N>48){vL(m-12,EC[1]+6,FRONTZ);vL(m+12,EC[1]+6,FRONTZ);PADS.push([m-17,m+1],[m+17,m+1])}}
 layRoads();
 const tileAt=(x,z)=>Math.min(N-1,Math.max(0,z|0))*N+Math.min(N-1,Math.max(0,x|0));
@@ -632,7 +632,7 @@ const _A=(n,cd,t,p)=>{const o=Object.assign({},p||{});if('n'in o){o.q=o.n;delete
 const ARCT={leg:{nm:'Legendary',plus:1,ch:[0,0,.03,.035,.04,.045,.05,.06,.08,.08],dm:250,ts:2,comp:3000},legonly:{nm:'Legendary',plus:0,ch:[0,0,.025,0,0,0,0,0,0,0],dm:250,ts:2,comp:3000},
   myth:{nm:'Mythic',plus:1,ch:[0,0,0,.012,.016,.02,.025,.03,.04,.04],dm:400,ts:2.5,comp:6000},mythonly:{nm:'Mythic',plus:0,ch:[0,0,0,.01,0,0,0,0,0,0],dm:400,ts:2.5,comp:6000},
   myst:{nm:'Mystical',plus:1,ch:[0,0,0,0,0,.012,.015,.02,.03,.03],dm:700,ts:3,comp:15000,un:1,dr:.5},div:{nm:'Divine',plus:1,ch:[0,0,0,0,0,0,.005,.007,.01,.01],dm:1200,ts:4,comp:40000,un:1,dr:.6},
-  god:{nm:'Godly',plus:1,ch:[0,0,0,0,0,0,0,.002,.004,.004],dm:2500,ts:6,comp:150000,un:1,dr:.7},jack:{nm:'Jackpot',plus:0,ch:[0,0,0,0,0,0,0,0,.0005,.0005],dm:5000,ts:10,comp:1500000,un:1,dr:.8},
+  infg:{nm:'Inferno',plus:0,ch:[0,0,0,0,0,0,0,0,0,.0008],dm:2500,ts:6,comp:600000,un:1,dr:.7},god:{nm:'Godly',plus:1,ch:[0,0,0,0,0,0,0,.002,.004,.004],dm:2500,ts:6,comp:150000,un:1,dr:.7},jack:{nm:'Jackpot',plus:0,ch:[0,0,0,0,0,0,0,0,.0005,.0005],dm:5000,ts:10,comp:1500000,un:1,dr:.8},
   inf:{nm:'Infernal',plus:0,ch:[0,0,0,0,0,0,0,0,0,.001],dm:100000,ts:20,comp:7500000,un:1,dr:.9}};
 const ARC={
  sand:{n:'Sand',e:'🏜️',tier:'leg',col:0xe0c080,c2:0xb8945a,aoe:1.4,o:{slow:1},ab:[_A('Sand Spears',6,'beam',{L:13,d:3}),_A('Sand Swirl',16,'field',{self:1,r:4.5,dur:8,d:.5,tick:.4,o:{blind:1},sw:1}),_A('Quicksand',14,'field',{r:3.5,dur:6,d:.35,pull:.8,o:{slow:3}}),_A('Dune Wave',10,'cone',{r:8,d:2.5,o:{kb:10}}),_A('Sand Shroud',20,'phase',{dur:3,then:_A('',0,'nova',{r:4,d:1,o:{blind:3}})})]},
@@ -688,10 +688,10 @@ const ARC={
   _A('Force-Thread Constructs',36,'summon',{k:['giant','g_metal','g_light'],n:6,life:30,mul:5}),
   _A('Unified Force Overdrive',45,'phase',{dur:8,fly:1,then:_A('',0,'field',{self:1,fol:0,r:12,dur:2.5,d:3,pull:3,sw:1,then:_A('',0,'chain',{n:15,d:6,then:_A('',0,'nova',{r:16,d:40,o:{stun:4,kb:14},del:2.5})})})})]}};
 Object.assign(ARC,{
- godm:{n:'God',e:'👼',tier:'god',ch:[0,0,0,0,0,0,0,.001,.002,.002],dm:25000,col:0xffe27a,c2:0xffffff,aoe:2.2,o:{stun:.6},po:{stun:.6,kb:6},ab:[
+ godm:{n:'God',e:'👼',tier:'infg',dm:25000,col:0xffe27a,c2:0xffffff,aoe:2.2,o:{stun:.6},po:{stun:.6,kb:6},ab:[
   _A('Holy Bodyguards',40,'guards',{k:'gguard',n:3,life:90}),_A('Priests of Light',35,'priests',{n:3,life:45}),_A('Forgiving Light',24,'forgive',{r:9,n:8}),
   _A('Asteroid from Paradise',30,'paradise',{r:7,d:1.09,o:{kb:16,stun:2}}),_A('Elemental Fury',8,'efury',{d:3,r:3.2}),_A("Heaven's Embrace",28,'heal',{r:12,h:.6,then:_A('',0,'shield',{r:12,dur:4})})]},
- devilm:{n:'Devil',e:'😈',tier:'god',ch:[0,0,0,0,0,0,0,.001,.002,.002],dm:25000,col:0xd0201a,c2:0xff8a1a,aoe:2.2,o:{burn:[400,4]},po:{burn:[300,3]},ab:[
+ devilm:{n:'Devil',e:'😈',tier:'infg',dm:25000,col:0xd0201a,c2:0xff8a1a,aoe:2.2,o:{burn:[400,4]},po:{burn:[300,3]},ab:[
   _A('Demon Bodyguards',40,'guards',{k:'dguard',n:3,life:90}),_A('Arch Demons',45,'summonx',{k:'adem',n:12,life:40,vamp:.5}),_A('Imp Horde',60,'imps',{n:100,life:45}),
   _A('Corruption Fire',30,'corrupt',{r:6,dur:12,d:.6,n:10}),_A('End of the World',60,'apocalypse',{d:1.5,r:9}),_A('Hellfire Fury',8,'efury',{d:3,r:3.2,hell:1})]}});
 for(const[k,M]of Object.entries(ARC)){const T=ARCT[M.tier];M.un=!!T.un;M.dr=T.dr||0;M.ts=T.ts;M.ch=M.ch||T.ch;ELEM[k]=Object.assign({n:M.n,col:M.col,dmg:M.dm||T.dm,aoe:M.aoe,lock:'el_'+k,arc:1},M.o)}
@@ -1080,7 +1080,7 @@ function addTower(type,tx,tz,team='p'){const t={type,tx,tz,team,x:tx+.5,z:tz+.5,
   if(type=='cannon'){t.head=new THREE.Mesh(headG,MA);t.head.position.y=1.55;t.g.add(t.head)}if(type=='mage'){t.head=new THREE.Mesh(crysG,crysMat);t.head.position.y=3;t.g.add(t.head)}
   const HD={ballista:[balHG,1.15],mortar:[morHG,1.05],sentry:[senHG,1.35]};if(HD[type]){t.head=new THREE.Mesh(HD[type][0],MA);t.head.position.y=HD[type][1];t.g.add(t.head)}if(type=='tesla'){t.head=teslaHM.clone();t.head.position.y=2.5;t.g.add(t.head)}
   if(isTrap(type)){t.trap=1;t.r=0}if(isBk(type)){t.bk=1;t.spT=3;t.mine=[]}
-  t.g.position.set(t.x,0,t.z);scene.add(t.g);towers.push(t);if(!t.trap)blockT[tz*N+tx]=1;flowDirty=true;burst(t.x,1,t.z,0xb0aaa0,12);if(!isGuest()&&perk(team,'t_eng'))setTowerLv(t,2);return t}
+  t.g.position.set(t.x,0,t.z);scene.add(t.g);towers.push(t);if(!t.trap)blockT[tz*N+tx]=2;flowDirty=true;burst(t.x,1,t.z,0xb0aaa0,12);if(!isGuest()&&perk(team,'t_eng'))setTowerLv(t,2);return t}
 function setTowerLv(t,lv){t.lv=lv;const[bg,rg]=towerGeo(t.type,lv);t.base.geometry=bg;t.roof.geometry=rg;if(t.head)t.head.position.y=({cannon:1.55,mage:3,ballista:1.15,mortar:1.05,sentry:1.35,tesla:2.5})[t.type]+hOf(lv);burst(t.x,2,t.z,0xffcf40,16)}
 
 /* ---------- player walls & barricades (instanced) ---------- */
@@ -1109,9 +1109,9 @@ const flowE=new Float32Array(MAXN*MAXN),flowA=new Float32Array(MAXN*MAXN),tmpF=n
 function computeFlow(F,[cx,cz],team,extra){F.fill(1e9);const H=[];
   const push=(d,i)=>{H.push([d,i]);let c=H.length-1;while(c>0){const p=(c-1)>>1;if(H[p][0]<=H[c][0])break;const t=H[p];H[p]=H[c];H[c]=t;c=p}};
   const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let c=0;for(;;){const a=2*c+1,b=a+1;let m=c;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m==c)break;const s=H[m];H[m]=H[c];H[c]=s;c=m}}return t};
-  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.max(Math.abs(dx),Math.abs(dz))==2){const i=(cz+dz)*N+cx+dx;if(!blockT[i]&&i!=extra){F[i]=0;push(0,i)}}
+  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.max(Math.abs(dx),Math.abs(dz))==2){const i=(cz+dz)*N+cx+dx;if(!(blockT[i]&1)&&i!=extra){F[i]=0;push(0,i)}}
   while(H.length){const[d,i]=pop();if(d>F[i]+1e-3)continue;const x=i%N,z=i/N|0;
-    for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N)continue;const j=nz*N+nx;if(blockT[j]||j==extra)continue;const w=wallF[j];
+    for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N)continue;const j=nz*N+nx;if((blockT[j]&1)||j==extra)continue;const w=wallF[j];
       const nd=d+(road[j]?1:1.35)+(w&&w!=5&&wallTeam(w)!=team?6:0);if(nd<F[j]){F[j]=nd;push(nd,j)}}}}
 function nextTile(F,i){const x=i%N,z=i/N|0;let bi=-1,bd=F[i];
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N)continue;const j=nz*N+nx;
@@ -1373,7 +1373,7 @@ const armorG=new GB().box(.56,.5,.34,0,1.08,0,0,0xd8dde2).box(.58,.1,.36,0,.82,0
 
 /* ---------- sound & messages ---------- */
 let AC=null;
-const SFX={hit:[230,90,.09,'square'],swish:[520,240,.07,'triangle'],hurt:[170,60,.16,'sawtooth'],cap:[330,990,.32,'square'],bad:[300,110,.32,'sawtooth'],
+const SFX={step:[70,38,.16,'sine'],hit:[230,90,.09,'square'],swish:[520,240,.07,'triangle'],hurt:[170,60,.16,'sawtooth'],cap:[330,990,.32,'square'],bad:[300,110,.32,'sawtooth'],
   die:[220,40,.55,'sawtooth'],dash:[180,560,.13,'triangle'],build:[260,520,.16,'square'],jump:[300,620,.1,'sine'],no:[160,140,.12,'square'],pu:[520,1240,.22,'sine'],boost:[200,900,.25,'triangle'],
   arrow:[900,500,.05,'triangle'],chop:[180,120,.06,'square'],boom:[120,30,.35,'sawtooth'],horn:[220,180,.6,'sawtooth'],craft:[400,800,.18,'triangle'],zap:[1400,300,.12,'square'],spell:[300,1500,.5,'sine']};
 function sfx(k){if(!AC||!SET.snd)return;try{const p=SFX[k],t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=p[3];
@@ -2055,7 +2055,7 @@ function mysteryReward(n){burst(n.x,1,n.z,0xffd84a,30,1.6);sfx('cap');const r=Ma
 function steer(u,g,range,fight){if(!g){u.vx=u.vz=0;return}const dx=g.x-u.x,dz=g.z-u.z,d=Math.hypot(dx,dz);
   if(d>range){const sp=u.spd*(u.fx.speed>0?1.45:1)*(u.slowT>0?.5:1);u.vx=dx/d*sp;u.vz=dz/d*sp;u.face=Math.atan2(dx,dz)}
   else{u.vx=u.vz=0;if(fight){u.face=Math.atan2(dx,dz);if(u.atkCd<=0)swing(u)}}}
-function followFlow(u,F,c){const i=tileAt(u.x,u.z),n=F[i]<1e9?nextTile(F,i):-1;if(n<0)steer(u,c,.1,false);else steer(u,{x:n%N+.5,z:(n/N|0)+.5},.05,false)}
+function followFlow(u,F,c){const i=tileAt(u.x,u.z),n=F[i]<1e9?nextTile(F,i):-1;if(n<0){steer(u,c,.1,false);return}let x=n%N+.5,z=(n/N|0)+.5;if(u.lane&&dist(u,c)>c.r+4){const dx=x-u.x,dz=z-u.z,l=Math.hypot(dx,dz)||1,ox=-dz/l*u.lane*.9,oz=dx/l*u.lane*.9,j=tileAt(x+ox,z+oz);if(!(blockT[j]&1)&&!terr[j]&&!(wallF[j]&&wallF[j]!=5)){x+=ox;z+=oz}}steer(u,{x,z},.05,false)}
 function enemyAI(u,dt){
   if(u.king)kingPower(u,dt);
   if((u.think-=dt)<=0){u.think=rnd(.3,.5);let best=null,bd=(u.range?7:3.8)**2;for(const v of units)if(!v.dead&&v.team=='p'&&!(v.moonT>0)&&(u.range||v.y<1.5)){const d=(v.x-u.x)**2+(v.z-u.z)**2;if(d<bd){bd=d;best=v}}u.tgt=best}
@@ -2064,7 +2064,7 @@ function enemyAI(u,dt){
       if(u.atkCd<=0){u.atkCd=u.cd;u.atkT=.001;const mg=EN[u.kind]&&EN[u.kind].mag;shoot(mg?'magic':'arrow',{x:u.x,y:u.y+1.4*u.s,z:u.z,team:'e'},t,u.dmg,mg?Object.assign({col:mg.c},mg.o):TH.hit)}}}else steer(u,t,u.reach*.85+t.rad,true);return}
   const c=castleP,dc=dist(u,c)-c.r;
   if(dc<(u.range?u.range-1:.6+u.rad*1.2)&&(u.range||!gateUp(c)||dc<1)){u.vx=u.vz=0;u.face=Math.atan2(c.x-u.x,c.z-u.z);if(u.atkCd<=0){u.atkCd=u.cd;u.atkT=.001;if(u.range)shoot('arrow',{x:u.x,y:u.y+1.4,z:u.z,team:'e'},c,u.dmg);else hitCastle(c,u.dmg)}return}
-  if(u.wp&&u.wp.length){u.wpT+=dt;const w=u.wp[0];if(u.wpT>30||Math.hypot(w.x-u.x,w.z-u.z)<1.3){u.wp.shift();if(u.wpT>30)u.wp=null}else{steer(u,w,.1,false);return}}
+  if(u.wp&&u.wp.length&&cheb(u.x|0,u.z|0,EC[0],EC[1])>3){u.wpT+=dt;const w=u.wp[0];if(u.wpT>30||Math.hypot(w.x-u.x,w.z-u.z)<1.3){u.wp.shift();if(u.wpT>30)u.wp=null}else{steer(u,w,.1,false);return}}
   followFlow(u,flowE,c)}
 function kingPower(u,dt){u.kp=(u.kp||0)-dt;if(u.kp>0)return;const near=()=>{let b=null,bd=81;for(const v of units)if(!v.dead&&v.team=='p'){const d=(v.x-u.x)**2+(v.z-u.z)**2;if(d<bd){bd=d;b=v}}return b};
   if(u.kind=='gking'){u.kp=7;for(let k=0;k<3;k++)spawnEnemy('gob',u.x+rnd(-1.5,1.5),u.z+rnd(-1.5,1.5));msg('The Goblin King calls his horde!','bad')}
@@ -2113,7 +2113,12 @@ function workNode(n,u){const k=NRES[n.kind]||'stone',W=WUP[u.team]||{},amt=(n.ki
   burst(n.x,.8,n.z,NCOL[n.kind]||0x8d8a84,4);if(P&&dist(u,P)<9)sfx('chop');
   const G=u.own&&NET?NET.peers.get(u.own):null;if(G){G.res=G.res||{wood:0,stone:0,iron:0,gold:0,crystal:0};G.res[k]=(G.res[k]||0)+amt}else if(u.team==myTeam())gain(k,amt);
   if(n.hp<=0){n.alive=false;n.g=0;n.rt=RT(n);burst(n.x,.8,n.z,n.kind=='tree'?0x6b4a2b:0x8d8a84,12);u.node=null}}
-function allyAI(u,dt){if(u.work){workerAI(u,dt);return}const k=u.kind,T=u.team,F=foe(T),EK=castleOf(F),ECc=T=='p'?EC:OC,EGt=T=='p'?EG:OG,FL=T=='p'?flowA:flowE,dz=T=='p'?1:-1,own=ownerOf(u),charge=u.siege||own.order=='charge';
+function haloAI(u,dt){const o=u.bgOf,sib=units.filter(v=>!v.dead&&v.kind==u.kind&&v.bg&&v.bgOf===o),n=Math.max(1,sib.length),i=Math.max(0,sib.indexOf(u)),R=1.7+.22*n,a=time*1.3+i*TAU/n;
+  const tx=o.x+Math.cos(a)*R,tz=o.z+Math.sin(a)*R,k=Math.min(1,dt*7);u.fly=1;u.halo=1;u.x+=(tx-u.x)*k;u.z+=(tz-u.z)*k;u.vx=u.vz=0;u.face=Math.atan2(-Math.sin(a),Math.cos(a));
+  if(Math.random()<dt*6)burst(u.x,u.y+.2,u.z,0xffe9a0,1,.25);
+  if(u.atkCd<=0){let b=null,bd=64;for(const v of units)if(!v.dead&&v.team&&v.team!=u.team&&!v.wander&&!(v.moonT>0)){const d=(v.x-o.x)**2+(v.z-o.z)**2;if(d<bd){bd=d;b=v}}
+    if(b){u.atkCd=u.cd;u.atkT=.001;bolt(u.x,u.y+1.2,u.z,b.x,b.y+1,b.z,0xffe27a);hurt(b,u.dmg,u,{blind:.6});burst(b.x,b.y+1,b.z,0xfff3b0,5,.6)}}}
+function allyAI(u,dt){if(u.work){workerAI(u,dt);return}if(u.kind=='gguard'&&u.bg&&u.bgOf&&!u.bgOf.dead&&u.bgOf.team==u.team){haloAI(u,dt);return}if(u.halo){u.halo=0;u.fly=0}const k=u.kind,T=u.team,F=foe(T),EK=castleOf(F),ECc=T=='p'?EC:OC,EGt=T=='p'?EG:OG,FL=T=='p'?flowA:flowE,dz=T=='p'?1:-1,own=ownerOf(u),charge=u.siege||own.order=='charge';
   if(k=='stower'){if(u.done){u.vx=u.vz=0;return}const tx=u.x|0,tz=u.z|0;
     for(let ddz=-1;ddz<=1;ddz++)for(let dx=-1;dx<=1;dx++){const i=tileAt(tx+dx,tz+ddz);if(wallF[i]==5&&cheb(i%N,i/N|0,ECc[0],ECc[1])==3&&!EK.inv){u.done=true;u.vx=u.vz=0;
       for(let n=0;n<4;n++){const m=addUnit('merc',ECc[0]+.5+rnd(-2.2,2.2),ECc[1]+.5+2.4*dz,{team:T});m.charge=1;m.own=u.own}bmsg('Siege tower is over the wall! Mercenaries are inside!','good',T);bmsg('Enemy mercenaries are inside your walls!','bad',F);sfx('cap');return}}
@@ -2175,9 +2180,9 @@ function compose(L,pulse){const out=[],n=Math.min(4+Math.floor(L*1.4)+Math.floor
   for(let k=0;k<n;k++){let t='gob';const r=Math.random();if(L>=2&&r<.22+(M.snake||0))t='snake';if(L>=3&&r>.55-(M.skel||0))t='skel';if(L>=4&&r>.75-(M.orc||0))t='orc';
     if(L>=6&&r>.88-(M.dk||0))t='dk';if(L>=12&&r>.97-Math.min(.06,L*.0006))t='ogre';for(const[k,ml,c]of TH.spec||[])if(L>=ml&&Math.random()<c){t=k;break}out.push(t)}return out}
 function spawnEnemy(t,x,z){const e=addUnit(t,x==null?EC[0]+.5+rnd(-1.4,1.4):x,z==null?EC[1]+2.4:z);flank(e);return spawnEnemy2(e,t)}
-function flank(e){if(MODE=='pvp'||e.king)return;const fl=HERO?Math.min(.75,.35+level*.02):level>=30?.6:level>=18?.45:level>=8?.3:0;if(Math.random()>=fl)return;const m=N>>1,ln=[6,N-6];if(N>48)ln.push(m-12,m+12);const lx=ln[Math.random()*ln.length|0];
+function flank(e){e.lane=rnd(-1,1);if(MODE=='pvp'||e.king)return;const fl=HERO?Math.min(.75,.4+level*.02):Math.min(.65,.4+level*.01);if(Math.random()>=fl)return;const m=N>>1,ln=[6,N-6];if(N>48)ln.push(m-12,m+12);const lx=ln[Math.random()*ln.length|0];
   e.wp=[{x:lx+.5,z:EC[1]+6.5},{x:lx+.5,z:FRONTZ+.5}];e.wpT=0;if(flank.lv!=level){flank.lv=level;bmsg(`⚠ Enemies are coming around the ${lx<m?'left':'right'} side!`,'bad','all')}}
-function spawnEnemy2(e,t){const hx=level>100?Math.pow(1.05,level-100)*(1+.2*(level-100)):1,m=(1+.2*(level-1))*TH.diff*hx,ogre=(600+level*150)*TH.diff*hx;
+function spawnEnemy2(e,t){if(e.boss&&!e.king&&phase=='battle'&&time-(spawnEnemy2.bw||-99)>20){spawnEnemy2.bw=time;bmsg(`⚠ A giant ${EN[t]?EN[t].n:'boss'} is stomping toward your castle!`,'bad','all');shake=Math.max(shake,.25)}const hx=level>100?Math.pow(1.05,level-100)*(1+.2*(level-100)):1,m=(1+.2*(level-1))*TH.diff*hx,ogre=(600+level*150)*TH.diff*hx;
   e.max=e.hp=Math.round(e.king?ogre*10:t=='ogre'?ogre:e.hp*m);e.dmg=e.dmg*(1+.08*(level-1))*TH.diff*(level>100?1+.15*(level-100):1);e.spd*=Math.min(1.35,1+level*.004);burst(e.x,1,e.z,0x8a3ad0,8);return e}
 let envT=3;function envStrike(x,z,met){x=Math.max(1,Math.min(N-1,x));z=Math.max(1,Math.min(N-1,z));const d=(10+level*2)*TH.diff*(met?.6:.4);
   const hitAll=(r,o)=>{for(const v of units)if(!v.dead&&!v.civ&&Math.hypot(v.x-x,v.z-z)<r+v.rad)hurt(v,d,{x,z},o)};
@@ -2248,7 +2253,7 @@ function drink(k){if(state!='play'||P.dead||!(POTN[k]>0))return;POTN[k]--;hc.hot
   else{const list=units.filter(v=>!v.dead&&v.team==foe(P.team)&&dist(v,P)<10).sort((a,b)=>dist(a,P)-dist(b,P)).slice(0,8);if(!list.length){POTN[k]++;msg('No enemies close enough','bad');return}P.blink=list;P.blinkT=0}}
 const barZ=t=>MODE=='pvp'?(t=='p'?N/2+1:N/2-1):t=='p'?EC[1]+8:null;
 function placeWall(i,m){const t=myTeam()=='p'?m:m+5;if(isGuest())netAct(['W',i,t]);else addWall(i,t)}
-function spotOK(tx,tz,cheap,team){team=team||myTeam();if(tx<1||tz<1||tx>N-2||tz>N-2)return'Too close to the edge';const i=tz*N+tx;
+let SPOT_TRAP=false;function spotOK(tx,tz,cheap,team){team=team||myTeam();if(tx<1||tz<1||tx>N-2||tz>N-2)return'Too close to the edge';const i=tz*N+tx;if(road[i]&&!SPOT_TRAP)return'Towers can\'t go on the road. Build beside it so enemies can still get through';
   if(!ownSide(tz,team))return'You can only build on your side of the middle road';
   if(wallF[i]||blockT[i]||nearCastle(tx,tz,4)||cheb(tx,tz,TABLE[0],TABLE[1])<1||cheb(tx,tz,TABLE2[0],TABLE2[1])<1)return'No room here';
   for(const t of towers)if(cheb(t.tx,t.tz,tx,tz)<=1)return t.tx==tx&&t.tz==tz?'No room here':'Leave a gap between buildings so you can walk through';
@@ -2265,7 +2270,7 @@ function pBuild(type){if(state!='play'||!P||P.dead)return;const c=BLD[type].c,B=
   if(B.xp){if(NET){msg('Barracks only work in Solo and Hero Mode','bad');sfx('no');return}if(PS.xp<B.xp&&!TESTER()){msg(`${B.n} costs ${B.xp} XP. You have ${PS.xp}.`,'bad');sfx('no');return}if(B.myth&&!Object.keys(MYTH).some(q=>owns('m_'+q))){msg('Unlock a mythical creature in the Armory first (🦄 Mythical)','bad');sfx('no');return}}
   if(type=='wall'||type=='barr'){const m=type=='wall'?1:2;wallMode=wallMode==m?0:m;P.wallTile=-1;msg(wallMode?`${BLD[type].n} ON: walk to place them`:'Building OFF',wallMode?'good':'');hc.wb=null;return}
   if(!canPay(c)){msg('Need '+missing(c),'bad');sfx('no');return}
-  const sp=findBuildSpot();if(typeof sp=='string'){msg(sp,'bad');sfx('no');return}pay(c);if(B.xp&&!TESTER()){PS.xp-=B.xp;savePS()}
+  SPOT_TRAP=isTrap(type);const sp=findBuildSpot();SPOT_TRAP=false;if(typeof sp=='string'){msg(sp,'bad');sfx('no');return}pay(c);if(B.xp&&!TESTER()){PS.xp-=B.xp;savePS()}
   if(isGuest()){netAct(['T',BTK.indexOf(type),sp[0],sp[1],c.gold||0]);NET.pend.push([sp[0],sp[1],time])}else addTower(type,sp[0],sp[1],myTeam());msg(BLD[type].n+' built','good');sfx('build')}
 function hire(k){if(HERO){msg('No troops in Hero Mode! Build Barracks with XP instead (Defenses → Barracks).','bad');sfx('no');return}const h=HIRE[k];if(!owns(h.lock)){msg('Unlock this in the Armory','bad');sfx('no');return}
   if(isGuest()){if(INV.gold<h.g){msg(`Need ${h.g} gold`,'bad');sfx('no');return}INV.gold-=h.g;netAct(['H',HK.indexOf(k)]);msg(`${h.n} hired`,'good');sfx('build');renderHire();return}
@@ -2362,21 +2367,22 @@ const wallBlocks=(i,u)=>{const t=wallF[i];if(!t||u.fly||(u.player&&u.flyT>0)||u.
 function phys(u,dt){const rd=road[tileAt(u.x,u.z)]?1.25:1,stun=u.stunT>0;let vx=stun?0:u.vx*rd,vz=stun?0:u.vz*rd;
   if(u.dashT>0){u.dashT-=dt;vx=u.dx*15;vz=u.dz*15;if(u.dHit)for(const v of units)if(!v.dead&&v.team&&v.team!=u.team&&!u.dHit.has(v)&&dist(u,v)<1.1+v.rad){u.dHit.add(v);hurt(v,12,u)}}
   vx+=u.kx;vz+=u.kz;const kd=Math.max(0,1-(TH.slip?3:9)*dt);u.kx*=kd;u.kz*=kd;u.x+=vx*dt;u.z+=vz*dt;
-  const push=(ox,oz,r)=>{const dx=u.x-ox,dz=u.z-oz;if(Math.abs(dx)>r+1||Math.abs(dz)>r+1)return;const d=Math.hypot(dx,dz),rr=r+u.rad;if(d<rr&&d>1e-4){u.x=ox+dx/d*rr;u.z=oz+dz/d*rr}};
+  const push=(ox,oz,r)=>{const dx=u.x-ox,dz=u.z-oz;if(Math.abs(dx)>r+1.5||Math.abs(dz)>r+1.5)return;const d=Math.hypot(dx,dz),rr=r+u.rad;if(d<rr&&d>1e-4){const nx=dx/d,nz=dz/d;u.x=ox+nx*rr;u.z=oz+nz*rr;
+    if(!u.player){const sp=Math.hypot(vx,vz);if(sp>.2&&-(vx*nx+vz*nz)/sp>.15){const tx=-nz,tz=nx,s2=vx*tx+vz*tz,sg=Math.abs(s2)>.08*sp?Math.sign(s2):((u.off||0)*10%2>1?1:-1);u.x+=tx*sg*sp*dt*1.15;u.z+=tz*sg*sp*dt*1.15}}}};
   const airborne=u.fly||(u.player&&u.flyT>0);
-  if(!airborne){push(castleP.x,castleP.z,castleP.r);push(castleE.x,castleE.z,castleE.r);for(const t of towers)if(!t.trap)push(t.x,t.z,t.r);push(TABLE[0]+.5,TABLE[1]+.5,.5);if(MODE=='pvp')push(TABLE2[0]+.5,TABLE2[1]+.5,.5);for(const n of nodes)if(n.alive)push(n.x,n.z,n.r)}
+  if(!airborne){push(castleP.x,castleP.z,castleP.r);push(castleE.x,castleE.z,castleE.r);for(const t of towers)if(!t.trap&&t.team==u.team&&!u.boss&&!u.king)push(t.x,t.z,t.r);push(TABLE[0]+.5,TABLE[1]+.5,.5);if(MODE=='pvp')push(TABLE2[0]+.5,TABLE2[1]+.5,.5);for(const n of nodes)if(n.alive)push(n.x,n.z,n.r)}
   u.blockW=-1;if(!u.civ&&!airborne){const tx=u.x|0,tz=u.z|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N)continue;const j=z*N+x;if(!terr[j]&&!wallBlocks(j,u))continue;
     if(KEEP.on&&u.y>KH-.4)continue;const cx=Math.max(x+.05,Math.min(x+.95,u.x)),cz=Math.max(z+.05,Math.min(z+.95,u.z)),ddx=u.x-cx,ddz=u.z-cz,d=Math.hypot(ddx,ddz),r=u.rad;
-    if(d<r){if(wallF[j]&&wallF[j]!=5)u.blockW=j;if(d>1e-4){u.x=cx+ddx/d*r;u.z=cz+ddz/d*r}else{const l=u.x-x,rt=x+1-u.x,t=u.z-z,b=z+1-u.z,m=Math.min(l,rt,t,b);if(m==l)u.x=x-r;else if(m==rt)u.x=x+1+r;else if(m==t)u.z=z-r;else u.z=z+1+r}}}}
+    if(d<r){if(wallF[j]&&wallF[j]!=5)u.blockW=j;if(d>1e-4){const nx=ddx/d,nz=ddz/d;u.x=cx+nx*r;u.z=cz+nz*r;if(!u.player&&(wallF[j]==5||terr[j])){const sp=Math.hypot(vx,vz);if(sp>.2&&-(vx*nx+vz*nz)/sp>.15){const tx=-nz,tz=nx,s2=vx*tx+vz*tz,sg=Math.abs(s2)>.08*sp?Math.sign(s2):((u.off||0)*10%2>1?1:-1);u.x+=tx*sg*sp*dt;u.z+=tz*sg*sp*dt}}}else{const l=u.x-x,rt=x+1-u.x,t=u.z-z,b=z+1-u.z,m=Math.min(l,rt,t,b);if(m==l)u.x=x-r;else if(m==rt)u.x=x+1+r;else if(m==t)u.z=z-r;else u.z=z+1+r}}}}
   if(KEEP.on&&!airborne)keepCollide(u);u.x=Math.max(.3,Math.min(N-.3,u.x));u.z=Math.max(.3,Math.min(N-.3,u.z));
   if(u.team&&!u.pup&&!u.remote){const bz=barZ(u.team);if(phase=='build'&&bz!=null&&(u.team=='p'?u.z<bz:u.z>bz)){u.z=bz;if(u.player&&time-(P.barT||0)>3){P.barT=time;msg('The enemy lands are sealed until the battle starts','bad')}}
     const FC=castleOf(foe(u.team));if(u.player&&gateUp(FC)){const dx=u.x-FC.x,dz=u.z-FC.z;if(Math.abs(dx)<4.3&&Math.abs(dz)<4.3){if(Math.abs(dx)>Math.abs(dz))u.x=FC.x+Math.sign(dx)*4.3;else u.z=FC.z+(dz<0?-4.3:4.3);
       if(time-(P.barT||0)>3){P.barT=time;msg('Their fortress is sealed until the gate is broken','bad')}}}}
-  if(u.fly){u.y+=(((EN[u.kind]&&EN[u.kind].low?1.1:2.1)+Math.sin(time*2+u.off)*.2)-u.y)*Math.min(1,dt*3)}
+  if(u.fly){u.y+=(((u.halo?2.6+(u.bgOf&&u.bgOf.y>0?u.bgOf.y:0):EN[u.kind]&&EN[u.kind].low?1.1:2.1)+Math.sin(time*2+u.off)*.2)-u.y)*Math.min(1,dt*(u.halo?8:3))}
   else if(u.player&&u.flyT>0){u.y+=((u.flyHi?6:3.2)-u.y)*Math.min(1,dt*2.5);u.vy=0}
   else{u.vy-=22*dt;u.y+=u.vy*dt;const gh=KEEP.on?floorAt(u.x,u.z,u.y):0;if(u.y<=gh){if(u.player&&u.vy<-8){dust(u.x,u.z,6);shake=Math.max(shake,.12)}u.y=gh;u.vy=0}}
   animU(u,dt,Math.hypot(vx,vz))}
-function animU(u,dt,sp){u.ph+=sp*dt*2.3/Math.max(1,u.s*.8);const sw=Math.sin(u.ph)*Math.min(1,sp/3)*.75;
+function animU(u,dt,sp){const ph0=u.ph;u.ph+=sp*dt*2.3/Math.max(1,u.s*.8);const sw=Math.sin(u.ph)*Math.min(1,sp/3)*.75;if((u.boss||u.s>=1.8)&&!u.fly&&sp>.5&&Math.floor(ph0/PI)!=Math.floor(u.ph/PI)&&P){const d=dist(u,P);if(d<20){dust(u.x+Math.sin(u.face+PI/2)*.4*u.s*(Math.floor(u.ph/PI)%2?1:-1),u.z,Math.round(4+u.s*2));shake=Math.max(shake,Math.min(.35,.06*u.s*(1-d/20)));if(d<12&&time-(animU.st||0)>.25){animU.st=time;sfx('step')}}}
   if(u.siege&&u.kind!='eleph'){if(u.kind=='ram'||u.kind=='xbow'){u.aR.position.z=u.atkT>0?(u.kind=='xbow'?-.35:.6)*Math.sin(Math.min(1,u.atkT)*PI):0}
     else if(u.kind=='grap'){u.aR.rotation.x+=((u.dep?-1.15:0)-u.aR.rotation.x)*Math.min(1,dt*3)}else u.aR.rotation.x=u.atkT>0?-1.4*Math.sin(Math.min(1,u.atkT)*PI):0;if(u.atkT>0){u.atkT+=dt/.5;if(u.atkT>=1)u.atkT=0}}
   else{u.lL.rotation.x=sw;u.lR.rotation.x=-sw;u.aL.rotation.x=-sw*.8;if(u.kind=='snake'||u.kind=='basilisk')u.body.rotation.y=Math.sin(u.ph*2.5)*.3;
@@ -2528,13 +2534,13 @@ function renderHire(){const T=myTeam(),mine=u=>!u.dead&&u.team==T&&!u.hero&&!u.s
     return`<div class="wkw">${card}<details class="wud" data-w="${k}"${WOPEN.has(k)?' open':''}><summary>🔧 Upgrade ${k=='lumber'?'lumberjacks':'miners'} <em>${got}/${ids.length}</em></summary>${ids.map(id=>{const w=WUPS[id],own=W[id],rq=w.req&&!W[w.req];return`<button class="wu${own?' own':rq||INV.gold<w.g?' no':''}" data-u="${id}"><b>${w.n}</b><span>${w.d}${rq?` Needs ${WUPS[w.req].n} first.`:''}</span><small>${own?'✓ Owned':`${ICO.gold}${w.g}`}</small></button>`}).join('')}</details></div>`})}
 function renderPow(){tabBar('ptabs','pow',[['all','All'],...PCAT.map(c=>[c[0],c[1]])]);$('pgrid').innerHTML=grouped(PCAT,'pow',k=>{const xf=XFORGE[k];if(xf)return`<button class="hc${INV.gold<xf.g?' no':''}" data-f="${k}">${ICO.xp}<b>Melt ${xf.g} gold</b><span>Turn gold into ${xf.x} XP${boostNow>1?` (×${boostNow} boost: ${xf.x*boostNow} XP)`:''}.</span><small>${ICO.gold}${xf.g} → ${xf.x} XP</small></button>`;const p=POW[k];if(!p)return'';const lock=!owns(p.lock),cd=(powCD[k]||0)-time,no=!lock&&(INV.gold<p.c||cd>0);
   return`<button class="hc${lock?' lock':no?' no':''}" data-k="${k}">${PICO[k]}<b>${p.n}</b><span>${p.d}</span><small>${lock?`Unlock in the Armory`:cd>0?`Ready in ${Math.ceil(cd)}s`:`${ICO.gold}${p.c} · ${p.cd}s cooldown`}</small></button>`})}
-const CHESTS=[{n:'Rare',x:1000,c:'#3d8bfd',rolls:1},{n:'Epic',x:2000,c:'#9a4dff',rolls:2},{n:'Legendary',x:3000,c:'#f2a000',rolls:2},{n:'Mythic',x:4000,c:'#e0306a',rolls:3},{n:'Exotic',x:5000,c:'#18d6c0',rolls:3},{n:'Mystical',x:10000,c:'#ff5ad8',rolls:4},{n:'Divine',x:25000,c:'#ffd84a',rolls:4},{n:'Godly',x:100000,c:'#ff3030',rolls:5},{n:'Jackpot',x:1000000,c:'#39ff88',rolls:6},{n:'Infernal',x:5000000,c:'#ff4a1a',rolls:7}];
+const CHESTS=[{n:'Rare',x:1000,c:'#3d8bfd',rolls:1},{n:'Epic',x:2000,c:'#9a4dff',rolls:2},{n:'Legendary',x:3000,c:'#f2a000',rolls:2},{n:'Mythic',x:4000,c:'#e0306a',rolls:3},{n:'Exotic',x:5000,c:'#18d6c0',rolls:3},{n:'Mystical',x:10000,c:'#ff5ad8',rolls:4},{n:'Divine',x:25000,c:'#ffd84a',rolls:4},{n:'Godly',x:100000,c:'#ff3030',rolls:5},{n:'Jackpot',x:1000000,c:'#39ff88',rolls:6},{n:'Inferno',x:5000000,c:'#ff4a1a',rolls:7}];
 const XPM=[2,3,5,10,100],XPW=[[85,14,1,0,0],[72,24,4,0,0],[62,29,8,1,0],[54,32,12,2,0],[46,34,16,3.9,.1],[40,34,20,5.7,.3],[35,34,23,7.5,.5],[30,33,26,10,1],[26,32,28,12.5,1.5],[22,31,30,15,2]];
 const CHICO=c=>`<svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="12" rx="2" fill="${c}"/><path d="M2 11q0-7 10-7t10 7z" fill="${c}" stroke="#000" stroke-opacity=".25"/><rect x="2" y="10" width="20" height="2.4" fill="#2b2420" opacity=".55"/><rect x="10" y="10" width="4" height="5" rx="1" fill="#ffd84a" stroke="#2b2420"/></svg>`;
 const luckL=()=>owns('luck3')?3:owns('luck2')?2:owns('luck1')?1.5:1;
 function psFix(){PS.xpp=PS.xpp&&typeof PS.xpp=='object'?PS.xpp:{};for(const m of[1000,10000])if(PS.xpp[m]){PS.xpp[10]=(PS.xpp[10]||0)+PS.xpp[m];delete PS.xpp[m]}if(PS.boost>100)PS.boost=100;PS.stash=PS.stash&&typeof PS.stash=='object'?PS.stash:{};PS.bank=+PS.bank||0;PS.boost=+PS.boost||0}
 function chestHTML(){psFix();const xpps=XPM.filter(m=>PS.xpp[m]>0);
-  return`<div class="cat">OPEN A CHEST <em style="font-style:normal;opacity:.7">· rarer chests give more prizes and better odds</em></div><div class="chq"><b>How many?</b><button class="chip2" data-cq="-1000">−1k</button><button class="chip2" data-cq="-100">−100</button><button class="chip2" data-cq="-10">−10</button><button class="chip2" data-cq="-1">−</button><input id="chq" type="number" min="1" max="100000" value="${chestQty}" inputmode="numeric"><button class="chip2" data-cq="1">+</button><button class="chip2" data-cq="10">+10</button><button class="chip2" data-cq="100">+100</button><button class="chip2" data-cq="1000">+1k</button></div><div class="gridc">${CHESTS.map((c,i)=>`<button class="hc chest${PS.xp<c.x*chestQty&&!TESTER()?' no':''}" data-chest="${i}" style="--cc:${c.c}" ${PS.xp<c.x*chestQty&&!TESTER()?'data-no="1"':''}>${CHICO(c.c)}<b>${c.n} chest</b><span>${['Skins, XP, gold and potions.','More prizes: skins, XP, gold, potions and XP potions.','Big prizes, and a very small chance of the Star mage!','Huge prizes, and a tiny, tiny chance of the Crystal mage!','Good prizes, and a tiny chance of the Void mage.','Vibration, Sound, Pressure and Gravity mages (tough to hurt).','25 Divine mages.','Eclipse, Chrono, Nano, Creation, and the super rare God and Devil mages!','The Contradiction mage and the Chaos & Order mage. Super rare: open thousands!','The Fundamental Forces mage: gravity, electromagnetism and the strong and weak nuclear forces. 10× stronger than Chaos & Order. Extremely rare.'][i]}</span><small>${chestQty>1?`${chestQty} × ${c.x} = ${(c.x*chestQty).toLocaleString()} XP`:`${c.x} XP`}</small></button>`).join('')}</div>
+  return`<div class="cat">OPEN A CHEST <em style="font-style:normal;opacity:.7">· rarer chests give more prizes and better odds</em></div><div class="chq"><b>How many?</b><button class="chip2" data-cq="-1000">−1k</button><button class="chip2" data-cq="-100">−100</button><button class="chip2" data-cq="-10">−10</button><button class="chip2" data-cq="-1">−</button><input id="chq" type="number" min="1" max="100000" value="${chestQty}" inputmode="numeric"><button class="chip2" data-cq="1">+</button><button class="chip2" data-cq="10">+10</button><button class="chip2" data-cq="100">+100</button><button class="chip2" data-cq="1000">+1k</button></div><div class="gridc">${CHESTS.map((c,i)=>`<button class="hc chest${PS.xp<c.x*chestQty&&!TESTER()?' no':''}" data-chest="${i}" style="--cc:${c.c}" ${PS.xp<c.x*chestQty&&!TESTER()?'data-no="1"':''}>${CHICO(c.c)}<b>${c.n} chest</b><span>${['Skins, XP, gold and potions.','More prizes: skins, XP, gold, potions and XP potions.','Big prizes, and a very small chance of the Star mage!','Huge prizes, and a tiny, tiny chance of the Crystal mage!','Good prizes, and a tiny chance of the Void mage.','Vibration, Sound, Pressure and Gravity mages (tough to hurt).','25 Divine mages.','Eclipse, Chrono, Nano, Creation, and the super rare God and Devil mages!','The Contradiction mage and the Chaos & Order mage. Super rare: open thousands!','The only place to find the God mage, the Devil mage and the Fundamental Forces mage. Extremely rare.'][i]}</span><small>${chestQty>1?`${chestQty} × ${c.x} = ${(c.x*chestQty).toLocaleString()} XP`:`${c.x} XP`}</small></button>`).join('')}</div>
   <div class="cat">YOUR CHEST PRIZES</div><div class="prz"><span>🏦 Gold for your next game: <b>${PS.bank}</b></span><span>🧪 Potions for your next game: <b>${Object.entries(PS.stash).filter(e=>e[1]>0).map(([k,v])=>`${v} ${POTS[k]?POTS[k].n:k}`).join(', ')||'none'}</b></span>
   <span>✨ XP boost ready for your next game: <b>${PS.boost?'×'+PS.boost:'none'}</b></span></div>
   <div class="xpps">${xpps.length?xpps.map(m=>`<button class="chip2" data-xpp="${m}">Drink ×${m} XP potion <em>(${PS.xpp[m]} left)</em></button>`).join(''):'<span class="ost">No XP potions yet. They only come from chests. Drink one and every bit of XP you earn in your next game is multiplied.</span>'}</div>`}
@@ -2752,7 +2758,7 @@ function hostAct(G,a){const T=G.team,spend=n=>{n=Math.max(0,n);if(MODE=='pvp'){i
     case'w':{const i=a[2]|0;if(i>=0&&i<NN&&wallF[i]&&wallF[i]!=5&&wallTeam(wallF[i])!=T)hitWall(i,num(a[3],0,3000,0));break}
     case'n':{const n=nodes[a[2]|0];if(n&&n.alive){n.alive=false;n.g=0;n.rt=RT(n);nodesDirty=true;burst(n.x,.8,n.z,0x6b4a2b,8)}break}
     case'W':{const i=a[2]|0,t=a[3]|0;if((T=='p'?t==1||t==2:t==6||t==7)&&i>=0&&i<NN&&wallOK(i,T))addWall(i,t);break}
-    case'T':{const ty=BTK[a[2]|0],tx=a[3]|0,tz=a[4]|0;if(ty&&spotOK(tx,tz,false,T)===''&&spend(num(a[5],0,1000,0)))addTower(ty,tx,tz,T);break}
+    case'T':{const ty=BTK[a[2]|0],tx=a[3]|0,tz=a[4]|0;SPOT_TRAP=!!ty&&isTrap(ty);const ok=ty&&spotOK(tx,tz,false,T)==='';SPOT_TRAP=false;if(ok&&spend(num(a[5],0,1000,0)))addTower(ty,tx,tz,T);break}
     case'H':hostHire(G,HK[a[2]|0]);break;
     case'U':{if(a[2]===0){const k=castleOf(T);if(k.lv<5&&spend(UPC.castle[k.lv-1]))upCastle(k)}else{const t=towers.find(t=>t.tx===a[3]&&t.tz===a[4]&&t.team==T);if(t&&t.lv<5&&spend(UPC[t.type][t.lv-1]))upTower(t)}break}
     case'F':{const st=T=='p'?1:6;fortify(a.slice(2,51).filter(i=>typeof i=='number'&&wallF[i]==st&&wallLv[i]==1));break}
@@ -2956,7 +2962,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The World of</span><em>AGREAS</em> <small class="ver">v3.91</small></h1>
+  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v4.01</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer all 100 levels on any of 6 maps.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button></div><div id="lobw"></div>
