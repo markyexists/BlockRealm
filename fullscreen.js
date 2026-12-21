@@ -1,4 +1,4 @@
-// Blockrealm fullscreen helper
+// Agreas fullscreen helper
 // Google Sites puts embeds inside an iframe that does not allow fullscreen,
 // so requestFullscreen() silently fails there. This script:
 //   1. Tries real fullscreen normally (works on the Render site directly).
@@ -9,7 +9,7 @@
 //
 // Usage: add  <script src="fullscreen.js"></script>  before </body>.
 // A small fullscreen button appears in the bottom-left corner.
-// To use your own button instead:  myButton.onclick = window.blockrealmFullscreen;
+// To use your own button instead:  myButton.onclick = window.agreasFullscreen;  (window.blockrealmFullscreen still works too)
 
 (function () {
   var GAME_URL = "https://blockrealm-b3hj.onrender.com/";
@@ -51,7 +51,8 @@
       if (inIframe) openOwnTab();
     });
   }
-  window.blockrealmFullscreen = toggleFullscreen;
+  window.agreasFullscreen = toggleFullscreen;
+  window.blockrealmFullscreen = toggleFullscreen; // old name, kept so existing pages keep working
 
   function addButton() {
     var b = document.createElement("button");

@@ -1,4 +1,4 @@
-# 🏰 BlockRealm
+# 🏰 The World of Agreas
 
 **A castle tower-defense browser game with online PvP.** Free, no download, no ads.
 
@@ -32,11 +32,13 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v3.8**: The game is now called **The World of Agreas** (it used to be Blockrealm). Your saved XP, unlocks and settings carry over.
+
 **v3.7**: God and Devil mages, real fire/water breath, elemental blasts, gore, famous monsters.
 
 ## Found a bug?
 
-Open an [issue](https://github.com/markyexists/BlockRealm/issues) and tell us what happened. If you like the game, hit the ⭐ **Star** button up top!
+Open an [issue](https://github.com/markyexists/Agreas/issues) and tell us what happened. If you like the game, hit the ⭐ **Star** button up top!
 
 ## Credits
 

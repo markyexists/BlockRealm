@@ -1,4 +1,4 @@
-// Blockrealm multiplayer server.
+// Agreas multiplayer server (The World of Agreas).
 // Serves the game page and relays each player's live state to the other players in the same room.
 // Start it with:  npm install  then  node server.js
 const http = require('http');
@@ -110,4 +110,4 @@ setInterval(() => {
   }
 }, 25000);
 
-server.listen(PORT, () => console.log(`Blockrealm server running on port ${PORT}`));
+server.listen(PORT, () => console.log(`Agreas server running on port ${PORT}`));

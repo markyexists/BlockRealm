@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Blockrealm v3.7</title>
+<title>The World of Agreas v3.8</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -139,6 +139,7 @@ svg{display:block}
 .card{width:min(700px,100%);max-height:calc(100vh - 24px);overflow:auto;background:#fbf6ea;color:#1f2a30;border-radius:14px;border:3px solid #2b2420;box-shadow:0 8px 0 #2b2420;padding:clamp(14px,3vw,26px);touch-action:pan-y;user-select:text}
 .card h1{font:900 clamp(28px,6vw,46px)/1.05 Cinzel,serif;margin:0 0 8px;color:#2b2420}
 .card h1 em{font-style:normal;color:#c9403a}
+.wof{display:block;font-size:.34em;letter-spacing:.32em;color:#7a8a90;text-transform:uppercase;margin-bottom:.12em}
 .tag{margin:0 0 10px;font-size:15px;line-height:1.45;color:#3d4a50}
 .sec,.cat{font:700 13px Cinzel,serif;color:#7a6a58;margin:12px 0 6px;letter-spacing:1px}
 .clsr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px}
@@ -236,7 +237,7 @@ body.hq #c{filter:saturate(1.16) contrast(1.07) brightness(1.03)}
 <div id="pow" class="ov" hidden><div class="card wcard"><h1>Powers</h1><p class="tag">Expensive, battle-changing spells. Unlock them in the Armory with XP, then cast them with gold. Each has a cooldown.</p><div class="tabs" id="ptabs"></div><div id="pgrid"></div><button class="mid" id="pclose" style="width:100%">BACK TO BATTLE</button></div></div>
 <div id="credits" class="ov" hidden style="z-index:32"><div class="card crcard"><h1>CREDITS</h1>
   <div class="crl"><div class="crr"><span>Creator</span><b>Mark Yanko</b></div><div class="crr"><span>Tester</span><b>Noah Blake</b></div></div>
-  <p class="tag" style="text-align:center">Thanks for playing Blockrealm!</p><div class="go"><button class="big" id="crx">BACK</button></div></div></div>
+  <p class="tag" style="text-align:center">Thanks for playing Agreas!</p><div class="go"><button class="big" id="crx">BACK</button></div></div></div>
 <div id="chest" class="ov" hidden style="z-index:31"><div class="card chcard"><h1 id="chn">Chest</h1><div class="chbox" id="chbox"></div><ul class="chlist" id="chlist"></ul>
   <div class="go"><button class="big" id="chagain" hidden>OPEN ANOTHER</button><button class="mid" id="chgo" hidden>DONE</button></div></div></div>
 <div id="wand" class="ov" hidden><div class="card"><h1 id="wnm"></h1><p class="tag" id="wds"></p><div class="wst" id="wst"></div><div class="sec">TO HIRE HIM YOU NEED</div><div class="cneed" id="wcost"></div><p class="lnote" id="wnote"></p>
@@ -2933,7 +2934,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1>BLOCK<em>REALM</em> <small class="ver">v3.7</small></h1>
+  c.innerHTML=`<h1><span class="wof">The World of</span><em>AGREAS</em> <small class="ver">v3.8</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer all 100 levels on any of 6 maps.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button></div><div id="lobw"></div>

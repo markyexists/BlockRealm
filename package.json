@@ -1,7 +1,7 @@
 {
-  "name": "blockrealm-server",
+  "name": "agreas-server",
   "version": "1.0.0",
-  "description": "Multiplayer server for Blockrealm",
+  "description": "Multiplayer server for The World of Agreas",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
