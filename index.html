@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The World of Agreas v3.81</title>
+<title>The World of Agreas v3.91</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -1025,22 +1025,38 @@ function setCastleLv(c,lv){c.lv=lv;const[bg,rg]=castleGeo(lv,c.team=='e');c.base
 /* ---------- towers ---------- */
 let towers=[];const TG={};
 const hOf=lv=>(lv>=2?.6:0)+(lv>=4?.4:0);
-function towerGeo(type,lv){const k=type+lv;if(TG[k])return TG[k];const b=new GB(),r=new GB(),h=hOf(lv);if(lv>=5)for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.16,.16,.16,a*.5,.9,c*.5,0,0xffcf40);
-  if(type=='archer'){b.box(1,2.6+h,1,0,1.3+h/2,0,1);b.box(1.25,.22,1.25,0,2.6+h,0,1);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.3,.32,.3,a*.47,2.87+h,c*.47,1);
-    b.box(.34,.62,.05,0,.31,.51,9);r.box(1.04,.26,1.04,0,1.95,0,8);if(lv>=3){r.cone(.88,1,0,3.55+h,0,4)}else{b.box(.05,.95,.05,0,3.3+h,0,3);r.box(.5,.3,.03,.27,3.6+h,0,8)}}
-  else if(type=='cannon'){b.box(1.2,1.1+h,1.2,0,.55+h/2,0,1);b.box(1.35,.2,1.35,0,1.15+h,0,1);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.26,.26,.26,a*.55,1.38+h,c*.55,1);r.box(1.24,.2,1.24,0,.8,0,8);
-    if(lv>=3)b.box(1.4,.08,1.4,0,1.27+h,0,0,0xffcf40)}
-  else if(type=='ballista'){b.box(1.1,.9+h,1.1,0,.45+h/2,0,1);b.box(1.25,.18,1.25,0,.95+h,0,1)}
-  else if(type=='flame'){b.box(1,1.5+h,1,0,.75+h/2,0,1);b.box(1.2,.2,1.2,0,1.55+h,0,1);r.box(.5,.5,.5,0,1.9+h,0,0,0x5a3a2a);b.box(.3,.3,.3,0,2.25+h,0,0,0xff7a1a)}
-  else if(type=='tesla'){b.box(.9,.6,.9,0,.3,0,1);b.box(.5,1.8+h,.5,0,1.5+h/2,0,0,0x5a5a62);for(let i=0;i<4;i++)b.box(.8-i*.1,.08,.8-i*.1,0,1+i*.4+h/2,0,0,0xc08040)}
-  else if(type=='frost'){b.box(.85,2+h,.85,0,1+h/2,0,1,0xdfeff7);b.box(1.05,.2,1.05,0,2.05+h,0,1,0xdfeff7);r.cone(.6,.7,0,2.55+h,0,0,0x9fe6ff)}
-  else if(type=='mortar'){b.box(1.3,.7+h,1.3,0,.35+h/2,0,1);b.box(1.4,.16,1.4,0,.75+h,0,1)}
-  else if(type=='sentry'){b.box(.9,.5,.9,0,.25,0,1);b.box(.2,.7+h,.2,0,.85+h/2,0,0,0x3a3a40)}
+function towerGeo(type,lv){const k=type+lv;if(TG[k])return TG[k];const b=new GB(),r=new GB(),h=hOf(lv),GD=0xc9962e;if(lv>=5)for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.16,.16,.16,a*.62,.9,c*.62,0,0xffcf40);
+  // shared, symmetric details: stepped plinth, gold trim, team banners and arrow slits on all four faces
+  const PL=w=>{b.box(w+.34,.16,w+.34,0,.08,0,1);b.box(w+.16,.14,w+.16,0,.23,0,1)},TR=(w,y)=>b.box(w+.06,.07,w+.06,0,y,0,0,GD),
+    BAN=(w,y,hh=.55)=>{for(const sg of[-1,1]){r.box(.04,hh,.3,sg*(w/2+.03),y,0,8);r.box(.3,hh,.04,0,y,sg*(w/2+.03),8);b.box(.05,.05,.38,sg*(w/2+.05),y+hh/2+.02,0,0,GD);b.box(.38,.05,.05,0,y+hh/2+.02,sg*(w/2+.05),0,GD)}},
+    SL=(w,y)=>{for(const sg of[-1,1]){b.box(.04,.34,.1,sg*(w/2+.01),y,0,0,0x22201e);b.box(.1,.34,.04,0,y,sg*(w/2+.01),0,0x22201e)}},
+    BUT=(w,hh)=>{for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.2,hh,.2,a*w/2,hh/2,c*w/2,1)},
+    MER=(w,y,sz=.26)=>{for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1],[0,-1],[0,1],[-1,0],[1,0]])b.box(sz,sz*1.1,sz,a*(w/2-sz/2),y,c*(w/2-sz/2),1)};
+  if(type=='archer'){PL(1);BUT(1,1.3);b.box(1,2.6+h,1,0,1.3+h/2,0,1);TR(1,1.05);SL(1,1.75+h*.5);for(const sg of[-1,1])b.box(.34,.6,.05,0,.62,sg*.51,9);
+    for(const sg of[-1,1]){b.box(.16,.22,.3,sg*.58,2.38+h,0,1);b.box(.3,.22,.16,0,2.38+h,sg*.58,1)}
+    b.box(1.34,.22,1.34,0,2.6+h,0,1);TR(1.34,2.6+h);MER(1.34,2.87+h);r.box(1.04,.26,1.04,0,1.95,0,8);BAN(1,1.45,.6);
+    if(lv>=3){for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.1,.55,.1,a*.52,3.15+h,c*.52,7);r.cone(.98,1.15,0,3.98+h,0,4);b.box(.14,.24,.14,0,4.66+h,0,0,0xffcf40)}
+    else{b.box(.06,1.05,.06,0,3.45+h,0,3);r.box(.5,.32,.03,.28,3.78+h,0,8);b.box(.1,.1,.1,0,4.02+h,0,0,0xffcf40)}}
+  else if(type=='cannon'){PL(1.2);b.box(1.2,1.1+h,1.2,0,.55+h/2,0,1);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]]){b.box(.42,1.28+h,.42,a*.62,(1.28+h)/2,c*.62,1);b.box(.46,.06,.46,a*.62,1.28+h,c*.62,0,GD);b.box(.16,.18,.16,a*.74,1.4+h,c*.74,1)}
+    b.box(1.35,.2,1.35,0,1.15+h,0,1);TR(1.35,1.15+h);r.box(1.24,.2,1.24,0,.8,0,8);
+    for(const sg of[-1,1]){b.box(.05,.22,.3,sg*.61,.48,0,0,0x1c1c1e);b.box(.3,.22,.05,0,.48,sg*.61,0,0x1c1c1e);r.box(.05,.34,.26,sg*.62,.25+(1.1+h)*.5+.2,0,8);r.box(.26,.34,.05,0,.25+(1.1+h)*.5+.2,sg*.62,8)}
+    for(const sg of[-1,1])for(const[dx,dy,dz]of[[-.09,.07,0],[.09,.07,0],[0,.07,.09],[0,.2,.03]])b.box(.13,.13,.13,sg*.86+dx,.24+dy,dz,0,0x2b2b30);
+    if(lv>=3)b.box(1.42,.08,1.42,0,1.29+h,0,0,0xffcf40)}
+  else if(type=='ballista'){PL(1.1);b.box(1.1,.9+h,1.1,0,.45+h/2,0,1);b.box(1.25,.18,1.25,0,.95+h,0,1);TR(1.25,.95+h);BAN(1.1,.55,.42);BUT(1.1,.95+h)}
+  else if(type=='flame'){PL(1);BUT(1,1.4+h);b.box(1,1.5+h,1,0,.75+h/2,0,1);b.box(1.2,.2,1.2,0,1.55+h,0,1);TR(1.2,1.55+h);BAN(1,.85,.5);r.box(.5,.5,.5,0,1.9+h,0,0,0x5a3a2a);b.box(.3,.3,.3,0,2.25+h,0,0,0xff7a1a);
+    for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]]){b.box(.12,.22,.12,a*.5,1.78+h,c*.5,0,0x3a2a22);b.box(.1,.14,.1,a*.5,1.95+h,c*.5,0,0xffa030)}}
+  else if(type=='tesla'){PL(.9);b.box(.9,.6,.9,0,.3,0,1);TR(.9,.45);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.1,1.1+h,.1,a*.36,.6+(1.1+h)/2,c*.36,0,0x5a5a62);b.box(.5,1.8+h,.5,0,1.5+h/2,0,0,0x5a5a62);for(let i=0;i<4;i++)b.box(.8-i*.1,.08,.8-i*.1,0,1+i*.4+h/2,0,0,0xc08040);BAN(.9,.3,.36)}
+  else if(type=='frost'){PL(.85);b.box(.85,2+h,.85,0,1+h/2,0,1,0xdfeff7);b.box(1.05,.2,1.05,0,2.05+h,0,1,0xdfeff7);TR(1.05,2.05+h);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.cone(.11,.6+h*.3,a*.5,.3+(.6+h*.3)/2,c*.5,0,0xbfe8ff);
+    r.cone(.6,.7,0,2.55+h,0,0,0x9fe6ff);b.box(.12,.22,.12,0,3.0+h,0,0,0xe8fbff);BAN(.85,1.2,.5)}
+  else if(type=='mortar'){PL(1.3);b.box(1.3,.7+h,1.3,0,.35+h/2,0,1);b.box(1.4,.16,1.4,0,.75+h,0,1);TR(1.4,.75+h);MER(1.4,.98+h,.22);BAN(1.3,.42,.3)}
+  else if(type=='sentry'){PL(.9);b.box(.9,.5,.9,0,.25,0,1);TR(.9,.38);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.16,.36,.16,a*.4,.68,c*.4,0,0x4a4a52);b.box(.2,.7+h,.2,0,.85+h/2,0,0,0x3a3a40);BAN(.9,.25,.26)}
   else if(type=='spike'){b.box(.95,.06,.95,0,.03,0,7);for(let i=0;i<9;i++)b.cone(.07,.32,(i%3-1)*.3,.18,((i/3|0)-1)*.3,0,0xd8d8d8)}
   else if(type=='mine'){b.box(.5,.08,.5,0,.04,0,0,0x4a4a3a);b.box(.14,.06,.14,0,.1,0,0,0xc0392b)}
   else if(type.startsWith('bk_')){b.box(1.3,1.2,1.1,0,.6,0,7);b.box(1.36,.1,1.16,0,.05,0,1);b.box(.34,.6,.04,0,.3,.56,0,0x5a3a20);r.box(1.5,.18,1.3,0,1.28,0,8);r.box(1.2,.18,1.0,0,1.45,0,8);r.box(.8,.18,.7,0,1.62,0,8);b.box(.05,.9,.05,.45,1.9,0,3);r.box(.4,.25,.03,.67,2.2,0,8)}
-  else{b.box(.85,2.3+h,.85,0,1.15+h/2,0,1);b.box(1.05,.2,1.05,0,2.35+h,0,1);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.12,.7,.12,a*.4,2.8+h,c*.4,1);r.box(.88,.22,.88,0,1.6,0,8);
-    r.cone(.62,.5,0,3.4+h,0,4);if(lv>=3)b.box(1.1,.08,1.1,0,2.47+h,0,0,0xffcf40)}
+  else{PL(.85);BUT(.85,1.9+h);b.box(.85,2.3+h,.85,0,1.15+h/2,0,1);TR(.85,1.15);b.box(1.05,.2,1.05,0,2.35+h,0,1);TR(1.05,2.35+h);
+    for(const sg of[-1,1]){b.box(.05,.3,.16,sg*.44,1.25+h*.5,0,0,0xb36bff);b.box(.16,.3,.05,0,1.25+h*.5,sg*.44,0,0xb36bff);b.box(.3,.5,.05,0,.6,sg*.44,9)}
+    for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]]){b.box(.12,.75,.12,a*.4,2.82+h,c*.4,1);b.box(.1,.12,.1,a*.4,3.25+h,c*.4,0,0xffcf40)}r.box(.88,.22,.88,0,1.6,0,8);BAN(.85,1.95,.45);
+    r.cone(.68,.95,0,3.62+h,0,4);b.box(.12,.26,.12,0,4.2+h,0,0,0xffcf40);if(lv>=3)b.box(1.1,.08,1.1,0,2.49+h,0,0,0xffcf40)}
   return TG[k]=[b.geo(),r.geo()]}
 const balHG=new GB().box(.2,.2,1.1,0,0,0,7).box(1.4,.1,.12,0,0,.35,7).box(.06,.06,1,0,.08,.1,0,0xcccccc).geo(),morHG=new GB().box(.45,.45,.45,0,0,0,0,0x3a3a40).box(.32,.32,.6,0,.2,.25,0,0x2b2b30,0,-.7).geo(),senHG=new GB().box(.5,.36,.5,0,0,0,0,0x4a4a52).box(.06,.06,.6,-.08,0,.5,0,0x2b2b30).box(.06,.06,.6,.08,0,.5,0,0x2b2b30).geo(),teslaHM=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshLambertMaterial({color:0x7fd4ff,emissive:0x2a6aa0}));
 const headG=new GB().box(.55,.42,.55,0,0,0,14).box(.24,.24,1,0,.05,.45,14).box(.3,.3,.08,0,.05,.96,0,0x111111).geo();
@@ -2241,7 +2257,9 @@ function spotOK(tx,tz,cheap,team){team=team||myTeam();if(tx<1||tz<1||tx>N-2||tz>
   computeFlow(tmpF,OC,'e',i);if(tmpF[ES]>=1e9)return'That would block the enemies\' path completely';computeFlow(tmpF,EC,'p',i);if(tmpF[OG-N]>=1e9)return'That would block your army\'s path';return''}
 function findBuildSpot(){const fx=P.x+Math.sin(P.face)*2,fz=P.z+Math.cos(P.face)*2,c=[];
   for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const tx=Math.floor(fx)+dx,tz=Math.floor(fz)+dz;c.push([Math.hypot(tx+.5-fx,tz+.5-fz),tx,tz])}c.sort((a,b)=>a[0]-b[0]);
-  let first='';for(const[,tx,tz]of c){const w=spotOK(tx,tz,true);if(w){if(!first)first=w;continue}if(!spotOK(tx,tz))return[tx,tz]}
+  // snap to a 2-tile grid lined up with your castle, so towers form neat rows mirrored across the battlefield; fall back to any free tile
+  const H=myTeam()=='e'?EC:OC,onG=(tx,tz)=>((tx-H[0])%2+2)%2==0&&((tz-H[1])%2+2)%2==0;
+  let first='';for(const pass of[0,1])for(const[,tx,tz]of c){if(!pass&&!onG(tx,tz))continue;const w=spotOK(tx,tz,true);if(w){if(!first)first=w;continue}if(!spotOK(tx,tz))return[tx,tz]}
   return first||'No free spot nearby. Buildings need a gap around them, so try somewhere more open on your half.'}
 function pBuild(type){if(state!='play'||!P||P.dead)return;const c=BLD[type].c,B=BLD[type];
   if(B.xp){if(NET){msg('Barracks only work in Solo and Hero Mode','bad');sfx('no');return}if(PS.xp<B.xp&&!TESTER()){msg(`${B.n} costs ${B.xp} XP. You have ${PS.xp}.`,'bad');sfx('no');return}if(B.myth&&!Object.keys(MYTH).some(q=>owns('m_'+q))){msg('Unlock a mythical creature in the Armory first (🦄 Mythical)','bad');sfx('no');return}}
@@ -2938,7 +2956,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The World of</span><em>AGREAS</em> <small class="ver">v3.81</small></h1>
+  c.innerHTML=`<h1><span class="wof">The World of</span><em>AGREAS</em> <small class="ver">v3.91</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer all 100 levels on any of 6 maps.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button></div><div id="lobw"></div>
