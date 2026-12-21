@@ -32,6 +32,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v3.81**: Castles got a makeover. The fortress is now symmetrical, with matching tower pairs on the front and back walls, gold trim, banners and windows on every side.
+
 **v3.8**: The game is now called **The World of Agreas** (it used to be Blockrealm). Your saved XP, unlocks and settings carry over.
 
 **v3.7**: God and Devil mages, real fire/water breath, elemental blasts, gore, famous monsters.

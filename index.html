@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The World of Agreas v3.8</title>
+<title>The World of Agreas v3.81</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -518,18 +518,22 @@ function buildDeco(T){if(decoM){scene.remove(decoM);decoM.geometry.dispose()}con
   for(let k=0;k<Math.round(26*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const cap=Math.random()<.5?0xd03030:0xc89a5a;g.box(.06,.16,.06,x,.08,z,0,0xf0e6cc);g.box(.2,.08,.2,x,.19,z,0,cap);if(cap==0xd03030)g.box(.04,.02,.04,x+.05,.235,z,0,0xffffff)}
   for(let k=0;k<Math.round(14*N/48);k++){const x=rnd(1,N-1),z=rnd(1,N-1);if(!okD(x,z))continue;const r=Math.random()*PI;g.box(.22,.22,1.1,x,.11,z,7,null,r);g.box(.16,.16,.08,x+Math.sin(r)*.56,.12,z+Math.cos(r)*.56,0,0xc8a070,r)}
   for(let k=0;k<Math.round(60*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const c=T.flow[Math.random()*T.flow.length|0];for(let j=0;j<4;j++){const fx=x+rnd(-.3,.3),fz=z+rnd(-.3,.3);g.box(.03,.18,.03,fx,.09,fz,0,0x3f7a2c);g.box(.1,.06,.1,fx,.2,fz,0,c)}}
-  for(const[cx,cz,col]of[[OC[0],OC[1],BLUE],[EC[0],EC[1],0x9b1c1c]])for(const[dx,dz]of[[-3,-3],[3,-3],[-3,3],[3,3]]){const x=cx+dx+.5,z=cz+dz+.5;g.box(.05,1.3,.05,x,3.95,z,0,0x6b4a2b);g.box(.04,.42,.62,x,4.35,z+.32,0,col)}
+  for(const[cx,cz,col]of[[OC[0],OC[1],BLUE],[EC[0],EC[1],0x9b1c1c]])for(const[dx,dz]of[[-3,-3],[3,-3],[-3,3],[3,3]]){const x=cx+dx+.5,z=cz+dz+.5,sx=Math.sign(dx);g.box(.05,1.1,.05,x,5.05,z,0,0x6b4a2b);g.box(.62,.4,.04,x+sx*.32,5.38,z,0,col)}
   for(const[gt,dz]of[[OG,-1],[EG,1]]){const gx=gt%N+.5,gz=(gt/N|0)+.5+dz*.9;for(const sx of[-1.15,1.15]){g.box(.1,1.1,.1,gx+sx,.55,gz,0,0x3a2a1a);g.box(.18,.2,.18,gx+sx,1.18,gz,0,0x2b2b2b);g.box(.12,.18,.12,gx+sx,1.36,gz,0,0xffb020);g.box(.07,.12,.07,gx+sx,1.5,gz,0,0xffe080)}}
   for(const[x,z]of PADS){g.box(.96,.08,.96,x+.5,.04,z+.5,1);g.box(.74,.1,.74,x+.5,.06,z+.5,0,0x63d656);g.box(.4,.11,.4,x+.5,.07,z+.5,0,0xc6ffb8)}
   for(let k=0;k<Math.round(560*N/48);k++){const x=rnd(.3,N-.3),z=rnd(.3,N-.3);if(road[tileAt(x,z)]||terr[tileAt(x,z)]||nearCastle(x|0,z|0,4))continue;const c=T.tuft[Math.random()*T.tuft.length|0];
     for(let j=0;j<3;j++)g.box(.04,rnd(.2,.34),.04,x+rnd(-.09,.09),.1,z+rnd(-.09,.09),0,c,rnd(0,3),rnd(-.35,.35));
     if(Math.random()<.2)g.box(.09,.07,.09,x,.29,z,0,T.flow[Math.random()*T.flow.length|0])}
-  for(const[cx,cz,tint,gt]of[[OC[0],OC[1],0xffffff,OG],[EC[0],EC[1],0x8d8383,EG]]){const gx=gt%N,gz=gt/N|0;
+  for(const[cx,cz,tint,gt]of[[OC[0],OC[1],0xffffff,OG],[EC[0],EC[1],0x8d8383,EG]]){const gx=gt%N,gz=gt/N|0,rc=cz==OC[1]?BLUE:0x9b1c1c,fd=Math.sign(gz-cz)||1;
+    // symmetric fortress: corner towers, a matching pair of towers on the gate wall and the back wall, battlements and banners
     for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!=3)continue;const x=cx+dx,z=cz+dz;if(x==gx&&z==gz)continue;
-      const corner=Math.abs(dx)==3&&Math.abs(dz)==3,gh=cheb(x,z,gx,gz)==1&&z==gz,h=corner||gh?2.9:2.1;
-      g.box(corner||gh?1.2:1,h,corner||gh?1.2:1,x+.5,h/2,z+.5,1,tint);for(const o of[-.3,.3])g.box(.28,.28,.28,x+.5+(Math.abs(dz)==3?o:0),h+.14,z+.5+(Math.abs(dx)==3?o:0),1,tint);
-      if(corner||gh)g.cone(.8,.9,x+.5,h+.45,z+.5,4,cz==OC[1]?BLUE:0x9b1c1c)}
-    g.box(1.2,.5,.4,gx+.5,2.45,gz+.5,1,tint)}
+      const ax=Math.abs(dx),az=Math.abs(dz),corner=ax==3&&az==3,tw=corner||(az==3&&ax==1),X=x+.5,Z=z+.5,ox=ax==3?Math.sign(dx):0,oz=az==3?Math.sign(dz):0;
+      if(tw){const w=corner?1.32:1.14,h=corner?3.3:2.75;g.box(w,h,w,X,h/2,Z,1,tint);g.box(w+.16,.22,w+.16,X,h-.08,Z,1,tint);g.box(w+.18,.08,w+.18,X,h+.05,Z,0,0xd9b44a);
+        g.cone(corner?.9:.76,corner?1.15:.95,X,h+(corner?.62:.52),Z,4,rc);g.box(.14,.2,.14,X,h+(corner?1.28:1.07),Z,0,0xffcf40);
+        for(const[fx,fz]of[[ox,0],[0,oz]]){if(!fx&&!fz)continue;g.box(fz?.16:.04,.42,fx?.16:.04,X+fx*(w/2+.01),h*.62,Z+fz*(w/2+.01),0,0x2a2a2a)}}
+      else{g.box(1,2.1,1,X,1.05,Z,1,tint);for(const o of[-.3,.3])g.box(.28,.28,.28,X+(az==3?o:0),2.24,Z+(ax==3?o:0),1,tint);
+        if(dx==0||dz==0){if(ax==3)g.box(.05,.75,.5,X+ox*.52,1.35,Z,0,rc);else g.box(.5,.75,.05,X,1.35,Z+oz*.52,0,rc);if(ax==3)g.box(.06,.16,.16,X+ox*.55,1.48,Z,0,0xffcf40);else g.box(.16,.16,.06,X,1.48,Z+oz*.55,0,0xffcf40)}}}
+    g.box(1.2,.5,.4,gx+.5,2.45,gz+.5,1,tint);g.box(1.24,.08,.44,gx+.5,2.72,gz+.5,0,0xd9b44a);g.box(.5,.75,.05,gx+.5,2.05,gz+.5+fd*.23,0,rc)}
   for(const TB of MODE=='pvp'?[TABLE,TABLE2]:[TABLE]){g.box(.92,.78,.92,TB[0]+.5,.39,TB[1]+.5,12);g.box(.96,.1,.96,TB[0]+.5,.83,TB[1]+.5,11);
     g.box(.5,.18,.3,TB[0]-.55,.45,TB[1]+.5,14);g.box(.28,.3,.22,TB[0]-.55,.22,TB[1]+.5,14);g.box(.6,.12,.35,TB[0]-.55,.06,TB[1]+.5,14)}
   decoM=new THREE.Mesh(g.geo(),MA);scene.add(decoM)}
@@ -952,7 +956,7 @@ const CG={};
 function castleGeo(lv,enemy){const k=lv+'_'+enemy;if(CG[k])return CG[k];const b=new GB(),r=new GB(),t=enemy?0x8d8383:0xffffff,kh=2.9+(lv>1?.6:0);
   b.box(3.3,.3,3.3,0,.15,0,1,t);b.box(2.2,kh-.3,2.2,0,(kh-.3)/2+.3,0,1,t);
   for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]]){b.box(.95,3.5,.95,a*1.3,1.75,c*1.3,1,t);for(const[e,f]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.2,.24,.2,a*1.3+e*.33,3.62,c*1.3+f*.33,1,t);r.cone(.72,.95,a*1.3,4.2,c*1.3,4)}
-  const fz=enemy?1:-1;b.box(.8,1.2,.06,0,.9,fz*1.11,9);for(const sx of[-1,1])b.box(.3,.4,.06,sx*.6,2,fz*1.11,5);r.cone(1.65,1.2,0,kh+.6,0,4);r.box(.5,.8,.04,0,2.1,fz*1.13,8);
+  const fz=enemy?1:-1;b.box(.8,1.2,.06,0,.9,fz*1.11,9);for(const sx of[-1,1]){b.box(.3,.4,.06,sx*.6,2,fz*1.11,5);b.box(.3,.4,.06,sx*.6,2,-fz*1.11,5);b.box(.06,.4,.3,1.11,2,sx*.6,5);b.box(.06,.4,.3,-1.11,2,sx*.6,5)}r.cone(1.65,1.2,0,kh+.6,0,4);r.box(.5,.8,.04,0,2.1,fz*1.13,8);
   b.box(.06,1.2,.06,0,kh+1.6,0,3);r.box(.7,.4,.04,.37,kh+1.95,0,8);if(enemy){b.box(.3,.3,.3,0,kh+.75,fz*1.2,0,0xe6e1cf);b.box(.08,.06,.02,-.07,kh+.78,fz*1.36,0,0x111);b.box(.08,.06,.02,.07,kh+.78,fz*1.36,0,0x111)}
   if(lv>=3){for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.18,.18,.18,a*1.3,4.75,c*1.3,0,0xffcf40);b.box(2.3,.14,2.3,0,kh+.02,0,0,0xffcf40)}
   return CG[k]=[b.geo(),r.geo()]}
@@ -2934,7 +2938,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The World of</span><em>AGREAS</em> <small class="ver">v3.8</small></h1>
+  c.innerHTML=`<h1><span class="wof">The World of</span><em>AGREAS</em> <small class="ver">v3.81</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer all 100 levels on any of 6 maps.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button></div><div id="lobw"></div>
