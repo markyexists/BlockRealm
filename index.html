@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The Land of Agreas v4.11</title>
+<title>The Land of Agreas v4.12</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -693,7 +693,7 @@ Object.assign(ARC,{
   _A('Priests of Light',35,'priests',{n:3,life:45}),_A('Forgiving Light',24,'forgive',{r:9,n:8}),
   _A('Asteroid from Paradise',30,'paradise',{r:7,d:1.09,o:{kb:16,stun:2}}),_A('Elemental Fury',8,'efury',{d:3,r:3.2}),_A("Heaven's Embrace",28,'heal',{r:12,h:.6,then:_A('',0,'shield',{r:12,dur:4})})]},
  devilm:{n:'Devil',e:'😈',tier:'infg',dm:25000,col:0xd0201a,c2:0xff8a1a,aoe:2.2,o:{burn:[400,4]},po:{burn:[300,3]},ab:[
-  _A('Arch Demons',45,'summonx',{k:'adem',n:12,life:40,vamp:.5}),_A('Imp Horde',60,'imps',{n:1000,life:40}),
+  _A('Arch Demons',45,'summonx',{k:'adem',n:12,life:40,vamp:.5}),_A('Imp Horde',60,'imps',{n:10000,life:40}),
   _A('Corruption Fire',30,'corrupt',{r:6,dur:12,d:.6,n:10}),_A('End of the World',60,'apocalypse',{d:1.5,r:9}),_A('Hellfire Fury',8,'efury',{d:3,r:3.2,hell:1})]}});
 for(const[k,M]of Object.entries(ARC)){const T=ARCT[M.tier];M.un=!!T.un;M.dr=T.dr||0;M.ts=T.ts;M.ch=M.ch||T.ch;ELEM[k]=Object.assign({n:M.n,col:M.col,dmg:M.dm||T.dm,aoe:M.aoe,lock:'el_'+k,arc:1},M.o)}
 
@@ -1900,7 +1900,7 @@ function runGD(u,A,D,M,i){const T=u.team,c=A.c||M.col;
   case'guards':{const g=gdSummon(u,A.k,A.q||3,A.life||90,M,{cap:A.q||3,bg:1});for(const m of g)elImpact(A.k=='dguard'?'hell':'holy',m.x,1,m.z);break}
   case'priests':{const g=gdSummon(u,'priest',A.q||3,A.life||45,M,{cap:24,bg:1});for(const m of g)elImpact('holy',m.x,1,m.z);godRays(u.x,u.z,3);break}
   case'summonx':{const g=gdSummon(u,A.k,A.q||12,A.life||40,M,{cap:A.q||12,charge:1,vamp:A.vamp,spread:4});for(const m of g){elImpact('hell',m.x,.6,m.z);vp(0,m.x,1,m.z,0,1.5,0,1.2,.8,2.2,PAL.dark,.5,-.5,1)}break}
-  case'imps':{if(true){impSwarm(u,A.q||1000,A.life||40,Math.max(4,D*.004));bmsg(`👺 ${A.q||1000} imps pour out of the ground!`,'big good');break}const tot=A.q||100;for(const o of units.filter(v=>!v.dead&&v.kind=='imp'&&v.team==T))kill(o,true);let k=0;bmsg(`👺 ${tot} imps pour out of the ground!`,'big good');
+  case'imps':{if(true){impSwarm(u,A.q||10000,A.life||40,Math.max(1.2,D*.0012));bmsg(`👺 ${(A.q||10000).toLocaleString()} imps pour out of the ground!`,'big good');break}const tot=A.q||100;for(const o of units.filter(v=>!v.dead&&v.kind=='imp'&&v.team==T))kill(o,true);let k=0;bmsg(`👺 ${tot} imps pour out of the ground!`,'big good');
     addFx(null,()=>{if(u.dead)return false;const b=Math.min(tot-k,SET.q=='low'?6:12);const g=gdSummon(u,'imp',b,A.life||45,M,{cap:tot,charge:1,spread:6});for(const m of g)if(Math.random()<.4)vp(1,m.x,.3,m.z,0,2,0,.5,.6,.1,PAL.hell,.8,0,0);k+=b;return k<tot});break}
   case'forgive':{let n=0;for(const v of foesIn(T,u.x,u.z,A.r||9).sort((a,b)=>dist(a,u)-dist(b,u))){if(n>=(A.q||8))break;if(!canConvert(v))continue;convertU(v,T,0xfff6c8,'holy');n++}godRays(u.x,u.z,A.r||9);
     msg(n?`🕊️ ${n} enem${n>1?'ies were':'y was'} forgiven and now fight${n>1?'':'s'} for you!`:'No one nearby to forgive (bosses cannot be forgiven)',n?'good':'bad');break}
@@ -1957,21 +1957,21 @@ const curArc=()=>P&&!P.dead?(PS.cls=='mage'&&ARC[PS.elem]&&owns('el_'+PS.elem)?A
 const arcBase=()=>PS.cls=='ranger'?gearW(WP.rbow).dmg*1.4:ELEM[PS.elem].dmg;
 /* ---------- God & Devil: bodyguards are always with you, and you always fly ---------- */
 function gdPassive(dt){if(!P)return;const M=curArc(),gk=M===ARC.godm?'gguard':M===ARC.devilm?'dguard':null;P.hover=!!gk&&!P.dead;if(!gk||P.dead||state!='play'||isGuest())return;
-  const mine=units.filter(v=>!v.dead&&v.kind==gk&&v.bg&&v.bgOf===P);if(mine.length>=3){gdPassive.t=0;return}gdPassive.t=(gdPassive.t||0)+dt;
-  if(gdPassive.t>=(mine.length?4:.3)){gdPassive.t=0;const g=gdSummon(P,gk,mine.length?1:3,1e9,M,{cap:3,bg:1});for(const m of g)elImpact(gk=='dguard'?'hell':'holy',m.x,1,m.z)}}
+  const NG=gk=='gguard'?6:3,mine=units.filter(v=>!v.dead&&v.kind==gk&&v.bg&&v.bgOf===P);if(mine.length>=NG){gdPassive.t=0;return}gdPassive.t=(gdPassive.t||0)+dt;
+  if(gdPassive.t>=(mine.length?4:.3)){gdPassive.t=0;const g=gdSummon(P,gk,mine.length?1:NG,1e9,M,{cap:NG,bg:1});if(gk=='gguard')for(const m of g){m.max/=2;m.hp=Math.min(m.hp,m.max);m.dmg/=2}for(const m of g)elImpact(gk=='dguard'?'hell':'holy',m.x,1,m.z)}}
 /* ---------- the 1000-imp horde: a light swarm so 1000 of them still run smoothly ---------- */
 const IMPG=(()=>{const b=new GB();b.box(.22,.24,.16,0,.32,0,0,0xd03a1a);b.box(.2,.18,.18,0,.54,0,0,0xd03a1a);b.box(.04,.1,.04,-.07,.67,0,0,0x2a0a0a);b.box(.04,.1,.04,.07,.67,0,0,0x2a0a0a);
-  b.box(.04,.04,.02,-.05,.56,.09,0,0xffd84a);b.box(.04,.04,.02,.05,.56,.09,0,0xffd84a);b.box(.07,.2,.07,-.06,.1,0,0,0x3a0a0a);b.box(.07,.2,.07,.06,.1,0,0,0x3a0a0a);b.box(.04,.04,.24,0,.3,-.16,0,0xd03a1a);return b.geo()})();
+  b.box(.12,.04,.02,0,.56,.09,0,0xffd84a);b.box(.18,.2,.08,0,.1,0,0,0x3a0a0a);return b.geo()})();
 let swarm=null;const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3();
 function impSwarm(u,n,life,D){if(swarm){scene.remove(swarm.mesh);swarm=null}const mesh=new THREE.InstancedMesh(IMPG,MA,n);mesh.frustumCulled=false;scene.add(mesh);
   const S=swarm={mesh,n,T:u.team,own:u,life,D,x:new Float32Array(n),z:new Float32Array(n),f:new Float32Array(n),al:new Uint8Array(n).fill(1),cd:new Float32Array(n),tg:new Array(n).fill(null),ox:new Float32Array(n),oz:new Float32Array(n),acc:new Map(),alive:n,fr:0};
-  for(let i=0;i<n;i++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*7;S.x[i]=clampN(u.x+Math.sin(a)*r);S.z[i]=clampN(u.z+Math.cos(a)*r);S.ox[i]=rnd(-.7,.7);S.oz[i]=rnd(-.7,.7);S.cd[i]=Math.random()}
+  for(let i=0;i<n;i++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*(4+Math.sqrt(n)*.12);S.x[i]=clampN(u.x+Math.sin(a)*r);S.z[i]=clampN(u.z+Math.cos(a)*r);S.ox[i]=rnd(-.7,.7);S.oz[i]=rnd(-.7,.7);S.cd[i]=Math.random()}
   for(let k=0;k<30;k++){const a=Math.random()*TAU,r=Math.random()*7;vp(1,u.x+Math.sin(a)*r,.3,u.z+Math.cos(a)*r,0,2,0,.5,.6,.1,PAL.hell,.8,0,0)}}
 function stepSwarm(dt){const S=swarm;if(!S)return;S.life-=dt;S.fr++;if(S.life<=0||S.alive<=0||state=='over'||state=='menu'){scene.remove(S.mesh);swarm=null;if(state=='play'&&S.alive>0)msg('👺 The imp horde goes back underground','');return}
   const T=S.T,F=units.filter(v=>!v.dead&&v.team&&v.team!=T&&!v.wander&&!(v.moonT>0)),FC=castleOf(foe(T)),t=performance.now()/1000;
-  for(const v of F){v._ik=(v._ik||0)-dt;if(v._ik<=0){v._ik=Math.max(.35,v.cd||1);let kills=v.boss||v.king?12:3;for(let i=0;i<S.n&&kills>0;i++)if(S.al[i]&&Math.abs(S.x[i]-v.x)<v.rad+.6&&Math.abs(S.z[i]-v.z)<v.rad+.6){S.al[i]=0;S.alive--;kills--;burst(S.x[i],.4,S.z[i],0xd03a1a,2,.4)}}}
+  for(const v of F){v._ik=(v._ik||0)-dt;if(v._ik<=0){v._ik=Math.max(.35,v.cd||1);let kills=v.boss||v.king?40:10;for(let i=0;i<S.n&&kills>0;i++)if(S.al[i]&&Math.abs(S.x[i]-v.x)<v.rad+.6&&Math.abs(S.z[i]-v.z)<v.rad+.6){S.al[i]=0;S.alive--;kills--;burst(S.x[i],.4,S.z[i],0xd03a1a,2,.4)}}}
   for(let i=0;i<S.n;i++){if(!S.al[i]){_s.set(0,0,0);_m4.compose(_v.set(0,-50,0),_q,_s);S.mesh.setMatrixAt(i,_m4);continue}
-    let tg=S.tg[i];if(!tg||tg.dead||(S.fr+i)%30==0){let b=null,bd=1e9;for(const v of F){const d=(v.x-S.x[i])**2+(v.z-S.z[i])**2;if(d<bd){bd=d;b=v}}tg=S.tg[i]=b}
+    let tg=S.tg[i];if(!tg||tg.dead||(S.fr+i)%(S.n>2000?90:30)==0){let b=null,bd=1e9;for(const v of F){const d=(v.x-S.x[i])**2+(v.z-S.z[i])**2;if(d<bd){bd=d;b=v}}tg=S.tg[i]=b}
     let tx,tz,tr;if(tg){tx=tg.x+S.ox[i]*tg.rad;tz=tg.z+S.oz[i]*tg.rad;tr=tg.rad+.3}else if(!FC.inv&&FC.hp>0&&dist({x:S.x[i],z:S.z[i]},S.own)<30){tx=FC.x+S.ox[i]*2;tz=FC.z+S.oz[i]*2;tr=FC.r}else{tx=S.own.x+S.ox[i]*5;tz=S.own.z+S.oz[i]*5;tr=.5}
     const dx=tx-S.x[i],dz=tz-S.z[i],d=Math.hypot(dx,dz);if(d>tr*.6){const sp=5.6*dt;S.x[i]+=dx/d*Math.min(sp,d);S.z[i]+=dz/d*Math.min(sp,d);S.f[i]=Math.atan2(dx,dz)}
     if((S.cd[i]-=dt)<=0&&d<tr+.5){S.cd[i]=.7;if(tg)S.acc.set(tg,(S.acc.get(tg)||0)+S.D);else if(!FC.inv&&FC.hp>0)S.acc.set(FC,(S.acc.get(FC)||0)+S.D)}
@@ -3035,7 +3035,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v4.11</small></h1>
+  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v4.12</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer all 100 levels on any of 6 maps.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button></div><div id="lobw"></div>
