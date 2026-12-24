@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The Land of Agreas v4.42</title>
+<title>The Land of Agreas v4.52</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -610,7 +610,7 @@ const ICO={club:wI('<path d="M3 14l6-6" stroke="#6b4a2b" stroke-width="2"/><rect
   longbow:wI('<path d="M7 2q12 10 0 20" stroke="#6b4a2b" stroke-width="2" fill="none"/><path d="M7 2v20" stroke="#ddd"/>'),rxbow:wI('<path d="M3 12h16" stroke="#6b4a2b" stroke-width="3"/><path d="M14 4v16" stroke="#5a3a20" stroke-width="2"/><rect x="5" y="8" width="5" height="3" fill="#888"/>'),
   fbomb:wI('<circle cx="11" cy="14" r="6" fill="#2b2b2b"/><path d="M14 8l3-4" stroke="#ff7a1a" stroke-width="2"/>'),
   minigun:wI('<rect x="1" y="6" width="5" height="5" fill="#3a3a40"/><path d="M6 7h9M6 9h9M6 11h9" stroke="#55555c" stroke-width="1.6"/>'),bazooka:wI('<path d="M1 9h13" stroke="#5a6b4a" stroke-width="4"/><path d="M13 7l3 2-3 2z" fill="#c0392b"/><rect x="5" y="10" width="2" height="4" fill="#3a3a40"/>'),
-  nuke:wI('<ellipse cx="8" cy="9" rx="6" ry="3.4" fill="#d8c84a"/><path d="M14 9l2-2v4z" fill="#555"/><circle cx="7" cy="9" r="1.6" fill="#222"/><path d="M7 7.4v-1M5.6 10l-.8.8M8.4 10l.8.8" stroke="#222"/>'),
+  nuke:wI('<rect x="1" y="6" width="13" height="4" rx="1" fill="#4a5a32"/><rect x="13" y="6.5" width="2.5" height="3" fill="#c0392b"/><rect x="4" y="10" width="2" height="4" fill="#2a2a2a"/><rect x="8" y="10" width="2" height="3" fill="#2a2a2a"/><rect x="6" y="4" width="4" height="2" fill="#1a1a1a"/>'),
   gas:wI('<circle cx="8" cy="10" r="4.5" fill="#5a7a3a"/><rect x="6.5" y="3" width="3" height="3" fill="#888"/><path d="M10 4l3-2" stroke="#888" stroke-width="1.5"/><circle cx="8" cy="10" r="1.6" fill="#b8e04a"/>'),
   voidl:wI('<path d="M1 10h10" stroke="#2a1a3a" stroke-width="4"/><circle cx="13" cy="10" r="3" fill="#8a4dd8"/><circle cx="13" cy="10" r="1.3" fill="#111"/>'),vstaff:wI('<path d="M3 15L11 5" stroke="#2a1a3a" stroke-width="2.5"/><circle cx="12" cy="4" r="3" fill="#111" stroke="#b48cff" stroke-width="1.5"/>'),
   wood:'<svg viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" fill="#a0703c"/><path d="M1 5h14M1 10h14M6 1v4M11 5v5M4 10v5" stroke="#6b4423" stroke-width="1.2"/></svg>',
@@ -778,8 +778,8 @@ const REC=[
   {id:'rifle',n:'Rifle',p:['III','IWI','..W'],age:4,d:'Common Age. 70 damage, fast, from 18 blocks.'},{id:'shotgun',n:'Shotgun',p:['II.','IWI','.WW'],age:4,d:'Common Age. Blasts 6 pellets of 30 damage at close range.'},
   {id:'age5',n:'Enter the Cold War',adv:5,p:['III','IBI','III'],x:{iron:50,crystal:10,bone:10,gold:650},d:'Advance to the Cold War and unlock miniguns and bazookas.'},
   {id:'minigun',n:'Minigun',p:['III','IIW','.BW'],age:5,x:{iron:15},d:'Cold War. Sprays bullets super fast for 26 damage each.'},{id:'bazooka',n:'Bazooka',p:['III','.W.','.W.'],age:5,x:{iron:15,crystal:2},d:'Cold War. Rockets that explode for 170 damage in a big blast.'},
-  {id:'age6',n:'Enter the Nuclear Age',adv:6,p:['CCC','CIC','CCC'],x:{iron:65,crystal:16,bone:15,gold:900},d:'Advance to the Nuclear Age and unlock nukes and gas grenades.'},
-  {id:'nuke',n:'Nuke Launcher',p:['CIC','III','.W.'],age:6,x:{iron:25,crystal:10,gold:300},d:'Nuclear Age. Very slow to reload, but the nuke blasts everything in a huge area for 900 damage and wrecks castles.'},
+  {id:'age6',n:'Enter the Nuclear Age',adv:6,p:['CCC','CIC','CCC'],x:{iron:65,crystal:16,bone:15,gold:900},d:'Advance to the Nuclear Age and unlock rocket launchers and gas grenades.'},
+  {id:'nuke',n:'Rocket Launcher',p:['CIC','III','.W.'],age:6,x:{iron:25,crystal:10,gold:300},d:'Nuclear Age. Fires two homing rockets with smoke trails. Each one explodes in a big blast that wrecks castles and gates.'},
   {id:'gas',n:'Gas Grenades',p:['.I.','BCB','.B.'],age:6,x:{bone:6,crystal:3},d:'Nuclear Age. Thrown grenades that leave a big cloud of poison gas.'},
   {id:'age7',n:'Enter the Plasma Age',adv:7,p:['CCC','III','CCC'],x:{iron:85,crystal:24,gold:1200},d:'Advance to the Plasma Age and unlock plasma weapons.'},
   {id:'lsaber',n:'Laser Sword + Shield',p:['.C.','.C.','.I.'],age:7,d:'Plasma Age. 100 damage, and an energy shield that blocks 35% of damage while you hold it.'},
@@ -819,7 +819,7 @@ const WP={fist:{n:'Fists',dmg:6,reach:1.4,cd:.35,arc:1.1},wsword:{n:'Wooden Swor
   rxbow:{n:'Repeating Crossbow',dmg:30,cd:.2,ranged:'arrow',range:14,g:320,d:'Fires bolts super fast.'},
   fbomb:{n:'Fire Bombs',dmg:120,cd:1.6,ranged:'fbomb',range:12,g:260,d:'Throw bombs that explode and leave burning fire.'},plasma:{n:'Plasma Gun',dmg:85,cd:.32,ranged:'plasma',range:18,pierce:3},
   minigun:{n:'Minigun',dmg:26,cd:.09,ranged:'gun',range:15,mini:1},bazooka:{n:'Bazooka',dmg:170,cd:1.6,ranged:'rocket',range:16,aoe:2.4},
-  nuke:{n:'Nuke Launcher',dmg:900,cd:7,ranged:'nuke',range:20},gas:{n:'Gas Grenades',dmg:34,cd:1.5,ranged:'gas',range:12},
+  nuke:{n:'Rocket Launcher',dmg:300,cd:2.2,ranged:'rocket2',range:22,salvo:2},gas:{n:'Gas Grenades',dmg:34,cd:1.5,ranged:'gas',range:12},
   voidl:{n:'Void Launcher',dmg:260,cd:2.2,ranged:'voidl',range:17},vstaff:{n:'Staff of the Void',dmg:120,cd:.42,ranged:'vstaff',range:18,pierce:3}};
 const AGES=['Stone','Farming','Viking','Medieval','Renaissance','Cold War','Common','Nuclear','Plasma','Void'];let AGE=0;
 const HIRE={lumber:{n:'Lumberjack',g:30,hp:60,spd:3.8,dmg:6,cd:1.1,work:'tree',d:'Chops trees on your side of the island and brings you wood. Runs home from danger.'},
@@ -1411,7 +1411,7 @@ const WG={};
   WG.fbomb=new GB().box(.26,.26,.26,0,-.62,.12,0,0x2b2b2b).box(.04,.12,.04,0,-.45,.12,0,0xff7a1a).geo();
   WG.minigun=new GB().box(.18,.18,.45,0,-.6,.15,0,0x3a3a40).box(.05,.05,.8,-.05,-.55,.75,0,0x55555c).box(.05,.05,.8,.05,-.55,.75,0,0x55555c).box(.05,.05,.8,0,-.64,.75,0,0x55555c).box(.14,.14,.06,0,-.58,1.1,0,0x2b2b30).geo();
   WG.bazooka=new GB().box(.18,.18,1.3,0,-.45,.45,0,0x5a6b4a).box(.22,.22,.12,0,-.45,1.1,0,0x3a4a30).box(.06,.2,.08,0,-.65,.3,0,0x3a3a40).box(.1,.1,.1,0,-.45,1.18,0,0xc0392b).geo();
-  WG.nuke=new GB().box(.22,.22,1.2,0,-.42,.4,0,0x4a4a50).box(.26,.26,.3,0,-.42,1.05,0,0xd8c84a).box(.12,.12,.12,0,-.42,1.25,0,0x222222).box(.06,.22,.08,0,-.62,.25,0,0x3a3a40).geo();
+  WG.nuke=new GB().box(.2,.2,1.5,0,-.45,.45,0,0x4a5a32).box(.26,.26,.16,0,-.45,1.2,0,0x3a4a2a).box(.26,.26,.16,0,-.45,-.28,0,0x3a4a2a).box(.12,.12,.1,0,-.45,1.3,0,0xc0392b).box(.06,.24,.08,0,-.66,.35,0,0x2a2a2a).box(.06,.2,.08,0,-.64,.7,0,0x2a2a2a).box(.08,.1,.3,.14,-.3,.55,0,0x1a1a1a).box(.05,.05,.05,.14,-.3,.72,0,0x6ad0ff).geo();
   WG.gas=new GB().box(.2,.24,.2,0,-.62,.12,0,0x5a7a3a).box(.08,.08,.08,0,-.47,.12,0,0x888888).box(.12,.04,.04,.06,-.45,.12,0,0x888888).geo();
   WG.voidl=new GB().box(.16,.16,.9,0,-.55,.35,0,0x2a1a3a).box(.26,.26,.26,0,-.55,.85,0,0x8a4dd8).box(.14,.14,.14,0,-.55,1,0,0x111111).geo();
   WG.vstaff=new GB().box(.07,.07,1.4,0,-.6,.45,0,0x2a1a3a).box(.24,.24,.24,0,-.6,1.2,0,0x111111).box(.32,.06,.06,0,-.6,1.2,0,0xb48cff).box(.06,.32,.06,0,-.6,1.2,0,0xb48cff).geo()}
@@ -1486,7 +1486,7 @@ function moonShade(src){let best=null,bd=100;for(const w of units){if(w.dead||w.
 const ROOTG=(()=>{const g=new GB();for(let k=0;k<7;k++){const a=k/7*TAU;g.box(.07,.7,.07,Math.sin(a)*.38,.3,Math.cos(a)*.38,0,k%2?0x3e7d2a:0x5a3d22,a,.5)}g.box(.9,.06,.9,0,.03,0,0,0x2e5a1e);return g.geo()})();
 function rootFx(x,z,t){const m=new THREE.Mesh(ROOTG,MA);m.position.set(x,0,z);let k=0;addFx(m,dt=>{k+=dt;m.scale.y=Math.min(1,k*4)*(k>t-.3?Math.max(0,(t-k)/.3):1);return k<t})}
 const DN=[];let stk=0,stkT=0,slowT=0;
-function dmgNum(v,d,k){if(DN.length>36){const o=DN.shift();o.el.remove()}const el=document.createElement('i');el.className='dn'+(k==2?' cr':k==1?' me':'');el.textContent=(k==2?'💥':'')+Math.round(d);$('dnums').appendChild(el);
+function dmgNum(v,d,k){if(DN.length>36){const o=DN.shift();o.el.remove()}const el=document.createElement('i');el.className='dn'+(k==2?' cr':k==1?' me':'');el.textContent=Math.round(d)+(k==2?'!':'');$('dnums').appendChild(el);
   DN.push({el,x:v.x+rnd(-.3,.3),y:v.y+1.6*(v.s||1)+.3,z:v.z+rnd(-.3,.3),t:0})}
 function stepDN(dt){for(let i=DN.length-1;i>=0;i--){const o=DN[i];o.t+=dt;o.y+=dt*1.4;if(o.t>.9){o.el.remove();DN.splice(i,1);continue}const p=scr(o.x,o.y,o.z);if(!p){o.el.style.opacity=0;continue}
   o.el.style.transform=`translate(${p.x|0}px,${p.y|0}px) translate(-50%,-50%) scale(${o.t<.12?1+(.12-o.t)*5:1})`;o.el.style.opacity=o.t>.6?(.9-o.t)/.3:1}
@@ -1732,7 +1732,7 @@ function vOrb(u,mul){const T=u.team,FT=foe(T),FC=castleOf(FT);let best=null,bd=1
     addFx(g,dt=>{t+=dt;pt+=dt;const sc=1.7*(1-t/5)+.25;core.scale.setScalar(sc);rg.rotation.y+=dt*5;rg.scale.set(2+Math.sin(t*9)*.3,1,2+Math.sin(t*9)*.3);if(Math.random()<.9)burst(tx+rnd(-2,2),rnd(.3,2.4),tz+rnd(-2,2),Math.random()<.5?0x8a4dd8:0x111111,1,.3);
       if(pt>=.6&&t<5){pt=0;boom(tx,tz,4.2,70*mul,T,0x8a4dd8,{kb:2},u);ringFx(tx,tz,0xb48cff)}
       if(t>=5){boom(tx,tz,9,2200*mul,T,0xb48cff,{stun:3,kb:16},u);for(let k=0;k<4;k++){burst(tx,1+k,tz,k%2?0xb48cff:0xffffff,30,3.2);ringFx(tx,tz,0xb48cff)}flashUI('#b48cff');shake=Math.max(shake,1.3);msg('⚡ EMP BLAST!','big good');return false}return true})},2.5)}
-function flashUI(c){const d=document.createElement('div');d.style.cssText=`position:fixed;inset:0;z-index:5;pointer-events:none;background:${c};opacity:.55;transition:opacity .7s`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity=0}));setTimeout(()=>d.remove(),800)}
+function flashUI(c){if(/^#(f[0-9a-f]f[0-9a-f]{3}|e8f0ff)$/i.test(c))return;const d=document.createElement('div');d.style.cssText=`position:fixed;inset:0;z-index:5;pointer-events:none;background:${c};opacity:.28;transition:opacity .7s`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity=0}));setTimeout(()=>d.remove(),800)}
 function vClones(c){const T=c.team,have=units.filter(v=>!v.dead&&v.vclone&&v.team==T).length;if(have>=12){msg('You already have lots of dark clones','bad');return}
   const pool=units.filter(v=>!v.dead&&v.team&&!v.hero&&!v.player&&!v.siege&&!v.wander&&!v.cv&&!v.work&&!v.vclone&&!v.king&&!v.remote&&v.kind!='wagon'&&dist(v,c)<18).sort((a,b)=>dist(a,c)-dist(b,c)).slice(0,12-have);
   if(!pool.length){msg('No one nearby to copy','bad');return}
@@ -2062,14 +2062,14 @@ function buildZones(){const T=MAPS[curMap]||MAPS.meadow;ZON=ARCH?null:T.zone||nu
   for(let i=0;i<NN;i++)if(ZT[i]==1||ZT[i]==2){road[i]=0;blockT[i]=ZON=='isles'?1:0}}
 const zOpen=i=>ZT[i]==1||ZT[i]==2;
 function zBlocked(u,x,z){if(u.sea){x=x|0;z=z|0;return x<0||z<0||x>=N||z>=N||ZT[z*N+x]!=1}if(!ZON||ZON=='lava')return false;x=x|0;z=z|0;if(x<0||z<0||x>=N||z>=N)return false;const t=ZT[z*N+x];if(t!=1&&t!=2)return false;if(ZON=='isles')return!(u.fly||u.cv||u.wander||(u.player&&(u.flyT>0||u.hover)));
-  if(u.fly||u.civ||u.wander||u.cv||u.work||u.team!='p'||u.remote)return false;if(u.player)return u.flyT>0||u.hover?false:t==1?!have.boat:!((u.fuel||0)>0);if(u.pet)return false;
+  if(u.fly||u.civ||u.wander||u.cv||u.work||u.team!='p'||u.remote)return false;if(u.player)return u.flyT>0||u.hover||Math.abs(u.y)>.08?false:t==1?!have.boat:!((u.fuel||0)>0&&u.jetOn);if(u.pet)return false;
   return t==1?!have.tboat:!(have.tjet&&(u.fuel==null||u.fuel>0))}
 const BOATG=new GB().box(.9,.22,1.5,0,-.18,0,0,0x7a5230).box(.95,.12,.14,0,-.02,.7,0,0x5a3a22).box(.95,.12,.14,0,-.02,-.7,0,0x5a3a22).box(.12,.12,1.5,-.45,-.02,0,0,0x5a3a22).box(.12,.12,1.5,.45,-.02,0,0,0x5a3a22).box(.05,1.1,.05,0,.5,-.3,0,0x6b4a2b).box(.03,.6,.5,0,.65,-.32,0,0xf2ecd8).geo();
 const JETG=new GB().box(.42,.5,.22,0,1.05,-.3,0,0x8a8f99).box(.14,.42,.14,-.13,.95,-.42,0,0x5a5f66).box(.14,.42,.14,.13,.95,-.42,0,0x5a5f66).box(.16,.06,.16,-.13,.72,-.42,0,0xff8a2a).box(.16,.06,.16,.13,.72,-.42,0,0xff8a2a).geo();
-function zGear(u,t){const want=t==1?'b':t==2&&!u.fly?'j':null;if(u._zg==want)return;u._zg=want;if(want=='b'&&!u.boatM){u.boatM=new THREE.Mesh(BOATG,MA);u.g.add(u.boatM)}if(want=='j'&&!u.jetM){u.jetM=new THREE.Mesh(JETG,MA);u.g.add(u.jetM)}if(u.boatM)u.boatM.visible=want=='b';if(u.jetM)u.jetM.visible=want=='j'}
+function zGear(u,t){const want=t==1?'b':(t==2&&!u.fly)||(u===P&&have.jet)?'j':null;if(u._zg==want)return;u._zg=want;if(want=='b'&&!u.boatM){u.boatM=new THREE.Mesh(BOATG,MA);u.g.add(u.boatM)}if(want=='j'&&!u.jetM){u.jetM=new THREE.Mesh(JETG,MA);u.g.add(u.jetM)}if(u.boatM)u.boatM.visible=want=='b';if(u.jetM)u.jetM.visible=want=='j'}
 window.msgF=(a,b)=>msg(a,b);let zFuelEl=null,zBuyEl=null,zHint=0;
 function zoneGifts(){if(!P||!ZON)return;const tk=zoneGifts.t=(zoneGifts.t||0)+1,msg=(a,b)=>{if(state=='play'&&zoneGifts.t==tk)window.msgF(a,b)};if(ZON=='sea'){have.boat=true;setTimeout(()=>msg('⛵ You unlocked a boat! Sail out and hit coral to dive down for wood.','big good'),900);setTimeout(()=>msg('Your troops need boats too. Tap "Troop boats" at the top.'),3600)}
-  if(ZON=='void'){have.jet=true;P.fmax=8+(OWN.h_hp3?2:0);P.fuel=P.fmax;setTimeout(()=>msg('🚀 You have a jetpack! Fuel only refills on land. You cannot walk on the chains.','big good'),900);setTimeout(()=>msg('Buy jetpacks for your troops at the top, or they stay home.'),3600)}}
+  if(ZON=='void'){have.jet=true;P.fmax=8+(OWN.h_hp3?2:0);P.fuel=P.fmax;setTimeout(()=>msg('🚀 You have a jetpack! Hold JUMP (Space) to blast off. Fuel refills when you land. You cannot walk on the chains.','big good'),900);setTimeout(()=>msg('Buy jetpacks for your troops at the top, or they stay home.'),3600)}}
 function zUI(){if(!zBuyEl){zBuyEl=document.createElement('button');zBuyEl.id='zbuy';zBuyEl.style.cssText='position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 250px);z-index:6;font:700 13px system-ui;padding:8px 14px;border-radius:12px;border:2px solid #ffe27a;background:rgba(20,28,40,.85);color:#fff;cursor:pointer';document.body.appendChild(zBuyEl);
     zBuyEl.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();buyZGear()});zFuelEl=document.createElement('div');zFuelEl.style.cssText='position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 292px);z-index:6;width:160px;height:12px;border-radius:6px;background:rgba(0,0,0,.5);border:1px solid #fff;overflow:hidden;pointer-events:none';zFuelEl.innerHTML='<i style="display:block;height:100%;background:linear-gradient(90deg,#ff8a2a,#ffe27a)"></i>';document.body.appendChild(zFuelEl)}
   const on=state=='play'&&!!ZON&&!isGuest(),need=ZON=='sea'?!have.tboat:ZON=='void'?!have.tjet:false;zBuyEl.hidden=!(on&&need);if(on&&need){const c=zCost();zBuyEl.textContent=ZON=='sea'?`⛵ Troop boats: ${c.wood} wood + ${c.gold} gold`:`🚀 Troop jetpacks: ${c.iron} iron + ${c.gold} gold`}
@@ -2081,7 +2081,7 @@ function stepZones(dt){zUI();if(!ZON||!P)return;const host=!isGuest();
   for(const u of units){if(u.dead||u.remote&&!u.pup)continue;const i=(u.z|0)*N+(u.x|0),t=ZT[i]||0;zGear(u,t);
     if(t==1&&u.boatM){u.boatM.position.y=Math.sin(time*2+u.x)*.05;if(u.player&&u.diveT>0){u.diveT-=dt;u.y=-1.1*Math.sin(Math.PI*Math.max(0,u.diveT)/.9);if(Math.random()<.5)burst(u.x+rnd(-.4,.4),.05,u.z+rnd(-.4,.4),0xbfe8ff,1,.3)}}
     if(ZON=='void'&&u.team=='p'&&(u.player||!u.civ&&!u.work&&!u.pet&&!u.fly)){if(u.fuel==null){u.fmax=u.fmax||(u.player?8:6);u.fuel=u.fmax}
-      if(t==2&&!u.fly&&!(u.player&&(u.flyT>0||u.hover))){u.fuel-=dt;if(Math.random()<dt*14)burst(u.x+Math.sin(u.face+PI)*.4,u.y+.7,u.z+Math.cos(u.face+PI)*.4,Math.random()<.5?0xff8a2a:0xffe27a,1,.3);if(u.fuel<=0&&host)zFall(u)}
+      if(u.player){if(t!=2&&u.y<.1)u.fuel=Math.min(u.fmax,u.fuel+dt*3)}else if(t==2&&!u.fly){u.fuel-=dt;if(Math.random()<dt*14)burst(u.x+Math.sin(u.face+PI)*.4,u.y+.7,u.z+Math.cos(u.face+PI)*.4,Math.random()<.5?0xff8a2a:0xffe27a,1,.3);if(u.fuel<=0&&host)zFall(u)}
       else if(t!=2)u.fuel=Math.min(u.fmax,u.fuel+dt*3)}
     if(t==2&&u.team=='e'&&!u.fly&&Math.random()<dt*10)burst(u.x+Math.sin(u.face+PI)*.4,u.y+.7,u.z+Math.cos(u.face+PI)*.4,0xff8a2a,1,.3);
     if(t==3&&host&&!u.fly&&!u.civ&&!(u.player&&(u.flyT>0||u.hover))&&u.y<.6){u._zl=(u._zl||0)-dt;if(u._zl<=0){u._zl=.5;let d=(8+level*.9)*TH.diff*.6;if(u.player)d=Math.min(d,u.max*.08);hurt(u,d,null,{burn:[6+level*.2,2]});if(u.player&&time-zHint>6){zHint=time;msg('🔥 The lava river burns! Cross on the road bridges.','bad')}}}}
@@ -2468,6 +2468,7 @@ function rangedShot(u,t,W,mul){if(W.ranged=='lg'){legShot(u,t,W,mul);return}cons
   if(W.ranged=='taxe'){shoot('spear',src,t,d,{kb:3,spin:1});sfx('swish');return}
   if(W.ranged=='fbomb'){const tx=t.x,tz=t.z;lob(src,tx,tz,1.3,0x3a3a3a,.15,()=>{boom(tx,tz,2.2,d,u.team,0xff7a1a,{kb:5,burn:[8,3]},u);pool(tx,tz,1.8,18,'lava',4,FT)},2.4);sfx('swish');return}
   if(W.ranged=='rocket'){const tx=t.x,tz=t.z;lob(src,tx,tz,1.5,0xff8a2a,.14,()=>{boom(tx,tz,W.aoe,d,u.team,0xff8a2a,{kb:6},u);if(t.isCastle&&!t.inv)hitCastle(t,d*.5)},.6);burst(src.x,src.y,src.z,0xdddddd,8,.8);sfx('boom');return}
+  if(W.ranged=='rocket2'){for(let k=0;k<(W.salvo||1);k++)rocketShot(u,src,t,d,k*170);burst(src.x,src.y,src.z,0xdddddd,10,.9);return}
   if(W.ranged=='nuke'){const tx=t.x,tz=t.z;lob(src,tx,tz,.75,0xd8c84a,.3,()=>nukeBlast(tx,tz,d,u.team,u),8);sfx('horn');msg('☢ Nuke launched!','big');return}
   if(W.ranged=='gas'){const tx=t.x,tz=t.z;lob(src,tx,tz,1.6,0x5a7a3a,.16,()=>{pool(tx,tz,2.8,d,'pois',7,FT);for(let k=0;k<3;k++)burst(tx,.8,tz,0x9be04a,14,1.3);sfx('swish')},3);sfx('swish');return}
   if(W.ranged=='voidl'){const tx=t.x,tz=t.z;lob(src,tx,tz,1.3,0x8a4dd8,.2,()=>voidPop(tx,tz,d,u.team,u),2);sfx('spell');return}
@@ -2849,7 +2850,11 @@ function phys(u,dt){const ox0=u.x,oz0=u.z;const rd=road[tileAt(u.x,u.z)]?1.25:1,
   if(u.fly){u.y+=(((u.halo?2.6+(u.bgOf&&u.bgOf.y>0?u.bgOf.y:0):EN[u.kind]&&EN[u.kind].low?1.1:2.1)+Math.sin(time*2+u.off)*.2)-u.y)*Math.min(1,dt*(u.halo?8:3))}
   else if(u.player&&u.flyT>0){u.y+=((u.flyHi?6:3.2)-u.y)*Math.min(1,dt*2.5);u.vy=0}
   else if(u.player&&u.hover){u.y+=(2.3+Math.sin(time*2)*.15-u.y)*Math.min(1,dt*2.5);u.vy=0;if(Math.random()<dt*8)burst(u.x+rnd(-.3,.3),u.y-.1,u.z+rnd(-.3,.3),ARC.devilm===curArc()?0xff6a1a:0xfff3b0,1,.2)}
-  else{u.vy-=22*dt;u.y+=u.vy*dt;const gh=KEEP.on?floorAt(u.x,u.z,u.y):0;if(u.y<=gh){if(u.player&&u.vy<-8){dust(u.x,u.z,6);shake=Math.max(shake,.12)}u.y=gh;u.vy=0}}
+  else{const jet=u===P&&have.jet&&!u.dead&&jetHeld()&&(u.fuel||0)>0;u.jetOn=jet;
+    if(jet){u.vy=Math.min(7,u.vy+(u.vy<0?46:28)*dt);u.fuel=Math.max(0,u.fuel-dt);if(Math.random()<dt*50){const bx=u.x-Math.sin(u.face)*.35,bz=u.z-Math.cos(u.face)*.35;burst(bx,u.y+.65,bz,Math.random()<.5?0xff8a2a:0xffe27a,1,.35)}if(Math.random()<dt*25)burst(u.x,u.y+.4,u.z,0x9a9a9a,1,.4);if((u.jsT=(u.jsT||0)-dt)<=0){u.jsT=.22;sfx('swish')}}
+    else u.vy-=(u===P&&have.jet&&u.y>.05?13:22)*dt;
+    u.y=Math.min(10,u.y+u.vy*dt);const gh=KEEP.on?floorAt(u.x,u.z,u.y):0,vd=u===P&&ZON=='void'&&ZT[(u.z|0)*N+(u.x|0)]==2;
+    if(vd){if(u.y<-7&&!isGuest())zFall(u)}else if(u.y<=gh){if(u.y>gh-1.2||!u.player){if(u.player&&u.vy<-8){dust(u.x,u.z,6);shake=Math.max(shake,.12)}u.y=gh;u.vy=0}else if(u.y<-7&&!isGuest())zFall(u)}}
   animU(u,dt,Math.hypot(vx,vz))}
 function animU(u,dt,sp){const ph0=u.ph;u.ph+=sp*dt*2.3/Math.max(1,u.s*.8);const sw=Math.sin(u.ph)*Math.min(1,sp/3)*.75;if((u.boss||u.s>=1.8)&&!u.fly&&sp>.5&&Math.floor(ph0/PI)!=Math.floor(u.ph/PI)&&P){const d=dist(u,P);if(d<20){dust(u.x+Math.sin(u.face+PI/2)*.4*u.s*(Math.floor(u.ph/PI)%2?1:-1),u.z,Math.round(4+u.s*2));shake=Math.max(shake,Math.min(.35,.06*u.s*(1-d/20)));if(d<12&&time-(animU.st||0)>.25){animU.st=time;sfx('step')}}}
   if(u.siege&&u.kind!='eleph'){if(u.kind=='ram'||u.kind=='xbow'){u.aR.position.z=u.atkT>0?(u.kind=='xbow'?-.35:.6)*Math.sin(Math.min(1,u.atkT)*PI):0}
@@ -3433,7 +3438,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v4.42</small></h1>
+  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v4.52</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer 10 maps and 250 levels, one map at a time, each harder than the last.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">🏹 Archery Duel</button></div><div id="lobw"></div>
@@ -3552,7 +3557,7 @@ function tune(dt,now){fAcc+=dt;fN++;if(fAcc<1.5)return;const fps=fN/fAcc;fAcc=0;
   if(SET.q=='auto'&&!document.hidden){if(fps<47&&autoS>.6){autoS=Math.max(.6,+(autoS-.1).toFixed(2));lastDrop=now;resize()}else if(fps>57&&autoS<autoCap&&now-lastDrop>8000){autoS=Math.min(autoCap,+(autoS+.05).toFixed(2));resize()}}
   if(SET.fps)$('fpsv').textContent=`${Math.round(fps)} fps · ${Math.round(prFor()*100)}% resolution`}
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw)*(slowT>0?.35:1);last=now;lastSim=performance.now();
-  if(state=='play'&&!runInit)initRun();if(state=='play')stepPets(Math.min(.05,raw)),stepTown(Math.min(.05,raw));stepShadows(Math.min(.05,raw));stepDN(Math.min(.05,raw));if(P){stepVoid(state=='play'?dt:0);stepArc(state=='play'?dt:0);gdPassive(state=='play'?dt:0)}stepSwarm(state=='play'?dt:0);stepZones(state=='play'?dt:0);stepHaz(Math.min(.05,raw));stepCreatures(Math.min(.05,raw));stepStatusFx(Math.min(.05,raw));stepMapFx(Math.min(.05,raw));legAura(dt);const live=state=='play'||(!!NET&&NET.live&&['pause','map','craft','hire','pow','wand','defs','rack'].includes(state));
+  if(state=='play'&&!runInit)initRun();if(state=='play')stepPets(Math.min(.05,raw)),stepTown(Math.min(.05,raw));stepShadows(Math.min(.05,raw));stepDN(Math.min(.05,raw));if(P){stepVoid(state=='play'?dt:0);stepArc(state=='play'?dt:0);gdPassive(state=='play'?dt:0)}stepSwarm(state=='play'?dt:0);stepZones(state=='play'?dt:0);stepHaz(Math.min(.05,raw));stepCreatures(Math.min(.05,raw));stepStatusFx(Math.min(.05,raw));lockStep();stepMapFx(Math.min(.05,raw));legAura(dt);const live=state=='play'||(!!NET&&NET.live&&['pause','map','craft','hire','pow','wand','defs','rack'].includes(state));
   if(live){if(isGuest())guestStep(dt);else step(dt);if((hudT+=dt)>.1){hudT=0;hud()}if((mmT+=dt)>.35){mmT=0;drawWorld(mc,4,false);drawOnline()}}
   if((state=='hire'||state=='pow'||state=='wand')&&(panT-=raw)<=0){panT=1;if(state=='pow')renderPow();if(state=='wand'){if(!wTgt||wTgt.dead||!wTgt.wander){closeWand();msg('He left the island.','bad')}else renderWand()}}
   netTick(dt);syncOnline(dt);if(state=='menu'&&(ostT-=dt)<=0){ostT=.5;updOst();renderLobby()}
@@ -3621,12 +3626,26 @@ function archCam(){if(!ARCH||!P||state=='menu'){if(ARS.xm)ARS.xm.visible=false;r
   const xm=ARS.xm;if(xm){xm.visible=state=='play'&&!P.dead;xm.position.set(hx,hy+.05,hz);xm.quaternion.copy(cam.quaternion);const s=.25+cam.position.distanceTo(xm.position)*.028;xm.scale.setScalar(best?s*1.25:s)}return true}
 function archShoot(u){u.atkCd=WP.dbow.cd;const t=ARS.aimU&&!ARS.aimU.dead?ARS.aimU:{x:ARS.aim.x,y:ARS.aim.y,z:ARS.aim.z,pt:true,dead:false};u.face=Math.atan2(t.x-u.x,t.z-u.z);
   shoot('arrow',{x:u.x+Math.sin(u.face)*.5,y:u.y+1.5,z:u.z+Math.cos(u.face)*.5,team:u.team,own:u},t,WP.dbow.dmg*heroDmg());sfx('arrow')}
-/* mouse look with pointer lock (Archery Duel and first-person view) */
-const lockOK=()=>(ARCH||SET.fpv)&&state=='play'&&matchMedia('(pointer:fine)').matches;
-layer.addEventListener('mousedown',e=>{if(!lockOK())return;if(document.pointerLockElement!==layer){try{layer.requestPointerLock()}catch(_){}return}if(e.button==0)atkHeld=true});
+
+
+/* ================= v4.52 rocket launcher, jetpack, mouse look ================= */
+let jumpHeld=false;const jetHeld=()=>!!(K.Space||jumpHeld);
+const ROCKG=new GB().box(.16,.16,.7,0,0,0,0,0x5a6a3a).box(.12,.12,.16,0,0,.42,0,0xc0392b).box(.06,.06,.08,0,0,.54,0,0xe8e8e8).box(.36,.04,.16,0,0,-.3,0,0x3a4a2a).box(.04,.36,.16,0,0,-.3,0,0x3a4a2a).geo();
+function rocketShot(u,src,t,d,delay){setTimeout(()=>{if(u.dead&&u!==P)return;const m=new THREE.Mesh(ROCKG,MA),T=u.team;let x=src.x,y=src.y,z=src.z,tx=t.x,tz=t.z,ty=t.isCastle?1.2:(t.y||0)+.8,life=0;m.position.set(x,y,z);
+    const flame=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xffb03a}));flame.scale.set(.14,.14,.3);flame.position.z=-.5;m.add(flame);
+    addFx(m,dt=>{life+=dt;if(!t.dead&&!t.pt&&!t.isCastle){tx=t.x;tz=t.z;ty=(t.y||0)+.8}const dx=tx-x,dy=ty-y,dz=tz-z,L=Math.hypot(dx,dy,dz),sp=Math.min(26,10+life*40)*dt;
+      if(L<=sp+.3||life>3){rocketBoom(tx,tz,d,T,u,t);return false}x+=dx/L*sp;y+=dy/L*sp+Math.sin(life*9)*.01;z+=dz/L*sp;m.position.set(x,y,z);m.lookAt(tx,ty,tz);flame.scale.z=.3+Math.random()*.3;
+      if(Math.random()<.9)burst(x-dx/L*.4,y,z-dz/L*.4,Math.random()<.6?0xb8b8b8:0xffa030,1,.25);return true});sfx('swish')},delay||0)}
+function rocketBoom(x,z,d,T,src,t){boom(x,z,3.2,d,T,0xff8a2a,{kb:11,burn:[10,3]},src);for(const c of[castleP,castleE])if(c.team!=T&&!c.inv&&Math.hypot(c.x-x,c.z-z)<3.2+c.r)hitCastle(c,d*1.5);
+  const FC=castleOf(foe(T)),gi=FC.gate;if(wallF[gi]&&Math.hypot(gi%N+.5-x,(gi/N|0)+.5-z)<3.5)hitWall(gi,d*1.5);for(let k=0;k<3;k++)burst(x,.6+k*.5,z,k?0x6a6a6a:0xffb03a,14,1.6);dust(x,z,10);if(P&&dist(P,{x,z})<24)shake=Math.max(shake,.45);sfx('boom')}
+/* the mouse is "in the game": click once and moving the mouse turns the camera */
+let lockHint=0;
+const lockOK=()=>state=='play'&&matchMedia('(pointer:fine)').matches;
+layer.addEventListener('mousedown',e=>{if(!lockOK())return;if(document.pointerLockElement!==layer){try{layer.requestPointerLock()}catch(_){}e.stopPropagation();return}if(e.button==0)atkHeld=true},true);
 addEventListener('mouseup',e=>{if(document.pointerLockElement===layer&&e.button==0)atkHeld=false});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==layer||state!='play')return;yaw-=e.movementX*.0026*SET.sens;pitch=Math.max(.2,Math.min(1.4,pitch+e.movementY*.0022*SET.sens))});
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==layer){atkHeld=false;if(state=='play'&&(ARCH||SET.fpv))pauseGame()}});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==layer||state!='play')return;const fp=ARCH||SET.fpv;yaw-=e.movementX*.0026*SET.sens;pitch=Math.max(fp?.2:.3,Math.min(fp?1.4:1.3,pitch+e.movementY*.0022*SET.sens))});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===layer){if(time-lockHint>120){lockHint=time;msg('🖱 Your mouse now turns the camera. Click to attack. Press Esc to get your cursor back.','good')}}else{atkHeld=false;if(state=='play'&&ARCH)pauseGame()}});
+function lockStep(){if(document.pointerLockElement&&state!='play')document.exitPointerLock()}
 
 let tap0=null;function pEnd(e){if(state=='play'&&tap0&&e.type=='pointerup'&&Math.hypot(e.clientX-tap0.x,e.clientY-tap0.y)<10&&performance.now()-tap0.t<450){const w=pickWander(e.clientX,e.clientY);if(w){tap0=null;if(e.pointerId===cp.id)cp.id=null;if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;jk.style.transform='';jb.classList.remove('on');jb.style.left=jb.style.top=jb.style.bottom=''}openWand(w);return}}
   if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;jk.style.transform='';jb.classList.remove('on');jb.style.left=jb.style.top=jb.style.bottom=''}
@@ -3639,7 +3658,7 @@ function btn(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.
 const ORD=['follow','charge','hold'];
 const toggleOrder=()=>{if(state!='play')return;P.order=ORD[(ORD.indexOf(P.order)+1)%3];if(P.order=='hold'){P.holdAt={x:P.x,z:P.z};msg('Army: holding this spot','good')}else msg(P.order=='charge'?'Army: CHARGE the enemy castle!':'Army: following you','good');
   for(const u of units)if(u.team=='p'&&!u.player)u.think=0;hc.ordl=null};
-btn('atk',()=>{atkHeld=true;act.atk=1},()=>{atkHeld=false});btn('dash',()=>{act.dash=1});btn('jump',()=>{act.jump=1});btn('spr',()=>{sprintTog=!sprintTog});btn('ord',toggleOrder);
+btn('atk',()=>{atkHeld=true;act.atk=1},()=>{atkHeld=false});btn('dash',()=>{act.dash=1});btn('jump',()=>{act.jump=1;jumpHeld=true},()=>{jumpHeld=false});btn('spr',()=>{sprintTog=!sprintTog});btn('ord',toggleOrder);
 for(const b of document.querySelectorAll('[data-b]'))b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pBuild(b.dataset.b)});
 const pick=i=>{const hb=hotbar();if(i<hb.length&&i!=sel){sel=i;equip();hc.hot=null;msg(WP[hb[i]].n)}};
 $('hot').addEventListener('pointerdown',e=>{const b=e.target.closest('.hs');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.p)drink(b.dataset.p);else pick(+b.dataset.i)});
