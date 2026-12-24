@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The Land of Agreas v4.72</title>
+<title>The Land of Agreas v4.82</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -244,7 +244,7 @@ body.hq #c{filter:saturate(1.16) contrast(1.07) brightness(1.03)}
 <div id="wand" class="ov" hidden><div class="card"><h1 id="wnm"></h1><p class="tag" id="wds"></p><div class="wst" id="wst"></div><div class="sec">TO HIRE HIM YOU NEED</div><div class="cneed" id="wcost"></div><p class="lnote" id="wnote"></p>
   <div class="go"><button class="big" id="wgo">HIRE</button><button class="mid" id="wx">NOT NOW</button></div></div></div>
 <div id="acct" class="ov" hidden style="z-index:30"><div class="card"><h1 id="actt">Sign in</h1><p class="tag">Your account keeps your XP, Armory unlocks and name. Accounts are saved in this browser on this device. Don't use a password you use anywhere else.</p>
-  <textarea id="acsc" class="acsc" hidden spellcheck="false" placeholder="BR1:..."></textarea><div class="acf" id="acf"><label id="acul">Username<input id="acu" maxlength="14" autocomplete="username" spellcheck="false"></label><label>Password<input id="acp" type="password" maxlength="40"></label><label id="acp2w">Confirm password<input id="acp2" type="password" maxlength="40" autocomplete="new-password"></label><label id="accw" class="acc"><input type="checkbox" id="acc" checked> Start with this device's current XP and unlocks</label></div>
+  <textarea id="acsc" class="acsc" hidden spellcheck="false" placeholder="BR1:..."></textarea><div class="acf" id="acf"><label id="acul">Username<input id="acu" maxlength="14" autocomplete="username" spellcheck="false"></label><label>Password<input id="acp" type="password" maxlength="40"></label><label id="acp2w">Confirm password<input id="acp2" type="password" maxlength="40" autocomplete="new-password"></label><label id="acgw">I want to play as<select id="acgd" style="font:600 16px Rubik,sans-serif;padding:6px;border-radius:8px"><option value="boy">👦 a boy</option><option value="girl">👧 a girl</option></select></label><label id="accw" class="acc"><input type="checkbox" id="acc" checked> Start with this device's current XP and unlocks</label></div>
   <p class="lnote bad" id="acerr"></p><div class="go"><button class="big" id="acgo">SIGN IN</button><button class="mid" id="acx">CANCEL</button></div><p class="ost" id="acsw"></p></div></div>
 <div id="arm" class="ov" hidden><div class="card wcard"><h1>Armory</h1><p class="tag">Permanent upgrades, bought with XP. You earn XP when you're knocked out, when you destroy an enemy castle, and at the end of every game. <b class="xpb" id="armxp"></b></p><div class="tabs" id="atabs"></div><div id="agrid"></div><button class="mid" id="aclose" style="width:100%">DONE</button></div></div>
 
@@ -991,10 +991,10 @@ function buildKeep(){if(KEEP.g){scene.remove(KEEP.g);KEEP.g=null}KEEP.sol=[];KEE
     if(z*N+x==OG){b.box(1.3,KH-2.05,1,x+.5,2.05+(KH-2.05)/2,z+.5,1);b.box(.2,KH,1,x-.1,KH/2,z+.5,1);b.box(.2,KH,1,x+1.1,KH/2,z+.5,1)}else b.box(1,KH,1,x+.5,KH/2,z+.5,1);
     const ox=Math.abs(dx)==R?Math.sign(dx)*.4:0,oz=Math.abs(dz)==R?Math.sign(dz)*.4:0;if((x+z)%2==0)b.box(ox?.2:.46,.42,oz?.2:.46,x+.5+ox,KH+.21,z+.5+oz,1);
     if(dz==-R&&(x-cx)%6==3){d.box(.06,1.4,.06,x+.5,KH+.7,z+.5,0,0x6b4a2b);d.box(.05,.5,.7,x+.5,KH+1.1,z+.5+.36,0,BLUE)}}
-  for(const[x0,x1,z0,z1]of[[WX0,WX1+1,WZ0,WZ0+.14],[WX0,WX1+1,WZ1+.86,WZ1+1],[WX0,WX0+.14,WZ0,WZ1+1],[WX1+.86,WX1+1,WZ0,WZ1+1]])KEEP.sol.push({x0,x1,z0,z1,y0:KH,y1:KH+.9});
+  for(const[x0,x1,z0,z1]of[[WX0,WX1+1,WZ0,WZ0+.14],[WX0,WX1+1,WZ1+.86,WZ1+1],[WX0,WX0+.14,WZ0,WZ1+1],[WX1+.86,WX1+1,WZ0,WZ1+1]])KEEP.sol.push({x0,x1,z0,z1,y0:KH,y1:KH+.3});
   // stairs up to the walls (west and east)
-  const stair=(x0,x1,z0,z1)=>{KEEP.ramps.push({x0,x1,z0,z1,h0:KH,h1:0,ax:'z'});const n=12;for(let i=0;i<n;i++){const za=z0+(z1-z0)*i/n,zb=z0+(z1-z0)*(i+1)/n,h=KH*(1-(i+.5)/n)+.05;b.box(x1-x0,h,zb-za,(x0+x1)/2,h/2,(za+zb)/2,13,0xbab2a6);if(h>.45)KEEP.sol.push({x0,x1,z0:za,z1:zb,y0:0,y1:h-.4})}
-    for(const rx of[x0,x1])for(let i=0;i<5;i++){const q=z0+(z1-z0)*(i+.5)/5;d.box(.06,.6,.06,rx,KH*(1-(i+.5)/5)+.3,q,0,0x6b4a2b)}};
+  const stair=(x0,x1,z0,z1)=>{const cxl=(x0+x1)/2;x0=cxl-.55;x1=cxl+.55;z1=z0+1.1;KEEP.ramps.push({x0,x1,z0,z1,h0:KH,h1:0,ax:'z'});const L=Math.hypot(KH,z1-z0),a=Math.atan2(z1-z0,KH);
+    for(const sx of[-.48,.48])d.box(.09,L+.25,.09,cxl+sx,KH/2,(z0+z1)/2,0,0x6b4a2b,0,-a);for(let i=1;i<9;i++){const f=i/9;d.box(.96,.06,.08,cxl,KH*(1-f),z0+(z1-z0)*f,0,0x8a6a42,0,-a)}};
   stair(cx-4.6,cx-2.6,WZ0+1,WZ0+7.5);stair(cx+3.6,cx+5.6,WZ0+1,WZ0+7.5);stair(WX0+1,WX0+3,WZ0+1,WZ0+7.5);stair(WX1-2,WX1,WZ0+1,WZ0+7.5);
   // the keep
   const kx0=X-3.5,kx1=X+3.5,kz0=Z-1.5,kz1=Z+3.5,t=.3;
@@ -1215,7 +1215,8 @@ function uGeo(key,o){if(UG[key])return UG[key];const b=new GB(),k=o.kind,lea=0x6
   b.box(.5,.6,.28,0,1.03,0,tt,tc);
   if(o.ribs){for(const y of[.9,1.05,1.2])b.box(.52,.04,.3,0,y,0,0,0x3a3a3a)}else b.box(.52,.08,.3,0,.77,0,0,lea);
   if(o.robe)b.box(.52,.5,.32,0,.6,0,tt,o.robe);
-  b.box(.38,.38,.38,0,1.54,0,0,skin);b.box(.07,.06,.02,-.09,1.57,.195,0,eye);b.box(.07,.06,.02,.09,1.57,.195,0,eye);
+  b.box(.38,.38,.38,0,1.54,0,0,skin);{const sd=new THREE.Color(skin).multiplyScalar(.82).getHex();for(const sx of[-1,1]){b.box(.09,.075,.02,sx*.09,1.57,.193,0,0xf6f2ea);b.box(.045,.06,.02,sx*.08,1.565,.199,0,eye);b.box(.1,.025,.02,sx*.09,1.627,.196,0,o.brow||0x3a2a1a)}b.box(.05,.06,.05,0,1.515,.205,0,sd);b.box(.12,.025,.02,0,1.455,.195,0,0x7a3a2a);b.box(.07,.06,.02,0,.77,.162,0,0xffcf40);
+    if(o.girl){const hc=o.hairC||0x6b3a1a;b.box(.42,.12,.42,0,1.75,-.01,0,hc);b.box(.42,.42,.1,0,1.5,-.2,0,hc);b.box(.18,.36,.12,0,1.17,-.22,0,hc);b.box(.12,.12,.12,0,1.04,-.22,0,0xff7ab8);for(const sx of[-1,1]){b.box(.06,.34,.3,sx*.205,1.5,-.04,0,hc);b.box(.03,.03,.02,sx*.12,1.61,.2,0,0x111111);b.box(.06,.035,.01,sx*.13,1.5,.193,0,0xf0a0a8)}b.box(.14,.03,.02,0,1.455,.196,0,0xc0505a)}}
   if(o.ears)for(const sx of[-1,1])b.box(.24,.09,.06,sx*.28,1.58,0,0,skin);
   if(o.tusks)for(const sx of[-1,1])b.box(.05,.1,.05,sx*.1,1.42,.2,0,0xf2ecd8);
   if(o.cross){b.box(.08,.28,.02,0,1.06,.15,0,o.crossC||0xd62828);b.box(.24,.08,.02,0,1.08,.15,0,o.crossC||0xd62828)}
@@ -1349,14 +1350,14 @@ const EN={bat:{n:'Bat',hp:22,spd:5.2,dmg:5,cd:.6,gold:3,s:.8,fly:1,low:1},crow:{
   zombie:{n:'Zombie',hp:75,spd:2.1,dmg:11,cd:1.1,gold:7,s:1},mummy:{n:'Mummy',hp:95,spd:2.3,dmg:12,cd:1.1,gold:9,s:1,hit:{slow:1}}};
 const RING=new THREE.RingGeometry(.55,.74,24).rotateX(-PI/2),SPH=new THREE.SphereGeometry(1.05,14,10),BUBM=new THREE.MeshBasicMaterial({color:0x5ee7ff,transparent:true,opacity:.22,depthWrite:false});
 let units=[];
-function playerCfg(t){const L=curLeg();if(L)return Object.assign({},L.cfg);return heroCfg(PS.cls,teamSkin(PS.skin,t))}
+function playerCfg(t){const L=curLeg(),c=Object.assign({},L?L.cfg:heroCfg(PS.cls,teamSkin(PS.skin,t)));if(PS.gender=='girl'){c.girl=1;delete c.beard;delete c.lbeard}return c}
 const teamSkin=(sk,t)=>MODE!='pvp'?sk:t=='e'&&sk!='crimson'&&sk!='shadow'?'crimson':t=='p'&&sk=='crimson'?'royal':sk;
 const redCfg=c=>{const o={};for(const k in c)o[k]=c[k]===BLUE?RED:c[k];return o};
 function heroCfg(c,sk){const s=(SKINS[sk]||SKINS.royal).c;
   if(c=='paladin')return{tunic:0xf2f2f2,helm:'gold',cape:s,cross:1,crossC:0xd4ac0d};if(c=='ranger')return{tunic:s,helm:'hood',cape:s};
   if(c=='mage')return{tunic:s,robe:s,helm:'mage',hatC:new THREE.Color(s).multiplyScalar(.6).getHex(),beard:0xe8e8e8,lbeard:1};return{tunic:s,helm:'crown',cape:s,shield:1}}
 function addUnit(kind,x,z,opt={}){const isE=!!EN[kind],hero=kind=='hero',team=opt.neutral?null:opt.team||(isE?'e':kind=='civ'?null:'p'),red=!isE&&!hero&&kind!='player'&&team=='e',tint=isE&&TH.tint&&TH.tint[kind],
-    key=opt.form&&FORMS[opt.form]?kind+'#'+opt.form+(red?'r':''):kind=='civ'?'civ'+opt.ci:kind=='player'?'pl_'+(curLeg()?'L'+PS.leg:PS.cls)+teamSkin(PS.skin,team):hero?'hero_'+opt.cls+teamSkin(opt.skin,team):red?kind+'@red':tint?kind+'@'+curMap:kind;
+    key=opt.form&&FORMS[opt.form]?kind+'#'+opt.form+(red?'r':''):kind=='civ'?'civ'+opt.ci:kind=='player'?'pl_'+(curLeg()?'L'+PS.leg:PS.cls)+teamSkin(PS.skin,team)+(PS.gender=='girl'?'G':''):hero?'hero_'+opt.cls+teamSkin(opt.skin,team):red?kind+'@red':tint?kind+'@'+curMap:kind;
   const G=uGeo(key,opt.form&&FORMS[opt.form]?Object.assign({},CFG[kind],FORMS[opt.form].o,red?{cape:RED}:{}):kind=='civ'?{tunic:opt.fc,hair:opt.hair,pants:opt.pants,helm:'hair'}:kind=='player'?playerCfg(team):hero?heroCfg(opt.cls,teamSkin(opt.skin,team)):red?redCfg(CFG[kind]):tint?Object.assign({},CFG[kind],tint):CFG[kind]);
   const st=isE?EN[kind]:kind=='player'||hero?{hp:120,spd:4.4,dmg:6,cd:.35}:kind=='civ'?{hp:1,spd:1.3}:HIRE[kind]||SUMM[kind]||WAND[kind]||CARA[kind];
   const s=isE?st.s:kind=='player'||hero?1.1:st.sc||(kind=='giant'?2.3:kind=='cav'?1:.95),g=new THREE.Group(),body=new THREE.Mesh(G.body,MA);g.add(body);const pv=G.pv||{};
@@ -2062,8 +2063,8 @@ function buildZones(){const T=MAPS[curMap]||MAPS.meadow;ZON=ARCH?null:T.zone||nu
   else if(ZON=='lava'){for(const[z0,ph]of[[.37,0],[.62,2]])for(let x=0;x<N;x++){const zc=z0*N+Math.sin(x*.22+ph)*1.8;for(let z=Math.floor(zc-1.2);z<=Math.ceil(zc+1.2);z++){if(z<0||z>=N)continue;const i=z*N+x;if(Math.abs(z+.5-zc)<1.25&&!road[i]&&!nearCastle(x,z,4))ZT[i]=3}}}
   for(let i=0;i<NN;i++)if(ZT[i]==1||ZT[i]==2){road[i]=0;blockT[i]=ZON=='isles'?1:0}}
 const zOpen=i=>ZT[i]==1||ZT[i]==2;
-function zBlocked(u,x,z){if(u.sea){x=x|0;z=z|0;return x<0||z<0||x>=N||z>=N||ZT[z*N+x]!=1}if(!ZON||ZON=='lava')return false;x=x|0;z=z|0;if(x<0||z<0||x>=N||z>=N)return false;const t=ZT[z*N+x];if(t!=1&&t!=2)return false;if(ZON=='isles')return!(u.fly||u.cv||u.wander||(u.player&&(u.flyT>0||u.hover)));
-  if(u.fly||u.civ||u.wander||u.cv||u.work||u.team!='p'||u.remote)return false;if(u.player)return u.flyT>0||u.hover||Math.abs(u.y)>.08?false:t==1?!have.boat:!((u.fuel||0)>0&&u.jetOn);if(u.pet)return false;
+function zBlocked(u,x,z){if(u.sea){x=x|0;z=z|0;return x<0||z<0||x>=N||z>=N||ZT[z*N+x]!=1}if(!ZON||ZON=='lava')return false;x=x|0;z=z|0;if(x<0||z<0||x>=N||z>=N)return false;const t=ZT[z*N+x];if(t!=1&&t!=2)return false;if(ZON=='isles')return!(u.fly||u.cv||u.wander||u.player);
+  if(u.fly||u.civ||u.wander||u.cv||u.work||u.team!='p'||u.remote)return false;if(u.player)return u.flyT>0||u.hover||Math.abs(u.y)>.08?false:t==1?!have.boat:false;if(u.pet)return false;
   return t==1?!have.tboat:!(have.tjet&&(u.fuel==null||u.fuel>0))}
 const BOATG=new GB().box(.9,.22,1.5,0,-.18,0,0,0x7a5230).box(.95,.12,.14,0,-.02,.7,0,0x5a3a22).box(.95,.12,.14,0,-.02,-.7,0,0x5a3a22).box(.12,.12,1.5,-.45,-.02,0,0,0x5a3a22).box(.12,.12,1.5,.45,-.02,0,0,0x5a3a22).box(.05,1.1,.05,0,.5,-.3,0,0x6b4a2b).box(.03,.6,.5,0,.65,-.32,0,0xf2ecd8).geo();
 const JETG=new GB().box(.42,.5,.22,0,1.05,-.3,0,0x8a8f99).box(.14,.42,.14,-.13,.95,-.42,0,0x5a5f66).box(.14,.42,.14,.13,.95,-.42,0,0x5a5f66).box(.16,.06,.16,-.13,.72,-.42,0,0xff8a2a).box(.16,.06,.16,.13,.72,-.42,0,0xff8a2a).geo();
@@ -2077,7 +2078,7 @@ function zUI(){if(!zBuyEl){zBuyEl=document.createElement('button');zBuyEl.id='zb
   zFuelEl.hidden=!(state=='play'&&ZON=='void'&&P&&!P.dead);if(!zFuelEl.hidden){zFuelEl.firstChild.style.width=Math.max(0,100*(P.fuel||0)/(P.fmax||8))+'%'}}
 const zCost=()=>ZON=='sea'?{wood:60,gold:150}:{iron:30,gold:400};
 function buyZGear(){const c=zCost();for(const k in c)if((INV[k]||0)<c[k]){msg(`Need ${c[k]} ${k}`,'bad');sfx('no');return}for(const k in c)INV[k]-=c[k];if(ZON=='sea'){have.tboat=true;msg('⛵ Your troops have boats! They can sail to the enemy island now.','big good')}else{have.tjet=true;msg('🚀 Your troops have jetpacks! Their fuel refills on land.','big good')}sfx('craft')}
-function zFall(u){if(u.player){hurt(u,u.max*.35,null);if(u.dead)return;const c=castleOf(u.team);u.x=c.x;u.z=c.z+(HERO?-3.2:-9);u.y=1;u.fuel=u.fmax;msg('😱 Out of fuel! You fell and got carried back home.','bad');sfx('die')}else{burst(u.x,u.y,u.z,0xffffff,8,.8);kill(u,true)}}
+function zFall(u){if(u.player){hurt(u,u.max*.35,null);if(u.dead)return;const c=castleOf(u.team);u.x=c.x;u.z=c.z+(HERO?-3.2:-9);u.y=1;u.fuel=u.fmax;msg('😱 You fell off the island and got carried back home.','bad');sfx('die')}else{burst(u.x,u.y,u.z,0xffffff,8,.8);kill(u,true)}}
 function stepZones(dt){zUI();if(!ZON||!P)return;const host=!isGuest();
   for(const u of units){if(u.dead||u.remote&&!u.pup)continue;const i=(u.z|0)*N+(u.x|0),t=ZT[i]||0;zGear(u,t);
     if(t==1&&u.boatM){u.boatM.position.y=Math.sin(time*2+u.x)*.05;if(u.player&&u.diveT>0){u.diveT-=dt;u.y=-1.1*Math.sin(Math.PI*Math.max(0,u.diveT)/.9);if(Math.random()<.5)burst(u.x+rnd(-.4,.4),.05,u.z+rnd(-.4,.4),0xbfe8ff,1,.3)}}
@@ -2291,7 +2292,7 @@ function buyLW(k){const S=SCY[k];if(owns('wp_'+k))return;if(!TESTER()){if(PS.xp<
 const SEAK={shark:1,jelly:1,serpent:1,kraken:1},CRE={bat:1,crow:1,eagleE:1,wraith:1,shark:1,jelly:1,serpent:1,kraken:1};
 function seaSpot(near){for(let t=0;t<300;t++){const x=rnd(1,N-1),z=near?near.z+rnd(-10,10):rnd(EC[1]+10,(HERO?WZ0:FRONTZ)-8),xx=near?near.x+rnd(-10,10):x;if(xx<1||xx>N-1||z<1||z>N-1)continue;if(ZT[(z|0)*N+(xx|0)]==1)return{x:xx,z}}return null}
 let creHint={};const creMsg=(k,t)=>{if(time-(creHint[k]||-99)>40){creHint[k]=time;msg(t,'bad')}};
-function creInit(e){const k=e.kind;if(TH.updown&&!e.fly&&!e.king&&!e.boss&&!HERO&&Math.random()<.3){const L=Math.random()<.5;e.x=L?.8:N-.8;e.z=rnd(EC[1]+8,FRONTZ-6);e.wp=null;burst(e.x,.4,e.z,0x8a6ab8,8,.8);creMsg('climb','🙃 Enemies are climbing up from under the island!')}
+function creInit(e){const k=e.kind;if((e.boss||e.king)&&CFG[k]&&!CFG[k].kind&&!CFG[k].golem)bossGear(e);if(TH.updown&&!e.fly&&!e.king&&!e.boss&&!HERO&&Math.random()<.3){const L=Math.random()<.5;e.x=L?.8:N-.8;e.z=rnd(EC[1]+8,FRONTZ-6);e.wp=null;burst(e.x,.4,e.z,0x8a6ab8,8,.8);creMsg('climb','🙃 Enemies are climbing up from under the island!')}
   if(!CRE[k])return;e.cre=k;
   if(SEAK[k]){if(ZON!='sea'){e.dead=true;return}const p=seaSpot();if(!p){e.dead=true;return}e.sea=1;e.x=p.x;e.z=p.z;e.wp=null;burst(e.x,0,e.z,0xbfe8ff,10,.9);
     if(k=='shark')creMsg('shark','🦈 Sharks in the water! Careful on your boat.');if(k=='kraken'){krakenInit(e);bmsg('🐙 THE KRAKEN RISES FROM THE DEEP!','big bad','all');sfx('horn')}}
@@ -2437,6 +2438,9 @@ function stepGates(dt){for(const M of MG){if(!M.br)continue;const G=gateM[M.gate
 window.CSTYOK=1;
 function roofF(g,S,w,h,x,y,z,rc){if(S&&S.dome){for(let i=0;i<4;i++){const f=1-i*.24;g.box(w*1.45*f,h*.26,w*1.45*f,x,y-h/2+h*.13+i*h*.24,z,4,rc)}g.box(.08,.3,.08,x,y+h/2+.1,z,0,S.tr)}else if(S&&S.flat){g.box(w*1.7,.2,w*1.7,x,y-h/2+.1,z,4,rc);for(const[e,f]of[[-1,-1],[1,-1],[-1,1],[1,1]])g.box(.1,.4,.1,x+e*w*.7,y-h/2+.4,z+f*w*.7,0,S.tr)}else g.cone(w,h,x,y,z,4,rc)}
 
+/* v4.82 boss armour: spiked shoulder plates, glowing red eyes, a cape and back spikes on every humanoid boss and king */
+const BOSSG=(()=>{const g=new GB(),m=0x5a5f66,sp=0xc8ccd2;for(const sx of[-1,1]){g.box(.3,.16,.36,sx*.33,1.33,0,0,m);g.box(.22,.06,.3,sx*.35,1.43,0,0,0x3a3f46);for(let k=0;k<3;k++)g.box(.06,.14+k*.04,.06,sx*(.28+k*.06),1.5+k*.05,-.08+k*.08,0,sp);g.box(.05,.045,.02,sx*.08,1.565,.206,0,0xff2a2a)}g.box(.56,.9,.06,0,.95,-.2,0,0x5a0a14);g.box(.6,.1,.08,0,1.38,-.19,0,0xffcf40);for(let k=0;k<3;k++)g.box(.07,.18,.07,0,1.2-k*.18,-.25,0,sp);return g.geo()})();
+function bossGear(e){if(e.bossG)return;e.bossG=new THREE.Mesh(BOSSG,MA);e.g.add(e.bossG)}
 function magicShot(u,t,el,mul){const e=ELEM[el],dmg=e.dmg*mul*(u===P&&arcSmk>0?3:1),FT=foe(u.team),src={x:u.x+Math.sin(u.face)*.5,y:u.y+1.4,z:u.z+Math.cos(u.face)*.5,team:u.team,own:u};
   if(e.chain){if(t.pt||t.isCastle)bolt(src.x,src.y,src.z,t.x,.5,t.z);if(t.isCastle)hitCastle(t,dmg);else if(!t.pt)chainBolt(src,t,dmg,e.chain,u.team);return}
   if(e.pierce){const ex=src.x+Math.sin(u.face)*11,ez=src.z+Math.cos(u.face)*11;bolt(src.x,src.y,src.z,ex,1,ez,e.col);let n=0;
@@ -2902,11 +2906,11 @@ function phys(u,dt){const ox0=u.x,oz0=u.z;const rd=road[tileAt(u.x,u.z)]?1.25:1,
   const airborne=u.fly||(u.player&&(u.flyT>0||u.hover));
   if(!airborne){push(castleP.x,castleP.z,castleP.r);push(castleE.x,castleE.z,castleE.r);for(const t of towers)if(!t.trap&&t.team==u.team&&!u.boss&&!u.king)push(t.x,t.z,t.r);push(TABLE[0]+.5,TABLE[1]+.5,.5);if(MODE=='pvp')push(TABLE2[0]+.5,TABLE2[1]+.5,.5);for(const n of nodes)if(n.alive)push(n.x,n.z,n.r)}
   u.blockW=-1;if(!u.civ&&!airborne){const tx=u.x|0,tz=u.z|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N)continue;const j=z*N+x;if(!terr[j]&&!wallBlocks(j,u)&&!(MOAT[j]&&moatBlocks(j,u)))continue;
-    if(KEEP.on&&u.y>KH-.4)continue;const cx=Math.max(x+.05,Math.min(x+.95,u.x)),cz=Math.max(z+.05,Math.min(z+.95,u.z)),ddx=u.x-cx,ddz=u.z-cz,d=Math.hypot(ddx,ddz),r=u.rad;
+    if(KEEP.on&&u.y>KH-.8)continue;const cx=Math.max(x+.05,Math.min(x+.95,u.x)),cz=Math.max(z+.05,Math.min(z+.95,u.z)),ddx=u.x-cx,ddz=u.z-cz,d=Math.hypot(ddx,ddz),r=u.rad;
     if(d<r){if(wallF[j]&&wallF[j]!=5)u.blockW=j;else if(MGATE[j]>=0&&wallF[MGATE[j]]&&u.team!=(MGATE[j]==OG?'p':'e'))u.blockW=MGATE[j];if(d>1e-4){const nx=ddx/d,nz=ddz/d;u.x=cx+nx*r;u.z=cz+nz*r;if(!u.player&&(wallF[j]==5||terr[j]||(MOAT[j]&&MGATE[j]<0))){const sp=Math.hypot(vx,vz);if(sp>.2&&-(vx*nx+vz*nz)/sp>.15){const tx=-nz,tz=nx,s2=vx*tx+vz*tz,sg=Math.abs(s2)>.08*sp?Math.sign(s2):((u.off||0)*10%2>1?1:-1);u.x+=tx*sg*sp*dt;u.z+=tz*sg*sp*dt}}}else{const l=u.x-x,rt=x+1-u.x,t=u.z-z,b=z+1-u.z,m=Math.min(l,rt,t,b);if(m==l)u.x=x-r;else if(m==rt)u.x=x+1+r;else if(m==t)u.z=z-r;else u.z=z+1+r}}}}
   if(ZON&&zBlocked(u,u.x,u.z)){if(!zBlocked(u,u.x,oz0))u.z=oz0;else if(!zBlocked(u,ox0,u.z))u.x=ox0;else{u.x=ox0;u.z=oz0}}
   if(KEEP.on&&!airborne)keepCollide(u);u.x=Math.max(.3,Math.min(N-.3,u.x));u.z=Math.max(.3,Math.min(N-.3,u.z));
-  if(u.team&&!u.pup&&!u.remote){const bz=barZ(u.team);if(phase=='build'&&bz!=null&&(u.team=='p'?u.z<bz:u.z>bz)){u.z=bz;if(u.player&&time-(P.barT||0)>3){P.barT=time;msg('The enemy lands are sealed until the battle starts','bad')}}
+  if(u.team&&!u.pup&&!u.remote){const bz=barZ(u.team);if(phase=='build'&&bz!=null&&(MODE=='pvp'||Math.abs(u.x-EC[0]-.5)<9)&&(u.team=='p'?u.z<bz:u.z>bz)){u.z=bz;if(u.player&&time-(P.barT||0)>3){P.barT=time;msg('The enemy lands are sealed until the battle starts','bad')}}
     const FC=castleOf(foe(u.team));if(u.player&&gateUp(FC)){const dx=u.x-FC.x,dz=u.z-FC.z;if(Math.abs(dx)<4.3&&Math.abs(dz)<4.3){if(Math.abs(dx)>Math.abs(dz))u.x=FC.x+Math.sign(dx)*4.3;else u.z=FC.z+(dz<0?-4.3:4.3);
       if(time-(P.barT||0)>3){P.barT=time;msg('Their fortress is sealed until the gate is broken','bad')}}}}
   if(u.fly){u.y+=(((u.halo?2.6+(u.bgOf&&u.bgOf.y>0?u.bgOf.y:0):EN[u.kind]&&EN[u.kind].low?1.1:2.1)+Math.sin(time*2+u.off)*.2)-u.y)*Math.min(1,dt*(u.halo?8:3))}
@@ -2916,7 +2920,7 @@ function phys(u,dt){const ox0=u.x,oz0=u.z;const rd=road[tileAt(u.x,u.z)]?1.25:1,
   else{const jet=u===P&&have.jet&&!u.dead&&jetHeld()&&(u.fuel||0)>0;u.jetOn=jet;
     if(jet){u.vy=Math.min(7,u.vy+(u.vy<0?46:28)*dt);u.fuel=Math.max(0,u.fuel-dt);if(Math.random()<dt*50){const bx=u.x-Math.sin(u.face)*.35,bz=u.z-Math.cos(u.face)*.35;burst(bx,u.y+.65,bz,Math.random()<.5?0xff8a2a:0xffe27a,1,.35)}if(Math.random()<dt*25)burst(u.x,u.y+.4,u.z,0x9a9a9a,1,.4);if((u.jsT=(u.jsT||0)-dt)<=0){u.jsT=.22;sfx('swish')}}
     else u.vy-=(u===P&&have.jet&&u.y>.05?13:22)*dt;
-    u.y=Math.min(10,u.y+u.vy*dt);const gh=KEEP.on?floorAt(u.x,u.z,u.y):0,vd=u===P&&ZON=='void'&&ZT[(u.z|0)*N+(u.x|0)]==2;
+    u.y=Math.min(10,u.y+u.vy*dt);const gh=KEEP.on?floorAt(u.x,u.z,u.y):0,vd=u===P&&(ZON=='void'||ZON=='isles')&&ZT[(u.z|0)*N+(u.x|0)]==2;
     if(vd){if(u.y<-7&&!isGuest())zFall(u)}else if(u.y<=gh){if(u.y>gh-1.2||!u.player){if(u.player&&u.vy<-8){dust(u.x,u.z,6);shake=Math.max(shake,.12)}u.y=gh;u.vy=0}else if(u.y<-7&&!isGuest())zFall(u)}}
   animU(u,dt,u.hovJ?0:Math.hypot(vx,vz));u.hovJ=0}
 function animU(u,dt,sp){const ph0=u.ph;u.ph+=sp*dt*2.3/Math.max(1,u.s*.8);const sw=Math.sin(u.ph)*Math.min(1,sp/3)*.75;if((u.boss||u.s>=1.8)&&!u.fly&&sp>.5&&Math.floor(ph0/PI)!=Math.floor(u.ph/PI)&&P){const d=dist(u,P);if(d<20){dust(u.x+Math.sin(u.face+PI/2)*.4*u.s*(Math.floor(u.ph/PI)%2?1:-1),u.z,Math.round(4+u.s*2));shake=Math.max(shake,Math.min(.35,.06*u.s*(1-d/20)));if(d<12&&time-(animU.st||0)>.25){animU.st=time;sfx('step')}}}
@@ -2979,7 +2983,7 @@ function visuals(dt){stepVFX(dt);
   let k=0;const keep=[];for(const p of parts){p.vy-=(p.g==null?15:p.g)*dt;if(p.grow)p.s+=dt*.12;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.life-=dt;if(p.life<=0||p.y<-.1)continue;keep.push(p);
     M4.makeScale(p.s,p.s,p.s).setPosition(p.x,p.y,p.z);pIM.setMatrixAt(k,M4);pIM.setColorAt(k,C.setHex(p.col));k++}
   parts=keep;pIM.count=k;if(k){pIM.instanceMatrix.needsUpdate=true;pIM.instanceColor.needsUpdate=true}
-  clouds.position.x=(clouds.position.x+dt*.5)%60;stepSkyIsl(dt);const bz=barZ(myTeam());barrier.visible=state!='menu'&&state!='over'&&phase=='build'&&bz!=null;if(barrier.visible){barrier.position.z=bz;barrier.material.opacity=.12+Math.sin(time*3)*.05}
+  clouds.position.x=(clouds.position.x+dt*.5)%60;stepSkyIsl(dt);const bz=barZ(myTeam());barrier.visible=state!='menu'&&state!='over'&&phase=='build'&&bz!=null;if(barrier.visible){barrier.position.z=bz;barrier.scale.x=MODE=='pvp'?N:18;barrier.position.x=MODE=='pvp'?N/2:EC[0]+.5;barrier.material.opacity=.12+Math.sin(time*3)*.05}
   if(TH.storm&&state=='play'){if((stormT-=dt)<=0){if(storm>0){storm=0;stormT=45;msg(TH.bolts?'The storm passes':TH.stormC==0xffffff?'The blizzard passes':'The sandstorm passes')}else{storm=1;stormT=12;msg(TH.bolts?'⚡ Lightning storm! Bolts strike everyone':TH.stormC==0xffffff?'❄ Blizzard!':'Sandstorm!','bad')}}}else storm=0;
   if(state=='play'&&phase=='battle'&&((TH.bolts&&storm)||TH.meteor)){envT-=dt;if(envT<=0){envT=TH.meteor?rnd(2.5,5):rnd(.7,1.4);envStrike(lookT.x+rnd(-13,13),lookT.z+rnd(-13,13),!!TH.meteor)}}
   const fn=storm?(TH.bolts?18:8):34,ff=storm?(TH.bolts?55:26):88;scene.fog.near+=(fn-scene.fog.near)*Math.min(1,dt*2);scene.fog.far+=(ff-scene.fog.far)*Math.min(1,dt*2);
@@ -3169,10 +3173,10 @@ const STORE_OK=(()=>{try{localStorage.setItem('br-t','1');localStorage.removeIte
 function saveCode(){const u=loadAccs()[ACC.toLowerCase()];return'BR1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:u.name,s:u.salt,h:u.hash,ps:u.ps,t:Date.now()}))))}
 function readCode(c){try{c=String(c).trim().replace(/\s+/g,'');if(!c.startsWith('BR1:'))return null;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));if(!o||typeof o.n!='string'||typeof o.h!='string'||typeof o.s!='string'||typeof o.ps!='object')return null;return o}catch(e){return null}}
 let acMode='in';
-function openAcct(m){if(NET){msg('Leave the online game first','bad');return}if(!STORE_OK){msg("This page can't save anything, so accounts won't work here. Try the Render link instead.",'bad');return}acMode=m;const up=m=='up',cd=m=='code',imp=m=='imp';$('acf').hidden=cd;$('acsc').hidden=!(cd||imp);$('acsc').readOnly=cd;$('acsc').value=cd?saveCode():'';$('acul').hidden=imp;$('acx').textContent=cd?'DONE':'CANCEL';$('actt').textContent=up?'Create account':'Sign in';$('acgo').textContent=up?'CREATE ACCOUNT':'SIGN IN';$('acp2w').hidden=!up;$('accw').hidden=!up;$('acerr').textContent='';
+function openAcct(m){if(NET){msg('Leave the online game first','bad');return}if(!STORE_OK){msg("This page can't save anything, so accounts won't work here. Try the Render link instead.",'bad');return}acMode=m;const up=m=='up',cd=m=='code',imp=m=='imp';$('acf').hidden=cd;$('acsc').hidden=!(cd||imp);$('acsc').readOnly=cd;$('acsc').value=cd?saveCode():'';$('acul').hidden=imp;$('acx').textContent=cd?'DONE':'CANCEL';$('actt').textContent=up?'Create account':'Sign in';$('acgo').textContent=up?'CREATE ACCOUNT':'SIGN IN';$('acp2w').hidden=!up;$('accw').hidden=!up;$('acgw').hidden=!up;$('acerr').textContent='';
   $('acp').autocomplete=up?'new-password':'current-password';$('acp').value='';$('acp2').value='';$('acu').value='';
   $('acsw').innerHTML=cd?'Keep this code somewhere safe. On another device or website, tap Sign in, then <b>Use a save code</b>, paste it and type your password.':imp?'Paste the save code from your other device, then type your password. <button class="aclink" data-acm="in">Back to sign in</button>':up?'Already have an account? <button class="aclink" data-acm="in">Sign in</button>':'No account yet? <button class="aclink" data-acm="up">Create one</button><br>Made your account on another device or website? <button class="aclink" data-acm="imp">Use a save code</button>';
-  if(cd){$('actt').textContent='Your save code';$('acgo').textContent='COPY CODE';$('acf').hidden=true}if(imp){$('actt').textContent='Use a save code';$('acgo').textContent='LOAD ACCOUNT';$('acf').hidden=false;$('acp2w').hidden=true;$('accw').hidden=true}
+  if(cd){$('actt').textContent='Your save code';$('acgo').textContent='COPY CODE';$('acf').hidden=true}if(imp){$('actt').textContent='Use a save code';$('acgo').textContent='LOAD ACCOUNT';$('acf').hidden=false;$('acp2w').hidden=true;$('accw').hidden=true;$('acgw').hidden=true}
   $('acct').hidden=false;setTimeout(()=>{if(!cd&&!imp)$('acu').focus();else if(imp)$('acsc').focus()},30)}
 async function acSubmit(){const err=t=>{$('acerr').textContent=t;sfx('no')};
   if(acMode=='code'){const t=$('acsc');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(_){}}$('acerr').textContent=ok?'Copied!':'Select the code and copy it yourself.';return}
@@ -3184,7 +3188,7 @@ async function acSubmit(){const err=t=>{$('acerr').textContent=t;sfx('no')};
     if(pw.length<4)return err('Password must be at least 4 characters.');if(pw!=$('acp2').value)return err("The two passwords don't match.");
     const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
     a[key]={name,salt,hash:jsHash(salt+'|'+name.toLowerCase()+'|'+pw),ps:$('acc').checked?JSON.parse(JSON.stringify(PS)):JSON.parse(PS_DEF),made:Date.now()};if(!saveAccs(a))return err("Couldn't save. This browser may block saving.");
-    doLogin(name);$('acct').hidden=true;sfx('cap');renderTitle();msg(`Welcome, ${name}! Your account is ready.`,'good');return}
+    doLogin(name);PS.gender=$('acgd').value=='girl'?'girl':'boy';savePS();$('acct').hidden=true;sfx('cap');renderTitle();msg(`Welcome, ${name}! Your account is ready.`,'good');return}
   const u=a[key];if(!u){return err(`No account called "${name}" on this page. Accounts are saved per website, so if you made it somewhere else, use a save code.`)}if(!pw||!await checkPw(u,pw))return err('Wrong password.');
   doLogin(u.name);$('acct').hidden=true;sfx('cap');renderTitle();msg(`Welcome back, ${u.name}!`,'good')}
 $('credits').addEventListener('click',e=>{if(e.target.closest('#crx'))$('credits').hidden=true});
@@ -3501,12 +3505,12 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v4.72</small></h1>
+  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v4.82</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer 10 maps and 250 levels, one map at a time, each harder than the last.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">🏹 Sandbox Arena</button></div><div id="lobw"></div>
   <div class="sec">CHOOSE YOUR HERO <span class="xpb">· ${TESTER()?'🧪 TEST ACCOUNT · all unlocked':PS.xp+' XP'}</span></div><div class="clsr" id="clsr"></div>
-  <div id="elw"></div><div class="sec">MAP <span class="xpb">· one map at a time, each harder</span></div><div class="clsr" id="mapr"></div><div class="sec">SKIN</div><div class="chips" id="skr"></div>
+  <div id="elw"></div><div class="sec">MAP <span class="xpb">· one map at a time, each harder</span></div><div class="clsr" id="mapr"></div><div class="sec">SKIN</div><div class="chips" id="skr"></div><div class="sec">BOY OR GIRL</div><div class="chips"><button class="chip2${PS.gender!='girl'?' on':''}" data-gd="boy">👦 Boy</button><button class="chip2${PS.gender=='girl'?' on':''}" data-gd="girl">👧 Girl</button></div>
   ${ACC?`<div class="nkrow"><span class="acme">👤 Signed in as ${esc(ACC)}</span><button class="chip2" id="acode">Save code</button><button class="mid" id="aout" style="min-height:38px;padding:4px 14px">SIGN OUT</button></div>`:`<div class="nkrow"><label class="nk" for="nick">Your name</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></div><div class="nkrow"><span class="nk">👤 Save your progress:</span><button class="chip2" id="ain">Sign in</button><button class="chip2" id="aup">Create account</button></div>`}${STORE_OK?'':'<p class="lnote bad">⚠ This page blocks saving, so your XP and unlocks will be lost when you close it. Play on your Render link to keep your progress.</p>'}<p id="ost" class="ost"></p>${TESTER()?`<div class="nkrow"><label class="nk" for="tlv">🧪 Start at level</label><input id="tlv" type="number" min="1" max="100" value="${testLvl}" style="font:600 16px Rubik,sans-serif;padding:8px 10px;border:2px solid #2b2420;border-radius:8px;width:90px"></div>`:''}
   <details class="how2"><summary>How to play</summary><ul>
     <li>Online: pick Co-op to defend one castle with up to 3 friends on a bigger island, or PvP to fight one friend castle against castle. Tap Quick Play to jump into a game, or host one and tell your friends its 5-letter game code.</li>
@@ -3534,6 +3538,7 @@ $('ov').addEventListener('click',e=>{const t=e.target;
   const jn=t.closest('[data-join]');if(jn){joinGame(jn.dataset.join,jn.dataset.jm);return}if(t.closest('#armt')){openOv('arm');return}if(t.closest('#crd')){$('credits').hidden=false;return}if(t.closest('#ain')){openAcct('in');return}if(t.closest('#aup')){openAcct('up');return}if(t.closest('#acode')){openAcct('code');return}if(t.closest('#aout')){if(!NET){doLogout();renderTitle()}return}if(t.closest('#again')){start();return}if(t.closest('#totitle')){toTitle();return}if(t.closest('#travel')){travelNext();return}if(t.closest('#keepon')){$('ov').hidden=true;state='play';return}
   const c=t.closest('[data-c]');if(c){const k=c.dataset.c;if(!owns(CLS[k].lock)){openOv('arm');return}PS.cls=k;savePS();renderTitle();return}
   const el=t.closest('[data-e]');if(el){const k=el.dataset.e;if(!owns(ELEM[k].lock)){openOv('arm');return}PS.elem=k;savePS();renderTitle();return}
+  const gd=t.closest('[data-gd]');if(gd){PS.gender=gd.dataset.gd=='girl'?'girl':'boy';savePS();renderTitle();msg(PS.gender=='girl'?'👧 You will play as a girl':'👦 You will play as a boy','good');return}
   const mp=t.closest('[data-m]');if(mp){if(TESTER()){PS.camp=Math.max(0,campOf(mp.dataset.m));PS.map=mp.dataset.m;savePS();renderTitle();msg('🧪 Test account: map switched','good')}else if(campOf(mp.dataset.m)!=campI())msg('You can only play one map at a time. Beat your map to unlock the next one.','bad');return}
   const s=t.closest('[data-s]');if(s){const k=s.dataset.s;if(!owns(SKINS[k].lock)){openOv('arm');return}PS.skin=k;savePS();renderTitle()}});
 function equip(){if(!P)return;const k=hotbar()[sel]||'fist';for(const m of P.wm)m.visible=m.userData.k==k;P.armorM.visible=!!have.armor;if(P.eshM)P.eshM.visible=k=='lsaber'}
