@@ -32,6 +32,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v5.03**: The game has music! Different songs play for the title screen, building, battles and boss fights, with jingles when you win or lose. Turn it off or change the volume in the pause menu.
+
 **v3.91**: Towers got a big upgrade. Every tower (archer, cannon, mage, ballista, flame, tesla, frost, mortar, sentry) has a new symmetrical design with stepped stone bases, gold trim, team banners on all four sides and taller roofs. Towers now snap to a grid lined up with your castle, so your defenses form neat mirrored rows along the battlefield.
 
 **v3.81**: Castles got a makeover. The fortress is now symmetrical, with matching tower pairs on the front and back walls, gold trim, banners and windows on every side.

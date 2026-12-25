@@ -23,11 +23,41 @@ function loadPage() {
 }
 loadPage();
 
+// Music files. Only names found in the music folder at startup can be served.
+const MUSIC = new Map();
+try {
+  for (const f of fs.readdirSync(path.join(__dirname, 'music'))) {
+    if (f.endsWith('.mp3')) MUSIC.set('/music/' + f, fs.readFileSync(path.join(__dirname, 'music', f)));
+  }
+} catch { /* no music folder: the game just plays without music */ }
+
+// Sends a track, or the part of it the browser asked for (iPhones and iPads need this).
+function sendMusic(req, res, buf) {
+  const head = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800' };
+  let start = 0, end = buf.length - 1, code = 200;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (m && (m[1] || m[2])) {
+    if (m[1]) { start = +m[1]; if (m[2]) end = Math.min(end, +m[2]); }
+    else start = Math.max(0, buf.length - +m[2]);
+    if (start > end) {
+      res.writeHead(416, { 'Content-Range': `bytes */${buf.length}` });
+      return res.end();
+    }
+    code = 206;
+    head['Content-Range'] = `bytes ${start}-${end}/${buf.length}`;
+  }
+  head['Content-Length'] = end - start + 1;
+  res.writeHead(code, head);
+  res.end(req.method === 'HEAD' ? undefined : buf.subarray(start, end + 1));
+}
+
 const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (url === '/' || url === '/index.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     res.end(page);
+  } else if (MUSIC.has(url)) {
+    sendMusic(req, res, MUSIC.get(url));
   } else if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('ok');

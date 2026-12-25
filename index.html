@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The Land of Agreas v4.93</title>
+<title>The Land of Agreas v5.03</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -265,7 +265,9 @@ input[type=range]{width:min(200px,45vw);accent-color:#2f6fd0;height:32px}
   <div class="sec">SETTINGS</div>
   <div class="set"><span>Graphics</span><div class="seg" id="qseg"><button data-q="auto">Auto</button><button data-q="low">Low</button><button data-q="med">Med</button><button data-q="high">High</button></div></div>
   <p class="note">Auto lowers the resolution when the game slows down, so it stays smooth on Chromebooks.</p>
-  <div class="set"><span>Sound</span><button class="tog" id="sndb">On</button></div>
+  <div class="set"><span>Sound effects</span><button class="tog" id="sndb">On</button></div>
+  <div class="set"><span>Music</span><button class="tog" id="musb">On</button></div>
+  <div class="set"><span>Music volume</span><input type="range" id="musv" min="0" max="1" step="0.05" aria-label="Music volume"></div>
   <div class="set fsrow"><span>Full screen</span><button class="tog" id="fsb">Off</button></div>
   <div class="set"><span>Look speed</span><input type="range" id="sens" min="0.4" max="2" step="0.1" aria-label="Look speed"></div>
   <div class="set"><span>First-person view (V)</span><button class="tog" id="fpvb">Off</button></div>
@@ -308,7 +310,7 @@ let SR=Math.random;const srnd=(a,b)=>a+SR()*(b-a);
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 
 /* ---------- saved settings & permanent progress ---------- */
-const SET={q:'auto',snd:true,sens:1,fps:false,online:true,gore:true};
+const SET={q:'auto',snd:true,mus:true,musv:.6,sens:1,fps:false,online:true,gore:true};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('blockrealm-settings')||'{}'))}catch(e){}
 function saveSet(){try{localStorage.setItem('blockrealm-settings',JSON.stringify(SET))}catch(e){}}
 const PS={xp:0,own:{},cls:'knight',skin:'royal',elem:'fire',best:0,map:'meadow',bestMap:{}};
@@ -1455,6 +1457,39 @@ function sfx(k){if(!AC||!SET.snd)return;try{const p=SFX[k],t=AC.currentTime,o=AC
 function bmsg(t,k,team='all'){if(team=='all'||team==myTeam())msg(t,k);if(isHost()){NET.ms.push([++NET.msq,t,k||'',team]);if(NET.ms.length>4)NET.ms.shift()}}
 function msg(t,k){const box=$('msg'),d=document.createElement('div');d.className='m '+(k||'');d.textContent=t;box.prepend(d);
   while(box.children.length>3)box.lastChild.remove();setTimeout(()=>d.classList.add('out'),2300);setTimeout(()=>d.remove(),2800)}
+
+/* ---------- v5.03 music: two decks that crossfade, plus one for the victory and defeat jingles ---------- */
+const MUS=(()=>{
+  const LIST={menu:['menu'],build:['build'],battle:['battle1','battle2'],boss:['boss']},GAIN={menu:.8,build:1,boss:.95},FADE=1.6;
+  const QUIET='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  const ok=/^https?:$/.test(location.protocol),bad={},turn={};let D=null,cur=-1,key='',pl='',pLv=0,pPh='',bossT=-9,lastT=0;
+  const url=k=>'music/'+k+'.mp3?v=503';
+  // phones only allow sound after a tap, so every deck gets "played" once inside the first tap
+  function unlock(){if(!ok)return;initAudio();if(!AC||D)return;
+    try{D=[0,1,2].map(()=>{const a=new Audio();a.preload='auto';const g=AC.createGain();g.gain.value=0;AC.createMediaElementSource(a).connect(g).connect(AC.destination);
+      const d={a,g,k:'',on:false,v:0};a.onerror=()=>{if(d.k){bad[d.k]=1;d.on=false;d.k=''}};a.onended=()=>{if(d.k)d.on=false};a.src=QUIET;const q=a.play();if(q)q.catch(()=>{});return d})}catch(e){D=null}}
+  function load(d,k){d.k=k;d.on=true;d.v=0;d.g.gain.value=0;d.a.src=url(k);run(d)}
+  function run(d){const q=d.a.play();if(q)q.catch(()=>{})}
+  function next(w){const L=LIST[w].filter(k=>!bad[k]);key=w;if(!L.length)return;const i=turn[w]=((turn[w]??-1)+1)%L.length;cur=cur==0?1:0;pl=L[i];load(D[cur],pl)}
+  function want(){if(state=='menu'||state=='over')return'menu';if(ARCH)return'battle';
+    if(phase=='build')return HERO&&level>1?'battle':'build';
+    if(MODE!='pvp'&&units.some(u=>u.team=='e'&&!u.dead&&(u.boss||u.king)))bossT=lastT;
+    return lastT-bossT<5?'boss':'battle'}
+  function sting(k){if(!D||!SET.mus||bad[k]||document.hidden)return;load(D[2],k)}
+  function tick(){const now=performance.now()/1000,dt=Math.min(.5,now-lastT);lastT=now;
+    if(phase=='build'&&pPh=='battle'&&level==pLv+1&&state!='menu'&&!HERO&&MODE!='pvp')sting('victory');pPh=phase;pLv=level;
+    if(!D)return;const w=want(),play=SET.mus&&!document.hidden;
+    if(play){if(AC.state!='running')AC.resume().catch(()=>{});
+      const d=D[cur];if(w!=key||!d||!d.on&&LIST[w].some(k=>!bad[k])||d.on&&d.a.duration>9&&d.a.duration-d.a.currentTime<FADE)next(w)}
+    const jing=D[2].on,vol=SET.musv*(state=='pause'?.4:1);
+    D.forEach((d,i)=>{if(!d.on)return;if(!play){if(!d.a.paused)d.a.pause();return}
+      const to=i==2||i==cur?1:0;d.v=i==2?1:Math.max(0,Math.min(1,d.v+(to?dt:-dt)/FADE));
+      d.g.gain.setTargetAtTime(d.v*vol*(GAIN[d.k]||1)*(jing&&i!=2?.08:1),AC.currentTime,.12);
+      if(!to&&d.v<=0){d.on=false;d.a.pause()}else if(d.a.paused&&!d.a.ended)run(d)})}
+  function toggle(){SET.mus=!SET.mus;saveSet();unlock();syncSet();const b=$('must');if(b)b.textContent=SET.mus?'🎵 MUSIC ON':'🔇 MUSIC OFF';tick()}
+  for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,unlock,true);
+  setInterval(()=>{try{tick()}catch(e){}},250);document.addEventListener('visibilitychange',()=>{try{tick()}catch(e){}});
+  return{sting,toggle,info:()=>({key,pl,sting:D&&D[2].on?D[2].k:'',decks:D&&D.map(d=>({k:d.k,on:d.on,v:+d.v.toFixed(2),t:+d.a.currentTime.toFixed(1),paused:d.a.paused})),bad:Object.keys(bad)})}})();
 
 /* ---------- world state ---------- */
 let boostNow=0,runInit=false;let P=null,state='menu',time=0,phase='build',phaseT=40,level=1,spawnQ=[],spawnT=0,pulseT=0,pulseN=0,stats={kills:0,crafted:0,levels:0,bosses:0},hornT=0,runXP=0,won=false;
@@ -3514,7 +3549,7 @@ function guestStep(dt){time+=dt;if(flowDirty){computeFlow(flowE,OC,'e');computeF
 
 /* end of a PvP match */
 function pvpOver(w){if(!NET||NET.over)return;NET.over=w;showPvpEnd(w)}
-function showPvpEnd(w){if(state=='over')return;const win=w==myTeam();state='over';addXP(win?300:100,win?'victory':'match played');sfx(win?'cap':'die');
+function showPvpEnd(w){if(state=='over')return;const win=w==myTeam();state='over';addXP(win?300:100,win?'victory':'match played');sfx(win?'cap':'die');MUS.sting(win?'victory':'defeat');
   const host=NET&&NET.role=='host';
   $('card').innerHTML=`<h1>${win?'VICTORY<em>!</em>':'DEFEAT'}</h1><p class="stat">${win?'You destroyed the enemy castle.':'Your castle fell.'} XP earned this match: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b>.</p>
   <div class="go">${host?'<button class="big" id="again">REMATCH</button>':'<p class="lnote" style="flex:1">Waiting for the host to start a rematch…</p>'}<button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">LEAVE</button></div>`;
@@ -3571,9 +3606,9 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v4.93</small></h1>
+  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v5.03</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer 10 maps and 250 levels, one map at a time, each harder than the last.</p>
-  <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button>
+  <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'🎵 MUSIC ON':'🔇 MUSIC OFF'}</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">🏹 Sandbox Arena</button></div><div id="lobw"></div>
   <div class="sec">CHOOSE YOUR HERO <span class="xpb">· ${TESTER()?'🧪 TEST ACCOUNT · all unlocked':PS.xp+' XP'}</span></div><div class="clsr" id="clsr"></div>
   <div id="elw"></div><div class="sec">MAP <span class="xpb">· one map at a time, each harder</span></div><div class="clsr" id="mapr"></div><div class="sec">SKIN</div><div class="chips" id="skr"></div><div class="sec">BOY OR GIRL</div><div class="chips"><button class="chip2${PS.gender!='girl'?' on':''}" data-gd="boy">👦 Boy</button><button class="chip2${PS.gender=='girl'?' on':''}" data-gd="girl">👧 Girl</button></div>
@@ -3597,6 +3632,7 @@ function renderTitle(){const c=$('card');
   $('skr').innerHTML=Object.keys(SKINS).map(k=>{const s=SKINS[k],lock=!owns(s.lock);return`<button class="chip2${PS.skin==k?' on':''}${lock?' lock':''}" data-s="${k}"><i style="background:#${s.c.toString(16).padStart(6,'0')}"></i>${s.n}</button>`}).join('');
   updFS();if($('nick'))$('nick').value=nick;if($('nick'))$('nick').oninput=e=>{const was=TESTER(),v=cleanName(e.target.value);if(v){nick=v;try{localStorage.setItem('blockrealm-nick',nick)}catch(_){}}if(was!=TESTER()){const p=e.target.selectionStart;renderTitle();const n2=$('nick');if(n2){n2.focus();try{n2.setSelectionRange(p,p)}catch(_){}}}};const tl=$('tlv');if(tl)tl.oninput=e=>{testLvl=Math.max(1,Math.min(100,parseInt(e.target.value)||1))};updOst();const lw=$('lobw');if(lw)lw._h=null;renderLobby()}
 $('ov').addEventListener('click',e=>{const t=e.target;
+  if(t.closest('#must')){MUS.toggle();return}
   if(t.closest('#play')){start();return}
   if(t.closest('#lhero')){coopHero=!coopHero;renderLobby();return}if(t.closest('#larena')){arenaOn=!arenaOn;renderLobby();return}
   const md=t.closest('[data-md]');if(md){if(!NET){selMode=md.dataset.md;lobNote='';renderLobby()}return}
@@ -3648,7 +3684,7 @@ function finishRun(){const lo=Math.floor(INV.gold/10+(INV.wood+INV.stone)/10+INV
 function endGame(){if(state=='over')return;const prev=state;state='over';if(isHost())NET.over=1;const onl=!!(NET&&NET.live),host=onl&&NET.role=='host';const t=Math.floor(time),tm=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;finishRun();
   $('card').innerHTML=HERO?`<h1>THE HERO <em>FELL</em></h1><p class="stat">You held your castle alone for <b>${level-1}</b> wave${level==2?'':'s'} and defeated <b>${stats.kills}</b> enemies and <b>${stats.bosses}</b> bosses in <b>${tm}</b>.<br>Best Hero record: <b>${PS.heroBest||0}</b> waves.<br>XP earned this game: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b>.</p><div class="go"><button class="big" id="again">PLAY AGAIN</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`:`<h1>YOUR CASTLE <em>FELL</em></h1><p class="stat">You reached level <b>${level}</b>, destroyed <b>${stats.levels}</b> enemy castle${stats.levels==1?'':'s'}, defeated <b>${stats.kills}</b> enemies and <b>${stats.bosses}</b> bosses in <b>${tm}</b>.<br>
   XP earned this game: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b> to spend in the Armory.</p><div class="go">${onl&&!host?'<p class="lnote" style="flex:1">Waiting for the host to start the next game…</p>':'<button class="big" id="again">PLAY AGAIN</button>'}<button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">${onl?'LEAVE':'TITLE'}</button></div>`;
-  for(const id of['hire','pow','craft','pause','mapov','defs','rack'])$(id).hidden=true;$('ov').hidden=false;sfx('die')}
+  for(const id of['hire','pow','craft','pause','mapov','defs','rack'])$(id).hidden=true;$('ov').hidden=false;sfx('die');MUS.sting('defeat')}
 function showVictory(){state='over';$('card').innerHTML=`<h1>VICTORY<em>!</em></h1><p class="stat">You conquered all 100 levels of ${TH.n}. +${Math.round(3000*TH.xp)} XP.<br>Keep playing to push past level 100, or try another map.</p>
   <div class="go"><button class="big" id="keepon">KEEP PLAYING</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`;$('ov').hidden=false}
 function start(){if(NET){if(NET.role=='host')hostStart();return}if(selMode!='solo'&&selMode!='hero'&&selMode!='arch')return;saveNick();initAudio();MODE='solo';HERO=selMode=='hero';
@@ -3671,7 +3707,7 @@ function stepShadows(dt){const on=shadowsOn();if(sun.castShadow!=on){sun.castSha
   if((shT-=dt)<=0){shT=.5;const ex=new Set([ground,water,sand,clouds,pIM,shIM,shCatch,barrier]);scene.traverse(o=>{if(!o.isMesh||o.userData.ns||ex.has(o))return;if(o.material&&(o.material.transparent||o.material.isMeshBasicMaterial||o.material.isSpriteMaterial)){o.castShadow=false;return}o.castShadow=on;if(o.isInstancedMesh||o===decoM||(KEEP.g&&o.parent===KEEP.g))o.receiveShadow=on})}}
 function syncSet(){document.body.classList.toggle('hq',SET.q!='low');for(const b of document.querySelectorAll('#qseg button'))b.classList.toggle('on',b.dataset.q==SET.q);
   $('onb').textContent=SET.online?'On':'Off';$('onb').classList.toggle('on',SET.online);$('onnote').textContent=room?'Other players with this game page open appear in your world and in the online list.':'Online only works on the shared game page, not in the downloaded file.';
-  $('sndb').textContent=SET.snd?'On':'Off';$('sndb').classList.toggle('on',SET.snd);$('fpsb').textContent=SET.fps?'On':'Off';$('fpsb').classList.toggle('on',SET.fps);$('fpvb').textContent=SET.fpv?'On':'Off';$('aimb').textContent=aimAssist()?'On':'Off';$('aimb').classList.toggle('on',aimAssist());$('fpvb').classList.toggle('on',!!SET.fpv);$('goreb').textContent=SET.gore!==false?'On':'Off';$('goreb').classList.toggle('on',SET.gore!==false);$('sens').value=SET.sens;if(!SET.fps)$('fpsv').textContent=''}
+  $('sndb').textContent=SET.snd?'On':'Off';$('sndb').classList.toggle('on',SET.snd);$('musb').textContent=SET.mus?'On':'Off';$('musb').classList.toggle('on',SET.mus);$('musv').value=SET.musv;$('fpsb').textContent=SET.fps?'On':'Off';$('fpsb').classList.toggle('on',SET.fps);$('fpvb').textContent=SET.fpv?'On':'Off';$('aimb').textContent=aimAssist()?'On':'Off';$('aimb').classList.toggle('on',aimAssist());$('fpvb').classList.toggle('on',!!SET.fpv);$('goreb').textContent=SET.gore!==false?'On':'Off';$('goreb').classList.toggle('on',SET.gore!==false);$('sens').value=SET.sens;if(!SET.fps)$('fpsv').textContent=''}
 function pauseGame(){if(state!='play')return;state='pause';updFS();resetJoy();$('restart').hidden=!!NET;$('quit').textContent=NET?'LEAVE GAME':'QUIT TO TITLE';$('restart').textContent='RESTART GAME';$('restart').classList.remove('warn');syncSet();$('pause').hidden=false;$('resume').focus()}
 function resume(){if(state!='pause')return;state='play';$('pause').hidden=true}
 $('pb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pauseGame()});
@@ -3679,7 +3715,7 @@ $('resume').onclick=resume;
 $('restart').onclick=()=>{const b=$('restart');if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='TAP AGAIN TO RESTART';return}finishRun();start()};
 $('quit').onclick=toTitle;
 $('qseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET.q=b.dataset.q;if(SET.q=='auto')autoS=1;saveSet();syncSet();resize()});
-$('sndb').onclick=()=>{SET.snd=!SET.snd;saveSet();syncSet()};$('fpvb').onclick=()=>{SET.fpv=!SET.fpv;saveSet();syncSet()};$('aimb').onclick=()=>{SET.aim=!aimAssist();saveSet();syncSet()};$('fpsb').onclick=()=>{SET.fps=!SET.fps;saveSet();syncSet()};$('goreb').onclick=()=>{SET.gore=SET.gore===false;saveSet();syncSet()};
+$('musb').onclick=()=>MUS.toggle();$('musv').oninput=e=>{SET.musv=+e.target.value;saveSet()};$('sndb').onclick=()=>{SET.snd=!SET.snd;saveSet();syncSet()};$('fpvb').onclick=()=>{SET.fpv=!SET.fpv;saveSet();syncSet()};$('aimb').onclick=()=>{SET.aim=!aimAssist();saveSet();syncSet()};$('fpsb').onclick=()=>{SET.fps=!SET.fps;saveSet();syncSet()};$('goreb').onclick=()=>{SET.gore=SET.gore===false;saveSet();syncSet()};
 $('onb').onclick=()=>{SET.online=!SET.online;online=SET.online&&!!room;saveSet();syncSet()};
 $('sens').oninput=e=>{SET.sens=+e.target.value;saveSet()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
