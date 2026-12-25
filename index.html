@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The Land of Agreas v5.13</title>
+<title>The Land of Agreas v5.23</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -374,6 +374,21 @@ MAPS.firebl=Object.assign({},MAPS.fire,{n:'Fireball Gauntlet',d:'Fire cannons on
 MAPS.updown=Object.assign({},MAPS.sky,{n:'Upside-Down Isle',d:'A whole city hangs upside down under this island, and enemies climb up from underneath on every side. Bats and wraiths fill the purple sky.',xp:3.1,diff:2.55,terrN:6,terrK:1,storm:0,bolts:0,updown:1,g:'#6aa85a',sky:[0x4a3a6a,0xb89ae8],hemiG:0x6a5a7a,cloud:0x9a8ac8,kings:['lich','necro','gking'],spec:[['bat',176,.14],['wraith',176,.1],['crow',176,.06],['harpy',176,.1],['eagleE',185,.04]]});
 MAPS.icef=Object.assign({},MAPS.ice,{n:'Frozen Isles',d:'Icy islands hang over the clouds, joined only by narrow ice bridges. Everything slides, and you cannot step off the edge.',xp:3.4,diff:2.75,terrN:5,float:1,zone:'isles',isl:'ice',cloud:0xe8f4ff,kings:['frost','lich','skyk'],spec:[['eagleE',201,.1],['wraith',201,.06],['crow',201,.05],['harpy',205,.08]]});
 MAPS.volcf=Object.assign({},MAPS.volcano,{n:'Volcano Isles',d:'Volcanic islands dripping with lava, joined by rope bridges. Three volcanoes erupt and rain fire on the battlefield.',xp:3.8,diff:3,terrN:4,float:1,zone:'isles',isl:'volc',meteor:1,cloud:0x6a5a5a,spec:[['bat',226,.14],['wraith',226,.06],['eagleE',226,.05],['magmaling',226,.1]]});
+
+/* v5.03 new campaign maps */
+function lay5Me(){const myTop=(HERO?WZ0:FRONTZ)-6;return{E:[.5,(EC[1]+5)/N/2+.005,.2,(EC[1]+5.5)/N/2+.02],M:[.5,(myTop+N)/2/N,HERO?.42:.22,(N-myTop)/2/N+.02]}}
+function cubeLayout(){const{E,M}=lay5Me();return{I:[E,[.5,.32,.16,.1],[.5,.62,.16,.11],[.17,.32,.1,.1],[.83,.32,.1,.1],M],B:[[0,1],[1,2],[2,5],[1,3],[1,4],[3,0],[4,0]],F:[1,0,1,1,1,0]}}
+function treeLayout(){const{E,M}=lay5Me();return{I:[E,[.5,.33,.18,.1],[.5,.62,.18,.1],[.17,.48,.1,.09],[.83,.48,.1,.09],M],B:[[0,1],[1,2],[2,5],[1,3],[1,4],[3,2],[4,2],[3,5],[4,5]]}}
+function cloudLayout(){const{E,M}=lay5Me();return{I:[E,[.3,.29,.11,.085],[.7,.29,.11,.085],[.5,.48,.13,.09],[.3,.68,.11,.085],[.7,.68,.11,.085],M],B:[[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6],[1,4],[2,5]]}}
+MAPS.lavam=Object.assign({},MAPS.volcano,{n:'Lava Mountains',d:'Giant bubbling volcanoes surround the battlefield. Rivers of lava cut across the ground and lava bombs rain down. Cross on the road bridges!',xp:4.2,diff:3.25,terrN:6,zone:'lava',meteor:1,lavaMtn:1,spec:[['magmaling',251,.12],['fireimp',251,.1],['bat',251,.1],['lavagolem',258,.05]]});
+MAPS.icem=Object.assign({},MAPS.glacier,{n:'Icy Mountain',d:'A battlefield high up a jagged ice mountain. Everything slides, blizzards blow, and giant icicles fall from the sky. Watch for their shadows!',xp:4.6,diff:3.5,terrN:9,icicles:1,iceMtn:1,spec:[['frostwolf',276,.14],['icewraith',276,.1],['yeti',280,.06],['eagleE',276,.05]]});
+MAPS.river=Object.assign({},MAPS.meadow,{n:'Lazy River',d:'A slow river loops all the way around the middle of the island. Anyone who steps in floats on an inner tube and drifts with the current. Use the bridges to cross fast.',xp:5,diff:3.75,terrN:4,zone:'river',g:'#5aa84a',gs:['#6ab858','#4a983a','#7ac868','#58a648'],w:'#3a9ad8',kings:['gking','lich','skyk'],spec:[['crow',301,.06],['eagleE',301,.05],['harpy',301,.06],['zombie',301,.06]]});
+MAPS.cloudb=Object.assign({},MAPS.sky,{n:'Bouncy Clouds',d:'Puffy cloud islands tied together with rope bridges. The clouds are bouncy: everyone bounces, and the higher you fall the higher you bounce!',xp:5.4,diff:4,terrN:0,zone:'isles',isl:'cloud',islL:cloudLayout,bouncy:1,storm:0,bolts:0,g:'#eef2fa',gs:['#ffffff','#e2e8f2','#f4f8ff','#d8e2ee'],rg:'#c8b8d8',r:0xd8c8e8,tree:'ice',tuft:[0xffffff,0xe8f0f8],flow:[0xffe066,0xff9ad8,0x9fd8ff],sky:[0xffe8f8,0x7ab8f0],cloud:0xffffff,kings:['skyk','frost','gking'],spec:[['harpy',326,.14],['skypirate',326,.12],['stormel',330,.08],['eagleE',326,.06]]});
+MAPS.udcity=Object.assign({},MAPS.updown,{n:'Upside-Down City',d:'Six city islands arranged like an unfolded cube. Every time you cross from one island to the next, gravity flips and the whole world turns over!',xp:5.8,diff:4.25,terrN:0,zone:'isles',isl:'city',islL:cubeLayout,cube:1,float:1,spec:[['bat',351,.12],['wraith',351,.1],['crow',351,.06],['harpy',351,.1],['skypirate',355,.06]]});
+MAPS.tree=Object.assign({},MAPS.sky,{n:'Giant Treehouse',d:'The battle is fought on wooden platforms high in the branches of one gigantic tree, linked by rope bridges. Don\'t look down!',xp:6.2,diff:4.5,terrN:0,zone:'isles',isl:'tree',islL:treeLayout,treeH:1,storm:0,bolts:0,g:'#8a6238',gs:['#9a7044','#7a5430','#a07a4c','#86603a'],rg:'#5a3a22',r:0x8a6a4a,tree:'meadow',tuft:[0x6aa83a,0x4a8a2a],flow:[0xffe066,0xff6b8a],sky:[0xd8f0d0,0x5aa8e0],cloud:0xf4f8ff,kings:['skyk','gking','lich'],spec:[['crow',376,.08],['eagleE',376,.08],['bat',376,.08],['harpy',376,.06]]});
+MAPS.aztec=Object.assign({},MAPS.meadow,{n:'Aztec Ruins',d:'A giant stepped pyramid stands in the middle of the jungle. Stone heads on its sides shoot poison darts across the battlefield!',xp:6.6,diff:4.75,terrN:3,aztec:1,g:'#4e8a34',gs:['#5a9a3a','#3e7a2a','#6aa848','#4a7a30'],rg:'#8a7a5a',r:0xb8a878,tree:'meadow',tuft:[0x5aa83a,0x3e7a2a],flow:[0xff6b8a,0xffe066,0xff8a2a],sky:[0xe8f4d8,0x4a9ad0],kings:['sandk','gking','plague'],mix:{snake:.18},spec:[['mummy',401,.08],['bat',401,.06],['crow',401,.05]]});
+MAPS.maze=Object.assign({},MAPS.meadow,{n:'The Labyrinth',d:'A huge stone maze fills the battlefield. Enemies have to find their way through it, and so do you. Lead your army well!',xp:7,diff:5,terrN:0,maze:1,g:'#6a8a52',gs:['#7a9a60','#5a7a44','#6a8a50','#62824a'],rg:'#7a7468',r:0xa09a8a,tree:'meadow',sky:[0xd8dcd0,0x5a7a9a],kings:['lich','gking','necro'],mix:{skel:.12,orc:.06},spec:[['zombie',426,.1],['wraith',426,.06],['bat',426,.06]]});
+
 MAPS.ocean.kings=['kraken','gking','lich'];MAPS.ocean.spec=[['shark',51,.14],['jelly',51,.1],['serpent',58,.05],['crow',51,.05],['eagleE',55,.05],['harpy',51,.05]];
 for(const[k,a]of[['meadow',[['crow',3,.05],['eagleE',12,.03]]],['poison',[['bat',25,.1],['crow',25,.05]]],['lavaf',[['bat',76,.12],['crow',76,.05],['wraith',80,.05]]],['skyc',[['eagleE',101,.1],['crow',101,.06],['bat',101,.06]]],['saw',[['crow',126,.07],['wraith',126,.06],['bat',126,.08]]],['firebl',[['bat',151,.1],['wraith',151,.06]]]])MAPS[k].spec=(MAPS[k].spec||[]).concat(a);
 
@@ -451,7 +466,7 @@ const nearCastle=(x,z,d)=>cheb(x,z,OC[0],OC[1])<(HERO?Math.max(d,6):d)||cheb(x,z
 /* ---------- ground: one shader plane, war-path drawn into a data texture ---------- */
 let ownData,ownTex,rdData,rdTex;
 let ZT=new Uint8Array(1),ZON=null,ARCH=false,SAWS=[],FBL=[],zTex=null;
-function mkGroundTex(){if(ownTex){ownTex.dispose();rdTex.dispose()}if(zTex)zTex.dispose();{const zd=new Uint8Array(NN*4);for(let i=0;i<NN;i++){zd[i*4]=ZT.length==NN&&(ZT[i]==1||ZT[i]==2)?255:0;zd[i*4+3]=255}zTex=new THREE.DataTexture(zd,N,N,THREE.RGBAFormat);zTex.magFilter=zTex.minFilter=THREE.NearestFilter;zTex.needsUpdate=true}ownData=new Uint8Array(NN*4);ownTex=new THREE.DataTexture(ownData,N,N,THREE.RGBAFormat);ownTex.magFilter=ownTex.minFilter=THREE.NearestFilter;ownTex.needsUpdate=true;
+function mkGroundTex(){if(ownTex){ownTex.dispose();rdTex.dispose()}if(zTex)zTex.dispose();{const zd=new Uint8Array(NN*4);for(let i=0;i<NN;i++){zd[i*4]=ZT.length==NN&&(ZT[i]==1||ZT[i]==2||ZT[i]==5)?255:0;zd[i*4+3]=255}zTex=new THREE.DataTexture(zd,N,N,THREE.RGBAFormat);zTex.magFilter=zTex.minFilter=THREE.NearestFilter;zTex.needsUpdate=true}ownData=new Uint8Array(NN*4);ownTex=new THREE.DataTexture(ownData,N,N,THREE.RGBAFormat);ownTex.magFilter=ownTex.minFilter=THREE.NearestFilter;ownTex.needsUpdate=true;
   rdData=new Uint8Array(NN*4);for(let i=0;i<NN;i++){rdData[i*4]=road[i]*255;rdData[i*4+3]=255}rdTex=new THREE.DataTexture(rdData,N,N,THREE.RGBAFormat);rdTex.magFilter=rdTex.minFilter=THREE.LinearFilter;rdTex.needsUpdate=true}
 mkGroundTex();
 const ndl=Math.max(0,V.copy(sun.position).normalize().y);
@@ -537,7 +552,7 @@ function buildDeco(T){if(decoM){scene.remove(decoM);decoM.geometry.dispose()}con
     for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N||road[nz*N+nx])continue;
       const lx=x+.5+dx*.46,lz=z+.5+dz*.46;g.box(.08,1.7,.08,lx,.85,lz,0,0x2b2b2b);g.box(.24,.26,.24,lx,1.8,lz,0,0xffe9a8);g.box(.3,.05,.3,lx,1.95,lz,0,0x2b2b2b);break}}
   for(let i=0;i<NN;i++){const t=terr[i];if(!t)continue;const x=i%N,z=i/N|0;
-    if(t==1){const c=T.terrC||T.rock,h=1.1+((x*7+z*13)%5)*.3;g.box(1,h,1,x+.5,h/2,z+.5,13,c,((x+z)%4)*.4);g.box(.7,.5,.7,x+.5+(((x*3)%3)-1)*.1,h+.2,z+.5,13,c,.8);if(T.terrC==0xbfe0f4||T.terrC==0xc8e4f4)g.cone(.3,.9,x+.5,h+.6,z+.5,0,0xe8f8ff)}
+    if(t>=3)continue;if(t==1){const c=T.terrC||T.rock,h=1.1+((x*7+z*13)%5)*.3;g.box(1,h,1,x+.5,h/2,z+.5,13,c,((x+z)%4)*.4);g.box(.7,.5,.7,x+.5+(((x*3)%3)-1)*.1,h+.2,z+.5,13,c,.8);if(T.terrC==0xbfe0f4||T.terrC==0xc8e4f4)g.cone(.3,.9,x+.5,h+.6,z+.5,0,0xe8f8ff)}
     else{g.box(1,.04,1,x+.5,.02,z+.5,0,0x9fd0f4);g.box(.8,.05,.8,x+.5,.025,z+.5,0,0xc8e6fb);if((x*5+z*3)%3==0)g.box(.5,.06,.4,x+.5,.03,z+.5,0,0xe8f4ff);
       for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N||terr[nz*N+nx]==2)continue;g.box(dx?.12:1,.25,dz?.12:1,x+.5+dx*.47,.1,z+.5+dz*.47,13,0x8a7a6a)}}}
   const okD=(x,z)=>x>.5&&z>.5&&x<N-.5&&z<N-.5&&!road[tileAt(x,z)]&&!terr[tileAt(x,z)]&&!ZT[tileAt(x,z)]&&!nearCastle(x|0,z|0,5);
@@ -2135,7 +2150,7 @@ function stepSwarm(dt){const S=swarm;if(!S)return;S.life-=dt;S.fr++;if(S.life<=0
   if(S.fr%8==0){const src={x:S.own.x,z:S.own.z,team:T};for(const[v,dm]of S.acc){if(v.isCastle){if(!v.inv)hitCastle(v,dm*.5)}else if(!v.dead)hurt(v,dm,src)}S.acc.clear()}}
 
 /* ================= v4.22 campaign: one map at a time, each one harder ================= */
-const CAMP=[{m:'meadow',a:1,b:24},{m:'poison',a:25,b:50},{m:'ocean',a:51,b:75},{m:'lavaf',a:76,b:100},{m:'skyc',a:101,b:125},{m:'saw',a:126,b:150},{m:'firebl',a:151,b:175},{m:'updown',a:176,b:200},{m:'icef',a:201,b:225},{m:'volcf',a:226,b:250}],CAMPMAX=250;
+const CAMP=[{m:'meadow',a:1,b:24},{m:'poison',a:25,b:50},{m:'ocean',a:51,b:75},{m:'lavaf',a:76,b:100},{m:'skyc',a:101,b:125},{m:'saw',a:126,b:150},{m:'firebl',a:151,b:175},{m:'updown',a:176,b:200},{m:'icef',a:201,b:225},{m:'volcf',a:226,b:250},{m:'lavam',a:251,b:275},{m:'icem',a:276,b:300},{m:'river',a:301,b:325},{m:'cloudb',a:326,b:350},{m:'udcity',a:351,b:375},{m:'tree',a:376,b:400},{m:'aztec',a:401,b:425},{m:'maze',a:426,b:450}],CAMPMAX=450;
 const campI=()=>Math.max(0,Math.min(CAMP.length-1,PS.camp|0));
 const campMap=()=>CAMP[campI()].m;
 const campOf=k=>CAMP.findIndex(c=>c.m==k);
@@ -2165,7 +2180,7 @@ function buildZones(){const T=MAPS[curMap]||MAPS.meadow;ZON=ARCH?null:T.zone||nu
   else if(ZON=='void'){const me=[.5,(myTop+N)/2/N,HERO?.42:.21,(N-myTop)/2/N+.02];
     SKYI=[[.5,(EC[1]+5)/N/2+.005,.19,(EC[1]+5.5)/N/2+.02],[.5,.48,.17,.12],[.21,.27,.09,.07],[.79,.27,.09,.07],[.07,.52,.06,.09],[.93,.52,.06,.09],[.17,.74,.08,.06],[.83,.74,.08,.06],me];
     for(let z=0;z<N;z++)for(let x=0;x<N;x++){const cx=x+.5,cz=z+.5;if(!SKYI.some(([a,b,w,h])=>inRR(cx,cz,a*N,b*N,w*N,h*N,Math.min(w,h)*N*.6)))ZT[z*N+x]=2}}
-  else if(ZON=='isles')buildIsles();
+  else if(ZON=='isles')buildIsles();else if(ZON=='river')buildRiver();
   else if(ZON=='lava'){for(const[z0,ph]of[[.37,0],[.62,2]])for(let x=0;x<N;x++){const zc=z0*N+Math.sin(x*.22+ph)*1.8;for(let z=Math.floor(zc-1.2);z<=Math.ceil(zc+1.2);z++){if(z<0||z>=N)continue;const i=z*N+x;if(Math.abs(z+.5-zc)<1.25&&!road[i]&&!nearCastle(x,z,4))ZT[i]=3}}}
   for(let i=0;i<NN;i++)if(ZT[i]==1||ZT[i]==2){road[i]=0;blockT[i]=ZON=='isles'?1:0}}
 const zOpen=i=>ZT[i]==1||ZT[i]==2;
@@ -2427,19 +2442,19 @@ function stepCreatures(dt){for(let i=KRK.length-1;i>=0;i--){const R=KRK[i],u=R.u
         if(!isGuest())for(const v of units)if(!v.dead&&v.team=='p'&&!v.fly&&Math.hypot(v.x-s.x,v.z-s.z)<2.4){let d=u.dmg;if(v.player)d=Math.min(d,v.max*.3);hurt(v,d,u,{kb:9,stun:.6})}}
       else if(s.t>2){s.m.position.y-=dt*6;if(s.t>2.8){scene.remove(s.m);R.slams.splice(k,1)}}}}}
 /* ================= v4.32 new maps: upside-down isle, frozen isles, volcano isles ================= */
-function islesLayout(){const myTop=(HERO?WZ0:FRONTZ)-6;return{I:[[.5,(EC[1]+5)/N/2+.005,.2,(EC[1]+5.5)/N/2+.02],[.5,.5,.2,.12],[.13,.5,.1,.1],[.87,.5,.1,.1],[.5,(myTop+N)/2/N,HERO?.42:.22,(N-myTop)/2/N+.02]],B:[[0,1],[1,4],[0,2],[2,4],[0,3],[3,4],[1,2],[1,3]]}}
+function islesLayout(){{const T5=MAPS[curMap];if(T5&&T5.islL)return T5.islL()}const myTop=(HERO?WZ0:FRONTZ)-6;return{I:[[.5,(EC[1]+5)/N/2+.005,.2,(EC[1]+5.5)/N/2+.02],[.5,.5,.2,.12],[.13,.5,.1,.1],[.87,.5,.1,.1],[.5,(myTop+N)/2/N,HERO?.42:.22,(N-myTop)/2/N+.02]],B:[[0,1],[1,4],[0,2],[2,4],[0,3],[3,4],[1,2],[1,3]]}}
 let ISL=null;
 function buildIsles(){const L=ISL=islesLayout();for(let z=0;z<N;z++)for(let x=0;x<N;x++){const cx=x+.5,cz=z+.5;if(!L.I.some(([a,b,w,h])=>inRR(cx,cz,a*N,b*N,w*N,h*N,Math.min(w,h)*N*.6)))ZT[z*N+x]=2}
   for(const[a,b]of L.B){const A=L.I[a],B=L.I[b],ax=A[0]*N,az=A[1]*N,bx=B[0]*N,bz=B[1]*N,len=Math.hypot(bx-ax,bz-az);for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(ZT[i]!=2)continue;const px=x+.5-ax,pz=z+.5-az,f=Math.max(0,Math.min(1,(px*(bx-ax)+pz*(bz-az))/(len*len))),dx=px-f*(bx-ax),dz=pz-f*(bz-az);if(dx*dx+dz*dz<1.6*1.6)ZT[i]=4}}}
 const drip=(g,x,y,z,len,w,c)=>{for(let k=0;k<4;k++){const f=1-k*.23;g.box(w*f,len/4,w*f,x,y-k*len/4-len/8,z,0,c)}};
 function buildMapFx(){const T=TH;{const cm=cloudSea.children[0];if(cm&&cm.material)cm.material.color.setHex(T.isl=='volc'?0x5a4040:T.updown?0xc8b8f0:0xf4f8ff)}if(T.updown)sand.visible=false;
-  if(ZON=='isles'){const g=new GB(),ice=T.isl=='ice',top=ice?0xe8f4ff:0x3a2a26,side=ice?0xbcd8ea:0x24181a,hang=ice?0xd8f0ff:0xff5a1a;
+  if(ZON=='isles'){const g=new GB(),ice=T.isl=='ice',IS=(window.ISTY&&ISTY[T.isl])||[0x3a2a26,0x24181a,0xff5a1a],top=ice?0xe8f4ff:IS[0],side=ice?0xbcd8ea:IS[1],hang=ice?0xd8f0ff:IS[2];
     for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(ZT[i]==2)continue;let edge=false;for(const[dx,dz]of D4){const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=N||Z>=N||ZT[Z*N+X]==2){edge=true;break}}if(!edge)continue;
       if(ZT[i]==4){g.box(1,.3,1,x+.5,-.16,z+.5,0,ice?0xa8d0e8:0x4a3a32);if((x+z)%3==0)drip(g,x+.5,-.3,z+.5,ice?1.6:1,.3,hang);continue}
       const h=1.2+Math.abs(Math.sin(x*1.7+z*2.3))*2;g.box(1,h,1,x+.5,-h/2-.01,z+.5,0,(x+z)%2?top:side);if((x*7+z*3)%3==0)drip(g,x+.5,-h,z+.5,ice?2.4+Math.abs(Math.sin(x+z))*2:1.6,ice?.5:.45,hang)}
     for(let i=0;i<NN;i++)if(ZT[i]==4){const x=i%N,z=i/N|0;g.box(.96,.06,.3,x+.5,.03,z+.5,0,ice?0xc8e6f8:0x6b4a2b);for(const[dx,dz]of D4){const X=x+dx,Z=z+dz;if(X>=0&&Z>=0&&X<N&&Z<N&&ZT[Z*N+X]==2)g.box(dx?.1:1,.5,dz?.1:1,x+.5+dx*.45,.25,z+.5+dz*.45,0,ice?0x9fd0ec:0x5a3a22)}}
     zGrp.add(new THREE.Mesh(g.geo(),MA));
-    if(!ice){const vg=new GB();for(const[vx,vz,s]of[[-6,N*.3,1],[N+6,N*.62,1.2],[N*.2,-6,.9]]){for(let k=0;k<6;k++){const w=(9-k*1.3)*s;vg.box(w,1.4*s,w,vx,k*1.4*s+.7,vz,13,k<5?0x3a2a26:0x24181a)}vg.box(2.4*s,.3,2.4*s,vx,8.5*s,vz,0,0xff5a1a)}zGrp.add(new THREE.Mesh(vg.geo(),MA));zGrp.userData.volc=1}}
+    if(T.isl=='volc'){const vg=new GB();for(const[vx,vz,s]of[[-6,N*.3,1],[N+6,N*.62,1.2],[N*.2,-6,.9]]){for(let k=0;k<6;k++){const w=(9-k*1.3)*s;vg.box(w,1.4*s,w,vx,k*1.4*s+.7,vz,13,k<5?0x3a2a26:0x24181a)}vg.box(2.4*s,.3,2.4*s,vx,8.5*s,vz,0,0xff5a1a)}zGrp.add(new THREE.Mesh(vg.geo(),MA));zGrp.userData.volc=1}}
   if(T.updown){const g=new GB(),st=0x8a8494,dk=0x5a5464,rf=0x6a3a8a,win=0xffd36b;const tower=(x,z,h,w)=>{g.box(w,h,w,x,-h/2-.3,z,0,(x+z|0)%2?st:dk);for(let k=1;k<h-1;k+=1.6)g.box(.25,.35,w+.04,x,-.3-k,z,0,win);drip(g,x,-h-.3,z,2.2,w*1.2,rf)};
     for(let k=2;k<N;k+=4){tower(k,-.6,3+Math.abs(Math.sin(k))*6,1.6);tower(k+1,N+.6,3+Math.abs(Math.cos(k))*6,1.6);tower(-.6,k+1,3+Math.abs(Math.sin(k*1.3))*6,1.6);tower(N+.6,k,3+Math.abs(Math.cos(k*1.7))*6,1.6)}
     for(let k=0;k<26;k++){const x=rnd(-1,N+1),z=Math.random()<.5?rnd(-1.5,.5):rnd(N-.5,N+1.5),tx=Math.random()<.5?x:(Math.random()<.5?rnd(-1.5,.5):rnd(N-.5,N+1.5)),tz=tx===x?z:rnd(0,N);g.box(.3,1.2,.3,tx,-.9,tz,7);g.box(1.3,1,1.3,tx,-1.9,tz,6,0x6a4a8a)}
@@ -2588,6 +2603,106 @@ const MOLG=new GB().box(.16,.26,.16,0,0,0,0,0x3a8a4a).box(.08,.12,.08,0,.19,0,0,
 function molotov(u,src,tx,tz,d){const m=new THREE.Mesh(MOLG,MA),fl=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xff8a2a}));fl.scale.set(.1,.16,.1);fl.position.y=.4;m.add(fl);let t=0;const x0=src.x,y0=src.y,z0=src.z,T=.6+Math.hypot(tx-x0,tz-z0)*.035;
   addFx(m,dt=>{t+=dt;const f=Math.min(1,t/T);m.position.set(x0+(tx-x0)*f,y0*(1-f)+Math.sin(f*PI)*2.2,z0+(tz-z0)*f);m.rotation.x+=dt*9;m.rotation.z+=dt*5;fl.scale.y=.12+Math.random()*.12;if(Math.random()<.6)burst(m.position.x,m.position.y+.35,m.position.z,0xff8a2a,1,.2);
     if(f>=1){for(let k=0;k<14;k++)burst(tx+rnd(-.3,.3),.3,tz+rnd(-.3,.3),Math.random()<.5?0x6ac88a:0xc8f0d8,1,.3);boom(tx,tz,1.5,d*.5,u.team,0xff7a1a,{burn:[10,4]},u);flameField(tx,tz,2.2,4.5,d*.55,u);sfx('boom');return false}return true})}
+
+/* ================= v5.03 map features: lava mountains, icy mountain, lazy river, bouncy clouds, cube city, treehouse, aztec, labyrinth ================= */
+window.MAPS5=1;
+Object.assign(CSTY,{lavam:{w:0x5a4a48,r:0xff6a1a,re:0xc02a0a,tr:0xffcf40,g:'obsid',moat:'lava'},icem:{w:0xe8f4ff,r:0x6ab8e8,re:0x4a6ab8,tr:0xffffff,g:'ice',moat:'ice'},
+ river:{w:0xf0e6d0,r:0x2a9a6a,re:0xc0392b,tr:0xffcf40,g:'wood',moat:'water'},cloudb:{w:0xffffff,r:0xff9ad8,re:0x9a6ad8,tr:0xffe066,g:'marble',moat:'void',dome:1},
+ udcity:{w:0xb8a8d8,r:0x6a3a8a,re:0x8a2a5a,tr:0xffd36b,g:'crystal',moat:'void',flat:1},tree:{w:0x9a7044,r:0x4a8a2a,re:0x8a3a1a,tr:0xffcf40,g:'wood',moat:'void'},
+ aztec:{w:0xc8b888,r:0x2a8a6a,re:0xb8402a,tr:0xffcf40,g:'moss',moat:'water',flat:1},maze:{w:0x9a9a8a,r:0x5a6a4a,re:0x7a3030,tr:0xc8ccd2,g:'steel',moat:'spike'}});
+const ISTY={ice:[0xe8f4ff,0xbcd8ea,0xd8f0ff],volc:[0x3a2a26,0x24181a,0xff5a1a],cloud:[0xffffff,0xe6ecf6,0xf4f8ff],tree:[0x6a4a2a,0x4a8a2a,0x3a8a2a],city:[0x8a8494,0x5a5464,0x6a3a8a]};
+window.ISTY=ISTY;let RIVL=[],RFL=null,RTUBES=[],AZ=null,DARTL=[],CUBEF=null,iciT=2;
+const CUBE={face:-1,flip:0,spin:0,to:0,rt:1,mats:new Map()};
+/* ---- lazy river ---- */
+function buildRiver(){const myTop=(HERO?WZ0:FRONTZ)-6,z0=EC[1]+10,cx=N/2,cz=(z0+myTop)/2,rx=N*.34,rz=(myTop-z0)/2*.82,n=600;RIVL=[];RFL=new Float32Array(NN*2);
+  for(let k=0;k<n;k++){const t=k/n*TAU;RIVL.push([cx+Math.cos(t)*rx*(1+.07*Math.sin(3*t)),cz+Math.sin(t)*rz*(1+.09*Math.cos(2*t))])}
+  for(let z=0;z<N;z++)for(let x=0;x<N;x++){const px=x+.5,pz=z+.5,e=Math.sqrt(((px-cx)/rx)**2+((pz-cz)/rz)**2);if(Math.abs(e-1)>.3)continue;let bd=1e9,bk=0;
+    for(let k=0;k<n;k+=2){const d=(RIVL[k][0]-px)**2+(RIVL[k][1]-pz)**2;if(d<bd){bd=d;bk=k}}if(bd>2.6||nearCastle(x,z,5))continue;const i=z*N+x;ZT[i]=road[i]?6:5;
+    const a=RIVL[(bk+2)%n],b=RIVL[bk];let fx=a[0]-b[0],fz=a[1]-b[1];const l=Math.hypot(fx,fz)||1;RFL[i*2]=fx/l;RFL[i*2+1]=fz/l}}
+const TUBEG=(()=>{const g=new GB();for(let k=0;k<10;k++){const a=k/10*TAU;g.box(.24,.2,.24,Math.sin(a)*.4,.5,Math.cos(a)*.4,0,k%2?0xffffff:0xff6a3a,a)}return g.geo()})();
+/* ---- aztec + labyrinth tile layout (runs after layTerrain) ---- */
+function mark3(x0,z0,x1,z1){for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(x<1||z<1||x>=N-1||z>=N-1)continue;const i=z*N+x;terr[i]=3;blockT[i]=1;road[i]=0}}
+function mapsLay(){const T=MAPS[curMap]||{};AZ=null;DARTL=[];if(ARCH||HERO)return;
+  if(T.aztec){const m=N>>1,pz=Math.round((EC[1]+FRONTZ)/2),o=Math.round(N*.28);AZ={px:m,pz,t:[m-o,m+o]};mark3(m-6,pz-6,m+6,pz+6);for(const tx of AZ.t)mark3(tx-3,pz-2,tx+3,pz+2);
+    for(const dz of[-3,3]){DARTL.push({x:m-6.1,z:pz+dz+.5,d:-1,cd:SR()*3});DARTL.push({x:m+7.1,z:pz+dz+.5,d:1,cd:SR()*3})}}
+  if(T.maze){const C=5,x0=3,z0=EC[1]+8,zE=FRONTZ-4,cols=Math.floor((N-7)/C),rows=Math.max(2,Math.floor((zE-z0)/C)),W=new Uint8Array(NN),vis=new Uint8Array(cols*rows);
+    for(let r=0;r<=rows;r++)for(let x=x0;x<=x0+cols*C;x++)W[(z0+r*C)*N+x]=1;for(let c=0;c<=cols;c++)for(let z=z0;z<=z0+rows*C;z++)W[z*N+x0+c*C]=1;
+    const open=(c,r,dc,dr)=>{if(dc){const x=x0+(c+(dc>0?1:0))*C;for(let k=1;k<C;k++)W[(z0+r*C+k)*N+x]=0}else{const z=z0+(r+(dr>0?1:0))*C;for(let k=1;k<C;k++)W[z*N+x0+c*C+k]=0}};
+    const st=[[cols>>1,rows>>1]];vis[(rows>>1)*cols+(cols>>1)]=1;while(st.length){const[c,r]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,dr])=>{const a=c+dc,b=r+dr;return a>=0&&b>=0&&a<cols&&b<rows&&!vis[b*cols+a]});
+      if(!nb.length){st.pop();continue}const[dc,dr]=nb[SR()*nb.length|0];open(c,r,dc,dr);vis[(r+dr)*cols+c+dc]=1;st.push([c+dc,r+dr])}
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(c<cols-1&&SR()<.14)open(c,r,1,0);if(r<rows-1&&SR()<.14)open(c,r,0,1)}
+    for(const r of[-1,rows])for(const c of[cols>>1,(cols>>1)-1,Math.floor(cols*.2),Math.floor(cols*.8)]){if(r<0)open(c,0,0,-1);else open(c,rows-1,0,1)}
+    for(let i=0;i<NN;i++){if(!W[i])continue;const x=i%N,z=i/N|0;if(nearCastle(x,z,6)||PADS.some(([a,b])=>cheb(a,b,x,z)<=2)||cheb(x,z,TABLE[0],TABLE[1])<3||(MODE=='pvp'&&cheb(x,z,TABLE2[0],TABLE2[1])<3))continue;terr[i]=3;blockT[i]=1;road[i]=0}}}
+/* ---- visuals for each map ---- */
+const ICICG=new GB().box(.5,.7,.5,0,1.9,0,0,0xe8f8ff).box(.36,.7,.36,0,1.25,0,0,0xbfe8ff).box(.22,.6,.22,0,.65,0,0,0x9fd8ff).box(.1,.4,.1,0,.2,0,0,0xe8f8ff).geo();
+const DARTG=new GB().box(.05,.05,.5,0,0,0,0,0x5a3a22).box(.08,.08,.12,0,0,.28,0,0x2a8a6a).box(.1,.02,.12,0,0,-.22,0,0xff6b8a).geo();
+function cubeFaces(){CUBEF=new Int8Array(NN).fill(-1);if(!ISL)return;for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(ZT[i]==2||ZT[i]==4)continue;const cx=x+.5,cz=z+.5;
+  for(let k=0;k<ISL.I.length;k++){const[a,b,w,h]=ISL.I[k];if(inRR(cx,cz,a*N,b*N,w*N,h*N,Math.min(w,h)*N*.6)){CUBEF[i]=k;break}}}}
+function maps5Fx(){cubeReset();RTUBES=[];CUBEF=null;iciT=3;if(!zGrp||ARCH)return;const T=TH,g=new GB();let any=0;const B=(...a)=>{g.box(...a);any=1};
+  if(T.lavaMtn){const W=[9,10.5,11,10.5,9.5,8,6,4.5];const volc=(vx,vz,s,erupt)=>{for(let k=0;k<8;k++){const w=W[k]*s;B(w,1.1*s,w,vx,k*1.1*s+.55*s,vz,13,k%2?0x3a2a26:0x2e2220)}
+      B(3.4*s,.3,3.4*s,vx,8.6*s,vz,0,erupt?0xff5a1a:0x3a2a26);if(erupt)for(let a=0;a<6;a++){const an=a/6*TAU+.3;for(let k=7;k>=1;k--){const w=W[k]*s/2+.15;B(.7*s,1.15*s,.7*s,vx+Math.cos(an)*w,k*1.1*s+.55*s,vz+Math.sin(an)*w,0,k%2?0xff5a1a:0xff8a2a)}}};
+    for(const[vx,vz,s]of[[-6,N*.3,1],[N+6,N*.62,1.2],[N*.2,-6,.9]])volc(vx,vz,s,1);for(const[vx,vz,s]of[[-9,N*.75,.8],[N+9,N*.18,.9],[N*.76,-9,.8],[N*.5,N+10,1],[-9,N*.05,.7],[N+9,N*.92,.7]])volc(vx,vz,s,0);zGrp.userData.volc=1}
+  if(T.iceMtn){for(let k=0;k<22;k++){const sd=k%4,f=(k/4|0)/5+.08+Math.sin(k*7.1)*.04,x=sd==0?-6-Math.abs(Math.sin(k))*4:sd==1?N+6+Math.abs(Math.cos(k))*4:f*N,z=sd==2?-6-Math.abs(Math.sin(k*2))*4:sd==3?N+7+Math.abs(Math.cos(k*3))*4:f*N,h=6+Math.abs(Math.sin(k*3.3))*9,L=7;
+      for(let j=0;j<L;j++){const w=(7-j*.9)*(.8+Math.abs(Math.sin(k))*.4),y=j*h/L+h/L/2;B(w,h/L,w,x+Math.sin(j*2.1+k)*.6,y,z+Math.cos(j*1.7+k)*.6,0,j%2?0xe8f4ff:0xbcd8ea,j*.35+k);if(j<L-2)for(let q=0;q<3;q++)drip(g,x+Math.cos(q*2.1+j)*w/2,y-h/L/2,z+Math.sin(q*2.1+j)*w/2,1.2,.3,0xd8f0ff)}
+      B(.8,1.4,.8,x,h+.5,z,0,0xffffff)}}
+  if(ZON=='river'&&RFL){water.position.y=-.12;sand.visible=false;for(let i=0;i<NN;i++){const t=ZT[i];if(t!=5&&t!=6)continue;const x=i%N,z=i/N|0;
+      for(const[dx,dz]of D4){const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=N||Z>=N)continue;const j=Z*N+X,tj=ZT[j];
+        if(t==5&&!tj)B(dx?.12:1,.3,dz?.12:1,x+.5+dx*.5,-.08,z+.5+dz*.5,0,(x+z)%2?0xb89a6a:0xa88a5a);
+        if(t==6&&tj==5){B(dx?.1:1,.5,dz?.1:1,x+.5+dx*.44,.25,z+.5+dz*.44,0,0x6b4a2b);B(dx?.16:.16,.7,dz?.16:.16,x+.5+dx*.44,.35,z+.5+dz*.44,0,0x5a3a22)}}
+      if(t==6)B(1,.2,1,x+.5,-.12,z+.5,0,0x5a3a22)}
+    for(let k=0;k<12;k++){const m=new THREE.Mesh(TUBEG,MA);zGrp.add(m);RTUBES.push({m,t:k/12+Math.random()*.03,v:.006+Math.random()*.003})}}
+  if(T.isl=='cloud'){for(let k=0;k<70;k++){const x=rnd(-14,N+14),z=rnd(-14,N+14),y=k<40?rnd(-14,-3):rnd(1,6),out=x<-3||z<-3||x>N+3||z>N+3;if(k>=40&&!out)continue;const s=rnd(2,4.5);
+      for(let q=0;q<4;q++)B(s*rnd(.6,1),s*.55,s*rnd(.6,1),x+rnd(-s,s)*.6,y+rnd(-.3,.4)*s,z+rnd(-s,s)*.6,0,q%2?0xffffff:0xf0f4fc)}
+    const RB=[0xff4a4a,0xff9a2a,0xffe04a,0x5ad84a,0x4a9aff,0x9a5aff],cz=-16,cx=N/2;for(let b=0;b<6;b++){const R=34-b*1.3;for(let a=0;a<=PI+.001;a+=.045)B(1.4,1.4,1,cx+Math.cos(a)*R,Math.sin(a)*R-6,cz,0,RB[b],-a)}}
+  if(T.treeH&&ISL){const tx=N/2,tz=N*.47;for(let k=0;k<22;k++){const w=8+Math.sin(k*.7)*.8+k*.08;B(w,2.05,w,tx,-1.6-k*2,tz,0,k%2?0x5a3a22:0x4a2e1a,k*.2)}
+    for(const[a,b,w,h]of ISL.I){const ix=a*N,iz=b*N,L=Math.hypot(ix-tx,iz-tz),n=Math.max(2,Math.floor(L/.9));for(let k=0;k<=n;k++){const f=k/n;B(1.5-f*.5,1.5-f*.5,1.5-f*.5,tx+(ix-tx)*f,-6+f*4.2-Math.sin(f*PI)*1.2,tz+(iz-tz)*f,0,k%2?0x5a3a22:0x6b4a2b)}
+      for(let q=0;q<6;q++){const an=q/6*TAU,rx=w*N*.8,rz=h*N*.8;B(3,2.2,3,ix+Math.cos(an)*rx,-2.6,iz+Math.sin(an)*rz,0,q%2?0x3a8a2a:0x4a9a32)}}
+    for(let k=0;k<4;k++){const[a,b]=ISL.I[[1,2,3,4][k]],hx=tx+(a*N-tx)*.55,hz=tz+(b*N-tz)*.55;B(2.4,1.8,2.2,hx,-3.2,hz,0,0x8a6238);g.cone(1.8,1.2,hx,-1.7,hz,0,0x6a3a1a);B(.5,.6,.05,hx,-3.2,hz+1.12,0,0xffd36b)}
+    for(let k=0;k<46;k++){const x=rnd(-16,N+16),z=rnd(-16,N+16),out=x<-4||z<-4||x>N+4||z>N+4;if(!out)continue;const s=rnd(3,6),y=rnd(-6,8);for(let q=0;q<3;q++)B(s*rnd(.7,1),s*.7,s*rnd(.7,1),x+rnd(-1,1)*s*.5,y+q*.6,z+rnd(-1,1)*s*.5,0,q%2?0x3a8a2a:0x4aa034)}}
+  if(T.cube&&ISL){cubeFaces();const F=ISL.F||[];for(let k=0;k<ISL.I.length;k++){const[a,b,w,h]=ISL.I[k],cx=a*N,cz=b*N,fl=F[k],st=fl?0x8a6aa8:0x8a8494,dk=fl?0x5a3a7a:0x5a5464;
+      for(let an=0;an<TAU;an+=.21){const x=cx+Math.cos(an)*(w*N+1.4),z=cz+Math.sin(an)*(h*N+1.4),xi=x|0,zi=z|0;if(xi<0||zi<0||xi>=N||zi>=N||ZT[zi*N+xi]!=2)continue;let br=false;for(let dz=-2;dz<=2&&!br;dz++)for(let dx=-2;dx<=2;dx++){const X=xi+dx,Z=zi+dz;if(X>=0&&Z>=0&&X<N&&Z<N&&ZT[Z*N+X]==4){br=true;break}}if(br)continue;
+        const hu=2+Math.abs(Math.sin(an*5+k))*5,hd=2+Math.abs(Math.cos(an*4+k))*6,wd=1.3;B(wd,hu,wd,x,hu/2-.8,z,0,(an*10|0)%2?st:dk);B(wd,hd,wd,x,-hd/2-.8,z,0,(an*10|0)%2?dk:st);B(wd*1.15,.2,wd*1.15,x,hu-.8,z,0,0xffd36b);
+        for(let y=.4;y<hu-1;y+=1.2)B(wd+.04,.3,.3,x,y-.4,z,0,0xffd36b);for(let y=1.2;y<hd;y+=1.4)B(wd+.04,.3,.3,x,-y-.8,z,0,0xffd36b)}
+      const ay=7,ac=fl?0xff6ad8:0x6ad8ff;B(.4,1.6,.4,cx,ay,cz,0,ac);for(let q=0;q<3;q++){const y=fl?ay-1-q*.3:ay+1+q*.3;B(1.2-q*.4,.3,.4,cx,y,cz,0,ac)}}}
+  if(AZ){const{px,pz}=AZ,X=px+.5,Z=pz+.5;for(let k=0;k<6;k++){const s=13-k*2;B(s,1.1,s,X,k*1.1+.55,Z,0,k%2?0xb8a878:0xa89868);B(s+.04,.12,s+.04,X,k*1.1+1.06,Z,0,0x8a7a52)}
+    for(let k=0;k<6;k++)B(3,1.1,1,X,k*1.1+.55,Z+6.5-k,0,0x9a8a5a);B(3.4,2,3.4,X,7.6,Z,0,0xc8b888);B(4,.3,4,X,8.75,Z,0,0x8a3a1a);B(1,1,.1,X,7.2,Z+1.72,0,0x1a1a1a);
+    for(const sx of[-1,1])for(const sz of[-1,1]){B(.6,.5,.6,X+sx*2.2,7.05,Z+sz*2.2,0,0x5a4a3a);B(.5,.4,.5,X+sx*2.2,7.5,Z+sz*2.2,0,0xff8a2a)}
+    for(const d of DARTL){B(.6,.8,.6,d.x-d.d*.25,1.4,d.z,0,0x2a8a6a);B(.62,.15,.2,d.x-d.d*.25,1.55,d.z+.25,0,0x1a1a1a)}
+    for(const tx of AZ.t){const x=tx+.5;B(7,1,5,x,.5,Z,0,0xb8a878);B(6,1.4,4,x,1.7,Z,0,0xa89868);for(const cx of[-2.4,-.8,.8,2.4])B(.5,1.6,.5,x+cx,1.8,Z+2.2,0,0xc8b888);B(7,.4,5.2,x,3.2,Z,0,0x8a7a52);B(4.4,.8,3,x,3.8,Z,0,0xb8a878);
+      for(let q=0;q<7;q++)B(.2,rnd(.6,1.6),.1,x-3+q,2.2,Z+2.56,0,0x3a8a2a)}
+    for(let k=0;k<14;k++){const a=rnd(0,TAU),r=rnd(7.5,9),x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;B(.3,rnd(.8,2),.3,x,.6,z,0,0x3a8a2a)}}
+  if(T.maze){for(let i=0;i<NN;i++){if(terr[i]!=3)continue;const x=i%N,z=i/N|0,c=(x*7+z*13)%3;B(1,2.4,1,x+.5,1.2,z+.5,0,c==0?0x7a7e6e:c==1?0x6a6e5e:0x72766a);B(1.04,.26,1.04,x+.5,2.5,z+.5,0,(x+z)%2?0x4a7a3a:0x3e6a32);
+      if((x*3+z*5)%23==0){B(.12,.5,.12,x+.5,2.9,z+.5,0,0x3a2a1a);B(.2,.2,.2,x+.5,3.2,z+.5,0,0xffb84a)}}}
+  if(any)zGrp.add(new THREE.Mesh(g.geo(),MA))}
+{const _bmf=buildMapFx;buildMapFx=function(){_bmf();maps5Fx()}}
+/* ---- gravity flipping (cube city) ---- */
+function swapMats(){scene.traverse(o=>{const M=o.material;if(!M)return;for(const m of(Array.isArray(M)?M:[M])){if(CUBE.mats.has(m)||m.side===THREE.DoubleSide)continue;CUBE.mats.set(m,m.side);m.side=m.side===THREE.FrontSide?THREE.BackSide:THREE.FrontSide}})}
+function setFlip(v){CUBE.flip=v;if(v){CUBE.rt=1;swapMats()}else{for(const[m,s]of CUBE.mats)m.side=s;CUBE.mats.clear();cam.updateProjectionMatrix()}}
+function cubeReset(){CUBE.face=-1;CUBE.spin=0;if(CUBE.flip)setFlip(0)}
+function gravFlip(to){CUBE.spin=.7;CUBE.to=to;if(!P.dead)P.vy=Math.max(P.vy,6.5);bmsg(to?'⇅ Gravity flipped! You are upside down.':'⇅ Gravity flipped! Right side up again.','big');sfx('spell');burst(P.x,P.y+1,P.z,to?0xff6ad8:0x6ad8ff,14,1)}
+function cubeCam(dt){const want=TH&&TH.cube&&P&&state!='menu';if(!want){if(CUBE.flip||CUBE.spin){CUBE.spin=0;setFlip(0)}return}
+  let roll=0;if(CUBE.spin>0){CUBE.spin=Math.max(0,CUBE.spin-dt);const k=1-CUBE.spin/.7;roll=k*TAU;if(k>=.5&&CUBE.flip!==CUBE.to)setFlip(CUBE.to)}
+  if(roll)cam.rotateZ(roll);
+  if(CUBE.flip){cam.updateProjectionMatrix();cam.projectionMatrix.elements[5]*=-1;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();if((CUBE.rt-=dt)<=0){CUBE.rt=1;swapMats()}}}
+{const _uc=updateCam;updateCam=function(dt){_uc(dt);cubeCam(dt)}}
+/* ---- per-frame map mechanics ---- */
+function hazHurt(x,z,r,d,o){for(const v of units){if(v.dead||v.civ||v.siege||Math.hypot(v.x-x,v.z-z)>r+(v.rad||.3)||v.y>2.5)continue;hurt(v,v.player?Math.min(d,v.max*.1):d,null,o)}}
+function maps5Step(dt){if(!P||ARCH)return;const T=TH,host=!isGuest();
+  for(const q of RTUBES){q.t=(q.t+dt*q.v)%1;const p=RIVL[(q.t*RIVL.length)|0];if(p){q.m.position.set(p[0],-.08+Math.sin(time*2+q.t*40)*.04,p[1]);q.m.rotation.y+=dt*.4}}
+  if(state!='play')return;
+  if(ZON=='river'&&RFL)for(const u of units){if(u.dead||u.remote&&!u.pup)continue;const i=(u.z|0)*N+(u.x|0),on=ZT[i]==5&&!u.fly&&!u.siege&&!u.civ&&u.y<.5;
+    if(on&&!u.tubeM){u.tubeM=new THREE.Mesh(TUBEG,MA);u.g.add(u.tubeM)}if(u.tubeM)u.tubeM.visible=on;
+    if(on&&(host||u===P)){const nx=u.x+RFL[i*2]*1.3*dt,nz=u.z+RFL[i*2+1]*1.3*dt,j=tileAt(nx,nz);if(!terr[j]&&!blockT[j]){u.x=nx;u.z=nz}if(Math.random()<dt*3)burst(u.x+rnd(-.4,.4),.02,u.z+rnd(-.4,.4),0xd8f4ff,1,.25)}}
+  if(T.bouncy){if(!P.dead){const t=ZT[(P.z|0)*N+(P.x|0)];if(P.y<=.02&&P.vy===0&&(P._pv||0)<-4.5&&t!=2){P.vy=Math.min(15,-P._pv*.85+1.5);burst(P.x,.1,P.z,0xffffff,6,.6);sfx('jump')}P._pv=P.vy}
+    if(host)for(const u of units){if(u===P||u.dead||u.fly||u.siege||u.civ||u.remote||u.flyT>0||u.hover)continue;if(u.y<=.02&&Math.random()<dt*.5&&ZT[(u.z|0)*N+(u.x|0)]!=2)u.vy=4.5+Math.random()*2}}
+  if(T.cube&&CUBEF&&!P.dead){const f=CUBEF[(P.z|0)*N+(P.x|0)];if(f>=0&&f!==CUBE.face){const F=ISL.F||[],was=CUBE.face;CUBE.face=f;if(was<0){if(!!F[f]!==!!CUBE.flip)setFlip(F[f]?1:0)}else if(!!F[f]!==!!F[was])gravFlip(F[f]?1:0)}}
+  if(T.icicles&&(iciT-=dt)<=0){iciT=rnd(.8,1.6);const al=units.filter(u=>!u.dead&&!u.fly&&!u.civ&&!u.siege&&!nearCastle(u.x|0,u.z|0,5));const tg=Math.random()<.35&&!P.dead?P:al[Math.random()*al.length|0];
+    if(tg){const x=tg.x+rnd(-1.5,1.5),z=tg.z+rnd(-1.5,1.5),grp=new THREE.Group(),ic=new THREE.Mesh(ICICG,MA),sh=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x2a4a6a,transparent:true,opacity:.35,depthWrite:false}));
+      sh.position.set(0,.03,0);sh.scale.set(.2,.02,.2);grp.add(ic,sh);grp.position.set(x,0,z);ic.position.y=16;let t=0;const L=1.2;
+      addFx(grp,dt2=>{t+=dt2;const f=Math.min(1,t/L);ic.position.y=16*(1-f*f);const s=.3+f*1.9;sh.scale.set(s,.02,s);if(f<1)return true;
+        for(let k=0;k<10;k++)burst(x+rnd(-.6,.6),.3,z+rnd(-.6,.6),Math.random()<.5?0xe8f8ff:0x9fd8ff,1,.35);sfx('chop');if(host)hazHurt(x,z,1.3,(14+level*.6)*TH.diff*.45,{slow:2.5});return false})}}
+  if(DARTL.length){for(const d of DARTL){if((d.cd-=dt)>0)continue;d.cd=rnd(2,3.6);const m=new THREE.Mesh(DARTG,MA);m.rotation.y=d.d>0?PI/2:-PI/2;let x=d.x,tr=0;const z=d.z;m.position.set(x,1.4,z);sfx('swish');
+      addFx(m,dt2=>{const st=15*dt2;x+=d.d*st;tr+=st;m.position.x=x;if(tr>24)return false;for(const v of units){if(v.dead||v.civ||v.fly||Math.abs(v.x-x)>.5||Math.abs(v.z-z)>.55||v.y>2)continue;if(host)hurt(v,v.player?Math.min((10+level*.45)*TH.diff*.5,v.max*.08):(10+level*.45)*TH.diff*.5,null,{pois:[3+level*.06,3]});burst(x,1.4,z,0x7bff5a,4,.4);return false}return true})}}}
 
 function magicShot(u,t,el,mul){const e=ELEM[el],dmg=e.dmg*mul*(u===P&&arcSmk>0?3:1),FT=foe(u.team),src={x:u.x+Math.sin(u.face)*.5,y:u.y+1.4,z:u.z+Math.cos(u.face)*.5,team:u.team,own:u};
   if(e.chain){if(t.pt||t.isCastle)bolt(src.x,src.y,src.z,t.x,.5,t.z);if(t.isCastle)hitCastle(t,dmg);else if(!t.pt)chainBolt(src,t,dmg,e.chain,u.team);return}
@@ -3653,7 +3768,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v5.13</small></h1>
+  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v5.23</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer 10 maps and 250 levels, one map at a time, each harder than the last.</p>
   <button class="mid fsrow" id="fst">⛶ FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'🎵 MUSIC ON':'🔇 MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">🎶 MY SONGS</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">⚔ Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">🏹 Sandbox Arena</button></div><div id="lobw"></div>
@@ -3699,7 +3814,7 @@ function layTerrain(){terr.fill(0);const T=MAPS[curMap]||MAPS.meadow,K=T.terrK||
     for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(road[(z+dz)*N+x+dx])return true;if(nearCastle(x,z,6)||cheb(x,z,TABLE[0],TABLE[1])<3||(MODE=='pvp'&&cheb(x,z,TABLE2[0],TABLE2[1])<3)||PADS.some(([a,b])=>cheb(a,b,x,z)<3))return true;
     if(HERO&&z>=WZ0-3)return true;return z<EC[1]+6||z>OC[1]-5};
   for(let k=0,t=0;k<n&&t<800;t++){let x=(srnd(3,N-3))|0,z=(srnd(EC[1]+6,OC[1]-5))|0;if(bad(x,z))continue;const sz=3+(SR()*(K==2?7:5)|0);let c=0;
-    for(let j=0;j<sz*3&&c<sz;j++){if(!bad(x,z)&&!terr[z*N+x]){terr[z*N+x]=K==2&&SR()<.15?1:K;blockT[z*N+x]=1;c++}const d=D4[SR()*4|0];x=Math.max(2,Math.min(N-3,x+d[0]));z=Math.max(2,Math.min(N-3,z+d[1]))}if(c)k++}}
+    for(let j=0;j<sz*3&&c<sz;j++){if(!bad(x,z)&&!terr[z*N+x]){terr[z*N+x]=K==2&&SR()<.15?1:K;blockT[z*N+x]=1;c++}const d=D4[SR()*4|0];x=Math.max(2,Math.min(N-3,x+d[0]));z=Math.max(2,Math.min(N-3,z+d[1]))}if(c)k++}if(window.MAPS5)mapsLay()}
 function relayout(n,seed){N=n;NN=N*N;SR=mulberry(seed);layRoads();layFort();buildZones();if(window.CSTYOK)buildMoat();layTerrain();mkGroundTex();GU.oT.value=ownTex;GU.zT.value=zTex;GU.mT.value=rdTex;GU.uN.value=N;
   ground.geometry.dispose();ground.geometry=new THREE.PlaneGeometry(N,N).rotateX(-PI/2).translate(N/2,0,N/2);
   sand.scale.set(N+6,1,N+6);sand.position.set(N/2,-.53,N/2);water.position.set(N/2,-.45,N/2);barrier.scale.x=N;barrier.position.x=N/2;
@@ -3774,7 +3889,7 @@ function tune(dt,now){fAcc+=dt;fN++;if(fAcc<1.5)return;const fps=fN/fAcc;fAcc=0;
   if(SET.q=='auto'&&!document.hidden){if(fps<47&&autoS>.6){autoS=Math.max(.6,+(autoS-.1).toFixed(2));lastDrop=now;resize()}else if(fps>57&&autoS<autoCap&&now-lastDrop>8000){autoS=Math.min(autoCap,+(autoS+.05).toFixed(2));resize()}}
   if(SET.fps)$('fpsv').textContent=`${Math.round(fps)} fps · ${Math.round(prFor()*100)}% resolution`}
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw)*(slowT>0?.35:1);last=now;lastSim=performance.now();
-  if(state=='play'&&!runInit)initRun();if(state=='play')stepPets(Math.min(.05,raw)),stepTown(Math.min(.05,raw));stepShadows(Math.min(.05,raw));stepDN(Math.min(.05,raw));if(P){stepVoid(state=='play'?dt:0);stepArc(state=='play'?dt:0);gdPassive(state=='play'?dt:0)}stepSwarm(state=='play'?dt:0);stepZones(state=='play'?dt:0);stepHaz(Math.min(.05,raw));stepCreatures(Math.min(.05,raw));stepGates(Math.min(.05,raw));stepStatusFx(Math.min(.05,raw));lockStep();stepMapFx(Math.min(.05,raw));legAura(dt);const live=state=='play'||(!!NET&&NET.live&&['pause','map','craft','hire','pow','wand','defs','rack'].includes(state));
+  if(state=='play'&&!runInit)initRun();if(state=='play')stepPets(Math.min(.05,raw)),stepTown(Math.min(.05,raw));stepShadows(Math.min(.05,raw));stepDN(Math.min(.05,raw));if(P){stepVoid(state=='play'?dt:0);stepArc(state=='play'?dt:0);gdPassive(state=='play'?dt:0)}stepSwarm(state=='play'?dt:0);stepZones(state=='play'?dt:0);stepHaz(Math.min(.05,raw));stepCreatures(Math.min(.05,raw));stepGates(Math.min(.05,raw));stepStatusFx(Math.min(.05,raw));lockStep();stepMapFx(Math.min(.05,raw));if(window.MAPS5)maps5Step(Math.min(.05,raw));legAura(dt);const live=state=='play'||(!!NET&&NET.live&&['pause','map','craft','hire','pow','wand','defs','rack'].includes(state));
   if(live){if(isGuest())guestStep(dt);else step(dt);if((hudT+=dt)>.1){hudT=0;hud()}if((mmT+=dt)>.35){mmT=0;drawWorld(mc,4,false);drawOnline()}}
   if((state=='hire'||state=='pow'||state=='wand')&&(panT-=raw)<=0){panT=1;if(state=='pow')renderPow();if(state=='wand'){if(!wTgt||wTgt.dead||!wTgt.wander){closeWand();msg('He left the island.','bad')}else renderWand()}}
   netTick(dt);syncOnline(dt);if(state=='menu'&&(ostT-=dt)<=0){ostT=.5;updOst();renderLobby()}
