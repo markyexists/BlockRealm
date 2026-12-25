@@ -32,6 +32,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v5.13**: Play your own songs! Tap **My Songs** on the title screen or in the pause menu, add song files from your device (like ones you downloaded from Newgrounds) and pick when each one plays. Songs stay on your device.
+
 **v5.03**: The game has music! Different songs play for the title screen, building, battles and boss fights, with jingles when you win or lose. Turn it off or change the volume in the pause menu.
 
 **v3.91**: Towers got a big upgrade. Every tower (archer, cannon, mage, ballista, flame, tesla, frost, mortar, sentry) has a new symmetrical design with stepped stone bases, gold trim, team banners on all four sides and taller roofs. Towers now snap to a grid lined up with your castle, so your defenses form neat mirrored rows along the battlefield.
