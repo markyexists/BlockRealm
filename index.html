@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>The Land of Agreas v5.44</title>
+<title>The Land of Agreas v5.54</title>
 <meta name="claude:search" content="A 3D blocky castle-siege game for Chromebooks, phones and desktops. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -279,7 +279,7 @@ input[type=range]{width:min(200px,45vw);accent-color:#2f6fd0;height:32px}
 </style>
 <div id="pause" class="ov" hidden><div class="card pcard">
   <h1>PAUSED</h1>
-  <div class="pbtns"><button class="big" id="resume">RESUME</button><button class="mid" id="restart">RESTART GAME</button><button class="mid" id="quit">QUIT TO TITLE</button></div>
+  <div class="pbtns"><button class="big" id="resume">RESUME</button><button class="mid" id="restart">RESTART GAME</button><button class="mid" id="quit">QUIT TO TITLE</button><button class="mid spbo">SPELLBOOK</button></div>
   <div class="sec">SETTINGS</div>
   <div class="set"><span>Graphics</span><div class="seg" id="qseg"><button data-q="auto">Auto</button><button data-q="low">Low</button><button data-q="med">Med</button><button data-q="high">High</button></div></div>
   <p class="note">Auto lowers the resolution when the game slows down, so it stays smooth on Chromebooks.</p>
@@ -2916,6 +2916,70 @@ window.MPV={"aztec":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAwI
  const onM=ev=>{const a=ev.accelerationIncludingGravity||ev.acceleration;if(!a||a.x==null)return;const now=performance.now();if(last){const d=Math.abs(a.x-last.x)+Math.abs(a.y-last.y)+Math.abs(a.z-last.z);if(d>28&&now>cd){cd=now+1200;toTop();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}}last={x:a.x,y:a.y,z:a.z}};
  const start=()=>{if(asked)return;asked=true;const D=window.DeviceMotionEvent;if(D&&typeof D.requestPermission=='function'){D.requestPermission().then(r=>{if(r=='granted')addEventListener('devicemotion',onM)}).catch(()=>{})}else addEventListener('devicemotion',onM)};
  if(matchMedia('(pointer:coarse)').matches){addEventListener('touchend',start,{once:true});addEventListener('click',start,{once:true})}}
+/* v5.53: the Spellbook explains every spell, power and effect */
+const SBFX={burn:'sets them on fire',pois:'poisons them',slow:'slows them down',stun:'stuns them',kb:'knocks them back',blind:'blinds them so they miss',root:'roots them in place',fear:'makes them run away',curse:'curses them so they take extra damage',freeze:'freezes them solid',shock:'shocks them',wet:'soaks them'};
+const sfxTxt=o=>{if(!o)return'';const L=Object.keys(o).filter(k=>SBFX[k]).map(k=>SBFX[k]);return L.length?' It '+(L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0])+'.':''};
+const SNM=k=>{try{const a=Array.isArray(k)?k:[k];return a.map(x=>(MYTH[x]&&MYTH[x].n)||(EN[x]&&EN[x].n)||(HIRE[x]&&HIRE[x].n)||String(x).replace(/^pet_/,'').replace(/_/g,' ')).join(' and ')}catch(_){return'helpers'}};
+function abDesc(a){const r=a.r,L=a.L,d=a.dur,q=a.q;let t;switch(a.t){
+ case'beam':t=`Fires a beam ${L||12} blocks long that hits everything in a line.`;break;
+ case'field':t=`${a.self?'Surrounds you with':'Creates'} a ${r}-block zone for ${d} seconds that hurts enemies inside${a.pull?' and drags them to the middle':''}.`;break;
+ case'nova':t=`A blast around you that hits everything within ${r} blocks.`;break;
+ case'blast':t=`An explosion where you aim that hits everything within ${r} blocks.`;break;
+ case'cone':t=`A wide wave that sweeps ${r} blocks in front of you.`;break;
+ case'rain':t=`${q?q+' strikes rain':'Strikes rain'} down over a ${r}-block area for ${d} seconds.`;break;
+ case'blink':t=a.d?`Dashes ${L} blocks forward and slams into enemies where you land.`:`Teleports you ${L} blocks forward in a flash.`;break;
+ case'summon':t=`Summons ${q||1} ${SNM(a.k)} to fight for you for ${a.life} seconds.`;break;
+ case'summonx':t=`Summons ${q} arch demons that steal life from their targets for ${a.life} seconds.`;break;
+ case'imps':t=`Summons ${(+q).toLocaleString()} tiny imps that swarm the battlefield for ${a.life} seconds.`;break;
+ case'priests':t=`Summons ${q} priests who heal your army for ${a.life} seconds.`;break;
+ case'fear':t=`Terrifies every enemy within ${r} blocks so they run away for ${d} seconds.`;break;
+ case'stop':t=`Freezes time for every enemy within ${r} blocks for ${d} seconds.`;break;
+ case'shield':t=`Shields you${r?` and every ally within ${r>100?'the whole battlefield':r+' blocks'}`:''} for ${d} seconds so they take almost no damage.`;break;
+ case'phase':t=`Makes you untouchable for ${d} seconds${a.fly?' and lets you fly':a.smoke?' as you turn into drifting smoke':''}.`;break;
+ case'heal':t=`Heals ${Math.round((a.h||.5)*100)}% health for you and allies within ${r>100?'the whole battlefield':r+' blocks'}${a.castle?', and repairs your castle':''}.`;break;
+ case'buff':t=`Makes you and allies within ${r} blocks ${a.speed?'much faster':'stronger'} for ${d} seconds.`;break;
+ case'drain':t=`Steals life from every enemy within ${r} blocks to heal you.`;break;
+ case'exec':t=`Instantly finishes off every enemy within ${r} blocks that has less than ${Math.round(a.p*100)}% health left.`;break;
+ case'pull':t=`Sucks in every enemy within ${r} blocks.`;break;
+ case'chain':t=`A bolt that jumps from enemy to enemy, hitting up to ${q} of them.`;break;
+ case'charm':t=`Charms up to ${q} enemies within ${r} blocks so they fight for you for ${d} seconds.`;break;
+ case'curse':t=`Curses every enemy within ${r} blocks for ${d} seconds so they take extra damage.`;break;
+ case'lift':t=`Raises a mountain under every enemy within ${r} blocks and hurls them into the sky.`;break;
+ case'unmake':t=`Unravels up to ${q||6} enemies thread by thread until nothing is left of them.`;break;
+ case'rand':t='Unleashes a random wild effect. You never know what you will get!';break;
+ case'echo':t='Your next power is cast a second time for free.';break;
+ case'fracture':t='Shatters reality around you, splitting nearby enemies apart.';break;
+ case'forgive':t=`Holy light turns up to ${q} enemies to your side.`;break;
+ case'paradise':t='Calls down an asteroid from paradise that sends enemies flying.';break;
+ case'efury':t=a.hell?'Spins every kind of hellfire around you in a burning storm.':'Spins every element around you at once in a storm of magic.';break;
+ case'corrupt':t=`Spreads ${q} patches of corrupting fire that burn enemies for ${d} seconds.`;break;
+ case'apocalypse':t='Rains destruction across the whole battlefield. The end of the world.';break;
+ default:t='A unique power with its own special effect.'}
+ return t+sfxTxt(a.o)+(a.cd?` Recharges in ${a.cd} seconds.`:'')}
+function elDesc(E){const p=[];if(E.chain)p.push(`lightning that jumps between ${E.chain} enemies`);else if(E.beam)p.push('a long beam');else if(E.pierce)p.push(`spikes that pierce through ${E.pierce} enemies`);else p.push(E.aoe?`magic that splashes ${E.aoe} blocks wide`:'single-target magic');
+ const f=[];if(E.burn)f.push('burns');if(E.pois)f.push('poisons');if(E.slow)f.push('slows');if(E.stun)f.push('stuns');if(E.kb)f.push('knocks back');if(E.root)f.push('roots');if(E.blind)f.push('blinds');if(E.fear)f.push('scares');if(E.infect)f.push('turns the fallen to your side');if(E.lava)f.push('leaves lava');
+ return`Normal attack: ${p[0]}${f.length?' that '+(f.length>1?f.slice(0,-1).join(', ')+' and '+f[f.length-1]:f[0]):''}.`}
+const SBT=[['fx','Effects'],['mage','Mage magic'],['leg','Gods & heroes'],['ranger','Ranger'],['pow','Battle powers']];let sbTab='fx';
+const SFXD=[['Burn','Takes fire damage every second for a few seconds.','#ff7a1a'],['Poison','Takes damage over time, slower than burning but it lasts longer.','#7bd84a'],['Slow','Moves and attacks more slowly.','#6ab8e8'],['Stun','Cannot move or attack at all for a moment.','#ffd84a'],
+ ['Freeze','Frozen in a block of ice. Cannot do anything until it melts.','#bfe8ff'],['Knockback','Gets thrown backwards, away from the hit.','#c8ccd2'],['Blind','Cannot see properly and misses most attacks.','#8a8a9a'],['Root','Stuck to the ground. Can still attack, but cannot walk.','#5a9a3a'],
+ ['Fear','Panics and runs away instead of fighting.','#9a5ad8'],['Curse','Takes extra damage from every hit.','#6a2a8a'],['Shock','Crackles with electricity that stings again and again.','#fff27a'],['Charm','Switches sides for a while and fights for you.','#ff9ad8']];
+const SBKY=i=>ARCL[i]?`<kbd>${ARCL[i]}</kbd>`:'';
+const abList=ab=>`<ul class="sbl">${ab.map((a,i)=>`<li>${SBKY(i)}<b>${a.n}</b><span>${abDesc(a)}</span></li>`).join('')}</ul>`;
+function renderSpb(){$('sbtabs').innerHTML=SBT.map(([k,n])=>`<button class="chip2${sbTab==k?' on':''}" data-sb="${k}">${n}</button>`).join('');let h='';
+ if(sbTab=='fx')h=`<p class="tag">These are the effects spells and weapons can put on enemies (and on you!).</p><div class="sbg">${SFXD.map(([n,d,c])=>`<div class="sbc"><b style="border-left:5px solid ${c};padding-left:8px">${n}</b><span>${d}</span></div>`).join('')}</div>`;
+ if(sbTab=='mage')h=`<p class="tag">Every mage has a normal attack. Chest mages also have powers on the keys shown (or the power buttons on a phone).</p>`+Object.entries(ELEM).map(([k,E])=>{const A=ARC[k];return`<div class="sbm"><h3>${E.n}${owns('el_'+k)||!E.lock&&!A?' <em>owned</em>':''}</h3><p class="sbt">${E.t||(A&&A.t)||''}</p><p>${elDesc(E)}</p>${A?abList(A.ab):''}</div>`}).join('');
+ if(sbTab=='leg')h=`<p class="tag">Each god and hero has their own weapon and powers on the keys shown.</p>`+Object.values(LEG).map(L=>`<div class="sbm"><h3>${L.n}</h3><p class="sbt">${(typeof LTAG!='undefined'&&LTAG[L.id])||''}</p><p>Weapon: ${L.wn}.</p>${abList(L.ab)}</div>`).join('');
+ if(sbTab=='ranger')h=`<div class="sbm"><h3>Ranger</h3><p class="sbt">A sharp-eyed archer whose bow gets stronger with every upgrade.</p>${abList(RPOW.ab)}</div>`;
+ if(sbTab=='pow')h=`<p class="tag">Battle powers are unlocked in the Armory with XP, then cast during a battle with gold from the Powers menu.</p><div class="sbg">${Object.values(POW).map(W=>`<div class="sbc"><b>${W.n}</b><span>${W.d}</span><small>${W.c} gold · recharges in ${W.cd} seconds</small></div>`).join('')}</div>`;
+ $('sbbody').innerHTML=h}
+document.body.insertAdjacentHTML('beforeend',`<div id="spb" class="ov" hidden style="z-index:40"><div class="card wcard"><h1>Spellbook</h1><p class="tag">Everything every spell, power and effect does.</p><div class="tabs" id="sbtabs"></div><div id="sbbody"></div><button class="big" id="sbx" style="width:100%;margin-top:10px">CLOSE</button></div></div>`);
+document.head.insertAdjacentHTML('beforeend',`<style>#sbbody{display:grid;gap:10px}.sbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.sbc{display:grid;gap:4px;background:#fff;border:2px solid #2b2420;border-radius:10px;padding:9px 11px}.sbc b{font:800 15px Rubik,sans-serif}.sbc span{font-size:13px;color:#3a454b}.sbc small{font-size:12px;color:#7a5300;font-weight:700}
+.sbm{background:#fff;border:2px solid #2b2420;border-radius:12px;padding:10px 14px}.sbm h3{margin:0;font:900 18px Cinzel,serif}.sbm h3 em{font:700 11px Rubik,sans-serif;color:#2a8a4a;font-style:normal;vertical-align:middle}.sbm p{margin:4px 0;font-size:13px;color:#3a454b}.sbm .sbt{font-style:italic;color:#7a5300;font-weight:600}
+.sbl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}.sbl li{display:grid;grid-template-columns:auto auto 1fr;gap:4px 8px;align-items:baseline;font-size:13px}.sbl b{white-space:nowrap}.sbl span{color:#3a454b}.sbl kbd{font:800 11px Rubik,sans-serif;background:#2b2420;color:#fff;border-radius:5px;padding:2px 6px;min-width:12px;text-align:center}
+@media (max-width:640px){.sbl li{grid-template-columns:auto 1fr}.sbl span{grid-column:1/-1}}</style>`);
+document.addEventListener('click',e=>{if(e.target.closest('.spbo')){sbTab=PS.cls=='mage'?'mage':PS.cls=='ranger'?'ranger':curLeg&&PS.leg?'leg':'fx';renderSpb();$('spb').hidden=false;return}
+ const t=e.target.closest('[data-sb]');if(t){sbTab=t.dataset.sb;renderSpb();$('sbbody').scrollTop=0;return}if(e.target.closest('#sbx'))$('spb').hidden=true});
+
 function magicShot(u,t,el,mul){const e=ELEM[el],dmg=e.dmg*mul*(u===P&&arcSmk>0?3:1),FT=foe(u.team),src={x:u.x+Math.sin(u.face)*.5,y:u.y+1.4,z:u.z+Math.cos(u.face)*.5,team:u.team,own:u};
   if(e.chain){if(t.pt||t.isCastle)bolt(src.x,src.y,src.z,t.x,.5,t.z);if(t.isCastle)hitCastle(t,dmg);else if(!t.pt)chainBolt(src,t,dmg,e.chain,u.team);return}
   if(e.pierce){const ex=src.x+Math.sin(u.face)*11,ez=src.z+Math.cos(u.face)*11;bolt(src.x,src.y,src.z,ex,1,ez,e.col);let n=0;
@@ -3980,7 +4044,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v5.44</small></h1>
+  c.innerHTML=`<h1><span class="wof">The Land of</span><em>AGREAS</em> <small class="ver">v5.54</small></h1>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer 10 maps and 250 levels, one map at a time, each harder than the last.</p>
   <button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">Sandbox Arena</button></div><div id="lobw"></div>
@@ -3998,7 +4062,7 @@ function renderTitle(){const c=$('card');
     <li>You earn XP when you're knocked out, when you take a castle, and at the end of each game. Spend it in the Armory on permanent upgrades.</li></ul>
     <div class="keys"><span><b>Keyboard:</b> WASD move · drag to look · click/F/Enter attack · 1-4 weapons · Z X V B potions · Shift sprint · E dash · Space jump · C craft · 5 walls · 6 barricade · 7 8 9 towers · H army · P powers · U upgrade · N attack now · G orders · M map · Esc menu</span>
     <span><b>Touch:</b> left thumb moves · drag right side to look · hotbar for weapons and potions · Army and Powers on the right</span></div></details>
-  <div class="go"><button class="big" id="play">PLAY</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="crd">CREDITS</button></div><p class="rot">Tip: turn your phone sideways for the best view.</p>`;
+  <div class="go"><button class="big" id="play">PLAY</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="crd">CREDITS</button><button class="mid spbo">SPELLBOOK</button></div><p class="rot">Tip: turn your phone sideways for the best view.</p>`;
   $('clsr').innerHTML=Object.keys(CLS).map(k=>{const c2=CLS[k],lock=!owns(c2.lock),x=c2.lock?PERM.find(p=>p.id==c2.lock).x:0;
     return`<button class="cl${PS.cls==k?' on':''}${lock?' lock':''}" data-c="${k}"><b>${c2.n}</b><span>${c2.d}</span><small>${lock?`Unlock: ${x} XP`:PS.cls==k?'Selected':'Owned'}</small></button>`}).join('');
   $('elw').innerHTML=PS.cls=='mage'?`<div class="sec">MAGE ELEMENT</div><div class="chips">${Object.keys(ELEM).filter(k=>!ELEM[k].arc||owns(ELEM[k].lock)).map(k=>{const e=ELEM[k],lock=!owns(e.lock);return`<button class="chip2${PS.elem==k?' on':''}${lock?' lock':''}" data-e="${k}"><i style="background:#${e.col.toString(16).padStart(6,'0')}"></i>${e.n}${lock?' (locked)':''}</button>`}).join('')}</div><p class="eltag">${(ELEM[PS.elem]||{}).t||(ARC[PS.elem]||{}).t||''}</p>`:'';
