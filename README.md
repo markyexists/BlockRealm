@@ -1,4 +1,6 @@
-# 🏰 The World of Agreas
+<img src="app/icon-192.png" width="96" alt="Bastion logo">
+
+# Bastion
 
 **A castle tower-defense browser game with online PvP.** Free, no download, no ads.
 
@@ -34,7 +36,9 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
-**v5.65**: You can install the game! Open the [install page](https://blockrealm-b3hj.onrender.com/install) to put Agreas on your phone, tablet or computer with its own icon. The installed game opens faster, and Solo works without internet (music needs internet).
+**v5.85**: The game is now called **Bastion** (it used to be The Land of Agreas), with a new brick tower logo. Your saved XP, unlocks, songs and settings carry over.
+
+**v5.65**: You can install the game! Open the [install page](https://blockrealm-b3hj.onrender.com/install) to put Bastion on your phone, tablet or computer with its own icon. The installed game opens faster, and Solo works without internet (music needs internet).
 
 **v5.13**: Play your own songs! Tap **My Songs** on the title screen or in the pause menu, add song files from your device (like ones you downloaded from Newgrounds) and pick when each one plays. Songs stay on your device.
 
@@ -50,7 +54,7 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Found a bug?
 
-Open an [issue](https://github.com/markyexists/Agreas/issues) and tell us what happened. If you like the game, hit the ⭐ **Star** button up top!
+Open an [issue](https://github.com/markyexists/BlockRealm/issues) and tell us what happened. If you like the game, hit the ⭐ **Star** button up top!
 
 ## Credits
 

@@ -1,7 +1,7 @@
 {
-  "name": "agreas-server",
+  "name": "bastion-server",
   "version": "1.0.0",
-  "description": "Multiplayer server for The World of Agreas",
+  "description": "Multiplayer server for Bastion",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

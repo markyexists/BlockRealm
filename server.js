@@ -1,4 +1,4 @@
-// Agreas multiplayer server (The World of Agreas).
+// Bastion multiplayer server.
 // Serves the game page and relays each player's live state to the other players in the same room.
 // Start it with:  npm install  then  node server.js
 const http = require('http');
@@ -20,9 +20,9 @@ function loadPage() {
   const html = fs.readFileSync(GAME, 'utf8');
   const tag = '<script>window.BR_WS=(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws";</script>';
   // These lines make the game installable as an app (see the app folder).
-  const app = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png">' +
-    '<link rel="apple-touch-icon" href="/app/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">' +
-    '<meta name="apple-mobile-web-app-title" content="Agreas"><meta name="theme-color" content="#14212b">' +
+  const app = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png?v=2">' +
+    '<link rel="apple-touch-icon" href="/app/icon-180.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes">' +
+    '<meta name="apple-mobile-web-app-title" content="Bastion"><meta name="theme-color" content="#14212b">' +
     '<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>';
   page = html.replace(/<head>/i, () => '<head>' + tag + app);
 }
@@ -169,4 +169,4 @@ setInterval(() => {
   }
 }, 25000);
 
-server.listen(PORT, () => console.log(`Agreas server running on port ${PORT}`));
+server.listen(PORT, () => console.log(`Bastion server running on port ${PORT}`));
