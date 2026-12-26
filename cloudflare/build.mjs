@@ -1,0 +1,33 @@
+// Puts together the files Cloudflare serves, in the dist folder. Wrangler runs this by itself before each deploy.
+// Only what is copied here goes online.
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import page from '../page.js';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const out = root + 'dist/';
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out + 'app', { recursive: true });
+writeFileSync(out + 'index.html', page.addTags(readFileSync(root + 'index.html', 'utf8'), process.env));
+cpSync(root + 'app/install.html', out + 'install.html');
+cpSync(root + 'app/manifest.webmanifest', out + 'manifest.webmanifest');
+cpSync(root + 'app/sw.js', out + 'sw.js');
+for (const f of readdirSync(root + 'app')) if (/\.(png|jpg)$/.test(f)) cpSync(root + 'app/' + f, out + 'app/' + f);
+mkdirSync(out + 'music');
+for (const f of readdirSync(root + 'music')) if (f.endsWith('.mp3')) cpSync(root + 'music/' + f, out + 'music/' + f);
+
+// X-Agreas tells app/sw.js that a page really came from the game server.
+writeFileSync(out + '_headers', `/
+  Cache-Control: no-cache
+  X-Agreas: 1
+/install
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
+/app/*
+  Cache-Control: public, max-age=86400
+`);

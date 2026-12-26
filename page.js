@@ -1,0 +1,31 @@
+// The lines both servers add to the top of the game page.
+// Render adds them when server.js starts, Cloudflare when cloudflare/build.mjs runs.
+//
+// Two optional settings help while players move from one address to the other:
+//   ROOMS_URL  play online through another server, e.g. wss://bastion.example.workers.dev/ws
+//   MOVE_TO    show players a "Move my progress" button that takes their save to this address
+const APP_TAGS = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png?v=5">' +
+  '<link rel="apple-touch-icon" href="/app/icon-180.png?v=5"><meta name="apple-mobile-web-app-capable" content="yes">' +
+  '<meta name="apple-mobile-web-app-title" content="Bastion"><meta name="theme-color" content="#14212b">' +
+  '<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>';
+
+function cleanURL(value, protocols, name) {
+  if (!value) return '';
+  try {
+    const url = new URL(value.trim());
+    if (protocols.includes(url.protocol)) return url.href;
+  } catch { /* not a web address */ }
+  console.warn(name + ' is not a ' + protocols[0] + '// address, so it is ignored');
+  return '';
+}
+
+function addTags(html, env = {}) {
+  const rooms = cleanURL(env.ROOMS_URL, ['wss:', 'ws:'], 'ROOMS_URL');
+  const move = cleanURL(env.MOVE_TO, ['https:', 'http:'], 'MOVE_TO');
+  const str = (s) => JSON.stringify(s).replace(/</g, '\\u003c');
+  const tag = '<script>window.BR_WS=' + (rooms ? str(rooms) : '(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws"') + ';' +
+    (move ? 'window.BR_MOVE=' + str(move) + ';' : '') + '</script>';
+  return html.replace(/<head>/i, () => '<head>' + tag + APP_TAGS);
+}
+
+module.exports = { addTags };

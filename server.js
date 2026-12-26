@@ -7,6 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const comments = require('./comments');
+const { addTags } = require('./page');
 
 const PORT = process.env.PORT || 3000;
 const GAME = path.join(__dirname, 'index.html');
@@ -15,20 +16,8 @@ const MAX_ROOMS = 16;        // rooms one player may be in at once
 const MAX_PEERS = 64;        // players per room
 const ROOM_NAME = /^(lobby|nr:br-[a-z0-9]{5})$/;
 
-// The game page, with one line added that tells it where this server is.
-let page = '';
-function loadPage() {
-  const html = fs.readFileSync(GAME, 'utf8');
-  const tag = '<script>window.BR_WS=(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws";</script>';
-  // These lines make the game installable as an app (see the app folder).
-  // The Cloudflare version has a copy in cloudflare/worker.js: change both.
-  const app = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png?v=5">' +
-    '<link rel="apple-touch-icon" href="/app/icon-180.png?v=5"><meta name="apple-mobile-web-app-capable" content="yes">' +
-    '<meta name="apple-mobile-web-app-title" content="Bastion"><meta name="theme-color" content="#14212b">' +
-    '<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>';
-  page = html.replace(/<head>/i, () => '<head>' + tag + app);
-}
-loadPage();
+// The game page, with the lines from page.js added (they tell it where this server is).
+const page = addTags(fs.readFileSync(GAME, 'utf8'), process.env);
 
 // Music files. Only names found in the music folder at startup can be served.
 const MUSIC = new Map();
