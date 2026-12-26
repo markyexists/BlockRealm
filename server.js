@@ -21,8 +21,8 @@ function loadPage() {
   const html = fs.readFileSync(GAME, 'utf8');
   const tag = '<script>window.BR_WS=(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws";</script>';
   // These lines make the game installable as an app (see the app folder).
-  const app = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png?v=2">' +
-    '<link rel="apple-touch-icon" href="/app/icon-180.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes">' +
+  const app = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png?v=3">' +
+    '<link rel="apple-touch-icon" href="/app/icon-180.png?v=3"><meta name="apple-mobile-web-app-capable" content="yes">' +
     '<meta name="apple-mobile-web-app-title" content="Bastion"><meta name="theme-color" content="#14212b">' +
     '<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>';
   page = html.replace(/<head>/i, () => '<head>' + tag + app);

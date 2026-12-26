@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v5.87**: New logo! The brick tower is now split between your side and the enemy's by a blue energy slash.
+
 **v5.86**: Tell us how to make the game better! There is a new comments section, plus credits on the title screen and install page.
 
 **v5.85**: The game is now called **Bastion** (it used to be The Land of Agreas), with a new brick tower logo. Your saved XP, unlocks, songs and settings carry over.
