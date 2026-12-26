@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v5.90**: Neater round corners on the app icon.
+
 **v5.89**: The battle background is back to its blocky look, with the dragon moved to the left.
 
 **v5.88**: Epic new battle background on the install page, and a simpler app icon with round corners that is easier to see.
