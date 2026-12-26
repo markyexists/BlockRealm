@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.37**: An optional tutorial. New players are asked if they want it when they first press Play, and you can start it any time from the pause menu or the title screen. It walks you through moving, looking around, gathering, weapons, hiring an army, defenses, powers, army orders and starting the battle, moving on by itself when you do each thing. Skip it at any step. The prepare timer waits while you learn.
+
 **v6.27**: Chat and voice chat in online games, and keys you can change. Press Enter (or tap the chat button) to type to the other players; bad words, emails and phone numbers are blocked. Turn on voice chat in the pause menu: Push to talk (hold [ or the mic button) or Open mic. Click a player's name to mute them. Change any key under Controls in the pause menu or Change keys on the title screen. First-person view moved from V to F5, because V is also the healing potion.
 
 **v6.17**: The Attack now button shows its key, N, so you can start the battle early from the keyboard.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.27</title>
+<title>Tower Tantrum v6.37</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -3231,6 +3231,68 @@ renderSpb=function(){$('sbtabs').innerHTML=SBT.map(([k,n])=>`<button class="chip
  $('sbbody').innerHTML=h};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sbx]');if(b)for(const d of document.querySelectorAll('#sbbody details'))d.open=b.dataset.sbx=='1'});
 
+/* v6.37: an optional tutorial you can skip at any step */
+{
+const touch=()=>matchMedia('(pointer:coarse)').matches;
+const kn=a=>window.TTKEY?TTKEY(a):a;
+const armyN=()=>units.filter(u=>!u.dead&&P&&u.team==P.team&&!u.player&&!u.hero).length;
+const resN=()=>Math.floor((INV.wood||0)+(INV.stone||0));
+const TS=[
+ {t:'Welcome to Tower Tantrum!',d:()=>'Your castle is the blue one behind you. The red enemy castle is at the far end of the island. This quick tutorial shows you the basics. You can skip it any time.'},
+ {t:'Walk around',d:()=>touch()?'Put your left thumb down anywhere on the left side and slide it to walk.':`Walk with ${kn('up')} ${kn('left')} ${kn('down')} ${kn('right')} (or the arrow keys).`,start:T=>{T.x=P.x;T.z=P.z},done:T=>Math.hypot(P.x-T.x,P.z-T.z)>5},
+ {t:'Look around',d:()=>touch()?'Drag your finger on the right side of the screen to turn the camera.':'Move the mouse while holding a button, or drag, to turn the camera.',start:T=>{T.y=yaw},done:T=>Math.abs(yaw-T.y)>1},
+ {t:'Gather wood and stone',d:()=>touch()?'Walk up to a tree or rock and tap HIT to break it. Your wood and stone show at the top.':`Walk up to a tree or rock and press ${kn('atk')} or click to break it. Your wood and stone show at the top.`,hl:'#tc',start:T=>{T.r=resN()},done:T=>resN()>T.r},
+ {t:'Switch weapons',d:()=>touch()?'Your weapons and potions are in the hotbar at the bottom. Tap one to use it.':`Your weapons and potions are in the hotbar at the bottom. Press ${kn('w1')} to ${kn('w4')} or click one to switch.`,hl:'#hot',start:T=>{T.s=sel},done:T=>sel!==T.s,next:1},
+ {t:'Hire an army',d:()=>`Open the Barracks${touch()?' (the house button)':' with '+kn('hire')} and hire a Swordsman for 25 gold. Soldiers fight next to you.`,hl:'#armyb',start:T=>{T.a=armyN()},done:T=>armyN()>T.a},
+ {t:'Build defenses',d:()=>`Open Defenses${touch()?' (the shield button)':' with '+kn('defs')}. Towers and traps guard your side of the island.`,hl:'#defb',done:()=>state=='defs'},
+ {t:'Use powers',d:()=>`Open Powers${touch()?' (the fireball button)':' with '+kn('pow')}. Powers are big spells you unlock in the Armory and cast with gold.`,hl:'#powb',done:()=>state=='pow'},
+ {t:'Give orders',d:()=>touch()?'The blue flag button tells your army to Follow you, Charge the enemy, or Hold their spot. Tap it.':`Press ${kn('ord')} to tell your army to Follow you, Charge the enemy, or Hold their spot.`,hl:'#ord',start:T=>{T.o=P.order},done:T=>P.order!==T.o,next:1},
+ {t:'Start the battle',d:()=>`The timer counts down while you get ready. When you're set, ${touch()?'tap':'press '+kn('now')+' or click'} Attack now to start early and get bonus gold.`,hl:'#go',done:()=>phase=='battle'},
+ {t:'Win the level',d:()=>'Break the enemy gate, then destroy their castle. Keep monsters away from your own gate! Every 10 levels a king rides out. Spend XP in the Armory to get stronger. Good luck!',last:1}];
+let TU=null;
+document.body.insertAdjacentHTML('beforeend',`<div id="tutc" hidden><div class="tuh"><span id="tun"></span><button id="tuskip">Skip tutorial</button></div><b id="tut"></b><p id="tud"></p><div class="tub"><span id="tuok"></span><button id="tunext">Next</button></div></div>
+<div id="tutq" class="ov" hidden style="z-index:30"><div class="card pcard"><h1>New here?</h1><p class="tag">Want a quick tutorial? It shows you how to move, gather, hire an army and win a level. It takes about two minutes, and you can skip it any time.</p><div class="pbtns"><button class="big" id="tqgo">START TUTORIAL</button><button class="mid" id="tqno">NO THANKS</button></div><p class="note">You can always start it later from the pause menu.</p></div></div>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#tutc{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(124px + var(--st));width:min(420px,calc(100vw - 2*var(--mm) - 190px));min-width:250px;background:#fbf6ea;color:#1f2a30;border:3px solid #2b2420;border-radius:12px;box-shadow:0 5px 0 #2b2420;padding:9px 12px 10px;font:500 14px/1.35 Rubik,sans-serif;pointer-events:auto}
+#tutc .tuh{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 11px Rubik,sans-serif;color:#8a6d3b;letter-spacing:.5px;text-transform:uppercase}
+#tutc #tut{display:block;font:900 18px/1.15 Cinzel,serif;color:#c9403a;margin:3px 0 2px}#tutc p{margin:0}
+#tuskip{background:none;border:0;padding:4px 0;font:700 12px Rubik,sans-serif;color:#6b767c;text-decoration:underline;cursor:pointer}
+.tub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}#tuok{font:700 12px Rubik,sans-serif;color:#2f8a4a}
+#tunext{font:700 14px Cinzel,serif;padding:6px 16px;border-radius:9px;border:2px solid #2b2420;background:#efe5d0;color:#2b2420;box-shadow:0 3px 0 #2b2420}#tunext.go{background:#c9403a;color:#fff}
+.tth{animation:tth 1.1s ease-in-out infinite!important;z-index:9!important}@keyframes tth{0%,100%{box-shadow:0 0 0 3px #f2c230,0 0 14px 4px rgba(242,194,48,.8)}50%{box-shadow:0 0 0 6px #f2c230,0 0 26px 10px rgba(242,194,48,.45)}}
+body.tut #msg{top:calc(270px + var(--st))}
+@media (max-height:520px){#tutc{top:calc(66px + var(--st));padding:6px 9px 7px;font-size:12px;width:min(360px,calc(100vw - 2*var(--mm) - 170px));min-width:220px}#tutc #tut{font-size:15px}.tub{margin-top:4px}body.tut #msg{top:auto;bottom:calc(64px + var(--sb))}}
+@media (max-height:400px){#tutc{zoom:.85}}
+@media (orientation:portrait) and (max-width:640px){#tutc{top:calc(246px + var(--st));bottom:auto;width:calc(100vw - 24px);min-width:0}body.tut #msg{top:calc(390px + var(--st));bottom:auto}}
+</style>`);
+const hlOff=()=>{for(const e of document.querySelectorAll('.tth'))e.classList.remove('tth')};
+function show(){const s=TS[TU.i];$('tun').textContent=`Tutorial ${TU.i+1} of ${TS.length}`;$('tut').textContent=s.t;$('tud').textContent=s.d();$('tuok').textContent='';
+ const nb=$('tunext');nb.textContent=s.last?'Finish':(s.done&&!s.next?'Skip step':'Next');nb.classList.toggle('go',!s.done||!!s.next||!!s.last);
+ hlOff();if(s.hl){const e=document.querySelector(s.hl);if(e)e.classList.add('tth')}$('tutc').hidden=false;document.body.classList.add('tut')}
+function go(i){if(!TU)return;if(i>=TS.length){endTut(true);return}TU.i=i;TU.ok=false;const s=TS[i];if(s.start)try{s.start(TU)}catch(e){}show()}
+function startTut(){if(state!='play'||MODE!='solo'||HERO||ARCH||NET){msg('The tutorial runs in a normal solo game. Pick Solo on the title screen and press Play.','bad');return}
+ TU={i:0};try{localStorage.setItem('tt-tut','1')}catch(e){}go(0);sfx&&sfx('cap')}
+function endTut(done){TU=null;hlOff();$('tutc').hidden=true;document.body.classList.remove('tut');if(done)msg('Tutorial done! Have fun.','big good')}
+window.TTTUT=startTut;
+setInterval(()=>{
+ if(!$('tutq').hidden&&phase=='build')phaseT=Math.max(phaseT,30);
+ if(!TU)return;
+ if(state=='menu'||MODE!='solo'||NET){endTut(false);return}
+ const s=TS[TU.i];if(phase=='build'&&!(s.hl=='#go'))phaseT=Math.max(phaseT,25);
+ if(!P||P.dead)return;
+ if(s.done&&!TU.ok){let ok=false;try{ok=s.done(TU)}catch(e){}if(ok){TU.ok=true;$('tuok').textContent='Nice!';sfx&&sfx('cap');const i=TU.i;setTimeout(()=>{if(TU&&TU.i==i)go(i+1)},900)}}},200);
+$('tutc').addEventListener('pointerdown',e=>e.stopPropagation());
+$('tutc').addEventListener('click',e=>{if(e.target.closest('#tuskip')){endTut(false);msg('Tutorial skipped. You can start it again from the pause menu.','good');return}if(e.target.closest('#tunext')&&TU)go(TU.i+1)});
+function askClose(){$('tutq').hidden=true;try{localStorage.setItem('tt-tut','1')}catch(e){}}
+$('tutq').addEventListener('click',e=>{if(e.target.closest('#tqgo')){askClose();startTut()}else if(e.target.closest('#tqno')){askClose();msg('No problem. The tutorial is in the pause menu if you want it.','good')}});
+addEventListener('keydown',e=>{if(!$('tutq').hidden&&(e.code=='Escape'||e.code=='Backspace')){e.preventDefault();e.stopImmediatePropagation();askClose()}else if(!$('tutq').hidden&&(e.code=='Enter'||e.code=='NumpadEnter')){e.preventDefault();e.stopImmediatePropagation();askClose();startTut()}},true);
+{const _s=start;start=function(){const fromTut=window.__tutGo;window.__tutGo=false;_s.apply(this,arguments);
+ if(state=='play'&&MODE=='solo'&&!HERO&&!ARCH&&!NET){if(fromTut)setTimeout(startTut,600);else{let seen=null;try{seen=localStorage.getItem('tt-tut')}catch(e){}if(!seen&&(PS.xp||0)<500&&level<=3)setTimeout(()=>{if(state=='play'&&!TU)$('tutq').hidden=false},700)}}}}
+document.addEventListener('click',e=>{const b=e.target.closest('.tuto');if(!b)return;
+ if(state=='pause'){resume();setTimeout(startTut,100);return}
+ if(state=='menu'&&!NET){selMode='solo';window.__tutGo=true;start()}});
+setTimeout(()=>{const pb=document.querySelector('#pause .pbtns');if(pb&&!pb.querySelector('.tuto'))pb.insertAdjacentHTML('beforeend','<button class="mid tuto">TUTORIAL</button>')},0);
+}
 /* v6.27: your own keys, plus text chat and voice chat in online games */
 {
 /* ---- keys you can change ---- */
@@ -4507,7 +4569,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.27</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.37</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -4524,7 +4586,7 @@ function renderTitle(){const c=$('card');
     <li>Hit trees and rocks to gather. Iron ore needs a Stone Pickaxe. Craft weapons, arrows and potions at the table by your castle (C).</li>
     <li>Build walls, barricades and towers on your half. Hire troops and siege engines in the Barracks. Cast Powers with gold.</li>
     <li>You earn XP when you're knocked out, when you take a castle, and at the end of each game. Spend it in the Armory on permanent upgrades.</li></ul>
-    <div class="keys"><button class="chip2 kbo" style="margin:0 0 6px">Change keys</button><span><b>Keyboard:</b> WASD move · mouse to look · click, F, J or Enter attack · Shift run · Space jump · E dash · 1-4 weapons · Z X V B potions · 5-9 build · H army · G defenses · P powers · C craft · M map · 0 orders · N attack now · U upgrade · Tab quests · / spellbook · \\ armory · Esc or Backspace closes any menu · move to leave a battle menu</span>
+    <div class="keys"><button class="chip2 tuto" style="margin:0 6px 6px 0">Play the tutorial</button><button class="chip2 kbo" style="margin:0 0 6px">Change keys</button><span><b>Keyboard:</b> WASD move · mouse to look · click, F, J or Enter attack · Shift run · Space jump · E dash · 1-4 weapons · Z X V B potions · 5-9 build · H army · G defenses · P powers · C craft · M map · 0 orders · N attack now · U upgrade · Tab quests · / spellbook · \\ armory · Esc or Backspace closes any menu · move to leave a battle menu</span>
     <span><b>Touch:</b> left thumb moves · drag right side to look · hotbar for weapons and potions · Army and Powers on the right</span></div></details>
   <div class="go"><button class="big" id="play">PLAY</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="crd">CREDITS</button><button class="mid spbo">SPELLBOOK</button><button class="mid qlo">QUESTS</button></div><p class="rot">Tip: turn your phone sideways for the best view.</p>`;
   $('clsr').innerHTML=Object.keys(CLS).map(k=>{const c2=CLS[k],lock=!owns(c2.lock),x=c2.lock?PERM.find(p=>p.id==c2.lock).x:0;
