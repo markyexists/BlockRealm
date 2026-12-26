@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v5.91**: THE HOLLOW KING is here, the biggest boss in Bastion! He marches on your castle every 50 levels with void slams, a pull that drags everyone in, and shadow minions, and he gets angry at half health. On level 600 his castle cannot be hurt until he falls. He is on the install page picture too.
+
 **v5.90**: Neater round corners on the app icon.
 
 **v5.89**: The battle background is back to its blocky look, with the dragon moved to the left.

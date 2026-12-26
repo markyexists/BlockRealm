@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Bastion v5.90</title>
+<title>Bastion v5.91</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -1401,6 +1401,7 @@ const CFG={pet_fox:{kind:'quad',col:0xd8742a,ears:1,tail:.5,bulk:.8,snout:.3},pe
   frost:{skin:0xbfe6ff,tunic:0xe8f4ff,robe:0xbfe6ff,tTile:0,eye:0x3aa0ff,helm:'crown',crownC:0x9fe8ff,weapon:'staffw',orb:0x9fe8ff,cape:0x5a8ab0},
   infernal:{skin:0x8a2a1a,tunic:0x1a1a1a,tTile:0,eye:0xffd36b,tusks:1,helm:'crown',crownC:0xff6a1a,weapon:'club',cape:0x8a1a0a},
   plague:{skin:0x8a9a5a,tunic:0x4a4a2a,robe:0x4a4a2a,tTile:0,eye:0xb0ff5a,helm:'hood',hoodC:0x2a3a1a,weapon:'staffw',orb:0xb0ff5a,cape:0x2a3a1a},
+   hollow:{skin:0x171122,tunic:0x33284c,robe:0x2a2040,tTile:0,eye:0xc46bff,helm:'crown',crownC:0x2c2342,cape:0x6a1a9a,pants:0x241b36,boot:0x1a1328},
    sandk:{skin:0xc8a070,tunic:0xd4ac0d,tTile:0,eye:0x111111,helm:'crown',weapon:'sword',blen:1.1,cape:0x8a2a1a,shield:1,sc:0xd4ac0d}};
 Object.assign(CFG,{unicorn:{kind:'unicorn'},troll:{skin:0x6f8f4a,tunic:0x6b4a2b,tTile:0,pants:0x4a3a22,boot:0x3a5a2a,helm:'hair',hair:0x2b3a1a,ears:1,tusks:1,weapon:'club',eye:0xffd84a},
   valk:{tunic:0xe8eef4,tTile:0,helm:'valk',hair:0xf0c850,cape:0xc0392b,wings:1,weapon:'spear',tip:0xffd84a,shield:1,sc:0xffd84a},
@@ -1441,6 +1442,7 @@ const EN={bat:{n:'Bat',hp:22,spd:5.2,dmg:5,cd:.6,gold:3,s:.8,fly:1,low:1},crow:{
   necro:{n:'Necro King',hp:1,spd:2,dmg:55,cd:1.3,gold:500,s:2.5,wall:4,boss:1,king:1},frost:{n:'Frost King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
   infernal:{n:'Inferno King',hp:1,spd:2.1,dmg:60,cd:1.3,gold:500,s:2.7,wall:4,boss:1,king:1},plague:{n:'Plague King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
   sandk:{n:'Sand King',hp:1,spd:2.3,dmg:50,cd:1.2,gold:400,s:2.6,wall:4,boss:1,king:1},
+  hollow:{n:'THE HOLLOW KING',hp:1,spd:1.9,dmg:65,cd:1.8,gold:5000,s:4.8,wall:6,boss:1,king:1},
   harpy:{n:'Gargoyle',hp:45,spd:4.4,dmg:8,cd:.8,gold:8,s:2.1,fly:1,low:1},skypirate:{n:'Sky Pirate',hp:110,spd:3.1,dmg:14,cd:1,gold:12,s:1.05},
   stormel:{n:'Storm Ghost',hp:85,spd:2.4,dmg:13,cd:1.5,gold:12,s:1.05,range:7,mag:{c:0xfff27a,o:{stun:.4}}},wyvern:{n:'Wyvern',hp:700,spd:3,dmg:28,cd:1.3,gold:70,s:.55,fly:1,low:1,boss:1},
   skyk:{n:'Storm King',hp:1,spd:2.2,dmg:55,cd:1.3,gold:500,s:2.6,wall:4,boss:1,king:1},
@@ -1468,8 +1470,8 @@ function addUnit(kind,x,z,opt={}){const isE=!!EN[kind],hero=kind=='hero',team=op
     bub=new THREE.Mesh(SPH,BUBM);bub.position.y=1.05;bub.visible=false;g.add(bub)}
   g.scale.setScalar(s);g.position.set(x,0,z);scene.add(g);
   const u={kind,team,nid:NID=(NID+1)%4096,player:kind=='player',hero:hero||kind=='player',boss:!!(isE&&st.boss),king:!!(isE&&st.king),siege:!!st.siege,fly:!!st.fly,heal:st.heal||0,hr:st.hr||0,kite:!!st.kite,aoe:st.aoe||0,
-    x,z,y:st.fly?2:0,vy:0,vx:0,vz:0,hp:st.hp,max:st.hp,spd:st.spd,dmg:st.dmg,cd:st.cd,range:st.range,work:st.work||null,form:opt.form&&FORMS[opt.form]?opt.form:null,reach:kind=='giant'?3:kind=='dragon'||kind=='seadrg'?3.2:kind=='oath'?2.6:kind=='eleph'?2.7:kind=='cav'?1.9:1.4*Math.max(1,s*.95),s,summ:!!SUMM[kind],
-    rad:kind=='dragon'||kind=='seadrg'?1.2:kind=='eleph'?1:kind=='cata'||kind=='ram'||kind=='stower'||kind=='xbow'||kind=='grap'?.75:kind=='cav'?.45:.28*Math.max(1,s*.85),face:team=='e'?0:PI,atkCd:.5,atkT:0,ph:0,dead:false,dashT:0,dashCd:0,dx:0,dz:0,kx:0,kz:0,think:Math.random()*.4,tgt:null,
+    x,z,y:st.fly?2:0,vy:0,vx:0,vz:0,hp:st.hp,max:st.hp,spd:st.spd,dmg:st.dmg,cd:st.cd,range:st.range,work:st.work||null,form:opt.form&&FORMS[opt.form]?opt.form:null,reach:kind=='hollow'?4.6:kind=='giant'?3:kind=='dragon'||kind=='seadrg'?3.2:kind=='oath'?2.6:kind=='eleph'?2.7:kind=='cav'?1.9:1.4*Math.max(1,s*.95),s,summ:!!SUMM[kind],
+    rad:kind=='hollow'?.72:kind=='dragon'||kind=='seadrg'?1.2:kind=='eleph'?1:kind=='cata'||kind=='ram'||kind=='stower'||kind=='xbow'||kind=='grap'?.75:kind=='cav'?.45:.28*Math.max(1,s*.85),face:team=='e'?0:PI,atkCd:.5,atkT:0,ph:0,dead:false,dashT:0,dashCd:0,dx:0,dz:0,kx:0,kz:0,think:Math.random()*.4,tgt:null,
     stam:100,off:rnd(-1.4,1.4),off2:rnd(-1.4,1.4),blockW:-1,slowT:0,stunT:0,burnT:0,burnD:0,poisT:0,poisD:0,inv:0,g,body,lL,lR,aL,aR,aura,bub,fx:{},padCd:0,hit:0,respawn:0,
     bar:mkBar(team=='e'?(st.king?BMp:BMr):BMb,st.king?3:isE&&st.boss?2:kind=='player'||hero?1.1:.8)};
   if(hero){const wk={knight:'isword',paladin:'psword',ranger:'rbow',mage:'mstaff'}[opt.cls]||'wsword';u.aR.add(new THREE.Mesh(WG[wk],MA))}
@@ -1694,7 +1696,7 @@ function kill(v,quiet){if(v.dead)return;if(v.loot&&v.team=='e'){INV.gold+=v.loot
   if(MODE=='pvp'&&!quiet&&HIRE[v.kind]&&NET){const g=Math.round(HIRE[v.kind].g*.4);if(v.team=='p')NET.eg+=g;else gain('gold',g)}
   if(v.team=='e'&&EN[v.kind]&&!quiet){const e=EN[v.kind];gain('gold',e.gold);stats.kills++;
     if(v.kind=='skel')gain('bone',1+(Math.random()<.5));if(v.kind=='orc'&&Math.random()<.35)gain('iron',1);if(v.kind=='dk'&&Math.random()<.5)gain('iron',1);
-    if(v.boss){gain('crystal',v.king?4:2);stats.bosses++;msg(`${e.n} defeated! +${v.king?4:2} crystals`,'good');sfx('cap');if(v.king)addXP(150,e.n)}
+    if(v.boss){gain('crystal',v.king?4:2);stats.bosses++;msg(`${e.n} defeated! +${v.kind=='hollow'?30:v.king?4:2} crystals`,'good');sfx('cap');if(v.kind=='hollow'){addXP(Math.round(3000*TH.xp),e.n);gain('crystal',26);flashUI('#e0b0ff');for(let k=0;k<10;k++)burst(v.x+rnd(-2,2),1+k*.7,v.z+rnd(-2,2),[0x7be0ff,0xff6b8a,0x8bff7a,0xffd24a,0xc97bff,0xff9a3a][k%6],10,1.8);bmsg(hollowFinal()?'THE HOLLOW KING HAS FALLEN! His castle has lost its shield. Finish it!':'THE HOLLOW KING HAS FALLEN! But he will be back.','big good')}else if(v.king)addXP(150,e.n)}
     if(TH.rise&&v.kind!='skel'&&!v.boss&&Math.random()<.25){const x=v.x,z=v.z;setTimeout(()=>{if(state=='play'&&phase=='battle'){spawnEnemy('skel',x,z);burst(x,.4,z,0xe6e1cf,8)}},1200)}
     const nec=units.find(u=>u.kind=='necro'&&!u.dead);if(nec&&v.kind!='necro'&&dist(nec,v)<10&&Math.random()<.4)setTimeout(()=>{if(state=='play'&&!nec.dead){const s=spawnEnemy('skel',v.x,v.z);burst(v.x,.5,v.z,0x7bff5a,10)}},800)}
   if(v.player){v.respawn=4;msg('You were knocked out! Back in 4s','bad');sfx('die');addXP(10+5*level,'knocked out');if(MODE=='pvp'){if(isGuest())netAct(['D']);else if(NET)NET.eg+=50}}}
@@ -2545,7 +2547,7 @@ function flameField(x,z,r,dur,dps,src){const g=new THREE.Group(),n=Math.round(5+
     if(tick<=0&&!isGuest()){tick=.5;for(const v of units)if(!v.dead&&v.team==foe(src.team)&&!v.fly&&Math.hypot(v.x-x,v.z-z)<r+v.rad){let d=dps*.5;if(v.player)d=Math.min(d,v.max*.08);hurt(v,d,src,{burn:[dps*.3,3]})}}if(Math.random()<.4)burst(x+rnd(-r,r),rnd(1,3),z+rnd(-r,r),0x4a4a4a,1,.6);return t<dur},g)}
 /* bosses and kings get an elemental attack */
 const BFX={fire:'Firestorm',water:'Tidal Wave',ice:'Ice Prison',pois:'Poison Cloud',shock:'Lightning Storm'};
-function bossEl(u){const k=u.kind,m=curMap;if(/magma|infer|lava|fire|dragon|ember|imp/.test(k)||/lav|volc|fire/.test(m))return'fire';if(/frost|ice|yeti|wolf/.test(k)||/ice|glac/.test(m))return'ice';if(/sea|serp|krak|shark/.test(k)||m=='ocean')return'water';if(/plag|pois|swamp|necro|lich/.test(k)||m=='poison')return'pois';if(/storm|sky|harp/.test(k)||/sky/.test(m))return'shock';return['fire','water','ice','pois','shock'][(u.nid||0)%5]}
+function bossEl(u){const k=u.kind,m=curMap;if(k=='hollow')return'shock';if(/magma|infer|lava|fire|dragon|ember|imp/.test(k)||/lav|volc|fire/.test(m))return'fire';if(/frost|ice|yeti|wolf/.test(k)||/ice|glac/.test(m))return'ice';if(/sea|serp|krak|shark/.test(k)||m=='ocean')return'water';if(/plag|pois|swamp|necro|lich/.test(k)||m=='poison')return'pois';if(/storm|sky|harp/.test(k)||/sky/.test(m))return'shock';return['fire','water','ice','pois','shock'][(u.nid||0)%5]}
 function bossFxAI(u,dt){if(u.bfx==null)u.bfx=rnd(3,6);if((u.bfx-=dt)>0||isGuest())return;let t=null,bd=13*13;for(const v of units)if(!v.dead&&v.team=='p'&&!v.fly){const d=(v.x-u.x)**2+(v.z-u.z)**2;if(d<bd||(v.player&&d<bd*1.2)){bd=d;t=v}}if(!t){u.bfx=1.5;return}
   u.bfx=rnd(6,10)*(u.king?.8:1);const el=u.fxEl||(u.fxEl=bossEl(u)),D=u.dmg*1.2,x=t.x,z=t.z,src=u;if(time-(bossFxAI.m||-9)>8&&P&&dist(u,P)<26){bossFxAI.m=time;msg(`${(EN[u.kind]||{n:'The boss'}).n} casts ${BFX[el]}!`,'bad')}
   const hitA=(r,o,k)=>{for(const v of units)if(!v.dead&&v.team=='p'&&!v.fly&&Math.hypot(v.x-x,v.z-z)<r+v.rad){let d=D*(k||1);if(v.player)d=Math.min(d,v.max*.25);hurt(v,d,src,o)}};
@@ -2621,7 +2623,41 @@ function roofF(g,S,w,h,x,y,z,rc){if(S&&S.dome){for(let i=0;i<4;i++){const f=1-i*
 
 /* v4.82 boss armour: spiked shoulder plates, glowing red eyes, a cape and back spikes on every humanoid boss and king */
 const BOSSG=(()=>{const g=new GB(),m=0x5a5f66,sp=0xc8ccd2;for(const sx of[-1,1]){g.box(.3,.16,.36,sx*.33,1.33,0,0,m);g.box(.22,.06,.3,sx*.35,1.43,0,0,0x3a3f46);for(let k=0;k<3;k++)g.box(.06,.14+k*.04,.06,sx*(.28+k*.06),1.5+k*.05,-.08+k*.08,0,sp);g.box(.05,.045,.02,sx*.08,1.565,.206,0,0xff2a2a)}g.box(.56,.9,.06,0,.95,-.2,0,0x5a0a14);g.box(.6,.1,.08,0,1.38,-.19,0,0xffcf40);for(let k=0;k<3;k++)g.box(.07,.18,.07,0,1.2-k*.18,-.25,0,sp);return g.geo()})();
-function bossGear(e){if(e.bossG)return;e.bossG=new THREE.Mesh(BOSSG,MA);e.g.add(e.bossG)}
+/* v5.91 The Hollow King: the biggest boss in Bastion. Rides out every 50 levels, and guards the last castle until he falls. */
+const HOLLOW_EVERY=50,hollowLv=L=>L>0&&L%HOLLOW_EVERY==0,hollowFinal=()=>level==CAMPMAX&&!HERO&&MODE!='pvp'&&!ARCH;
+const HOLG=(()=>{const V1=0x9a2bff,V2=0xf0d0ff,ST=0x5c4d80,DK=0x352a50,GD=0x7a3ad8,d=new GB(),g=new GB(),wd=new GB(),wg=new GB(),sh=new GB();
+  for(const s of[-1,1]){for(let k=0;k<3;k++)g.box(.06,.05,.03,s*(.05+k*.045),1.6+k*.022,.212,0,k==1?V2:V1);
+    // ribs around the empty chest
+    for(let k=0;k<3;k++)d.box(.16,.035,.05,s*.19,1.2-k*.1,.19,0,ST);
+    // horns
+    for(const[x,y,w,h]of[[.25,1.84,.13,.14],[.33,1.93,.12,.14],[.4,2.04,.11,.2],[.42,2.2,.09,.2],[.39,2.36,.07,.18]])d.box(w,h,w,s*x,y,0,0,DK);g.box(.045,.14,.045,s*.355,2.5,0,0,V1);
+    // layered shoulders with spikes
+    d.box(.44,.14,.46,s*.42,1.42,0,0,DK);d.box(.34,.1,.36,s*.45,1.53,0,0,ST);for(let k=0;k<3;k++){d.box(.08,.2-.03*k,.08,s*(.36+.12*k),1.66-.04*k,(k-1)*.12,0,ST);g.box(.04,.1,.04,s*(.36+.12*k),1.8-.055*k,(k-1)*.12,0,V1)}}
+  d.box(.28,.36,.05,0,1.1,.165,0,0x05020a);g.box(.15,.15,.05,0,1.1,.19,0,V1);g.box(.07,.24,.045,0,1.1,.19,0,V1);g.box(.07,.12,.055,0,1.1,.195,0,V2);g.box(.6,.05,.4,0,.78,0,0,GD);
+  for(const[x,z,h]of[[0,.2,.36],[-.14,.17,.22],[.14,.17,.22],[-.2,-.1,.22],[.2,-.1,.22],[0,-.2,.3]])d.box(.07,h,.07,x,1.8+h/2,z,0,ST);g.box(.09,.11,.05,0,1.87,.235,0,V1);
+  for(let k=0;k<4;k++)d.box(.08,.22,.08,0,1.28-k*.2,-.26,0,ST);
+  // the void blade
+  wd.box(.07,.07,.42,0,-.6,.06,0,DK);wd.box(.5,.1,.1,0,-.6,.28,0,ST);for(const s of[-1,1])wd.box(.09,.11,.2,s*.25,-.6,.36,0,ST);wg.box(.13,.13,.13,0,-.6,.28,0,V1);
+  wg.box(.05,.22,.95,0,-.6,.82,0,V1);wg.box(.065,.09,1.05,0,-.6,.86,0,V2);wg.box(.045,.14,.18,0,-.6,1.36,0,V1);wg.box(.045,.07,.16,0,-.6,1.5,0,V1);for(const z of[.55,.85,1.1])for(const s of[-1,1])wg.box(.045,.1,.09,0,-.6+s*.13,z,0,V1);
+  // stolen gems circling him
+  const GM=[0x7be0ff,0xff6b8a,0x8bff7a,0xffd24a,0xc97bff,0xff9a3a];for(let k=0;k<12;k++){const t=k/12*TAU,R=.98+.1*(k%3),y=1.15+Math.sin(t*2)*.3;sh.box(.09,.14,.09,Math.cos(t)*R,y,Math.sin(t)*R,0,GM[k%6],t);sh.box(.05,.22,.05,Math.cos(t)*R,y,Math.sin(t)*R,0,GM[k%6],t)}
+  return{d:d.geo(),g:g.geo(),wd:wd.geo(),wg:wg.geo(),sh:sh.geo()}})();
+const HOLM=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+function hollowGear(u){if(u.holG)return;u.g.add(new THREE.Mesh(HOLG.d,MA),new THREE.Mesh(HOLG.g,HOLM));u.aR.add(new THREE.Mesh(HOLG.wd,MA),new THREE.Mesh(HOLG.wg,HOLM));
+  const m=u.holG=new THREE.Mesh(HOLG.sh,HOLM);m.onBeforeRender=()=>{m.rotation.y=performance.now()/1400;m.position.y=Math.sin(performance.now()/700)*.06};u.g.add(m)}
+/* telegraphed slam: the purple ring shows where to run */
+function voidSlam(u,x,z,R,wait,d){let t=0;const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,40).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xb04cff,transparent:true,opacity:.9,depthWrite:false})),f=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0x7a1ae0,transparent:true,opacity:.35,depthWrite:false})),g=new THREE.Group();
+  m.scale.setScalar(R);g.add(m,f);g.position.set(x,.09,z);addFx(g,dt=>{t+=dt;f.scale.setScalar(Math.max(.01,Math.min(1,t/wait)*R));if(u.dead)return false;if(t<wait)return true;
+    for(let k=0;k<18;k++){const a=k/18*TAU;burst(x+Math.sin(a)*R*.7,.5,z+Math.cos(a)*R*.7,k%2?0xb04cff:0x1a0a2a,2,1.3)}dust(x,z,12);ringFx(x,z,0xc97bff);sfx('boom');if(P&&dist(P,{x,z})<16)shake=Math.max(shake,.45);
+    for(const v of units)if(!v.dead&&v.team=='p'&&!v.fly&&Math.hypot(v.x-x,v.z-z)<R+v.rad)hurt(v,v.player||v.remote||v.hero?Math.min(d,v.max*.35):d,u,{kb:10,slow:2});return false})}
+function hollowPower(u){const near=[];for(const v of units)if(!v.dead&&v.team=='p'){const d=dist(v,u);if(d<16)near.push([d,v])}near.sort((a,b)=>a[0]-b[0]);u.sk=(u.sk||0)+1;
+  if(!u.rage&&u.hp<u.max*.5){u.rage=1;u.spd*=1.25;u.cd*=.75;u.kp=2;bmsg('The Hollow King is furious! He is faster now, and his void grows stronger.','big bad');flashUI('#a040ff');shake=Math.max(shake,.5);ringFx(u.x,u.z,0xc97bff);for(let k=0;k<4;k++)spawnEnemy(k%2?'dk':'skel',u.x+rnd(-3,3),u.z+rnd(-3,3));return}
+  u.kp=u.rage?2.8:4;if(!near.length)return;const t=near[0][1],mv=u.sk%4;
+  if(mv==1){msg('Void Slam! Get out of the purple ring!','bad');voidSlam(u,t.x,t.z,3.4,1.3,u.dmg*1.4);if(u.rage&&near[1])voidSlam(u,near[1][1].x,near[1][1].z,2.6,1.6,u.dmg)}
+  else if(mv==2){for(let k=0;k<Math.min(near.length,u.rage?5:3);k++)shoot('magic',{x:u.x,y:5.5,z:u.z,team:'e'},near[k][1],Math.min(u.dmg*.5,near[k][1].player?near[k][1].max*.2:1e9),{slow:2,col:0xb04cff})}
+  else if(mv==3){msg('The Hollow King pulls everyone into the void!','bad');let q=0;addFx(null,dt=>{q+=dt;if(u.dead)return false;pullIn(u.x,u.z,11,7,dt,true);if(Math.random()<.6){const a=rnd(0,TAU);burst(u.x+Math.sin(a)*rnd(3,9),.5,u.z+Math.cos(a)*rnd(3,9),0x9a2bff,1,.3)}return q<1.8});voidSlam(u,u.x,u.z,4.2,2.4,u.dmg*1.2)}
+  else{msg('The Hollow King calls his shadows!','bad');for(let k=0;k<(u.rage?5:3);k++)spawnEnemy(k%2?'dk':'wraith',u.x+rnd(-3,3),u.z+rnd(-3,3))}}
+function bossGear(e){if(e.kind=='hollow'||e.bossG)return;e.bossG=new THREE.Mesh(BOSSG,MA);e.g.add(e.bossG)}
 /* ================= v4.92 detail models for enemies, bosses and mythicals ================= */
 const spk=(g,x,y,z,h,c,w)=>{w=w||.08;g.box(w,h*.5,w,x,y+h*.25,z,0,c);g.box(w*.6,h*.35,w*.6,x,y+h*.67,z,0,c);g.box(w*.3,h*.2,w*.3,x,y+h*.92,z,0,c)};
 const DET={
@@ -2656,7 +2692,7 @@ const DET={
  kitsune:{h:0,f:g=>{for(let i=0;i<9;i++){const a=(i-4)*.22;const tx=Math.sin(a),ty=Math.cos(a);for(let q=0;q<4;q++)g.box(.13,.13,.13,tx*(.06+q*.1),.82+ty*q*.13+q*.04,-.62-q*.07,0,0xe87a2a);g.box(.15,.15,.15,tx*.46,.86+ty*.52+.16,-.92,0,0xffffff)}for(const sx of[-1,1])g.box(.05,.06,.04,sx*.1,1.1,.55,0,0x1a1a1a);g.box(.2,.12,.1,0,.68,.55,0,0xffffff)}},
  hydra:{h:0,f:g=>{for(const sx of[-1,1]){for(let k=0;k<4;k++)g.box(.16,.16,.16,sx*(.18+k*.04),.12+k*.14,.5+k*.03,0,k%2?0x2a6a3a:0x4a9a4a);g.box(.26,.16,.3,sx*.34,.7,.6,0,0x1e5a2e);g.box(.04,.04,.02,sx*.3,.75,.76,0,0xffd84a);g.box(.04,.04,.02,sx*.38,.75,.76,0,0xffd84a);g.box(.03,.06,.03,sx*.34,.6,.74,0,0xffffff)}}}};
 const DETG={};function detGeo(k){if(k in DETG)return DETG[k];const D=DET[k];if(!D)return DETG[k]=null;const g=new GB();D.f(g);return DETG[k]=g.geo()}
-function addDetail(u){if(u.detM||!u.g)return;const D=DET[u.kind];if(!D)return;const C=CFG[u.kind];if(D.h&&(!C||C.kind||C.golem))return;const geo=detGeo(u.kind);if(!geo)return;u.detM=new THREE.Mesh(geo,MA);u.g.add(u.detM)}
+function addDetail(u){if(u.kind=='hollow'&&u.g){hollowGear(u);return}if(u.detM||!u.g)return;const D=DET[u.kind];if(!D)return;const C=CFG[u.kind];if(D.h&&(!C||C.kind||C.golem))return;const geo=detGeo(u.kind);if(!geo)return;u.detM=new THREE.Mesh(geo,MA);u.g.add(u.detM)}
 window.DETOK=1;
 /* molotov cocktails */
 const MOLG=new GB().box(.16,.26,.16,0,0,0,0,0x3a8a4a).box(.08,.12,.08,0,.19,0,0,0x3a8a4a).box(.06,.1,.06,0,.3,0,0,0xf2ecd8).geo();
@@ -3361,6 +3397,7 @@ function kingPower(u,dt){u.kp=(u.kp||0)-dt;if(u.kp>0)return;const near=()=>{let 
   else if(u.kind=='infernal'){u.kp=3;const t=near();if(t)shoot('magic',{x:u.x,y:3,z:u.z,team:'e'},t,45,{aoe:1.8,burn:[10,3],col:0xff5a1a});u.sk=(u.sk||0)+1;if(u.sk%4==0)for(let k=0;k<2;k++)spawnEnemy('orc',u.x+rnd(-2,2),u.z+rnd(-2,2))}
   else if(u.kind=='plague'){u.kp=4;const t=near();if(t){pool(t.x,t.z,2.2,22,'pois',8,'p');msg('The Plague King spills poison!','bad')}}
   else if(u.kind=='skyk'){u.kp=3;let n=0;for(const v of units)if(!v.dead&&v.team=='p'&&dist(v,u)<11&&n<3){n++;bolt(v.x,20,v.z,v.x,v.y+1,v.z,0xfff6a0);hurt(v,u.dmg*.8,u,{stun:.6})}u.sk=(u.sk||0)+1;if(u.sk%4==0){for(let k=0;k<3;k++)spawnEnemy('harpy',u.x+rnd(-2,2),u.z+rnd(-2,2));msg('The Storm King calls his gargoyles!','bad')}}
+  else if(u.kind=='hollow')hollowPower(u);
   else{u.kp=6;for(let k=0;k<4;k++)spawnEnemy('snake',u.x+rnd(-2,2),u.z+rnd(-2,2));msg('The Sand King summons snakes!','bad')}}
 $('abar').addEventListener('pointerdown',e=>{const b=e.target.closest('.vb');if(!b)return;e.preventDefault();e.stopPropagation();useArc(+b.dataset.a)});
 $('vbar').addEventListener('pointerdown',e=>{const b=e.target.closest('.vb');if(!b)return;e.preventDefault();e.stopPropagation();useVoid(+b.dataset.v)});
@@ -3469,7 +3506,7 @@ function spawnEnemy(t,x,z){const e=addUnit(t,x==null?EC[0]+.5+rnd(-1.4,1.4):x,z=
 function flank(e){e.lane=rnd(-1,1);if(MODE=='pvp'||e.king||ZON=='isles')return;const fl=HERO?Math.min(.75,.4+level*.02):Math.min(.65,.4+level*.01);if(Math.random()>=fl)return;const m=N>>1,ln=[6,N-6];if(N>48)ln.push(m-12,m+12);const lx=ln[Math.random()*ln.length|0];
   e.wp=[{x:lx+.5,z:EC[1]+6.5},{x:lx+.5,z:FRONTZ+.5}];e.wpT=0;if(flank.lv!=level){flank.lv=level;bmsg(`Enemies are coming around the ${lx<m?'left':'right'} side!`,'bad','all')}}
 function spawnEnemy2(e,t){if(e.boss&&!e.king&&phase=='battle'&&time-(spawnEnemy2.bw||-99)>20){spawnEnemy2.bw=time;bmsg(`A giant ${EN[t]?EN[t].n:'boss'} is stomping toward your castle!`,'bad','all');shake=Math.max(shake,.25)}const hx=level>CAMPMAX?Math.pow(1.05,level-CAMPMAX)*(1+.2*(level-CAMPMAX)):1,m=(1+.2*(level-1))*TH.diff*hx*1.2,ogre=(600+level*150)*TH.diff*hx;
-  e.max=e.hp=Math.round(e.king?ogre*10:t=='ogre'?ogre:e.hp*m);e.dmg=e.dmg*(1+.08*(level-1))*TH.diff*1.15*(level>CAMPMAX?1+.15*(level-CAMPMAX):1);e.spd*=Math.min(1.35,1+level*.004);burst(e.x,1,e.z,0x8a3ad0,8);return e}
+  e.max=e.hp=Math.round(e.kind=='hollow'?ogre*(hollowFinal()?30:22):e.king?ogre*10:t=='ogre'?ogre:e.hp*m);e.dmg=e.dmg*(1+.08*(level-1))*TH.diff*1.15*(level>CAMPMAX?1+.15*(level-CAMPMAX):1);e.spd*=Math.min(1.35,1+level*.004);burst(e.x,1,e.z,0x8a3ad0,8);return e}
 let envT=3;function envStrike(x,z,met){x=Math.max(1,Math.min(N-1,x));z=Math.max(1,Math.min(N-1,z));const d=(10+level*2)*TH.diff*(met?.6:.4);
   const hitAll=(r,o)=>{for(const v of units)if(!v.dead&&!v.civ&&Math.hypot(v.x-x,v.z-z)<r+v.rad)hurt(v,d,{x,z},o)};
   if(met){const m=new THREE.Mesh(LOBG,new THREE.MeshBasicMaterial({color:0xff6a1a}));m.scale.setScalar(1.6);let y=18,px=x-6;m.position.set(px,y,z);ringFx(x,z,0xff3a0a);
@@ -3480,8 +3517,9 @@ function startBattle(){if(phase!='build'||MODE=='pvp')return;if(isGuest()){netAc
   if(HERO){heroWave=true;const np=2+Math.floor(level/3);for(let k=1;k<=np;k++)spawnQ.push(...compose(level,k));const ex=Math.round(spawnQ.length*.6*(nPlayers()-1));for(let k=0;k<ex;k++)spawnQ.push(spawnQ[k%spawnQ.length]);}
   if(level%5==0){const n=campLast(level)?10:level%10==0?5+Math.floor(level/20):1+Math.floor(level/10);for(let k=0;k<n;k++)spawnQ.push('ogre')}
   if(campLast(level)&&!HERO){spawnQ.unshift(...TH.kings);bmsg(`Level ${level}: the kings of ${TH.n} ride out together!`,'big bad')}
-  else if(level%10==0){const k=TH.kings[(level/10-1)%TH.kings.length];spawnQ.unshift(k);bmsg(`The ${EN[k].n} rides out!`,'big bad')}
-  else bmsg(HERO?`Wave ${level}! ${spawnQ.length} enemies are coming from every side. Hold the castle!`:`Level ${level}: break their gate and destroy their castle!`,'big bad');sfx('horn')}
+  else if(level%10==0){const k=TH.kings[(level/10-1)%TH.kings.length];spawnQ.unshift(k);if(!hollowLv(level))bmsg(`The ${EN[k].n} rides out!`,'big bad')}
+  else bmsg(HERO?`Wave ${level}! ${spawnQ.length} enemies are coming from every side. Hold the castle!`:`Level ${level}: break their gate and destroy their castle!`,'big bad');sfx('horn');
+  if(hollowLv(level)){spawnQ=spawnQ.filter(k=>k!='hollow');spawnQ.unshift('hollow');setTimeout(()=>{if(state!='play'||phase!='battle')return;flashUI('#a040ff');shake=Math.max(shake,.6);sfx('horn');bmsg(hollowFinal()?'THE HOLLOW KING guards his castle. It cannot be hurt until he falls!':'THE HOLLOW KING has come for your castle!','big bad')},900)}}
 const nPlayers=()=>1+(NET&&MODE=='coop'?NET.peers.size:0);
 function levelStep(dt){if(ARCH){archStep(dt);return}
   if(MODE=='pvp'){if(phase=='build'){phaseT-=dt;for(const c of[castleP,castleE]){c.hp=Math.min(c.max,c.hp+40*dt);if(wallF[c.gate])wallHP[c.gate]=Math.min(c.gateMax,wallHP[c.gate]+80*dt)}
@@ -3492,6 +3530,7 @@ function levelStep(dt){if(ARCH){archStep(dt);return}
   gain('gold',(2+level*.6)*dt);popRes.gold=0;
   if((wandT-=dt)<=0){wandT=rnd(110,150);if(!HERO)spawnWander()}if((caraT-=dt)<=0){caraT=rnd(150,210);spawnCaravan()}
   if(HERO){const al=units.filter(u=>u.team=='e'&&!u.dead).length;if(heroWave&&!spawnQ.length&&!al){heroWaveDone();return}if(spawnQ.length&&(spawnT-=dt)<=0&&al<50+15*(nPlayers()-1)){spawnEnemy(spawnQ.shift());spawnT=Math.max(.25,.6-level*.005)}return}
+  if(hollowFinal())castleE.inv=spawnQ.includes('hollow')||units.some(u=>u.kind=='hollow'&&!u.dead);
   const np=nPlayers();if((pulseT-=dt)<=0){pulseT=Math.max(6,14-level*.1);pulseN++;const c=compose(level,pulseN),ex=Math.round(c.length*.45*(np-1));for(let k=0;k<ex;k++)c.push(c[k%c.length]);spawnQ.push(...c)}
   const alive=units.filter(u=>u.team=='e'&&!u.dead).length;
   if(spawnQ.length&&(spawnT-=dt)<=0&&alive<45+12*(np-1)){spawnEnemy(spawnQ.shift());spawnT=.4/Math.sqrt(np)}}
@@ -3787,7 +3826,7 @@ function drawBig(){drawWorld(bc,10,true);const en=units.filter(u=>u.team=='e'&&!
 const hc={};const setT=(id,v)=>{if(hc[id]!==v){hc[id]=v;$(id).textContent=v}};const setW=(id,v)=>{v=Math.max(0,Math.round(v*100)/100);if(hc[id]!==v){hc[id]=v;$(id).style.transform=`scaleX(${v})`}};
 function hud(){const T=myTeam(),MC=castleOf(T),FC=castleOf(foe(T)),pv=MODE=='pvp';
   setW('cb',MC.hp/MC.max);setT('cvh',`${Math.ceil(Math.max(0,MC.hp))} · gate ${wallF[MC.gate]?Math.ceil(wallHP[MC.gate]):'broken'}`);setW('gb',wallF[MC.gate]?wallHP[MC.gate]/MC.gateMax:0);
-  setW('eb',FC.inv&&phase=='build'&&!pv?1:FC.hp/FC.max);setT('evh',FC.inv&&!pv?'rebuilding':`${Math.ceil(Math.max(0,FC.hp))} · gate ${wallF[FC.gate]?Math.ceil(wallHP[FC.gate]):'broken'}`);setW('egb',wallF[FC.gate]?wallHP[FC.gate]/FC.gateMax:0);
+  setW('eb',FC.inv&&phase=='build'&&!pv?1:FC.hp/FC.max);setT('evh',FC.inv&&!pv&&phase=='battle'&&hollowFinal()?'shielded':FC.inv&&!pv?'rebuilding':`${Math.ceil(Math.max(0,FC.hp))} · gate ${wallF[FC.gate]?Math.ceil(wallHP[FC.gate]):'broken'}`);setW('egb',wallF[FC.gate]?wallHP[FC.gate]/FC.gateMax:0);
   const kg=units.find(u=>u.king&&!u.dead);$('bossr').hidden=!kg;if(kg){setT('bossn',EN[kg.kind].n);setT('bossh',kg.pup?`${Math.round(kg.hp/kg.max*100)}%`:`${Math.ceil(kg.hp)}`);setW('bb',kg.hp/kg.max)}
   setW('hpb',P.dead?0:P.hp/P.max);setW('stb',P.stam/100);setT('pvh',P.dead?'Knocked out':`${Math.ceil(P.hp)} / ${Math.round(P.max)}`);
   const rs=RES.map(k=>`<span class="${popRes[k]>time?'pop':''}" title="${k}">${ICO[k]}${Math.floor(INV[k])}</span>`).join('');if(hc.res!==rs){hc.res=rs;$('res').innerHTML=rs}
@@ -4282,9 +4321,9 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><em>BASTION</em> <small class="ver">v5.90</small></h1>
+  c.innerHTML=`<h1><em>BASTION</em> <small class="ver">v5.91</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
-  <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer 10 maps and 250 levels, one map at a time, each harder than the last.</p>
+  <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Bastion has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">Sandbox Arena</button></div><div id="lobw"></div>
   <div class="sec">CHOOSE YOUR HERO <span class="xpb">· ${TESTER()?'TEST ACCOUNT · all unlocked':PS.xp+' XP'}</span></div><div class="clsr" id="clsr"></div>
@@ -4292,7 +4331,7 @@ function renderTitle(){const c=$('card');
   ${ACC?`<div class="nkrow"><span class="acme">Signed in as ${esc(ACC)}</span><button class="chip2" id="acode">Save code</button><button class="mid" id="aout" style="min-height:38px;padding:4px 14px">SIGN OUT</button></div>`:`<div class="nkrow"><label class="nk" for="nick">Your name</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></div><div class="nkrow"><span class="nk">Save your progress:</span><button class="chip2" id="ain">Sign in</button><button class="chip2" id="aup">Create account</button></div>`}${STORE_OK?'':'<p class="lnote bad">This page blocks saving, so your XP and unlocks will be lost when you close it. Play on your Render link to keep your progress.</p>'}<p id="ost" class="ost"></p>${TESTER()?`<div class="nkrow"><label class="nk" for="tlv">Start at level</label><input id="tlv" type="number" min="1" max="100" value="${testLvl}" style="font:600 16px Rubik,sans-serif;padding:8px 10px;border:2px solid #2b2420;border-radius:8px;width:90px"></div>`:''}
   <details class="how2"><summary>How to play</summary><ul>
     <li>Online: pick Co-op to defend one castle with up to 3 friends on a bigger island, or PvP to fight one friend castle against castle. Tap Quick Play to jump into a game, or host one and tell your friends its 5-letter game code.</li>
-    <li>Pick a map: harder maps have hazards and themed enemies, but give more XP. There are 100 levels; every 10th brings a king, and level 100 brings three.</li>
+    <li>Pick a map: harder maps have hazards and themed enemies, but give more XP. There are ${CAMPMAX} levels. Every 10th brings a king, and every 50th brings the giant Hollow King. On the last level his castle can't be hurt until he falls.</li>
     <li>During the prepare phase the enemy lands are sealed. You also can't fly into their fortress until its gate is broken.</li>
     <li>Each level has a short prepare phase, then the battle. Break the enemy gate (rams and catapults help), then destroy their castle to win the level.</li>
     <li>Monsters keep marching on your gate. If your castle falls, the game is over.</li>
