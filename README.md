@@ -86,3 +86,10 @@ The repo can run on Cloudflare as well as Render. Render uses `server.js`; Cloud
 **From your own computer instead:** install Node.js, then in the repo folder run `npx wrangler login` and `npx wrangler deploy`. Add the comments token with `npx wrangler secret put COMMENTS_TOKEN`.
 
 The game appears at `https://bastion.<your-account>.workers.dev`. Online rooms run in one Durable Object called `Relay`.
+
+Before each deploy, `cloudflare/build.mjs` copies the game files into a `dist` folder, and only that folder goes online. To try it on your own computer, run `npx wrangler dev`.
+
+**Moving players from Render to Cloudflare:** saves belong to a web address, so players have to bring theirs along. Once the Cloudflare address works, add these in Render's **Environment** page. Delete them to go back.
+
+- `ROOMS_URL` = `wss://bastion.<your-account>.workers.dev/ws` lets players on both sites meet online.
+- `MOVE_TO` = `https://bastion.<your-account>.workers.dev/` shows a **Move my progress** button on the Render title screen. Songs that players added themselves don't move.

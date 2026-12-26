@@ -1,37 +1,11 @@
 // Bastion on Cloudflare. Does the same job as server.js:
-// serves the game page, the install page, app files and music, the comments, and the online rooms.
+// serves the music, the comments and the online rooms.
+// Cloudflare serves the game page, the install page and the app files by itself, from the dist folder
+// that build.mjs makes. Those visits never run this code, so they are free and unlimited.
 import { DurableObject } from 'cloudflare:workers';
 import comments from './comments.js';
 
-const TAG = '<script>window.BR_WS=(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws";</script>';
-// These lines make the game installable as an app (see the app folder). Keep them the same as in server.js.
-const APP_TAGS = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png?v=4">' +
-  '<link rel="apple-touch-icon" href="/app/icon-180.png?v=4"><meta name="apple-mobile-web-app-capable" content="yes">' +
-  '<meta name="apple-mobile-web-app-title" content="Bastion"><meta name="theme-color" content="#14212b">' +
-  '<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>';
-
-// Web address -> file in the repo, plus how long browsers may keep it.
-const FILES = {
-  '/install': ['/app/install.html', 'text/html; charset=utf-8', 'no-cache'],
-  '/manifest.webmanifest': ['/app/manifest.webmanifest', 'application/manifest+json', 'no-cache'],
-  '/sw.js': ['/app/sw.js', 'text/javascript; charset=utf-8', 'no-cache'],
-};
-// Any picture in the app folder, so new icons and images work without changing this file.
-const APP_FILE = /^\/app\/[A-Za-z0-9_-]+\.(png|jpg)$/;
 const MUSIC = /^\/music\/[A-Za-z0-9_-]+\.mp3$/;
-
-// Asks the static files for one file.
-async function asset(env, request, file, type, cache) {
-  const url = new URL(request.url);
-  url.pathname = file;
-  url.search = '';
-  const res = await env.ASSETS.fetch(new Request(url));
-  if (!res.ok) return new Response('Not found', { status: 404 });
-  const out = new Response(request.method === 'HEAD' ? null : res.body, res);
-  if (type) out.headers.set('Content-Type', type);
-  if (cache) out.headers.set('Cache-Control', cache);
-  return out;
-}
 
 // Sends a track, or the part of it the browser asked for (iPhones and iPads need this).
 async function music(env, request, file) {
@@ -55,21 +29,9 @@ async function music(env, request, file) {
   return new Response(request.method === 'HEAD' ? null : buf.subarray(start, end + 1), { status, headers: head });
 }
 
-async function gamePage(env, request) {
-  const url = new URL(request.url);
-  url.pathname = '/index.html';
-  const res = await env.ASSETS.fetch(new Request(url));
-  if (!res.ok) return new Response('Game file missing', { status: 500 });
-  const html = (await res.text()).replace(/<head>/i, () => '<head>' + TAG + APP_TAGS);
-  return new Response(request.method === 'HEAD' ? null : html, {
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Agreas': '1' },
-  });
-}
-
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
-    const clean = path.replace(/(.)\/$/, '$1');
     if (path === '/ws') {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
       return env.RELAY.getByName('main').fetch(request);
@@ -77,9 +39,6 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD' && path !== '/api/comments') {
       return new Response('Not allowed', { status: 405 });
     }
-    if (path === '/' || path === '/index.html') return gamePage(env, request);
-    if (FILES[clean]) return asset(env, request, ...FILES[clean]);
-    if (APP_FILE.test(path)) return asset(env, request, path, null, 'public, max-age=86400');
     if (MUSIC.test(path)) return music(env, request, path);
     if (path === '/api/comments') return comments(request, env);
     if (path === '/health') return new Response('ok');
@@ -92,6 +51,7 @@ export default {
 const MAX_STATE = 8192;      // bytes of state one player may share
 const MAX_ROOMS = 16;        // rooms one player may be in at once
 const MAX_PEERS = 64;        // players per room
+const QUIET = 150e3;         // drop a player not heard from for this long (the game says "ping" every 25 seconds)
 const ROOM_NAME = /^(lobby|nr:br-[a-z0-9]{5})$/;
 const enc = new TextEncoder();
 
@@ -101,11 +61,14 @@ export class Relay extends DurableObject {
     // rooms: name -> Map(peerId -> client). Rebuilt from the open connections if the object woke from sleep.
     this.rooms = new Map();
     this.clients = new Map();
+    this.swept = Date.now();
+    // Answers "ping" without waking the object.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     for (const ws of ctx.getWebSockets()) {
       const a = ws.deserializeAttachment();
       if (!a) continue;
       const c = this.client(ws, a.id);
-      for (const r of a.rooms || []) this.addTo(c, r);
+      for (const [r, d] of a.rooms || []) this.addTo(c, r, d);
     }
   }
 
@@ -114,18 +77,35 @@ export class Relay extends DurableObject {
     this.clients.set(ws, c);
     return c;
   }
-  addTo(c, room) {
+  addTo(c, room, state = {}) {
     let members = this.rooms.get(room);
     if (!members) { members = new Map(); this.rooms.set(room, members); }
     members.set(c.id, c);
-    c.rooms.set(room, {});
+    c.rooms.set(room, state);
   }
   save(c) {
-    // Small note kept with each connection, so rooms survive the object going to sleep.
-    try { c.ws.serializeAttachment({ id: c.id, rooms: [...c.rooms.keys()] }); } catch { /* too big: rooms rebuild on next join */ }
+    // Kept with each connection, so rooms and what players shared survive the object going to sleep.
+    try { c.ws.serializeAttachment({ id: c.id, rooms: [...c.rooms] }); } catch {
+      // Over 16 KB: keep the rooms only. Each player's next update fills in the rest.
+      try { c.ws.serializeAttachment({ id: c.id, rooms: [...c.rooms.keys()].map((r) => [r, {}]) }); } catch { /* closed */ }
+    }
+  }
+
+  // Drops players whose connection died without saying goodbye.
+  sweep() {
+    const now = Date.now();
+    if (now - this.swept < 30e3) return;
+    this.swept = now;
+    for (const [ws, c] of [...this.clients]) {
+      const ping = this.ctx.getWebSocketAutoResponseTimestamp(ws);
+      if (now - Math.max(c.last, ping ? ping.getTime() : 0) < QUIET) continue;
+      this.gone(ws);
+      try { ws.close(1001, 'quiet'); } catch { /* already closed */ }
+    }
   }
 
   async fetch() {
+    this.sweep();
     const pair = new WebSocketPair();
     const [user, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -161,6 +141,7 @@ export class Relay extends DurableObject {
     const now = Date.now();
     c.budget = Math.min(120, c.budget + (now - c.last) * 0.06);
     c.last = now;
+    this.sweep();
     if (c.budget < 1) return;
     c.budget -= 1;
 
@@ -181,6 +162,7 @@ export class Relay extends DurableObject {
       if (!c.rooms.has(m.r) || !m.d || typeof m.d !== 'object' || Array.isArray(m.d)) return;
       if (enc.encode(JSON.stringify(m.d)).length > MAX_STATE) return;
       c.rooms.set(m.r, m.d);
+      this.save(c);
       this.broadcast(m.r, { t: 'p', r: m.r, peer: c.id, d: m.d }, c.id);
     } else if (m.t === 'leave') {
       this.leave(c, m.r);

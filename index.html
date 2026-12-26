@@ -261,6 +261,7 @@ body.hq #c{filter:saturate(1.16) contrast(1.07) brightness(1.03)}
   <div class="go"><button class="big" id="chagain" hidden>OPEN ANOTHER</button><button class="mid" id="chgo" hidden>DONE</button></div></div></div>
 <div id="wand" class="ov" hidden><div class="card"><h1 id="wnm"></h1><p class="tag" id="wds"></p><div class="wst" id="wst"></div><div class="sec">TO HIRE HIM YOU NEED</div><div class="cneed" id="wcost"></div><p class="lnote" id="wnote"></p>
   <div class="go"><button class="big" id="wgo">HIRE</button><button class="mid" id="wx">NOT NOW</button></div></div></div>
+<div id="mvd" class="ov" hidden style="z-index:31"><div class="card"><h1>Move your progress</h1><p class="tag" id="mvt"></p><button class="big" id="mvy">MOVE IT HERE</button> <button class="mid" id="mvn">NOT NOW</button></div></div>
 <div id="acct" class="ov" hidden style="z-index:30"><div class="card"><h1 id="actt">Sign in</h1><p class="tag">Your account keeps your XP, Armory unlocks and name. Accounts are saved in this browser on this device. Don't use a password you use anywhere else.</p>
   <textarea id="acsc" class="acsc" hidden spellcheck="false" placeholder="BR1:..."></textarea><div class="acf" id="acf"><label id="acul">Username<input id="acu" maxlength="14" autocomplete="username" spellcheck="false"></label><label>Password<input id="acp" type="password" maxlength="40"></label><label id="acp2w">Confirm password<input id="acp2" type="password" maxlength="40" autocomplete="new-password"></label><label id="acgw">I want to play as<select id="acgd" style="font:600 16px Rubik,sans-serif;padding:6px;border-radius:8px"><option value="boy">a boy</option><option value="girl">a girl</option></select></label><label id="accw" class="acc"><input type="checkbox" id="acc" checked> Start with this device's current XP and unlocks</label></div>
   <p class="lnote bad" id="acerr"></p><div class="go"><button class="big" id="acgo">SIGN IN</button><button class="mid" id="acx">CANCEL</button></div><p class="ost" id="acsw"></p></div></div>
@@ -3908,7 +3909,7 @@ TAB.defs='tw';
 
 /* ---------- online: other defenders with this page open ---------- */
 const KC=[0x14b8a6,0xff8a3d,0xec4899,0x84cc16,0x0ea5e9,0xb45309],CSSK=KC.map(c=>'#'+c.toString(16).padStart(6,'0'));
-let room=null,online=false,presT=0,onlHTML='',ostT=0;const knights=new Map();
+let room=null,online=false,presT=0,presR=null,presK='',onlHTML='',ostT=0;const knights=new Map();
 const cleanName=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,14);
 let nick='';try{nick=cleanName(localStorage.getItem('blockrealm-nick'))}catch(e){}if(!nick){nick='Knight '+(100+Math.random()*900|0);try{localStorage.setItem('blockrealm-nick',nick)}catch(e){}}
 function jsHash(txt){let h1=0x811c9dc5,h2=0x1b873593,h3=0x9e3779b9;for(let r=0;r<4000;r++)for(let i=0;i<txt.length;i++){const c=txt.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=Math.imul(h2^(h1>>>5),2246822519);h3=Math.imul(h3^(h2>>>11)^r,3266489917)}return'j'+[h1,h2,h3].map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
@@ -3926,6 +3927,25 @@ const STORE_OK=(()=>{try{localStorage.setItem('br-t','1');localStorage.removeIte
 function saveCode(){const u=loadAccs()[ACC.toLowerCase()];return'BR1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:u.name,s:u.salt,h:u.hash,ps:u.ps,t:Date.now()}))))}
 function readCode(c){try{c=String(c).trim().replace(/\s+/g,'');if(!c.startsWith('BR1:'))return null;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));if(!o||typeof o.n!='string'||typeof o.h!='string'||typeof o.s!='string'||typeof o.ps!='object')return null;return o}catch(e){return null}}
 let acMode='in';
+/* ---------- moving a save to the game's new address (MOVE_TO in page.js) ---------- */
+/* The save travels after the # in the link, which browsers never send to a server. */
+const safePS=o=>{const ok=v=>typeof v=='boolean'||typeof v=='number'&&isFinite(v)||typeof v=='string'&&/^[^<>&\"'`]{0,80}$/.test(v),walk=(v,d)=>{if(ok(v))return v;if(!v||typeof v!='object'||d>8)return;if(Array.isArray(v))return v.map(x=>walk(x,d+1)).filter(x=>x!==undefined);const r={};for(const k of Object.keys(v)){if(!ok(k)||k=='__proto__')continue;const x=walk(v[k],d+1);if(x!==undefined)r[k]=x}return r};return o&&typeof o=='object'&&!Array.isArray(o)?walk(o,0):null};
+const psSum=o=>`${(o&&typeof o.xp=='number'?o.xp:0).toLocaleString()} XP and ${(n=>n+(n==1?' unlock':' unlocks'))(o&&o.own&&typeof o.own=='object'?Object.keys(o.own).length:0)}`,played=o=>!!o&&(o.xp>0||o.camp>0||Object.keys(o.own||{}).length>0);
+function moveLink(){savePS();let g=null,set=null;try{g=JSON.parse(localStorage.getItem('blockrealm-perm')||'null')}catch(e){}try{set=JSON.parse(localStorage.getItem('blockrealm-settings')||'null')}catch(e){}
+  let n='';try{n=localStorage.getItem('blockrealm-nick')||''}catch(e){}
+  return window.BR_MOVE.split('#')[0]+'#move='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({v:1,g,set,n,a:loadAccs(),s:ACC||''})))))}
+function readMove(h){try{const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h)))));if(!o||o.v!==1)return null;const a={};
+  for(const u of Object.values(o.a&&typeof o.a=='object'?o.a:{})){const ps=u&&safePS(u.ps);if(ps&&/^[A-Za-z0-9_ -]{3,14}$/.test(u.name)&&/^[0-9a-f]{1,64}$/.test(u.salt)&&/^[0-9a-jx]{8,64}$/.test(u.hash))a[u.name.toLowerCase()]={name:u.name,salt:u.salt,hash:u.hash,ps,made:+u.made||Date.now()}}
+  return{g:safePS(o.g),set:safePS(o.set),n:cleanName(o.n),a,s:String(o.s||'').toLowerCase()}}catch(e){return null}}
+/* XP gets spent on unlocks, so there is no safe way to guess which save is further along: the player is told what gets replaced. */
+function applyMove(m){const a=loadAccs();for(const k in m.a)a[k]=m.a[k];if(!saveAccs(a))return false;
+  try{if(m.g){localStorage.setItem('blockrealm-perm',JSON.stringify(m.g));if(m.n)localStorage.setItem('blockrealm-nick',m.n);if(m.set)localStorage.setItem('blockrealm-settings',JSON.stringify(m.set))}
+    if(m.a[m.s])localStorage.setItem(SES_K,m.a[m.s].name);else localStorage.removeItem(SES_K);return true}catch(e){return false}}
+{const h=/^#move=(.+)$/.exec(location.hash);if(h){history.replaceState(null,'',location.pathname+location.search);const m=STORE_OK&&readMove(h[1]),d=$('mvd'),names=m?Object.values(m.a).map(u=>u.name+' ('+psSum(u.ps)+')'):[],here=[];
+  if(m){let g=null;try{g=JSON.parse(localStorage.getItem('blockrealm-perm')||'null')}catch(e){}if(m.g&&played(g))here.push(psSum(g));const a=loadAccs();for(const k in m.a)if(a[k])here.push(a[k].name+' ('+psSum(a[k].ps)+')')}
+  d.hidden=false;
+  $('mvt').textContent=m?`From the old address: ${[played(m.g)||!names.length?psSum(m.g):'',...names].filter(Boolean).join(', ')}.${here.length?` This replaces what is saved here: ${here.join(', ')}.`:''}`:STORE_OK?"That link doesn't look right. Go back to the old address and tap Move my progress again.":"This page can't save anything, so your progress can't be moved here. Try another browser.";
+  $('mvy').hidden=!m;$('mvn').textContent=m?'NOT NOW':'CLOSE';$('mvn').onclick=()=>{d.hidden=true};$('mvy').onclick=()=>{if(applyMove(m))location.reload();else $('mvt').textContent="Couldn't save. This browser may block saving."}}}
 function openAcct(m){if(NET){msg('Leave the online game first','bad');return}if(!STORE_OK){msg("This page can't save anything, so accounts won't work here. Try the Render link instead.",'bad');return}acMode=m;const up=m=='up',cd=m=='code',imp=m=='imp';$('acf').hidden=cd;$('acsc').hidden=!(cd||imp);$('acsc').readOnly=cd;$('acsc').value=cd?saveCode():'';$('acul').hidden=imp;$('acx').textContent=cd?'DONE':'CANCEL';$('actt').textContent=up?'Create account':'Sign in';$('acgo').textContent=up?'CREATE ACCOUNT':'SIGN IN';$('acp2w').hidden=!up;$('accw').hidden=!up;$('acgw').hidden=!up;$('acerr').textContent='';
   $('acp').autocomplete=up?'new-password':'current-password';$('acp').value='';$('acp2').value='';$('acu').value='';
   $('acsw').innerHTML=cd?'Keep this code somewhere safe. On another device or website, tap Sign in, then <b>Use a save code</b>, paste it and type your password.':imp?'Paste the save code from your other device, then type your password. <button class="aclink" data-acm="in">Back to sign in</button>':up?'Already have an account? <button class="aclink" data-acm="in">Sign in</button>':'No account yet? <button class="aclink" data-acm="up">Create one</button><br>Made your account on another device or website? <button class="aclink" data-acm="imp">Use a save code</button>';
@@ -3960,8 +3980,11 @@ function mkKnight(peer){let h=7;for(const ch of peer)h=(h*31+ch.charCodeAt(0))>>
   const k={peer,u,sp,ci,name:'',x:N/2,z:N/2,tx:N/2,tz:N/2,ty:0,r:0,vis:false,on:false,dead:false,lastA:0,lvl:0};knights.set(peer,k);return k}
 function dropKnight(k){scene.remove(k.u.g);scene.remove(k.sp);if(k.sp.material.map)k.sp.material.map.dispose();knights.delete(k.peer)}
 function syncOnline(dt){if(!room)return;
-  if((presT-=dt)<=0){presT=.1;const on=online&&!NET&&MODE=='solo'&&['play','pause','map','craft','hire','pow'].includes(state)&&P;
-    room.presence({g:on?{on:1,n:nick,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),r:+P.face.toFixed(2),dead:P.dead?1:0,a:atkSeq,w:level}:{on:0,n:nick}}).catch(()=>{})}
+  presT+=dt;{const on=online&&!NET&&MODE=='solo'&&['play','pause','map','craft','hire','pow'].includes(state)&&P;
+    /* 10 updates a second only while another player is out there to see them, every 5 seconds when alone, and off the island only when something changes */
+    const k=on?'on':'off'+nick,crowd=on&&room.peers().some(p=>!p.isMe&&p.presence&&p.presence.g&&p.presence.g.on);
+    if(room!=presR||k!=presK||on&&presT>=(crowd?.1:5)){presT=0;presR=room;presK=k;
+    room.presence({g:on?{on:1,n:nick,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),r:+P.face.toFixed(2),dead:P.dead?1:0,a:atkSeq,w:level}:{on:0,n:nick}}).catch(()=>{})}}
   const seen=new Set();
   for(const p of room.peers()){if(p.sameTab||p.kind!='viewer'||p.isMe)continue;const g=p.presence&&p.presence.g;if(!g||typeof g!='object')continue;
     let k=knights.get(p.peer);const fresh=!k;if(!k)k=mkKnight(p.peer);seen.add(p.peer);
@@ -3996,6 +4019,7 @@ function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}ca
       const r=rooms.get(m.r);if(!r)return;if(m.t=='peers'){r._o.clear();for(const x of m.list||[])r._o.set(x.peer,Object.freeze(x.d||{}))}
       else if(m.t=='p')r._o.set(m.peer,Object.freeze(m.d||{}));else if(m.t=='bye')r._o.delete(m.peer)};
     ws.onclose=()=>{if(!ctl.stopped)setTimeout(open,2000)};ws.onerror=()=>{}}
+  setInterval(()=>{if(!ctl.stopped&&ws&&ws.readyState==1)ws.send('ping')},25000);/* so the server knows this player is still here */
   open();setTimeout(()=>{if(!done){done=true;res(null)}},90000)})}
 let srvAddr='',wsCtl=null;try{srvAddr=localStorage.getItem('blockrealm-server')||''}catch(e){}
 function srvURL(a){a=(a||'').trim();if(!a)return null;const m=a.match(/^(https?|wss?):\/\/([^\/\s?#]+)/i);let proto,host;
@@ -4261,7 +4285,7 @@ function renderTitle(){const c=$('card');
   c.innerHTML=`<h1><em>BASTION</em> <small class="ver">v5.89</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out. Conquer 10 maps and 250 levels, one map at a time, each harder than the last.</p>
-  <button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
+  ${window.BR_MOVE?`<p class="lnote"><b>Bastion has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">Sandbox Arena</button></div><div id="lobw"></div>
   <div class="sec">CHOOSE YOUR HERO <span class="xpb">· ${TESTER()?'TEST ACCOUNT · all unlocked':PS.xp+' XP'}</span></div><div class="clsr" id="clsr"></div>
   <div id="elw"></div><div class="sec">MAP <span class="xpb">· one map at a time, each harder</span></div><div class="clsr" id="mapr"></div><div class="sec">SKIN</div><div class="chips" id="skr"></div><div class="sec">BOY OR GIRL</div><div class="chips"><button class="chip2${PS.gender!='girl'?' on':''}" data-gd="boy">Boy</button><button class="chip2${PS.gender=='girl'?' on':''}" data-gd="girl">Girl</button></div>
@@ -4286,7 +4310,7 @@ function renderTitle(){const c=$('card');
   $('skr').innerHTML=Object.keys(SKINS).map(k=>{const s=SKINS[k],lock=!owns(s.lock);return`<button class="chip2${PS.skin==k?' on':''}${lock?' lock':''}" data-s="${k}"><i style="background:#${s.c.toString(16).padStart(6,'0')}"></i>${s.n}</button>`}).join('');
   updFS();if($('nick'))$('nick').value=nick;if($('nick'))$('nick').oninput=e=>{const was=TESTER(),v=cleanName(e.target.value);if(v){nick=v;try{localStorage.setItem('blockrealm-nick',nick)}catch(_){}}if(was!=TESTER()){const p=e.target.selectionStart;renderTitle();const n2=$('nick');if(n2){n2.focus();try{n2.setSelectionRange(p,p)}catch(_){}}}};const tl=$('tlv');if(tl)tl.oninput=e=>{testLvl=Math.max(1,Math.min(100,parseInt(e.target.value)||1))};updOst();const lw=$('lobw');if(lw)lw._h=null;renderLobby()}
 $('ov').addEventListener('click',e=>{const t=e.target;
-  if(t.closest('#must')){MUS.toggle();return}if(t.closest('#sgt')){SONGS.open();return}if(t.closest('#cmt')){window.open((window.BR_WS?'':'https://blockrealm-b3hj.onrender.com')+'/install#comments','_blank','noopener');return}
+  if(t.closest('#mvgo')){if(NET)msg('Leave the online game first','bad');else location.href=moveLink();return}if(t.closest('#must')){MUS.toggle();return}if(t.closest('#sgt')){SONGS.open();return}if(t.closest('#cmt')){window.open((window.BR_WS?'':'https://blockrealm-b3hj.onrender.com')+'/install#comments','_blank','noopener');return}
   if(t.closest('#play')){start();return}
   if(t.closest('#lhero')){coopHero=!coopHero;renderLobby();return}if(t.closest('#larena')){arenaOn=!arenaOn;renderLobby();return}
   const md=t.closest('[data-md]');if(md){if(!NET){selMode=md.dataset.md;lobNote='';renderLobby()}return}
