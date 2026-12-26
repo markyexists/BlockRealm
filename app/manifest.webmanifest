@@ -17,6 +17,6 @@
   ],
   "screenshots": [
     { "src": "/app/screen-wide.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Defend your castle" },
-    { "src": "/app/castle-tall.jpg?v=2", "sizes": "1080x1700", "type": "image/jpeg", "form_factor": "narrow", "label": "Defend your castle from the Goblin King" }
+    { "src": "/app/castle-tall.jpg?v=3", "sizes": "1080x1700", "type": "image/jpeg", "form_factor": "narrow", "label": "Defend your castle from the Goblin King" }
   ]
 }
