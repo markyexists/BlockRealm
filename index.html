@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.04</title>
+<title>Tower Tantrum v6.05</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4321,7 +4321,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.04</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.05</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -4606,6 +4606,18 @@ syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(
  #msg{top:calc(248px + var(--st));width:calc(100vw - 24px)}
  .go{gap:6px}.go .big{flex:1 1 100%;padding:10px}.go .mid{flex:1 1 0;padding:9px 2px;font-size:11px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
 }
+</style>
+<style id="hotnew">
+/* v6.05: hotbar in the game's own style (rounded glass tray, gold ring on the chosen weapon) */
+#hot{gap:6px;padding:6px 8px;background:linear-gradient(rgba(22,34,44,.82),rgba(12,20,28,.86));border:1px solid rgba(255,255,255,.22);border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+.hs{border-radius:12px;border:2px solid rgba(255,255,255,.18);background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.16),rgba(255,255,255,.04) 70%),#253541;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);transition:transform .12s,border-color .12s,background .12s}
+.hs svg{filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.hs i{left:auto;right:-4px;top:-5px;min-width:16px;height:16px;line-height:16px;padding:0 3px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.35);color:#f2c230;font:700 10px/14px Rubik,sans-serif;text-align:center;text-shadow:none}
+.hs b{right:4px;bottom:2px;font:700 11px Rubik,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.hs.sel{outline:none;transform:translateY(-4px);border-color:#f2c230;background:radial-gradient(circle at 50% 35%,rgba(255,226,122,.35),rgba(242,194,48,.08) 70%),#3a3a2c;box-shadow:0 0 0 2px rgba(242,194,48,.35),0 6px 12px rgba(242,194,48,.25),inset 0 -3px 0 rgba(0,0,0,.25)}
+.hs.pot{background:radial-gradient(circle at 50% 35%,rgba(200,160,255,.28),rgba(120,80,200,.08) 70%),#2e2545;border-color:rgba(180,140,255,.4)}
+.hs:active{transform:scale(.94)}
+@media (max-height:520px){#hot{gap:5px;padding:5px 6px;overflow-y:visible}#hot .hs.sel{transform:translateY(-2px)}}
 </style>
 </body>
 </html>

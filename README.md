@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.05**: New hotbar in the game's own style: a rounded tray, a gold ring around the weapon you're holding, and gold key badges, instead of Minecraft-style grey boxes.
+
 **v6.04**: The game has its own address now: [towertantrum.com](https://towertantrum.com/)!
 
 **v6.03**: Works properly on phones. Menus keep their close button on screen, the hotbar sits at the bottom in landscape, the Army, Defenses and Powers buttons no longer cover the view when your phone is upright, and the title screen buttons fit on small screens.
