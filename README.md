@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v5.93**: New logo! An enraged monster smashes out of the top of a tower.
+
 **v5.92**: The game is now called **Tower Tantrum** (it used to be Bastion). The kingdom in the story is now called Tantrum. Your saved XP, unlocks, songs and settings carry over.
 
 **v5.91**: THE HOLLOW KING is here, the biggest boss in the game! He marches on your castle every 50 levels with void slams, a pull that drags everyone in, and shadow minions, and he gets angry at half health. On level 600 his castle cannot be hurt until he falls. He is on the install page picture too.

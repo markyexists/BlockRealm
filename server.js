@@ -33,6 +33,8 @@ for (const [url, file, type] of [
   ['/install', 'install.html', 'text/html; charset=utf-8'],
   ['/manifest.webmanifest', 'manifest.webmanifest', 'application/manifest+json'],
   ['/sw.js', 'sw.js', 'text/javascript; charset=utf-8'],
+  ['/app/icon-48.png', 'icon-48.png', 'image/png'],
+  ['/app/icon-96.png', 'icon-96.png', 'image/png'],
   ['/app/icon-180.png', 'icon-180.png', 'image/png'],
   ['/app/icon-192.png', 'icon-192.png', 'image/png'],
   ['/app/icon-512.png', 'icon-512.png', 'image/png'],
