@@ -68,3 +68,19 @@ Open an [issue](https://github.com/markyexists/BlockRealm/issues) and tell us wh
 
 - **Creator:** Mark Yanko
 - **Tester:** Noah Blake
+
+---
+
+## Running the server on Cloudflare
+
+The repo can run on Cloudflare as well as Render. Render uses `server.js`; Cloudflare uses `wrangler.jsonc` and the `cloudflare` folder. Both can run at the same time.
+
+**Easiest way (deploys by itself on every push):**
+
+1. In the Cloudflare dashboard, open **Workers & Pages**, then **Create**, then **Import a repository**, and pick `markyexists/BlockRealm`.
+2. Leave the settings as they are (deploy command: `npx wrangler deploy`) and press **Deploy**.
+3. For comments: open the new Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `COMMENTS_TOKEN` with the same GitHub token Render uses.
+
+**From your own computer instead:** install Node.js, then in the repo folder run `npx wrangler login` and `npx wrangler deploy`. Add the comments token with `npx wrangler secret put COMMENTS_TOKEN`.
+
+The game appears at `https://bastion.<your-account>.workers.dev`. Online rooms run in one Durable Object called `Relay`.
