@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Install The Land of Agreas</title>
+<meta name="description" content="Put The Land of Agreas on your phone, tablet or computer. Free, with no app store needed.">
+<meta property="og:title" content="Install The Land of Agreas">
+<meta property="og:description" content="A 3D castle-siege game with online co-op and PvP. Free, with no app store needed.">
+<meta property="og:image" content="https://blockrealm-b3hj.onrender.com/app/castle-wide.jpg">
+<meta name="theme-color" content="#14212b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/app/icon-192.png">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agreas">
+<script>
+// Catch the browser's install offer as early as possible.
+var offer=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();offer=e;if(window.paint)paint()});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14212b;--paper:#fbf6ea;--tan:#efe5cf;--red:#c0322f;--red2:#8a1f22;--blue:#2a62c9;--soft:#4c5a63}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;background:#9dbdd0 url(/app/castle-wide.jpg) 62% 50%/cover no-repeat fixed;color:var(--ink);font:400 16px/1.5 Rubik,system-ui,sans-serif;display:flex;align-items:center;padding:32px clamp(20px,6vw,96px)}
+main{width:min(430px,100%);background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:0 7px 0 var(--ink);padding:26px 26px 22px}
+.head{display:flex;gap:16px;align-items:center}
+.head img{width:84px;height:84px;border-radius:18px;border:3px solid var(--ink);flex:none}
+h1{margin:0;font:700 17px/1.1 Cinzel,Georgia,serif;color:var(--soft)}
+h1 em{display:block;font:900 clamp(34px,9vw,42px)/1 Cinzel,Georgia,serif;color:var(--red)}
+.tag{margin:16px 0 18px}
+.big,.mid{display:block;width:100%;text-align:center;text-decoration:none;font-family:Cinzel,Georgia,serif;color:var(--ink);background:var(--tan);border:3px solid var(--ink);border-radius:10px;cursor:pointer}
+.big{font-size:20px;font-weight:900;padding:14px;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red2)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
+.mid{font-size:16px;font-weight:700;padding:11px;margin-top:16px}
+.big:hover{background:#cf3b37}.mid:hover{background:#e6d9bb}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h2{margin:0 0 8px;font:700 18px/1.25 Cinzel,Georgia,serif}
+ol{margin:0;padding-left:22px}li{margin:5px 0;padding-left:4px}li::marker{font-weight:700;color:var(--red)}
+.note{margin:12px 0 0;font-size:14px;color:var(--soft)}
+details{margin-top:18px;border-top:2px solid var(--tan);padding-top:12px}
+summary{cursor:pointer;font-weight:500;padding:4px 0}
+details h2{margin-top:14px;font-size:15px}
+.ic{display:inline-block;width:18px;height:18px;vertical-align:-3px}
+@media (max-width:760px),(orientation:portrait){
+ body{background:#74dd3c url(/app/castle-tall.jpg) 50% -190px/max(100vw,560px) auto no-repeat;align-items:flex-start;justify-content:center;padding:min(88vw,470px) 14px 26px}
+ main{padding:20px 18px 18px}
+}
+@media (max-height:520px) and (orientation:landscape){body{align-items:flex-start;padding-top:16px;padding-bottom:24px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="head"><img src="/app/icon-192.png" alt="" width="84" height="84"><h1>The Land of <em>AGREAS</em></h1></div>
+  <p class="tag">Put the game on your device with its own icon. It's free, and you don't need an app store.</p>
+
+  <div aria-live="polite">
+    <button class="big" id="go" hidden>INSTALL</button>
+    <div id="done" hidden><h2>Agreas is installed</h2><p style="margin:0">Open it from your home screen or your apps list.</p></div>
+    <div id="mine"></div>
+  </div>
+
+  <a class="mid" href="/">PLAY IN BROWSER</a>
+
+  <details><summary>Install on another device</summary><div id="rest"></div></details>
+</main>
+<script>
+var share='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+var W={
+ ios:['iPhone or iPad',['Open this page in Safari.','Tap Share '+share+'. You may need to tap the ••• button first.','Tap <b>Add to Home Screen</b>, then <b>Add</b>.'],'The installed game keeps its own save. To bring your XP with you, make an account in the browser game and tap <b>Save code</b> to copy it. Then open the installed game, tap <b>Sign in</b> and choose <b>Use a save code</b>.'],
+ android:['Android',['Open this page in Chrome.','Tap the ⋮ menu.','Tap <b>Add to Home screen</b> or <b>Install app</b>.'],''],
+ desk:['Computer or Chromebook',['Open this page in Chrome or Edge.','Click the install icon at the right end of the address bar.','Click <b>Install</b>.'],'No install icon? The game may already be installed, or a school or work computer may block installing. You can still play in the browser.'],
+ mac:['Mac with Safari',['Open the <b>File</b> menu.','Click <b>Add to Dock</b>, then <b>Add</b>.'],'']
+};
+var u=navigator.userAgent,touchMac=/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
+var me=/iPhone|iPad|iPod/.test(u)||touchMac?'ios':/Android/.test(u)?'android':/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Chromium|Edg|Firefox/.test(u)?'mac':'desk';
+function steps(k){var w=W[k];return'<h2>'+w[0]+'</h2><ol><li>'+w[1].join('</li><li>')+'</li></ol>'+(w[2]?'<p class="note">'+w[2]+'</p>':'')}
+var $=function(i){return document.getElementById(i)},done=false;
+function paint(){$('go').hidden=done||!offer;$('done').hidden=!done;$('mine').hidden=done||!!offer}
+$('mine').innerHTML=steps(me);
+$('rest').innerHTML=Object.keys(W).filter(function(k){return k!=me}).map(steps).join('');
+$('go').onclick=function(){if(!offer)return;var o=offer;o.prompt();o.userChoice.then(function(){offer=null;paint()})};
+addEventListener('appinstalled',function(){done=true;offer=null;paint()});
+paint();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+</script>
+</body>
+</html>

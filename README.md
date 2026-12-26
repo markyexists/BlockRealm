@@ -4,6 +4,8 @@
 
 ## ▶ [PLAY NOW](https://blockrealm-b3hj.onrender.com/)
 
+## 📲 [INSTALL THE GAME](https://blockrealm-b3hj.onrender.com/install)
+
 > ⏳ The server sleeps when nobody's playing, so the **first load can take about a minute**. Hang tight, it's not broken!
 
 ---
@@ -31,6 +33,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 | Build mage | **9** |
 
 ## Current version
+
+**v5.65**: You can install the game! Open the [install page](https://blockrealm-b3hj.onrender.com/install) to put Agreas on your phone, tablet or computer with its own icon. The installed game opens faster, and Solo works without internet (music needs internet).
 
 **v5.13**: Play your own songs! Tap **My Songs** on the title screen or in the pause menu, add song files from your device (like ones you downloaded from Newgrounds) and pick when each one plays. Songs stay on your device.
 

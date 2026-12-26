@@ -19,7 +19,12 @@ let page = '';
 function loadPage() {
   const html = fs.readFileSync(GAME, 'utf8');
   const tag = '<script>window.BR_WS=(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws";</script>';
-  page = html.replace(/<head>/i, '<head>' + tag);
+  // These lines make the game installable as an app (see the app folder).
+  const app = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png">' +
+    '<link rel="apple-touch-icon" href="/app/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">' +
+    '<meta name="apple-mobile-web-app-title" content="Agreas"><meta name="theme-color" content="#14212b">' +
+    '<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>';
+  page = html.replace(/<head>/i, () => '<head>' + tag + app);
 }
 loadPage();
 
@@ -30,6 +35,26 @@ try {
     if (f.endsWith('.mp3')) MUSIC.set('/music/' + f, fs.readFileSync(path.join(__dirname, 'music', f)));
   }
 } catch { /* no music folder: the game just plays without music */ }
+
+// The install page and app files. Only the files listed here can be served.
+const APP = new Map();
+for (const [url, file, type] of [
+  ['/install', 'install.html', 'text/html; charset=utf-8'],
+  ['/manifest.webmanifest', 'manifest.webmanifest', 'application/manifest+json'],
+  ['/sw.js', 'sw.js', 'text/javascript; charset=utf-8'],
+  ['/app/icon-180.png', 'icon-180.png', 'image/png'],
+  ['/app/icon-192.png', 'icon-192.png', 'image/png'],
+  ['/app/icon-512.png', 'icon-512.png', 'image/png'],
+  ['/app/icon-maskable-512.png', 'icon-maskable-512.png', 'image/png'],
+  ['/app/castle-wide.jpg', 'castle-wide.jpg', 'image/jpeg'],
+  ['/app/castle-tall.jpg', 'castle-tall.jpg', 'image/jpeg'],
+  ['/app/screen-wide.jpg', 'screen-wide.jpg', 'image/jpeg'],
+]) {
+  try {
+    const cache = /^image/.test(type) ? 'public, max-age=86400' : 'no-cache';
+    APP.set(url, { body: fs.readFileSync(path.join(__dirname, 'app', file)), type, cache });
+  } catch { console.warn('Missing app file: ' + file); /* the game itself still works */ }
+}
 
 // Sends a track, or the part of it the browser asked for (iPhones and iPads need this).
 function sendMusic(req, res, buf) {
@@ -54,8 +79,12 @@ function sendMusic(req, res, buf) {
 const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (url === '/' || url === '/index.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Agreas': '1' });
     res.end(page);
+  } else if (APP.has(url.replace(/(.)\/$/, '$1'))) {
+    const f = APP.get(url.replace(/(.)\/$/, '$1'));
+    res.writeHead(200, { 'Content-Type': f.type, 'Cache-Control': f.cache, 'Content-Length': f.body.length });
+    res.end(req.method === 'HEAD' ? undefined : f.body);
   } else if (MUSIC.has(url)) {
     sendMusic(req, res, MUSIC.get(url));
   } else if (url === '/health') {
