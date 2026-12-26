@@ -21,6 +21,7 @@ function loadPage() {
   const html = fs.readFileSync(GAME, 'utf8');
   const tag = '<script>window.BR_WS=(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws";</script>';
   // These lines make the game installable as an app (see the app folder).
+  // The Cloudflare version has a copy in cloudflare/worker.js: change both.
   const app = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png?v=4">' +
     '<link rel="apple-touch-icon" href="/app/icon-180.png?v=4"><meta name="apple-mobile-web-app-capable" content="yes">' +
     '<meta name="apple-mobile-web-app-title" content="Bastion"><meta name="theme-color" content="#14212b">' +
