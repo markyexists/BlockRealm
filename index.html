@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.05</title>
+<title>Tower Tantrum v6.06</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4321,7 +4321,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.05</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.06</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -4618,6 +4618,18 @@ syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(
 .hs.pot{background:radial-gradient(circle at 50% 35%,rgba(200,160,255,.28),rgba(120,80,200,.08) 70%),#2e2545;border-color:rgba(180,140,255,.4)}
 .hs:active{transform:scale(.94)}
 @media (max-height:520px){#hot{gap:5px;padding:5px 6px;overflow-y:visible}#hot .hs.sel{transform:translateY(-2px)}}
+</style>
+<style id="tcsmall">
+/* v6.06: much smaller castle health panel */
+#tc{width:min(270px,calc(100vw - 2*var(--mm) - 160px));padding:4px 8px 5px}
+#tc .top{font-size:11px;line-height:1.15;margin-top:1px}#tc .bar{height:6px;margin-top:2px}#tc .bar.th{height:3px}
+#tc .res{font-size:11.5px;gap:1px 6px;margin-top:3px}#tc .res svg{width:12px;height:12px}
+@media (max-height:520px){
+ #tc{width:min(210px,calc(100vw - 2*var(--mm) - 150px));padding:2px 6px 3px;border-radius:8px}
+ #tc .top{font-size:8.5px;line-height:1.05;margin-top:0}#tc .bar{height:4px;margin-top:1px}#tc .bar.th{height:2px}
+ #tc .res{font-size:9px;gap:0 4px;margin-top:2px}#tc .res svg{width:9px;height:9px}
+}
+@media (max-height:400px){#tl,#tr,#tc{zoom:.8}#msg{top:calc(110px + var(--st))}}
 </style>
 </body>
 </html>

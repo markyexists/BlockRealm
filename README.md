@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.06**: The castle health panel at the top is much smaller, especially on phones, so you can see more of the battle.
+
 **v6.05**: New hotbar in the game's own style: a rounded tray, a gold ring around the weapon you're holding, and gold key badges, instead of Minecraft-style grey boxes.
 
 **v6.04**: The game has its own address now: [towertantrum.com](https://towertantrum.com/)!
