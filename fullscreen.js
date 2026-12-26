@@ -12,7 +12,7 @@
 // To use your own button instead:  myButton.onclick = window.towerTantrumFullscreen;  (the older names still work too)
 
 (function () {
-  var GAME_URL = "https://blockrealm-b3hj.onrender.com/";
+  var GAME_URL = "https://towertantrum.com/";
 
   var inIframe;
   try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
@@ -35,7 +35,7 @@
     if (ex) ex.call(document);
   }
   function openOwnTab() {
-    var url = (location.hostname.indexOf("onrender.com") !== -1 ? location.href.split("#")[0] : GAME_URL);
+    var url = (/(^|\.)(onrender\.com|workers\.dev|towertantrum\.com)$/.test(location.hostname) ? location.href.split("#")[0] : GAME_URL);
     url += (url.indexOf("?") === -1 ? "?" : "&") + "fs=1";
     var w = window.open(url, "_blank");
     if (!w) {
