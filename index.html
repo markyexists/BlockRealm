@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.06</title>
+<title>Tower Tantrum v6.16</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -3231,6 +3231,43 @@ renderSpb=function(){$('sbtabs').innerHTML=SBT.map(([k,n])=>`<button class="chip
  $('sbbody').innerHTML=h};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sbx]');if(b)for(const d of document.querySelectorAll('#sbbody details'))d.open=b.dataset.sbx=='1'});
 
+/* v6.06: more keyboard shortcuts. Esc or Backspace closes any menu, moving leaves battle menus, menu keys switch straight to another menu */
+{const BATTLE=['hire','defs','pow','rack','craft','map','wand'];
+ const vis=id=>{const e=$(id);return e&&!e.hidden};
+ const fakeClick=c=>{const b=document.createElement('button');b.className=c;b.style.display='none';document.body.appendChild(b);b.click();b.remove()};
+ const closeState=()=>{if(state=='map'){closeMap();return true}if(state=='craft'){closeCraft();return true}if(state=='wand'){closeWand();return true}if(BATTLE.includes(state)){closeOv(state);return true}return false};
+ function closeTop(){
+  if(vis('credits')){$('credits').hidden=true;return true}
+  if(vis('songs')){SONGS.close();return true}
+  if(vis('mvd')){$('mvd').hidden=true;return true}
+  if(vis('acct')){$('acct').hidden=true;return true}
+  if(vis('chest')){if(!$('chgo').hidden)$('chest').hidden=true;return true}
+  if(vis('spb')){$('spb').hidden=true;return true}
+  if(vis('qlog')){$('qlog').hidden=true;return true}
+  if(vis('arm')){$('arm').hidden=true;return true}
+  return closeState()}
+ const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyF'];
+ const MENUK={KeyH:'hire',KeyG:'defs',KeyP:'pow',KeyC:'craft',KeyM:'map'};
+ addEventListener('keydown',e=>{
+  const t=e.target,tag=t&&t.tagName;if(tag=='INPUT'||tag=='TEXTAREA'||tag=='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const c=e.code,stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  if(c=='Escape'||c=='Backspace'){if(closeTop()){stop();return}if(c=='Backspace'){if(state=='pause')resume();stop()}return}
+  if(c=='Tab'){stop();if(vis('qlog')){$('qlog').hidden=true;return}if(state=='play'||state=='menu'||state=='pause')fakeClick('qlo');return}
+  if(c=='Slash'){stop();if(vis('spb')){$('spb').hidden=true;return}if(state=='play'||state=='menu'||state=='pause')fakeClick('spbo');return}
+  if(c=='Backslash'){stop();if(vis('arm')){$('arm').hidden=true;return}if(state=='play'||state=='menu'||state=='pause')openOv('arm');return}
+  if(c=='Digit0'||c=='Numpad0'){if(state=='play'){stop();toggleOrder()}return}
+  if(BATTLE.includes(state)){
+   if(MOVE.includes(c)&&!(state=='craft'&&c=='Space')){closeState();return}
+   if(MENUK[c]&&MENUK[c]!=state&&!(c=='KeyH'&&state=='defs'&&HERO)){closeState();return}}
+  if(state=='pause'&&(c=='Enter'||c=='NumpadEnter'||c=='Space')&&!(document.activeElement&&document.activeElement.tagName=='BUTTON')){stop();resume();return}
+  if(state=='menu'&&(c=='Enter'||c=='NumpadEnter')&&vis('ov')&&!['credits','songs','acct','arm','spb','qlog','chest','mvd'].some(vis)&&!(document.activeElement&&document.activeElement.tagName=='BUTTON')){const b=$('play');if(b&&!b.disabled){stop();b.click()}return}
+ },true);
+ document.head.insertAdjacentHTML('beforeend',`<style>@media (hover:hover) and (pointer:fine){#pb,#armyb,#defb,#powb{position:relative}#pb::after,#armyb::after,#defb::after,#powb::after{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.4);color:#f2c230;font:700 10px/15px Rubik,sans-serif;text-align:center;pointer-events:none}#pb::after{content:'Esc'}#armyb::after{content:'H'}#defb::after{content:'G'}#powb::after{content:'P'}}
+.kl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 10px;font-size:14px}.kl kbd{font:700 12px Rubik,sans-serif;background:#efe5d0;border:1px solid #2b2420;border-bottom-width:3px;border-radius:6px;padding:1px 7px;white-space:nowrap;justify-self:start}</style>`);
+ const KEYS=[['WASD or arrows','Move'],['Click, F, J or Enter','Attack'],['Shift (hold) or R','Run'],['Space','Jump'],['E or Q','Dash'],['1 to 4','Pick a weapon'],['Z X V B','Drink a potion'],['5 to 9','Build walls, barricades and towers'],['H','Barracks (hire your army)'],['G','Defenses'],['P','Powers'],['C','Crafting table (stand near it)'],['M','Map'],['0','Army orders: follow, charge, hold'],['N','Attack now'],['U','Upgrade what you stand next to'],['`','Become one of your soldiers'],['V','First-person view'],['Tab','Quest log'],['/','Spellbook'],['\\','Armory'],['Esc or Backspace','Close any menu, or pause'],['Move or jump','Leave a battle menu and keep fighting'],['Enter','Play from the title, resume from pause']];
+ const kl=`<details class="sbd" style="margin:4px 0 10px"><summary class="sec" style="cursor:pointer">KEYBOARD SHORTCUTS</summary><div class="kl">${KEYS.map(([k,d])=>`<kbd>${k}</kbd><span>${d}</span>`).join('')}</div></details>`;
+ const pb=document.querySelector('#pause .pbtns');if(pb)pb.insertAdjacentHTML('afterend',kl);
+}
 function magicShot(u,t,el,mul){const e=ELEM[el],dmg=e.dmg*mul*(u===P&&arcSmk>0?3:1),FT=foe(u.team),src={x:u.x+Math.sin(u.face)*.5,y:u.y+1.4,z:u.z+Math.cos(u.face)*.5,team:u.team,own:u};
   if(e.chain){if(t.pt||t.isCastle)bolt(src.x,src.y,src.z,t.x,.5,t.z);if(t.isCastle)hitCastle(t,dmg);else if(!t.pt)chainBolt(src,t,dmg,e.chain,u.team);return}
   if(e.pierce){const ex=src.x+Math.sin(u.face)*11,ez=src.z+Math.cos(u.face)*11;bolt(src.x,src.y,src.z,ex,1,ez,e.col);let n=0;
@@ -4321,7 +4358,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.06</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.16</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -4338,7 +4375,7 @@ function renderTitle(){const c=$('card');
     <li>Hit trees and rocks to gather. Iron ore needs a Stone Pickaxe. Craft weapons, arrows and potions at the table by your castle (C).</li>
     <li>Build walls, barricades and towers on your half. Hire troops and siege engines in the Barracks. Cast Powers with gold.</li>
     <li>You earn XP when you're knocked out, when you take a castle, and at the end of each game. Spend it in the Armory on permanent upgrades.</li></ul>
-    <div class="keys"><span><b>Keyboard:</b> WASD move · drag to look · click/F/Enter attack · 1-4 weapons · Z X V B potions · Shift sprint · E dash · Space jump · C craft · 5 walls · 6 barricade · 7 8 9 towers · H army · P powers · U upgrade · N attack now · G orders · M map · Esc menu</span>
+    <div class="keys"><span><b>Keyboard:</b> WASD move · mouse to look · click, F, J or Enter attack · Shift run · Space jump · E dash · 1-4 weapons · Z X V B potions · 5-9 build · H army · G defenses · P powers · C craft · M map · 0 orders · N attack now · U upgrade · Tab quests · / spellbook · \\ armory · Esc or Backspace closes any menu · move to leave a battle menu</span>
     <span><b>Touch:</b> left thumb moves · drag right side to look · hotbar for weapons and potions · Army and Powers on the right</span></div></details>
   <div class="go"><button class="big" id="play">PLAY</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="crd">CREDITS</button><button class="mid spbo">SPELLBOOK</button><button class="mid qlo">QUESTS</button></div><p class="rot">Tip: turn your phone sideways for the best view.</p>`;
   $('clsr').innerHTML=Object.keys(CLS).map(k=>{const c2=CLS[k],lock=!owns(c2.lock),x=c2.lock?PERM.find(p=>p.id==c2.lock).x:0;

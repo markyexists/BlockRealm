@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.16**: More keyboard shortcuts. Esc or Backspace closes any menu (Defenses and the weapon rack too). Moving or jumping leaves a battle menu so you keep fighting. H, G, P, C and M switch straight from one menu to another. New keys: Tab quest log, / spellbook, \\ armory, 0 army orders, Enter to play from the title and to resume from pause. The full list is in the pause menu, and the Army, Defenses, Powers and Menu buttons show their keys.
+
 **v6.06**: The castle health panel at the top is much smaller, especially on phones, so you can see more of the battle.
 
 **v6.05**: New hotbar in the game's own style: a rounded tray, a gold ring around the weapon you're holding, and gold key badges, instead of Minecraft-style grey boxes.
