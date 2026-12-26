@@ -1,4 +1,4 @@
-<img src="app/icon-192.png" width="96" alt="Bastion logo">
+<img src="app/logo.png" width="96" alt="Bastion logo">
 
 # Bastion
 
@@ -37,6 +37,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 | Build mage | **9** |
 
 ## Current version
+
+**v5.88**: Epic new battle background on the install page, and a simpler app icon with round corners that is easier to see.
 
 **v5.87**: New logo! The brick tower is now split between your side and the enemy's by a blue energy slash.
 
