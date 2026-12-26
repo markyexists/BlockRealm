@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.27**: Chat and voice chat in online games, and keys you can change. Press Enter (or tap the chat button) to type to the other players; bad words, emails and phone numbers are blocked. Turn on voice chat in the pause menu: Push to talk (hold [ or the mic button) or Open mic. Click a player's name to mute them. Change any key under Controls in the pause menu or Change keys on the title screen. First-person view moved from V to F5, because V is also the healing potion.
+
 **v6.17**: The Attack now button shows its key, N, so you can start the battle early from the keyboard.
 
 **v6.16**: More keyboard shortcuts. Esc or Backspace closes any menu (Defenses and the weapon rack too). Moving or jumping leaves a battle menu so you keep fighting. H, G, P, C and M switch straight from one menu to another. New keys: Tab quest log, / spellbook, \\ armory, 0 army orders, Enter to play from the title and to resume from pause. The full list is in the pause menu, and the Army, Defenses, Powers and Menu buttons show their keys.

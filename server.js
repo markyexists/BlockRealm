@@ -145,6 +145,15 @@ wss.on('connection', (ws) => {
       if (Buffer.byteLength(JSON.stringify(m.d)) > MAX_STATE) return;
       c.rooms.set(m.r, m.d);
       broadcast(m.r, { t: 'p', r: m.r, peer: c.id, d: m.d }, c.id);
+    } else if (m.t === 'm') {
+      // a one-off message (chat, or setting up voice chat), to everyone in the room or to one player
+      if (!c.rooms.has(m.r) || !m.d || typeof m.d !== 'object' || Array.isArray(m.d)) return;
+      if (Buffer.byteLength(JSON.stringify(m.d)) > MAX_STATE) return;
+      const out = { t: 'm', r: m.r, peer: c.id, d: m.d };
+      if (typeof m.to === 'string') {
+        const o = rooms.get(m.r) && rooms.get(m.r).get(m.to);
+        if (o && o.id !== c.id) send(o.ws, out);
+      } else broadcast(m.r, out, c.id);
     } else if (m.t === 'leave') {
       leave(c, m.r);
     }

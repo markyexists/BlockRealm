@@ -164,6 +164,16 @@ export class Relay extends DurableObject {
       c.rooms.set(m.r, m.d);
       this.save(c);
       this.broadcast(m.r, { t: 'p', r: m.r, peer: c.id, d: m.d }, c.id);
+    } else if (m.t === 'm') {
+      // a one-off message (chat, or setting up voice chat), to everyone in the room or to one player
+      if (!c.rooms.has(m.r) || !m.d || typeof m.d !== 'object' || Array.isArray(m.d)) return;
+      if (enc.encode(JSON.stringify(m.d)).length > MAX_STATE) return;
+      const out = { t: 'm', r: m.r, peer: c.id, d: m.d };
+      if (typeof m.to === 'string') {
+        const members = this.rooms.get(m.r);
+        const o = members && members.get(m.to);
+        if (o && o.id !== c.id) this.send(o.ws, out);
+      } else this.broadcast(m.r, out, c.id);
     } else if (m.t === 'leave') {
       this.leave(c, m.r);
       this.save(c);

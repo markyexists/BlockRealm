@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.17</title>
+<title>Tower Tantrum v6.27</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -290,7 +290,7 @@ input[type=range]{width:min(200px,45vw);accent-color:#2f6fd0;height:32px}
   <div class="set"><span>Your own songs</span><button class="tog" id="sgb" style="padding:0 14px">My songs</button></div>
   <div class="set fsrow"><span>Full screen</span><button class="tog" id="fsb">Off</button></div>
   <div class="set"><span>Look speed</span><input type="range" id="sens" min="0.4" max="2" step="0.1" aria-label="Look speed"></div>
-  <div class="set"><span>First-person view (V)</span><button class="tog" id="fpvb">Off</button></div>
+  <div class="set"><span>First-person view</span><button class="tog" id="fpvb">Off</button></div>
   <div class="set"><span>Bow auto-aim</span><button class="tog" id="aimb">Off</button></div>
   <div class="set"><span>Show FPS</span><button class="tog" id="fpsb">Off</button></div>
   <div class="set"><span>Blood &amp; gore</span><button class="tog" id="goreb">On</button></div>
@@ -3231,6 +3231,155 @@ renderSpb=function(){$('sbtabs').innerHTML=SBT.map(([k,n])=>`<button class="chip
  $('sbbody').innerHTML=h};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sbx]');if(b)for(const d of document.querySelectorAll('#sbbody details'))d.open=b.dataset.sbx=='1'});
 
+/* v6.27: your own keys, plus text chat and voice chat in online games */
+{
+/* ---- keys you can change ---- */
+const KBA=[['up','Move forward','KeyW'],['down','Move back','KeyS'],['left','Move left','KeyA'],['right','Move right','KeyD'],['atk','Attack','KeyF'],['jump','Jump','Space'],['dash','Dash','KeyE'],['run','Run (hold)','ShiftLeft'],['runt','Run on or off','KeyR'],
+ ['w1','Weapon 1','Digit1'],['w2','Weapon 2','Digit2'],['w3','Weapon 3','Digit3'],['w4','Weapon 4','Digit4'],['ptele','Teleport potion','KeyZ'],['pfly','Flight potion','KeyX'],['pheal','Healing potion','KeyV'],['pstr','Strength potion','KeyB'],
+ ['bwall','Build wall','Digit5'],['bbar','Build barricade','Digit6'],['barch','Build archer tower','Digit7'],['bcan','Build cannon','Digit8'],['bmage','Build mage tower','Digit9'],
+ ['hire','Barracks','KeyH'],['defs','Defenses','KeyG'],['pow','Powers','KeyP'],['craft','Crafting table','KeyC'],['map','Map','KeyM'],['ord','Army orders','Digit0'],['now','Attack now','KeyN'],['upg','Upgrade','KeyU'],['sold','Become a soldier','Backquote'],['fpv','First-person view','F5'],
+ ['quest','Quest log','Tab'],['spb','Spellbook','Slash'],['arm','Armory','Backslash'],['chat','Open chat (online)','Enter'],['ptt','Push to talk (online)','BracketLeft']];
+const CUSTOM=['chat','ptt'];
+const KB={};for(const[a,,d]of KBA)KB[a]=d;
+try{const o=JSON.parse(localStorage.getItem('tt-keys')||'{}');for(const a in o)if(a in KB&&typeof o[a]=='string')KB[a]=o[a]}catch(e){}
+const MAGEK=['KeyT','KeyY','KeyI','KeyO','KeyK','KeyL','KeyJ','Comma','Period','Semicolon','Quote'];
+let M={},SH=new Set();
+function rebuild(){M={};SH=new Set();for(const[a,,d]of KBA){if(CUSTOM.includes(a))continue;M[KB[a]]=d}for(const[a,,d]of KBA){if(CUSTOM.includes(a))continue;if(KB[a]!==d&&!(d in M))SH.add(d)}for(const a of CUSTOM){delete M[KB[a]];SH.delete(KB[a])}}
+rebuild();
+const keyName=c=>{if(!c)return'none';if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return'Num '+c.slice(6);return({Space:'Space',ShiftLeft:'Left Shift',ShiftRight:'Right Shift',ControlLeft:'Left Ctrl',ControlRight:'Right Ctrl',AltLeft:'Left Alt',AltRight:'Right Alt',Enter:'Enter',Tab:'Tab',Backquote:'`',Slash:'/',Backslash:'\\',BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Comma:',',Period:'.',Semicolon:';',Quote:"'",ArrowUp:'Up arrow',ArrowDown:'Down arrow',ArrowLeft:'Left arrow',ArrowRight:'Right arrow',CapsLock:'Caps Lock'})[c]||c};
+window.TTKEY=a=>keyName(KB[a]);
+const keyFor=c=>c.startsWith('Key')?c.slice(3).toLowerCase():c.startsWith('Digit')?c.slice(5):({Space:' ',Enter:'Enter',Tab:'Tab',Backquote:'`',Slash:'/',Backslash:'\\',F5:'F5',ShiftLeft:'Shift'})[c]||'';
+let listen=null;
+const isField=t=>t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.tagName=='SELECT'||t.isContentEditable);
+function remap(e){
+ if(e._tt)return;
+ if(listen&&e.type=='keydown'){e.preventDefault();e.stopImmediatePropagation();if(e.code!='Escape')setKey(listen,e.code);listen=null;renderKeys();return}
+ if(listen){e.preventDefault();e.stopImmediatePropagation();return}
+ if(isField(e.target)||e.code=='Escape'||e.ctrlKey||e.metaKey)return;
+ const c=e.code;if(CUSTOM.some(a=>KB[a]===c))return;
+ const t=M[c];
+ if(t){if(t===c)return;e.preventDefault();e.stopImmediatePropagation();const ev=new KeyboardEvent(e.type,{code:t,key:keyFor(t),bubbles:true,cancelable:true,shiftKey:e.shiftKey,repeat:e.repeat});ev._tt=1;(e.target||document.body).dispatchEvent(ev);return}
+ if(SH.has(c)){e.preventDefault();e.stopImmediatePropagation()}}
+addEventListener('keydown',remap,true);addEventListener('keyup',remap,true);
+function setKey(a,c){const old=KB[a];for(const[b]of KBA)if(b!==a&&KB[b]===c){KB[b]=old;msg(`${KBA.find(x=>x[0]==b)[1]} moved to ${keyName(old)}`,'good')}KB[a]=c;
+ if(MAGEK.includes(c))msg(`${keyName(c)} is also a mage spell key, so that spell now needs its old key.`,'bad');
+ try{localStorage.setItem('tt-keys',JSON.stringify(KB))}catch(e){}rebuild();keysList();badges()}
+document.body.insertAdjacentHTML('beforeend',`<div id="keys" class="ov" hidden style="z-index:33"><div class="card wcard"><h1>Controls</h1><p class="tag">Click a key, then press the key you want instead. Esc cancels. If the key is already used, the two swap.</p><div id="kbl"></div><p class="note">Mage spells keep their own keys (T Y I O K L , . ; ' and J K L O for the void mage). Click, J and Enter also attack, and the arrow keys also move.</p><button class="mid" id="kbreset" style="width:100%;margin:8px 0">RESET ALL KEYS</button><button class="big" id="kbx" style="width:100%">DONE</button></div></div>`);
+function renderKeys(){$('kbl').innerHTML=`<div class="kbg">${KBA.map(([a,n])=>`<div class="kbr"><span>${n}</span><button class="kbb${listen==a?' on':''}" data-kb="${a}">${listen==a?'Press a key…':keyName(KB[a])}</button></div>`).join('')}</div>`}
+function openKeys(){listen=null;renderKeys();$('keys').hidden=false}
+$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-kb]');if(b){listen=listen==b.dataset.kb?null:b.dataset.kb;renderKeys();return}
+ if(e.target.closest('#kbreset')){for(const[a,,d]of KBA)KB[a]=d;try{localStorage.removeItem('tt-keys')}catch(e){}rebuild();renderKeys();keysList();badges();return}
+ if(e.target.closest('#kbx')){listen=null;$('keys').hidden=true}});
+document.addEventListener('click',e=>{if(e.target.closest('.kbo'))openKeys()});
+function keysList(){const el=document.querySelector('#pause .kl');if(!el)return;const K2=n=>keyName(KB[n]);
+ const rows=[[`${K2('up')} ${K2('left')} ${K2('down')} ${K2('right')} or arrows`,'Move'],[`Click, ${K2('atk')}, J or Enter`,'Attack'],[`${K2('run')} (hold) or ${K2('runt')}`,'Run'],[K2('jump'),'Jump'],[`${K2('dash')} or Q`,'Dash'],[`${K2('w1')} ${K2('w2')} ${K2('w3')} ${K2('w4')}`,'Pick a weapon'],[`${K2('ptele')} ${K2('pfly')} ${K2('pheal')} ${K2('pstr')}`,'Drink a potion'],[`${K2('bwall')} ${K2('bbar')} ${K2('barch')} ${K2('bcan')} ${K2('bmage')}`,'Build walls, barricades and towers'],
+ [K2('hire'),'Barracks (hire your army)'],[K2('defs'),'Defenses'],[K2('pow'),'Powers'],[K2('craft'),'Crafting table (stand near it)'],[K2('map'),'Map'],[K2('ord'),'Army orders: follow, charge, hold'],[K2('now'),'Attack now (start the battle early)'],[K2('upg'),'Upgrade what you stand next to'],[K2('sold'),'Become one of your soldiers'],[K2('fpv'),'First-person view'],[K2('quest'),'Quest log'],[K2('spb'),'Spellbook'],[K2('arm'),'Armory'],[K2('chat'),'Chat (online games)'],[K2('ptt'),'Push to talk (online games)'],['Esc or Backspace','Close any menu, or pause'],['Move or jump','Leave a battle menu and keep fighting']];
+ el.innerHTML=rows.map(([k,d])=>`<kbd>${k}</kbd><span>${d}</span>`).join('')+`<button class="mid kbo" style="grid-column:1/-1;margin-top:6px">CHANGE KEYS</button>`}
+function badges(){const st=$('kbbadge');const css=`@media (hover:hover) and (pointer:fine){#armyb::after{content:'${keyName(KB.hire)}'}#defb::after{content:'${keyName(KB.defs)}'}#powb::after{content:'${keyName(KB.pow)}'}#go::after{content:'${keyName(KB.now)}'}#chatb::after{content:'${keyName(KB.chat)}'}#voxb::after{content:'${keyName(KB.ptt)}'}}`.replace(/\\/g,'\\\\');if(st)st.textContent=css;else document.head.insertAdjacentHTML('beforeend',`<style id="kbbadge">${css}</style>`)}
+setTimeout(()=>{keysList();badges();const pb=document.querySelector('#pause .pbtns');if(pb&&!pb.querySelector('.kbo'))pb.insertAdjacentHTML('beforeend','<button class="mid kbo">CONTROLS</button>')},0);
+
+/* ---- chat and voice ---- */
+const COMM={chat:true,vmode:'off',vvol:80};try{Object.assign(COMM,JSON.parse(localStorage.getItem('tt-comm')||'{}'))}catch(e){}
+const saveC=()=>{try{localStorage.setItem('tt-comm',JSON.stringify(COMM))}catch(e){}};
+const BAD=/(^|[^a-z])(f+u+c+k+|s+h+i+t+|b+i+t+c+h+|c+u+n+t+|d+i+c+k+s?([^a-z]|$)|c+o+c+k+s?([^a-z]|$)|p+u+s+s+y+|p+o+r+n+|n+i+g+g+|f+a+g+(s|g|o)?|r+e+t+a+r+d+|w+h+o+r+e+|s+l+u+t+|r+a+p+e+([^a-z]|$)|k+y+s+([^a-z]|$)|a+s+s+h+o+l+e+)|fuck|asshole|nigg(er|a)|kill (yo)?ur ?self/;
+const plain=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[013457@$!]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t','@':'a',$:'s','!':'i'}[c]));
+const bad=s=>BAD.test(plain(s))||BAD.test(plain(s).replace(/[._*\-\s]/g,''));
+const PRIV=/[^\s@]+@[^\s@]+\.[a-z]{2,}|(\d[\s().-]*){9,}/i;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mic='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="#fff" stroke-width="2" fill="none"/></svg>';
+$('tr').insertAdjacentHTML('beforeend',`<button class="bb" id="chatb" aria-label="Chat" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="#fff"/></svg><span class="lbl">Chat</span></button><button class="bb" id="voxb" aria-label="Voice chat" hidden>${mic}<span class="lbl">Voice</span></button>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="chatw"><div id="vlist"></div><div id="chatlog"></div></div><input id="chatin" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something, then press Enter" hidden>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.kbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px;margin:6px 0}.kbr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #e3d8c2;font-size:14px}
+.kbb{min-width:96px;min-height:34px;padding:4px 10px;font:700 13px Rubik,sans-serif;background:#efe5d0;color:#2b2420;border:2px solid #2b2420;border-bottom-width:4px;border-radius:8px}.kbb.on{background:#f2c230;animation:kbp 1s infinite}@keyframes kbp{50%{background:#fff3c4}}
+#chatb::after,#voxb::after{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.4);color:#f2c230;font:700 10px/15px Rubik,sans-serif;text-align:center;pointer-events:none}#chatb,#voxb{position:relative}
+#voxb.on{background:rgba(40,160,90,.75);border-color:#9effc4}#voxb.talk{background:rgba(230,70,70,.85);border-color:#ffd0d0}#voxb.mute{background:rgba(90,90,90,.75)}
+#chatw{position:fixed;z-index:4;left:calc(12px + var(--sl));bottom:calc(16px + var(--sb));width:min(360px,42vw);pointer-events:none;display:flex;flex-direction:column;gap:4px}
+@media (pointer:fine){#chatw{z-index:11}}@media (pointer:coarse){#chatw{left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sb));width:min(320px,44vw)}}
+#chatlog{display:flex;flex-direction:column;gap:3px}
+.tcm{align-self:flex-start;max-width:100%;padding:4px 9px;border-radius:9px;background:rgba(12,20,28,.72);color:#fff;font:500 13px/1.3 Rubik,sans-serif;text-shadow:0 1px 1px #000;overflow-wrap:anywhere;transition:opacity .6s}.tcm b{color:#f2c230;font-weight:700}.tcm.me b{color:#8fd3ff}.tcm.sys{color:#cfe3ef;font-style:italic}.tcm.old{opacity:0}
+body.chatting .tcm.old{opacity:1}
+#chatin{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sb));width:min(440px,92vw);font:600 16px Rubik,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #f2c230;background:rgba(12,20,28,.92);color:#fff;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#vlist{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto}#vlist:empty{display:none}
+.vpp{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(12,20,28,.72);color:#fff;font:600 12px Rubik,sans-serif;border:1px solid rgba(255,255,255,.2);cursor:pointer}.vpp i{width:8px;height:8px;border-radius:50%;background:#556}.vpp.talk i{background:#4cff8f;box-shadow:0 0 6px #4cff8f}.vpp.muted{opacity:.55;text-decoration:line-through}
+</style>`);
+const pc0=document.querySelector('#pause .pbtns');
+if(pc0)pc0.insertAdjacentHTML('afterend',`<div class="sec">ONLINE CHAT</div>
+<div class="set"><span>Text chat</span><button class="tog" id="chtog">On</button></div>
+<div class="set"><span>Voice chat</span><div class="seg" id="vseg"><button data-v="off">Off</button><button data-v="ptt">Push to talk</button><button data-v="open">Open mic</button></div></div>
+<div class="set"><span>Voice volume</span><input type="range" id="vvol" min="0" max="100"></div>
+<p class="note">Chat and voice work in online games on towertantrum.com. Click a name above the chat to mute that player. Only talk with people you know, and never share your real name, address or school.</p>`);
+function syncCommUI(){const t=$('chtog');if(t){t.textContent=COMM.chat?'On':'Off';t.classList.toggle('on',COMM.chat)}for(const b of document.querySelectorAll('#vseg button'))b.classList.toggle('on',b.dataset.v==COMM.vmode);const v=$('vvol');if(v)v.value=COMM.vvol}
+syncCommUI();
+document.addEventListener('click',e=>{if(e.target.closest('#chtog')){COMM.chat=!COMM.chat;saveC();syncCommUI();$('chatw').style.display=COMM.chat?'':'none';return}
+ const v=e.target.closest('#vseg [data-v]');if(v){setMode(v.dataset.v);return}
+ const p=e.target.closest('.vpp[data-p]');if(p){const x=VC.peers.get(p.dataset.p);if(x){x.muted=!x.muted;if(x.audio)x.audio.muted=x.muted;drawV()}}});
+document.addEventListener('input',e=>{if(e.target.id=='vvol'){COMM.vvol=+e.target.value;saveC();for(const x of VC.peers.values())if(x.audio)x.audio.volume=COMM.vvol/100}});
+if(!COMM.chat)$('chatw').style.display='none';
+
+let RM=null;const myId=()=>RM&&RM.myId&&RM.myId();
+const nameOf=id=>{try{const p=NET&&NET.nr&&NET.nr.peers().find(q=>q.peer==id);const n=p&&p.presence&&p.presence.p&&p.presence.p.n;return n?String(n).slice(0,20):'Player'}catch(e){return'Player'}};
+function line(n,t,cls){const d=document.createElement('div');d.className='tcm'+(cls?' '+cls:'');d.innerHTML=n?`<b>${esc(n)}:</b> ${esc(t)}`:esc(t);const L=$('chatlog');L.appendChild(d);while(L.children.length>8)L.firstChild.remove();setTimeout(()=>d.classList.add('old'),10000)}
+let lastSay=0;
+function say(t){t=String(t||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,120);if(!t)return;
+ if(!RM){line('','Chat works in online games.','sys');return}
+ if(bad(t)){line('','Please take out the bad language.','sys');return}if(PRIV.test(t)){line('','Please don\'t share emails or phone numbers.','sys');return}
+ const now=performance.now();if(now-lastSay<1200){line('','Slow down a little.','sys');return}lastSay=now;
+ RM.send({k:'chat',n:nick,t});line(nick,t,'me')}
+function openChat(){if(!RM||!COMM.chat)return;const i=$('chatin');i.hidden=false;document.body.classList.add('chatting');for(const k in K)K[k]=0;try{resetJoy()}catch(e){}setTimeout(()=>i.focus(),0)}
+function closeChat(){const i=$('chatin');i.value='';i.hidden=true;i.blur();document.body.classList.remove('chatting')}
+$('chatb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if($('chatin').hidden)openChat();else closeChat()});
+
+/* voice: players talk to each other directly; the server only passes the setup notes */
+const VC={on:false,stream:null,peers:new Map(),ptt:false,muted:false};
+const ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
+let AC=null;const actx=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume().catch(()=>{});return AC};
+function micOn(){const tr=VC.stream&&VC.stream.getAudioTracks()[0];if(tr)tr.enabled=VC.on&&!VC.muted&&(COMM.vmode=='open'||VC.ptt);btnV()}
+function btnV(){const b=$('voxb');if(!b)return;const talk=VC.on&&VC.stream&&!VC.muted&&(COMM.vmode=='open'||VC.ptt);b.classList.toggle('on',VC.on);b.classList.toggle('talk',!!talk);b.classList.toggle('mute',VC.on&&VC.muted)}
+function peerObj(id){let x=VC.peers.get(id);if(x)return x;
+ const pc=new RTCPeerConnection({iceServers:ICE});x={pc,audio:null,an:null,buf:null,muted:false,talk:false};VC.peers.set(id,x);
+ if(VC.stream)for(const t of VC.stream.getTracks())pc.addTrack(t,VC.stream);else pc.addTransceiver('audio',{direction:'recvonly'});
+ pc.onicecandidate=ev=>{if(ev.candidate&&RM)RM.send({k:'ice',c:ev.candidate.toJSON()},id)};
+ pc.ontrack=ev=>{const st=ev.streams[0]||new MediaStream([ev.track]);if(!x.audio){x.audio=new Audio();x.audio.autoplay=true;x.audio.playsInline=true}x.audio.srcObject=st;x.audio.volume=COMM.vvol/100;x.audio.muted=x.muted;x.audio.play().catch(()=>{});
+  const a=actx();if(a){try{const src=a.createMediaStreamSource(st);x.an=a.createAnalyser();x.an.fftSize=256;x.buf=new Uint8Array(x.an.fftSize);src.connect(x.an)}catch(e){}}drawV()};
+ pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))dropPeer(id);drawV()};
+ return x}
+function dropPeer(id){const x=VC.peers.get(id);if(!x)return;try{x.pc.close()}catch(e){}if(x.audio){x.audio.srcObject=null}VC.peers.delete(id);drawV()}
+async function call(id){const x=peerObj(id);try{const o=await x.pc.createOffer();await x.pc.setLocalDescription(o);RM.send({k:'sdp',s:x.pc.localDescription.toJSON()},id)}catch(e){}}
+async function voiceOn(){if(VC.on||!RM||!window.RTCPeerConnection)return;VC.on=true;VC.wait=true;actx();
+ if(!VC.stream&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{VC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){line('','No microphone allowed, so you can listen but not talk.','sys')}}
+ VC.wait=false;if(!VC.on||!RM){voiceOff();return}
+ micOn();RM.send({k:'vhi'});line('',COMM.vmode=='ptt'?`Voice chat on. Hold ${keyName(KB.ptt)} or the mic button to talk.`:'Voice chat on. Your mic is open.','sys');drawV()}
+function voiceOff(){if(RM&&VC.on)RM.send({k:'vbye'});VC.on=false;VC.wait=false;for(const id of [...VC.peers.keys()])dropPeer(id);if(VC.stream){for(const t of VC.stream.getTracks())t.stop();VC.stream=null}VC.ptt=false;btnV();drawV()}
+function setMode(m){const was=COMM.vmode;COMM.vmode=m;saveC();syncCommUI();if(m=='off')voiceOff();else if(RM&&!VC.on)voiceOn();else micOn();if(was!=m&&m=='open'&&VC.on)line('','Open mic: everyone in voice can hear you.','sys')}
+async function onMsg(from,d){if(!d||typeof d!='object'||from===myId())return;
+ if(d.k=='chat'){if(!COMM.chat)return;const t=String(d.t||'').slice(0,120),n=String(d.n||'Player').slice(0,20);if(!t||bad(t)||bad(n)||PRIV.test(t))return;line(n,t);return}
+ if(d.k=='bye'||d.k=='vbye'){dropPeer(from);return}
+ if(!VC.on||VC.wait)return;
+ if(d.k=='vhi'){dropPeer(from);RM.send({k:'vhi2'},from);if(String(myId())<String(from))call(from);return}
+ if(d.k=='vhi2'){if(String(myId())<String(from)&&!VC.peers.has(from))call(from);return}
+ if(d.k=='sdp'&&d.s){const x=peerObj(from);try{await x.pc.setRemoteDescription(d.s);if(d.s.type=='offer'){const a=await x.pc.createAnswer();await x.pc.setLocalDescription(a);RM.send({k:'sdp',s:x.pc.localDescription.toJSON()},from)}}catch(e){}return}
+ if(d.k=='ice'&&d.c){const x=VC.peers.get(from);if(x)try{await x.pc.addIceCandidate(d.c)}catch(e){}}}
+function drawV(){const L=$('vlist');if(!VC.on){L.innerHTML='';return}let h=`<span class="vpp${(VC.stream&&!VC.muted&&(COMM.vmode=='open'||VC.ptt))?' talk':''}"><i></i>You${VC.stream?'':' (listening)'}</span>`;
+ for(const[id,x]of VC.peers)h+=`<span class="vpp${x.talk?' talk':''}${x.muted?' muted':''}" data-p="${esc(id)}" title="Click to mute"><i></i>${esc(nameOf(id))}</span>`;if(L._h!==h){L._h=h;L.innerHTML=h}}
+setInterval(()=>{for(const x of VC.peers.values()){if(!x.an)continue;x.an.getByteTimeDomainData(x.buf);let m=0;for(const v of x.buf)m=Math.max(m,Math.abs(v-128));x.talk=m>10&&!x.muted}if(VC.on)drawV()},150);
+const vb=$('voxb');
+vb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!VC.on){if(COMM.vmode=='off')COMM.vmode='ptt',saveC(),syncCommUI();voiceOn();return}if(COMM.vmode=='ptt'){VC.ptt=true;micOn();try{vb.setPointerCapture(e.pointerId)}catch(_){}}else{VC.muted=!VC.muted;micOn();drawV()}});
+const pttUp=()=>{if(VC.ptt){VC.ptt=false;micOn();drawV()}};vb.addEventListener('pointerup',pttUp);vb.addEventListener('pointercancel',pttUp);
+/* the keys for chat and push to talk, and closing the Controls page */
+addEventListener('keydown',e=>{
+ if(e.target&&e.target.id=='chatin'){if(e.code=='Enter'||e.key=='Enter'||e.code=='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();say(e.target.value);closeChat()}else if(e.code=='Escape'){e.preventDefault();e.stopImmediatePropagation();closeChat()}return}
+ if(isField(e.target))return;
+ if(!$('keys').hidden&&(e.code=='Escape'||e.code=='Backspace')){e.preventDefault();e.stopImmediatePropagation();listen=null;$('keys').hidden=true;return}
+ if(RM&&(state=='play'||state=='menu')&&e.code===KB.chat&&COMM.chat&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();openChat();return}
+ if(RM&&e.code===KB.ptt){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(!VC.on){if(COMM.vmode=='ptt')voiceOn();return}if(COMM.vmode=='ptt'){VC.ptt=true;micOn();drawV()}}},true);
+addEventListener('keyup',e=>{if(e.code===KB.ptt&&VC.ptt){VC.ptt=false;micOn();drawV()}},true);
+addEventListener('blur',pttUp);
+/* join and leave rooms as online games start and end */
+setInterval(()=>{const r=NET&&NET.nr&&typeof NET.nr.send=='function'?NET.nr:null;
+ if(r!==RM){if(RM){voiceOff();closeChat()}RM=r;if(r){r.onMsg(onMsg);line('',`Online: press ${keyName(KB.chat)} to chat.`,'sys');if(COMM.vmode!='off')setTimeout(voiceOn,500)}}
+ const show=!!RM;$('chatb').hidden=!show||!COMM.chat;$('voxb').hidden=!show;btnV()},500);
+}
 /* v6.06: more keyboard shortcuts. Esc or Backspace closes any menu, moving leaves battle menus, menu keys switch straight to another menu */
 {const BATTLE=['hire','defs','pow','rack','craft','map','wand'];
  const vis=id=>{const e=$(id);return e&&!e.hidden};
@@ -3264,7 +3413,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sbx]');if(
  },true);
  document.head.insertAdjacentHTML('beforeend',`<style>@media (hover:hover) and (pointer:fine){#pb,#armyb,#defb,#powb{position:relative}#pb::after,#armyb::after,#defb::after,#powb::after{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.4);color:#f2c230;font:700 10px/15px Rubik,sans-serif;text-align:center;pointer-events:none}#go{position:relative;overflow:visible}#go::after{content:'N';position:absolute;right:-7px;top:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.4);color:#f2c230;font:700 10px/15px Rubik,sans-serif;text-align:center;pointer-events:none}#pb::after{content:'Esc'}#armyb::after{content:'H'}#defb::after{content:'G'}#powb::after{content:'P'}}
 .kl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 10px;font-size:14px}.kl kbd{font:700 12px Rubik,sans-serif;background:#efe5d0;border:1px solid #2b2420;border-bottom-width:3px;border-radius:6px;padding:1px 7px;white-space:nowrap;justify-self:start}</style>`);
- const KEYS=[['WASD or arrows','Move'],['Click, F, J or Enter','Attack'],['Shift (hold) or R','Run'],['Space','Jump'],['E or Q','Dash'],['1 to 4','Pick a weapon'],['Z X V B','Drink a potion'],['5 to 9','Build walls, barricades and towers'],['H','Barracks (hire your army)'],['G','Defenses'],['P','Powers'],['C','Crafting table (stand near it)'],['M','Map'],['0','Army orders: follow, charge, hold'],['N','Attack now (start the battle early)'],['U','Upgrade what you stand next to'],['`','Become one of your soldiers'],['V','First-person view'],['Tab','Quest log'],['/','Spellbook'],['\\','Armory'],['Esc or Backspace','Close any menu, or pause'],['Move or jump','Leave a battle menu and keep fighting'],['Enter','Play from the title, resume from pause']];
+ const KEYS=[['WASD or arrows','Move'],['Click, F, J or Enter','Attack'],['Shift (hold) or R','Run'],['Space','Jump'],['E or Q','Dash'],['1 to 4','Pick a weapon'],['Z X V B','Drink a potion'],['5 to 9','Build walls, barricades and towers'],['H','Barracks (hire your army)'],['G','Defenses'],['P','Powers'],['C','Crafting table (stand near it)'],['M','Map'],['0','Army orders: follow, charge, hold'],['N','Attack now (start the battle early)'],['U','Upgrade what you stand next to'],['`','Become one of your soldiers'],['F5','First-person view'],['Tab','Quest log'],['/','Spellbook'],['\\','Armory'],['Esc or Backspace','Close any menu, or pause'],['Move or jump','Leave a battle menu and keep fighting'],['Enter','Play from the title, resume from pause']];
  const kl=`<details class="sbd" style="margin:4px 0 10px"><summary class="sec" style="cursor:pointer">KEYBOARD SHORTCUTS</summary><div class="kl">${KEYS.map(([k,d])=>`<kbd>${k}</kbd><span>${d}</span>`).join('')}</div></details>`;
  const pb=document.querySelector('#pause .pbtns');if(pb)pb.insertAdjacentHTML('afterend',kl);
 }
@@ -4084,7 +4233,7 @@ function updOst(){const el=$('ost');if(!el)return;if(!room){el.textContent=locat
 let roomState='wait';
 function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}catch(e){}};let ws=null;return new Promise(res=>{let me=null,done=false;const rooms=new Map();
   const send=m=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))};
-  function mk(name){const others=new Map();let pres={};return{name,_o:others,_p:()=>pres,
+  function mk(name){const others=new Map();let pres={};const hs=[];return{name,_o:others,_p:()=>pres,_h:hs,send(d,to){send(to?{t:'m',r:name,d,to}:{t:'m',r:name,d})},onMsg(f){hs.push(f)},myId(){return me},
     presence(patch){for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}pres=JSON.parse(JSON.stringify(pres));send({t:'p',r:name,d:pres});return Promise.resolve()},
     peers(){const a=[];if(me)a.push({peer:me,isMe:true,sameTab:true,kind:'viewer',guest:false,by:null,presence:pres});for(const[k,v]of others)a.push({peer:k,isMe:false,sameTab:false,kind:'viewer',guest:false,by:null,presence:v});return a},
     join(n){return Promise.resolve(get('nr:'+n))},leave(){send({t:'leave',r:name});rooms.delete(name);return Promise.resolve()}}}
@@ -4093,7 +4242,7 @@ function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}ca
     ws.onopen=()=>{for(const[n,r]of rooms){r._o.clear();send({t:'join',r:n});send({t:'p',r:n,d:r._p()})}};
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t=='hello'){me=m.peer;if(!done){done=true;res(get('lobby'))}return}
       const r=rooms.get(m.r);if(!r)return;if(m.t=='peers'){r._o.clear();for(const x of m.list||[])r._o.set(x.peer,Object.freeze(x.d||{}))}
-      else if(m.t=='p')r._o.set(m.peer,Object.freeze(m.d||{}));else if(m.t=='bye')r._o.delete(m.peer)};
+      else if(m.t=='p')r._o.set(m.peer,Object.freeze(m.d||{}));else if(m.t=='bye'){r._o.delete(m.peer);for(const f of r._h)try{f(m.peer,{k:'bye'})}catch(_){}}else if(m.t=='m'&&m.d){for(const f of r._h)try{f(m.peer,m.d)}catch(_){}}};
     ws.onclose=()=>{if(!ctl.stopped)setTimeout(open,2000)};ws.onerror=()=>{}}
   setInterval(()=>{if(!ctl.stopped&&ws&&ws.readyState==1)ws.send('ping')},25000);/* so the server knows this player is still here */
   open();setTimeout(()=>{if(!done){done=true;res(null)}},90000)})}
@@ -4358,7 +4507,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.17</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.27</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -4375,7 +4524,7 @@ function renderTitle(){const c=$('card');
     <li>Hit trees and rocks to gather. Iron ore needs a Stone Pickaxe. Craft weapons, arrows and potions at the table by your castle (C).</li>
     <li>Build walls, barricades and towers on your half. Hire troops and siege engines in the Barracks. Cast Powers with gold.</li>
     <li>You earn XP when you're knocked out, when you take a castle, and at the end of each game. Spend it in the Armory on permanent upgrades.</li></ul>
-    <div class="keys"><span><b>Keyboard:</b> WASD move · mouse to look · click, F, J or Enter attack · Shift run · Space jump · E dash · 1-4 weapons · Z X V B potions · 5-9 build · H army · G defenses · P powers · C craft · M map · 0 orders · N attack now · U upgrade · Tab quests · / spellbook · \\ armory · Esc or Backspace closes any menu · move to leave a battle menu</span>
+    <div class="keys"><button class="chip2 kbo" style="margin:0 0 6px">Change keys</button><span><b>Keyboard:</b> WASD move · mouse to look · click, F, J or Enter attack · Shift run · Space jump · E dash · 1-4 weapons · Z X V B potions · 5-9 build · H army · G defenses · P powers · C craft · M map · 0 orders · N attack now · U upgrade · Tab quests · / spellbook · \\ armory · Esc or Backspace closes any menu · move to leave a battle menu</span>
     <span><b>Touch:</b> left thumb moves · drag right side to look · hotbar for weapons and potions · Army and Powers on the right</span></div></details>
   <div class="go"><button class="big" id="play">PLAY</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="crd">CREDITS</button><button class="mid spbo">SPELLBOOK</button><button class="mid qlo">QUESTS</button></div><p class="rot">Tip: turn your phone sideways for the best view.</p>`;
   $('clsr').innerHTML=Object.keys(CLS).map(k=>{const c2=CLS[k],lock=!owns(c2.lock),x=c2.lock?PERM.find(p=>p.id==c2.lock).x:0;
@@ -4606,7 +4755,7 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName=='INPUT'){if(e.code
   if(e.code=='KeyP'){if(state=='pow')closeOv('pow');else openOv('pow');return}
   if(state=='craft'&&e.code=='Enter'){craft();return}
   if(state!='play')return;K[e.code]=1;
-  if(e.code=='Space')act.jump=1;if(e.code=='KeyE'||e.code=='KeyQ')act.dash=1;if(e.code=='KeyR')sprintTog=!sprintTog;if(e.code=='KeyU')doUpg();if(e.code=='KeyG')toggleOrder();if(e.code=='KeyN')startBattle();if(e.code=='KeyV'){SET.fpv=!SET.fpv;saveSet();msg(SET.fpv?'First-person view (press V to switch back)':'Third-person view','good')}
+  if(e.code=='Space')act.jump=1;if(e.code=='KeyE'||e.code=='KeyQ')act.dash=1;if(e.code=='KeyR')sprintTog=!sprintTog;if(e.code=='KeyU')doUpg();if(e.code=='KeyG')toggleOrder();if(e.code=='KeyN')startBattle();if(e.code=='F5'){e.preventDefault();SET.fpv=!SET.fpv;saveSet();msg(SET.fpv?'First-person view (press '+TTKEY('fpv')+' to switch back)':'Third-person view','good')}
   for(const k in POTS)if(e.code=='Key'+POTS[k].key)drink(k);
   {const vi=['KeyJ','KeyK','KeyL','KeyO'].indexOf(e.code);if(vi>=0)useVoid(vi)}{const ai=ARCK.indexOf(e.code);if(ai>=0)useArc(ai)}
   const d=e.code.startsWith('Digit')?e.code.slice(5):'';if(d>='1'&&d<='4')pick(+d-1);for(const b in BKEY)if(BKEY[b]==d)pBuild(b);
