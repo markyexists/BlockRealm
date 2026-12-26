@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Install Bastion</title>
-<meta name="description" content="Put Bastion on your phone, tablet or computer. Free, with no app store needed.">
+<meta name="description" content="An all-inclusive, epic tower defense by Mark Yanko and Noah Blake. Free, with no app store needed.">
 <meta property="og:title" content="Install Bastion">
-<meta property="og:description" content="A 3D castle-siege game with online co-op and PvP. Free, with no app store needed.">
+<meta property="og:description" content="An all-inclusive, epic tower defense by Mark Yanko and Noah Blake.">
 <meta property="og:image" content="https://blockrealm-b3hj.onrender.com/app/castle-wide.jpg">
 <meta name="theme-color" content="#14212b">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -25,7 +25,8 @@ var offer=null;addEventListener('beforeinstallprompt',function(e){e.preventDefau
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;min-height:100svh;background:#9dbdd0 url(/app/castle-wide.jpg) 62% 50%/cover no-repeat fixed;color:var(--ink);font:400 16px/1.5 Rubik,system-ui,sans-serif;display:flex;align-items:center;padding:32px clamp(20px,6vw,96px)}
-main{width:min(430px,100%);background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:0 7px 0 var(--ink);padding:26px 26px 22px}
+main{width:min(430px,100%);display:grid;gap:24px}
+.card{min-width:0;scroll-margin-top:16px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:0 7px 0 var(--ink);padding:26px 26px 22px}
 .head{display:flex;gap:16px;align-items:center}
 .head img{width:84px;height:84px;border-radius:18px;border:3px solid var(--ink);flex:none}
 h1{margin:0;font:700 17px/1.1 Cinzel,Georgia,serif;color:var(--soft)}
@@ -43,18 +44,29 @@ ol{margin:0;padding-left:22px}li{margin:5px 0;padding-left:4px}li::marker{font-w
 details{margin-top:18px;border-top:2px solid var(--tan);padding-top:12px}
 summary{cursor:pointer;font-weight:500;padding:4px 0}
 details h2{margin-top:14px;font-size:15px}
+.lead{margin:0 0 14px}
+label{display:block;font-weight:500;margin:12px 0 5px}label span{font-weight:400;font-size:14px;color:var(--soft)}
+input,textarea{display:block;width:100%;font:inherit;color:inherit;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;resize:vertical}
+form .big{margin-top:16px}.big:disabled{opacity:.6;cursor:default}
+#say:empty{display:none}
+#say.bad{color:var(--red2);font-weight:500}
+#list{list-style:none;margin:16px 0 0;padding:0}#list:empty{display:none}
+#list li{margin:0;padding:12px 0;border-top:2px solid var(--tan);overflow-wrap:anywhere}
+#list b{font-weight:700}#list time{font-size:14px;color:var(--soft);margin-left:8px}#list p{margin:3px 0 0;white-space:pre-line}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:2px solid var(--tan)}dt{color:var(--soft)}dd{margin:0;font-weight:700}
 .ic{display:inline-block;width:18px;height:18px;vertical-align:-3px}
 @media (max-width:760px),(orientation:portrait){
  body{background:#74dd3c url(/app/castle-tall.jpg) 50% -190px/max(100vw,560px) auto no-repeat;align-items:flex-start;justify-content:center;padding:min(88vw,470px) 14px 26px}
- main{padding:20px 18px 18px}
+ .card{padding:20px 18px 18px}
 }
 @media (max-height:520px) and (orientation:landscape){body{align-items:flex-start;padding-top:16px;padding-bottom:24px}}
 </style>
 </head>
 <body>
 <main>
+<section class="card">
   <div class="head"><img src="/app/icon-192.png?v=2" alt="" width="84" height="84"><h1><em>BASTION</em></h1></div>
-  <p class="tag">Put the game on your device with its own icon. It's free, and you don't need an app store.</p>
+  <p class="tag"><b>An all-inclusive, epic tower defense by Mark Yanko and Noah Blake.</b> Put it on your device with its own icon. It's free, and you don't need an app store.</p>
 
   <div aria-live="polite">
     <button class="big" id="go" hidden>INSTALL</button>
@@ -65,13 +77,34 @@ details h2{margin-top:14px;font-size:15px}
   <a class="mid" href="/">PLAY IN BROWSER</a>
 
   <details><summary>Install on another device</summary><div id="rest"></div></details>
+</section>
+
+<section class="card" id="comments">
+  <h2>What should we do better?</h2>
+  <p class="lead">Tell us what you like, what's broken and what to add. Everyone can read the comments.</p>
+  <form id="form" hidden>
+    <label for="cn">Name <span>(optional, a nickname is best)</span></label>
+    <input id="cn" maxlength="20" autocomplete="off">
+    <label for="ct">Your comment</label>
+    <textarea id="ct" maxlength="400" rows="4" required></textarea>
+    <button class="big" id="send">POST COMMENT</button>
+  </form>
+  <a class="mid" id="onhub" href="https://github.com/markyexists/BlockRealm/issues/1" target="_blank" rel="noopener" hidden>COMMENT ON GITHUB</a>
+  <p class="note" id="say" role="status"></p>
+  <ul id="list"></ul>
+</section>
+
+<section class="card" id="credits">
+  <h2>Credits</h2>
+  <dl><div><dt>Creator</dt><dd>Mark Yanko</dd></div><div><dt>Tester</dt><dd>Noah Blake</dd></div></dl>
+</section>
 </main>
 <script>
 var share='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
 var W={
  ios:['iPhone or iPad',['Open this page in Safari.','Tap Share '+share+'. You may need to tap the ••• button first.','Tap <b>Add to Home Screen</b>, then <b>Add</b>.'],'The installed game keeps its own save. To bring your XP with you, make an account in the browser game and tap <b>Save code</b> to copy it. Then open the installed game, tap <b>Sign in</b> and choose <b>Use a save code</b>.'],
  android:['Android',['Open this page in Chrome.','Tap the ⋮ menu.','Tap <b>Add to Home screen</b> or <b>Install app</b>.'],''],
- desk:['Computer or Chromebook',['Open this page in Chrome or Edge.','Click the install icon at the right end of the address bar.','Click <b>Install</b>.'],'No install icon? The game may already be installed, or a school or work computer may block installing. You can still play in the browser.'],
+ desk:['Computer',['Open this page in Chrome or Edge.','Click the install icon at the right end of the address bar.','Click <b>Install</b>.'],'No install icon? The game may already be installed, or a school or work computer may block installing. You can still play in the browser.'],
  mac:['Mac with Safari',['Open the <b>File</b> menu.','Click <b>Add to Dock</b>, then <b>Add</b>.'],'']
 };
 var u=navigator.userAgent,touchMac=/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
@@ -84,6 +117,23 @@ $('rest').innerHTML=Object.keys(W).filter(function(k){return k!=me}).map(steps).
 $('go').onclick=function(){if(!offer)return;var o=offer;o.prompt();o.userChoice.then(function(){offer=null;paint()})};
 addEventListener('appinstalled',function(){done=true;offer=null;paint()});
 paint();
+
+// ---- comments ----
+function say(t,bad){$('say').textContent=t;$('say').className='note'+(bad?' bad':'')}
+function row(c){var li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('time'),p=document.createElement('p'),d=new Date(c.at);
+  b.textContent=c.name;p.textContent=c.text;if(!isNaN(d)){t.dateTime=c.at;t.textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+  li.append(b,t,p);return li}
+fetch('/api/comments').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  $('onhub').href=d.thread;$('form').hidden=!d.open;$('onhub').hidden=d.open;
+  d.items.forEach(function(c){$('list').append(row(c))});
+  say(!d.ok&&!d.items.length?"Comments aren't loading right now. Try again in a minute.":d.items.length?'':'No comments yet. Yours could be the first.');
+  if(location.hash=='#comments')$('comments').scrollIntoView();
+}).catch(function(){$('onhub').hidden=false;say("Comments aren't loading right now. Try again in a minute.",true)});
+$('form').onsubmit=function(e){e.preventDefault();var b=$('send');b.disabled=true;say('Posting…');
+  fetch('/api/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('cn').value,text:$('ct').value})})
+  .then(function(r){return r.json().then(function(d){if(!r.ok)throw d.error;$('list').prepend(row(d.item));$('ct').value='';say('Thanks! Your comment is posted.')})})
+  .catch(function(m){say(typeof m=='string'?m:"Your comment didn't save. Check your internet and try again.",true)})
+  .then(function(){b.disabled=false})};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
 </script>
 </body>

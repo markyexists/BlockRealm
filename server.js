@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
+const comments = require('./comments');
 
 const PORT = process.env.PORT || 3000;
 const GAME = path.join(__dirname, 'index.html');
@@ -87,6 +88,8 @@ const server = http.createServer((req, res) => {
     res.end(req.method === 'HEAD' ? undefined : f.body);
   } else if (MUSIC.has(url)) {
     sendMusic(req, res, MUSIC.get(url));
+  } else if (url === '/api/comments') {
+    comments(req, res);
   } else if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('ok');

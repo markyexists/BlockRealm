@@ -2,11 +2,13 @@
 
 # Bastion
 
-**A castle tower-defense browser game with online PvP.** Free, no download, no ads.
+**An all-inclusive, epic tower defense by Mark Yanko and Noah Blake.** Free, no download, no ads.
 
 ## ▶ [PLAY NOW](https://blockrealm-b3hj.onrender.com/)
 
 ## 📲 [INSTALL THE GAME](https://blockrealm-b3hj.onrender.com/install)
+
+## [COMMENT: WHAT SHOULD WE DO BETTER?](https://blockrealm-b3hj.onrender.com/install#comments)
 
 > ⏳ The server sleeps when nobody's playing, so the **first load can take about a minute**. Hang tight, it's not broken!
 
@@ -35,6 +37,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 | Build mage | **9** |
 
 ## Current version
+
+**v5.86**: Tell us how to make the game better! There is a new comments section, plus credits on the title screen and install page.
 
 **v5.85**: The game is now called **Bastion** (it used to be The Land of Agreas), with a new brick tower logo. Your saved XP, unlocks, songs and settings carry over.
 
