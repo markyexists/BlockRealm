@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v5.93</title>
+<title>Tower Tantrum v6.03</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4321,7 +4321,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v5.93</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.03</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -4580,5 +4580,32 @@ syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(
 }
 }
 </script>
+<style id="mobfit">
+/* v6.03: phone layout. Close buttons stay on screen, the hotbar sits at the bottom, and portrait play is tidy */
+.wcard>button:last-child,#cclose{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #fbf6ea,0 30px 0 10px #fbf6ea,0 -12px 14px 6px #fbf6ea}
+@media (max-height:520px){
+ .card{padding:12px 16px}.wcard{width:min(860px,100%)}
+ .card h1{font-size:26px;margin-bottom:4px}.card .tag{font-size:13px;margin:0 0 6px}
+ .ov{padding:6px calc(6px + var(--sr)) 6px calc(6px + var(--sl))}.card{max-height:calc(100vh - 12px)}
+ #hot{bottom:calc(6px + var(--sb));left:calc(50% - 50px + (var(--sl) - var(--sr))/2);max-width:calc(100vw - 440px - var(--sl) - var(--sr));overflow-x:auto;scrollbar-width:none}
+ #hot::-webkit-scrollbar{display:none}
+ #hot .hs{width:40px;height:40px}
+ #ctx{bottom:calc(62px + var(--sb));left:calc(50% - 50px + (var(--sl) - var(--sr))/2)}
+ #abar{bottom:calc(60px + var(--sb));left:calc(50% - 50px + (var(--sl) - var(--sr))/2)}
+ body:has(#abar:not([hidden])) #ctx{bottom:calc(112px + var(--sb))}
+ #tc{padding:3px 8px 4px}#tc .top{font-size:10px;margin-top:0}#tc .res{font-size:11px;gap:1px 5px;margin-top:3px}#tc .bar{height:6px}
+ #msg{top:calc(140px + var(--st))}
+ .go{flex-wrap:nowrap;gap:6px;padding-top:6px}.go .big{padding:8px 16px;font-size:18px;flex:none}.go .mid{flex:1 1 0;padding:8px 4px;font-size:13px;white-space:nowrap;overflow:hidden}
+}
+@media (orientation:portrait) and (max-width:640px){
+ #armyb,#defb,#powb{min-width:0;width:52px;height:52px;padding:0;justify-content:center}
+ #armyb svg,#defb svg,#powb svg{width:28px;height:28px}
+ #tr{align-items:flex-end}
+ #tl{width:min(150px,40vw)}#mmw{width:96px}
+ #wv .big,#wv button{font-size:13px;padding:6px 8px;white-space:nowrap}
+ #msg{top:calc(248px + var(--st));width:calc(100vw - 24px)}
+ .go{gap:6px}.go .big{flex:1 1 100%;padding:10px}.go .mid{flex:1 1 0;padding:9px 2px;font-size:11px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+}
+</style>
 </body>
 </html>

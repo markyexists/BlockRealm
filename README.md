@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.03**: Works properly on phones. Menus keep their close button on screen, the hotbar sits at the bottom in landscape, the Army, Defenses and Powers buttons no longer cover the view when your phone is upright, and the title screen buttons fit on small screens.
+
 **v5.93**: New logo! An enraged monster smashes out of the top of a tower.
 
 **v5.92**: The game is now called **Tower Tantrum** (it used to be Bastion). The kingdom in the story is now called Tantrum. Your saved XP, unlocks, songs and settings carry over.
