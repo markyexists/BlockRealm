@@ -1,6 +1,6 @@
-<img src="app/logo.png" width="96" alt="Bastion logo">
+<img src="app/logo.png" width="96" alt="Tower Tantrum logo">
 
-# Bastion
+# Tower Tantrum
 
 **An all-inclusive, epic tower defense by Mark Yanko and Noah Blake.** Free, no download, no ads.
 
@@ -38,7 +38,9 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
-**v5.91**: THE HOLLOW KING is here, the biggest boss in Bastion! He marches on your castle every 50 levels with void slams, a pull that drags everyone in, and shadow minions, and he gets angry at half health. On level 600 his castle cannot be hurt until he falls. He is on the install page picture too.
+**v5.92**: The game is now called **Tower Tantrum** (it used to be Bastion). The kingdom in the story is now called Tantrum. Your saved XP, unlocks, songs and settings carry over.
+
+**v5.91**: THE HOLLOW KING is here, the biggest boss in the game! He marches on your castle every 50 levels with void slams, a pull that drags everyone in, and shadow minions, and he gets angry at half health. On level 600 his castle cannot be hurt until he falls. He is on the install page picture too.
 
 **v5.90**: Neater round corners on the app icon.
 
@@ -52,7 +54,7 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 **v5.85**: The game is now called **Bastion** (it used to be The Land of Agreas), with a new brick tower logo. Your saved XP, unlocks, songs and settings carry over.
 
-**v5.65**: You can install the game! Open the [install page](https://blockrealm-b3hj.onrender.com/install) to put Bastion on your phone, tablet or computer with its own icon. The installed game opens faster, and Solo works without internet (music needs internet).
+**v5.65**: You can install the game! Open the [install page](https://blockrealm-b3hj.onrender.com/install) to put Tower Tantrum on your phone, tablet or computer with its own icon. The installed game opens faster, and Solo works without internet (music needs internet).
 
 **v5.13**: Play your own songs! Tap **My Songs** on the title screen or in the pause menu, add song files from your device (like ones you downloaded from Newgrounds) and pick when each one plays. Songs stay on your device.
 

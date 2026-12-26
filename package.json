@@ -1,7 +1,7 @@
 {
-  "name": "bastion-server",
+  "name": "tower-tantrum-server",
   "version": "1.0.0",
-  "description": "Multiplayer server for Bastion",
+  "description": "Multiplayer server for Tower Tantrum",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

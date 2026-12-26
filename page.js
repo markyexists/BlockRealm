@@ -6,7 +6,7 @@
 //   MOVE_TO    show players a "Move my progress" button that takes their save to this address
 const APP_TAGS = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png?v=5">' +
   '<link rel="apple-touch-icon" href="/app/icon-180.png?v=5"><meta name="apple-mobile-web-app-capable" content="yes">' +
-  '<meta name="apple-mobile-web-app-title" content="Bastion"><meta name="theme-color" content="#14212b">' +
+  '<meta name="apple-mobile-web-app-title" content="Tower Tantrum"><meta name="theme-color" content="#14212b">' +
   '<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script>';
 
 function cleanURL(value, protocols, name) {

@@ -38,7 +38,7 @@ function check(body) {
 }
 
 function gh(url, opt = {}) {
-  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'bastion-game', 'X-GitHub-Api-Version': '2022-11-28' };
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'tower-tantrum-game', 'X-GitHub-Api-Version': '2022-11-28' };
   if (TOKEN) headers.Authorization = 'Bearer ' + TOKEN;
   if (opt.body) headers['Content-Type'] = 'application/json';
   return fetch(url, { ...opt, headers, signal: AbortSignal.timeout(10000) }).then((r) => {

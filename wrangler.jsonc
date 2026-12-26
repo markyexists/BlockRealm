@@ -1,4 +1,4 @@
-// Cloudflare setup for Bastion. Render ignores this file, so both servers can run at once.
+// Cloudflare setup for Tower Tantrum. Render ignores this file, so both servers can run at once.
 // Deploy with:  npx wrangler deploy
 {
   "name": "bastion",

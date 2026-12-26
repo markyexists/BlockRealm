@@ -1,4 +1,4 @@
-// Bastion on Cloudflare. Does the same job as server.js:
+// Tower Tantrum on Cloudflare. Does the same job as server.js:
 // serves the music, the comments and the online rooms.
 // Cloudflare serves the game page, the install page and the app files by itself, from the dist folder
 // that build.mjs makes. Those visits never run this code, so they are free and unlimited.

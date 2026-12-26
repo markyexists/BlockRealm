@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Bastion v5.91</title>
+<title>Tower Tantrum v5.92</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -248,7 +248,7 @@ body.hq #c{filter:saturate(1.16) contrast(1.07) brightness(1.03)}
 <div id="pow" class="ov" hidden><div class="card wcard"><h1>Powers</h1><p class="tag">Expensive, battle-changing spells. Unlock them in the Armory with XP, then cast them with gold. Each has a cooldown.</p><div class="tabs" id="ptabs"></div><div id="pgrid"></div><button class="mid" id="pclose" style="width:100%">BACK TO BATTLE</button></div></div>
 <div id="credits" class="ov" hidden style="z-index:32"><div class="card crcard"><h1>CREDITS</h1>
   <div class="crl"><div class="crr"><span>Creator</span><b>Mark Yanko</b></div><div class="crr"><span>Tester</span><b>Noah Blake</b></div></div>
-  <p class="tag" style="text-align:center">Thanks for playing Bastion!</p><div class="go"><button class="big" id="crx">BACK</button></div></div></div>
+  <p class="tag" style="text-align:center">Thanks for playing Tower Tantrum!</p><div class="go"><button class="big" id="crx">BACK</button></div></div></div>
 <div id="songs" class="ov" hidden style="z-index:32"><div class="card pcard"><h1>MY SONGS</h1>
   <p class="tag">Play your own music in the game. Add song files from your device, then pick when each one plays. Your songs replace the game's music for that moment.</p>
   <button class="big" id="sgadd" style="width:100%">＋ ADD SONGS</button><input type="file" id="sgf" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple hidden>
@@ -2215,7 +2215,7 @@ function campStart(o){if(MODE!='solo'||HERO||ARCH)return;if(o.carry){const c=o.c
   AGE=Math.max(AGE,Math.min(AGES.length-1,Math.floor((L-1)/17)));INV.gold+=150+L*55;for(const[k,n]of[['wood',7],['stone',7],['iron',2.5],['crystal',.2],['bone',1]])if(k in INV)INV[k]+=Math.round(L*n);
   castleP.max=castleP.hp=2500+L*40;setCastleLv(castleP,L>=40?3:L>=15?2:1);setECastle(L);const tk=campStart.t=(campStart.t||0)+1;setTimeout(()=>state=='play'&&campStart.t==tk&&msg(`${TH.n}: levels ${c.a}–${c.b}. You start with supplies for level ${L}.`,'big good'),400)}
 function campEnd(L){const ci=campOf(curMap);if(ci<0||L!=CAMP[ci].b||HERO||ARCH)return false;
-  if(ci==CAMP.length-1){if(won)return false;won=true;addXP(15000*TH.xp,'victory');state='over';$('card').innerHTML=`<h1>BASTION IS <em>YOURS!</em></h1><p class="stat">You conquered all ${CAMPMAX} levels across all ${CAMP.length} maps. +${Math.round(15000*TH.xp)} XP.<br>Keep playing to push past level ${CAMPMAX}.</p><div class="go"><button class="big" id="keepon">KEEP PLAYING</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`;$('ov').hidden=false;return true}
+  if(ci==CAMP.length-1){if(won)return false;won=true;addXP(15000*TH.xp,'victory');state='over';$('card').innerHTML=`<h1>TANTRUM IS <em>YOURS!</em></h1><p class="stat">You conquered all ${CAMPMAX} levels across all ${CAMP.length} maps. +${Math.round(15000*TH.xp)} XP.<br>Keep playing to push past level ${CAMPMAX}.</p><div class="go"><button class="big" id="keepon">KEEP PLAYING</button><button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`;$('ov').hidden=false;return true}
   const nx=CAMP[ci+1],NM=MAPS[nx.m];if((PS.camp|0)<ci+1){PS.camp=ci+1;PS.map=nx.m;savePS()}addXP(Math.round(2500*(ci+1)*TH.xp),'map conquered');
   if(NET){bmsg(`${TH.n} conquered! ${NM.n} is unlocked for your next game.`,'big good');return false}
   state='over';$('card').innerHTML=`<h1>${esc(TH.n.toUpperCase())} <em>CONQUERED!</em></h1><p class="stat">You beat levels ${CAMP[ci].a}–${CAMP[ci].b}. +${Math.round(2500*(ci+1)*TH.xp)} XP.<br>Next map: <b>${NM.n}</b> (levels ${nx.a}–${nx.b}). ${NM.d}<br>You keep your gold, resources, crafted gear and army.</p><div class="go"><button class="big" id="travel">ON TO ${esc(NM.n.toUpperCase())} ➜</button><button class="mid" id="totitle">TITLE</button></div>`;$('ov').hidden=false;sfx('horn');return true}
@@ -2463,7 +2463,7 @@ function unmakeAb(u,A,d){const T=u.team,list=foesIn(T,u.x,u.z,A.r||10).filter(v=
   ringFx(u.x,u.z,0x9a2aff);for(const v of list){unmakeFx(v);v.stunT=Math.max(v.stunT,1.5);const s0=v.s;setTimeout(()=>{if(v.dead)return;if(v.boss||v.king){v.s=s0;hurt(v,v.max*.35+d,u)}else{kill(v)}},1300)}msg(`Chaos unmakes ${list.length} ${list.length==1?'thing':'things'}. The threads holding them together unravel…`,'big good')}
 function legAura(dt){const L=curLeg();if(!L||!P||P.dead||state!='play')return;if(L.cfg.chaos){for(let k=0;k<3;k++)burst(P.x+rnd(-.55,.55),P.y+rnd(.1,2.1),P.z+rnd(-.55,.55),Math.random()<.5?0x9a2aff:0x14081e,1,rnd(.2,.45))}
   if(L.id=='hermes'&&Math.random()<dt*10&&Math.hypot(P.vx||0,P.vz||0)>1)burst(P.x,P.y+.2,P.z,0xffe27a,1,.3)}
-function legHTML(){let h='';const cur=curLeg();h+=`<div class="cat">PLAY AS A LEGEND OF BASTION <em style="font-style:normal;opacity:.7">· each one has its own weapon and powers (keys T Y I O)</em></div><div class="gridc"><button class="hc${!cur?' own':''}" data-lg="">${ICO.isword}<b>Your normal class</b><span>Play as your ${CLS[PS.cls].n} with its own weapon.</span><small>${!cur?'✓ Playing':'Tap to switch back'}</small></button></div>`;
+function legHTML(){let h='';const cur=curLeg();h+=`<div class="cat">PLAY AS A LEGEND OF TANTRUM <em style="font-style:normal;opacity:.7">· each one has its own weapon and powers (keys T Y I O)</em></div><div class="gridc"><button class="hc${!cur?' own':''}" data-lg="">${ICO.isword}<b>Your normal class</b><span>Play as your ${CLS[PS.cls].n} with its own weapon.</span><small>${!cur?'✓ Playing':'Tap to switch back'}</small></button></div>`;
   for(const g of LGRP){if(!Object.values(LEG).some(L=>L.grp==g))continue;h+=`<details class="agrp"${(curLeg()&&curLeg().grp==g)||g==LGRP[0]?' open':''}><summary class="cat">${g.toUpperCase()}</summary><div class="gridc">`;for(const id in LEG){const L=LEG[id];if(L.grp!=g)continue;const own=owns('lg_'+id),on=cur&&cur.id==id,can=own||TESTER()||PS.xp>=L.x;
       h+=`<button class="hc${on?' own':can?'':' no'}" data-lg="${id}">${svgW(LWS[L.wk][1],LWS[L.wk][0])}<b>${L.n}</b><span><i class="ltag">${LTAG[L.id]||''}</i> ${L.wn}. Powers: ${L.ab.map(a=>a.n).join(', ')}.</span><small>${on?'✓ Playing as '+L.n:own?'Owned · tap to play':`${L.x.toLocaleString()} XP`}</small></button>`}h+='</div></details>'}
   h+='<div class="cat">LEGENDARY WEAPONS (any hero)</div><div class="gridc">';for(const k in SCY){const S=SCY[k],own=owns('wp_'+k);h+=`<button class="hc${own?' own':TESTER()||PS.xp>=S.x?'':' no'}" data-lw="${k}">${svgW(S.c,'scythe')}<b>${S.n}</b><span>${S.d}</span><small>${own?'✓ Owned · in your hotbar':`${S.x.toLocaleString()} XP`}</small></button>`}return h+'</div>'}
@@ -2623,7 +2623,7 @@ function roofF(g,S,w,h,x,y,z,rc){if(S&&S.dome){for(let i=0;i<4;i++){const f=1-i*
 
 /* v4.82 boss armour: spiked shoulder plates, glowing red eyes, a cape and back spikes on every humanoid boss and king */
 const BOSSG=(()=>{const g=new GB(),m=0x5a5f66,sp=0xc8ccd2;for(const sx of[-1,1]){g.box(.3,.16,.36,sx*.33,1.33,0,0,m);g.box(.22,.06,.3,sx*.35,1.43,0,0,0x3a3f46);for(let k=0;k<3;k++)g.box(.06,.14+k*.04,.06,sx*(.28+k*.06),1.5+k*.05,-.08+k*.08,0,sp);g.box(.05,.045,.02,sx*.08,1.565,.206,0,0xff2a2a)}g.box(.56,.9,.06,0,.95,-.2,0,0x5a0a14);g.box(.6,.1,.08,0,1.38,-.19,0,0xffcf40);for(let k=0;k<3;k++)g.box(.07,.18,.07,0,1.2-k*.18,-.25,0,sp);return g.geo()})();
-/* v5.91 The Hollow King: the biggest boss in Bastion. Rides out every 50 levels, and guards the last castle until he falls. */
+/* v5.91 The Hollow King: the biggest boss in Tantrum. Rides out every 50 levels, and guards the last castle until he falls. */
 const HOLLOW_EVERY=50,hollowLv=L=>L>0&&L%HOLLOW_EVERY==0,hollowFinal=()=>level==CAMPMAX&&!HERO&&MODE!='pvp'&&!ARCH;
 const HOLG=(()=>{const V1=0x9a2bff,V2=0xf0d0ff,ST=0x5c4d80,DK=0x352a50,GD=0x7a3ad8,d=new GB(),g=new GB(),wd=new GB(),wg=new GB(),sh=new GB();
   for(const s of[-1,1]){for(let k=0;k<3;k++)g.box(.06,.05,.03,s*(.05+k*.045),1.6+k*.022,.212,0,k==1?V2:V1);
@@ -3018,16 +3018,16 @@ document.head.insertAdjacentHTML('beforeend',`<style>#sbbody{display:grid;gap:10
 document.addEventListener('click',e=>{if(e.target.closest('.spbo')){sbTab=curLeg()?(curLeg().grp=='Monsters'?'mon':curLeg().grp?'leg':'fx'):PS.cls=='mage'?'mage':PS.cls=='ranger'?'ranger':'fx';renderSpb();$('spb').hidden=false;return}
  const t=e.target.closest('[data-sb]');if(t){sbTab=t.dataset.sb;renderSpb();$('sbbody').scrollTop=0;return}if(e.target.closest('#sbx'))$('spb').hidden=true});
 
-/* v5.64: original heroes of Bastion (no more gods), monsters, and playing as your own soldiers */
+/* v5.64: original heroes of Tantrum (no more gods), monsters, and playing as your own soldiers */
 const HNEW={reaper:['Mortivane','Shadow & Slime','A hooded duskreaper whose scythe drinks the life of everything it touches.','Dusk Scythe',['Life Siphon','Dusk Mark','Dread Howl','Rise, Bones']],
  cube:['Glorp','Shadow & Slime','A wobbling wall of green slime that swallows everything in its path.','Slime Slam',['Gulp','Acid Splash','Jiggle Bounce']],
- zeus:['Kaelor Stormcrown','Storm Court','The Storm King of Bastion. When he raises his hand, the sky answers with lightning.','Thunder Shard',['Forked Bolt','Thunderstorm','Royal Command','Sky Breaker']],
+ zeus:['Kaelor Stormcrown','Storm Court','The Storm King of Tantrum. When he raises his hand, the sky answers with lightning.','Thunder Shard',['Forked Bolt','Thunderstorm','Royal Command','Sky Breaker']],
  hera:['Queen Lyria','Storm Court','The proud Peacock Queen, fierce as a storm in full display.','Peacock Feather',['Hundred Eyes',"Queen's Ward",'Wrath Burst']],
  apollo:['Solen Brightarrow','Sun & Sea','An archer of the dawn. His golden arrows never miss.','Dawn Bow',['Fever Arrows','Exploding Arrows','Blazing Chariot']],
  artemis:['Sylva Moonshadow','Wild Hunters','A silent huntress of the moonlit woods, followed by her wolves.','Silver Bow',['Moon Hunt','Exploding Arrows','Wild Pack']],
  poseidon:['Admiral Thalorn','Sun & Sea','Lord of the deep sea. One strike of his trident shakes the ground.','Tide Trident',['Tidal Wave','Trident Strike','Seaquake','Sea Monsters']],
  hades:['Vexmoor the Gatekeeper','Shadow & Slime','Keeper of the Shadow Gate, with a three-headed hound at his heel.','Twin-Fork Staff',['Three-Headed Hound','Rise, Bones','Shadow Gate','Cloak of Night']],
- hermes:['Zip Quickfoot','Storm Court','The fastest courier in all of Bastion, on winged boots.','Winged Boots & Staff',['Speedy Smash','Tailwind','Trickster']],
+ hermes:['Zip Quickfoot','Storm Court','The fastest courier in all of Tantrum, on winged boots.','Winged Boots & Staff',['Speedy Smash','Tailwind','Trickster']],
  aphrodite:['Rosalind Charmweaver','Wild Hunters','A charmer whose smile turns enemies into friends.','Golden Apple',['Enchantment','Heartstring Arrow','Dazzle']],
  athena:['Minerva Ironwise','War Masters','A wise battle general behind an unbreakable shield.','Owl Shield & Spear',['Owl Insight','Ironwall Shield','Stone Gaze','Spear Rain']],
  ares:['Brakkus Warborn','War Masters','A warrior who lives for battle and never takes a step back.','Crested Spear',['War Cry','Trampling Charge','Battle Hunger']],
@@ -3063,7 +3063,7 @@ setTimeout(()=>{for(const id in HNEW){const L=LEG[id];if(!L)continue;const[n,g,t
  Object.assign(SUMM.gguard,{n:'Sentinel'});Object.assign(SUMM.priest,{n:'Mender'});Object.assign(SUMM.dguard,{n:'Ember Guard'});Object.assign(SUMM.adem,{n:'Ember Brute'});if(EN.fireimp)EN.fireimp.n='Fire Imp';
  WP.pmace.n='Shining Mace';WP.psword.n='Shining Sword';if(SWT.holy)SWT.holy.n='Shining Sword';
  ACAT.forEach(a=>{if(a[0]=='Gods')a[1]='Legends'});ACAT.splice(ACAT.findIndex(a=>a[0]=='Gods')+1,0,['Monsters','Monsters']);ASEC[0][2].push('Monsters');
- ATIP.Gods='Play as a legendary hero of Bastion, each with their own weapon and powers.';ATIP.Monsters='Become a monster! Each one has its own body, attack and powers.';
+ ATIP.Gods='Play as a legendary hero of Tantrum, each with their own weapon and powers.';ATIP.Monsters='Become a monster! Each one has its own body, attack and powers.';
  SBT.splice(3,0,['mon','Monsters']);SBT.forEach(t=>{if(t[0]=='leg')t[1]='Legends'})},0);
 /* ---- playing as one of your soldiers ---- */
 window.SOLDL=null;let SOLD=null;
@@ -3160,11 +3160,11 @@ const HBOOK={reaper:['Count Dracula','Gothic Tales','The ancient count of Transy
  odysseus:['Sherlock Holmes','Heroes & Detectives','The greatest detective of Baker Street. He notices everything.','Cane Pistol',['Baker Street Irregulars','Elementary Deduction','Precise Shot'],{cfg:{tunic:0x7a6a4a,cape:0x6a5a3a,helm:'hair',hair:0x2a1a1a}}]};
 setTimeout(()=>{for(const id in HBOOK){const L=LEG[id];if(!L)continue;const[n,g,t,w,ab,o]=HBOOK[id];L.n=n;L.grp=g;L.wn=w;LTAG[id]=t;L.ab.forEach((a,i)=>{if(ab[i])a.n=ab[i]});if(o){if(o.wk&&LWS[o.wk]){L.wk=o.wk;L.col=LWS[o.wk][1]}if(o.cfg)L.cfg=Object.assign({},o.cfg)}}
  LGRP.length=0;LGRP.push('Legends of Old','Wonderland & Oz','Sea & Sky Adventurers','Heroes & Detectives','Gothic Tales');ATIP.Gods='Play as a hero from a classic book, each with their own weapon and powers.'},5);
-/* ---- the story of Bastion ---- */
-const PROLOGUE=`<p>Long ago, the Land of Bastion was one peaceful kingdom, held together by the <b>Crown of Bastion</b>, a crown with nineteen glowing gems. Each gem kept one realm safe: the meadows, the swamps, the seas, the volcanoes and the stars.</p>
+/* ---- the story of Tantrum ---- */
+const PROLOGUE=`<p>Long ago, the Land of Tantrum was one peaceful kingdom, held together by the <b>Crown of Tantrum</b>, a crown with nineteen glowing gems. Each gem kept one realm safe: the meadows, the swamps, the seas, the volcanoes and the stars.</p>
 <p>Then the <b>Hollow King</b> came out of the dark between the stars. He shattered the crown, and every gem fell into a different realm. With each gem he captured, his army grew: goblins and orcs first, then monsters, then things with no name at all.</p>
 <p>Now only one castle still stands. Yours. You are its champion. Win back the realms one by one, gather the nineteen gems, and face the Hollow King at the edge of the universe.</p>`;
-const CHAPTERS={meadow:['The First Gem','Goblins have taken the Green Meadow, the oldest realm in Bastion. Learn to gather, build and fight, and take back the first gem.'],
+const CHAPTERS={meadow:['The First Gem','Goblins have taken the Green Meadow, the oldest realm in Tantrum. Learn to gather, build and fight, and take back the first gem.'],
  river:['The Lazy River','The river spirits were tricked into helping the Hollow King. Float, fight and cross the bridges to free them.'],
  poison:['Swamp of Whispers','The swamp has turned poisonous. Something underneath is feeding on the gem buried in the mud.'],
  ocean:['The Endless Ocean','The third gem sank to the bottom of the sea. Sail, dive, and keep the sharks away from your boats.'],
@@ -3172,26 +3172,26 @@ const CHAPTERS={meadow:['The First Gem','Goblins have taken the Green Meadow, th
  skyc:['The Chained Sky','The floating islands were chained together so the gem could not fly away. Strap on a jetpack.'],
  saw:['The Sawblade Fields','The Hollow King built giant saw machines to guard this gem. Time every step.'],
  firebl:['The Fireball Gauntlet','A narrow land between two walls of cannons. Only the brave make it through.'],
- icef:['The Frozen Peak','The gem froze inside the highest mountain in Bastion. Icicles as big as towers fall from its cliffs.'],
+ icef:['The Frozen Peak','The gem froze inside the highest mountain in Tantrum. Icicles as big as towers fall from its cliffs.'],
  cloudb:['The Bouncing Clouds','The cloud folk lost their gem and their balance. Everything here bounces, including you.'],
  aztec:['The Lost Empire','An empire that vanished a thousand years ago left its gem inside a pyramid, guarded by its old traps.'],
- tree:['The World Tree','The oldest tree in Bastion holds a gem in its trunk. Swing from branch to branch to reach it.'],
+ tree:['The World Tree','The oldest tree in Tantrum holds a gem in its trunk. Swing from branch to branch to reach it.'],
  udcity:['The Cube City','A whole city was folded into a cube by the Hollow King. Gravity has forgotten which way is down.'],
  web:['The Spider Queen','Giant spiders spun a web over the bottomless pit to trap the gem. Do not get stuck.'],
  flower:['The Giant Flower','A gem fell into a seed and grew into a flower taller than a castle. Its pollen is poison.'],
  maze:['The Labyrinth','The gem is hidden at the heart of a maze that rebuilds itself every time someone enters.'],
  whirl:['Whirlpool Bay','Three whirlpools guard the bay. Each one pulls harder than the last.'],
- solar:['Among the Planets','You have left Bastion behind. The Hollow King hid a gem in orbit around a burning sun.'],
- cosmic:['The Hollow King','At the edge of the universe stands the Hollow King\'s star fortress. Smash through its three star walls, take the last gem and restore the Crown of Bastion.']};
+ solar:['Among the Planets','You have left Tantrum behind. The Hollow King hid a gem in orbit around a burning sun.'],
+ cosmic:['The Hollow King','At the edge of the universe stands the Hollow King\'s star fortress. Smash through its three star walls, take the last gem and restore the Crown of Tantrum.']};
 /* ---- quests ---- */
 const QST=()=>{PS.qst=PS.qst&&typeof PS.qst=='object'?PS.qst:{};const q=PS.qst;q.c=q.c||{};q.cl=q.cl||{};q.nt=q.nt||{};return q};
 let qDirty=0;function qAdd(k,n=1){try{const q=QST();q.c[k]=(q.c[k]||0)+n;qDirty=1}catch(_){}}
-const SIDEQ=[['k1','Into Battle','Defeat 100 enemies (your army and towers count too).','kill',100,1500],['k2','Battle-Hardened','Defeat 1,000 enemies.','kill',1000,6000],['k3','Legend of Bastion','Defeat 10,000 enemies.','kill',10000,40000],
+const SIDEQ=[['k1','Into Battle','Defeat 100 enemies (your army and towers count too).','kill',100,1500],['k2','Battle-Hardened','Defeat 1,000 enemies.','kill',1000,6000],['k3','Legend of Tantrum','Defeat 10,000 enemies.','kill',10000,40000],
  ['b1','Giant Slayer','Defeat 5 bosses or enemy kings.','boss',5,4000],['b2','King Breaker','Defeat 40 bosses or enemy kings.','boss',40,20000],
  ['h1','Raise an Army','Hire 25 soldiers from your Barracks.','hire',25,2000],['h2','Grand Army','Hire 250 soldiers.','hire',250,12000],
  ['c1','Treasure Hunter','Open 10 chests.','chest',10,2500],['s1','Apprentice Mage','Cast 30 powers.','cast',30,3000],['s2','Archmage','Cast 300 powers.','cast',300,15000],
  ['p1','One of Us','Take control of one of your soldiers (walk up to one and press ` or tap the button).','soldier',1,2000],['m1','Monster Within','Play a game as a monster.','monster',1,3000],
- ['v1','Vine Swinger','Swing across 10 vines in the Giant Tree.','swing',10,5000],['r1','Know Your Spells','Open the Spellbook.','spb',1,500],['r2','Lore Keeper','Read the story of Bastion in the Quest Log.','story',1,500]];
+ ['v1','Vine Swinger','Swing across 10 vines in the Giant Tree.','swing',10,5000],['r1','Know Your Spells','Open the Spellbook.','spb',1,500],['r2','Lore Keeper','Read the story of Tantrum in the Quest Log.','story',1,500]];
 const CHXP=i=>Math.round(1500*Math.pow(1.45,i)/100)*100;
 let qTab='main';
 function renderQuest(){const q=QST(),ci=campI();$('qtabs').innerHTML=[['main','Main quest'],['side','Side quests'],['story','Story']].map(([k,n])=>`<button class="chip2${qTab==k?' on':''}" data-qt="${k}">${n}${k!='story'&&qReady(k)?' <em>!</em>':''}</button>`).join('');let h='';
@@ -3201,7 +3201,7 @@ function renderQuest(){const q=QST(),ci=campI();$('qtabs').innerHTML=[['main','M
  if(qTab=='story'){if(!q.c.story)qAdd('story');h=`<details class="qst" open><summary>Prologue: The Shattered Crown</summary>${PROLOGUE}</details>`+CAMP.map((c,i)=>{const C=CHAPTERS[c.m];if(!C)return'';return i<=ci?`<details class="qst"><summary>Chapter ${i+1}: ${C[0]}</summary><p>${C[1]}</p></details>`:`<div class="qst lock">Chapter ${i+1}: locked until you reach this realm.</div>`}).join('')}
  $('qbody').innerHTML=h}
 function qReady(t){const q=QST(),ci=campI();if(t=='main')return CAMP.some((c,i)=>i<ci&&!q.cl['ch'+i]);return SIDEQ.some(([id,,,k,goal])=>(q.c[k]||0)>=goal&&!q.cl[id])}
-document.body.insertAdjacentHTML('beforeend',`<div id="qlog" class="ov" hidden style="z-index:40"><div class="card wcard"><h1>Quest Log</h1><p class="tag">Win back the nineteen gems of the Crown of Bastion.</p><div class="tabs" id="qtabs"></div><div id="qbody"></div><button class="big" id="qx" style="width:100%;margin-top:10px">CLOSE</button></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="qlog" class="ov" hidden style="z-index:40"><div class="card wcard"><h1>Quest Log</h1><p class="tag">Win back the nineteen gems of the Crown of Tantrum.</p><div class="tabs" id="qtabs"></div><div id="qbody"></div><button class="big" id="qx" style="width:100%;margin-top:10px">CLOSE</button></div></div>`);
 document.head.insertAdjacentHTML('beforeend',`<style>#qbody{display:grid;gap:8px}.qcur{background:#2b2420;color:#fff;border-radius:12px;padding:12px 16px}.qcur h3{margin:2px 0 4px;font:900 22px Cinzel,serif;color:#ffd84a}.qcur p{margin:4px 0;font-size:14px}.qcur small{opacity:.8;font-weight:700;letter-spacing:1px}
 .qbar{height:10px;background:#00000033;border-radius:6px;overflow:hidden;margin:8px 0 4px}.qbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84a,#ff8a2a)}.qbar.sm{height:7px;background:#e8e0d0}
 .qrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:2px solid #2b2420;border-radius:10px;padding:8px 12px}.qrow>div{display:grid;gap:2px;flex:1}.qrow span{font-size:13px;color:#3a454b}.qrow small{font-size:12px;color:#7a5300;font-weight:700}.qrow.done{opacity:.65}.qrow em{font-style:normal;font-weight:700;color:#2a8a4a}.qrow .qcl{padding:8px 14px;font-size:15px}
@@ -4321,10 +4321,10 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><em>BASTION</em> <small class="ver">v5.91</small></h1>
+  c.innerHTML=`<h1><em>TOWER TANTRUM</em> <small class="ver">v5.92</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
-  ${window.BR_MOVE?`<p class="lnote"><b>Bastion has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
+  ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
   <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">Sandbox Arena</button></div><div id="lobw"></div>
   <div class="sec">CHOOSE YOUR HERO <span class="xpb">· ${TESTER()?'TEST ACCOUNT · all unlocked':PS.xp+' XP'}</span></div><div class="clsr" id="clsr"></div>
   <div id="elw"></div><div class="sec">MAP <span class="xpb">· one map at a time, each harder</span></div><div class="clsr" id="mapr"></div><div class="sec">SKIN</div><div class="chips" id="skr"></div><div class="sec">BOY OR GIRL</div><div class="chips"><button class="chip2${PS.gender!='girl'?' on':''}" data-gd="boy">Boy</button><button class="chip2${PS.gender=='girl'?' on':''}" data-gd="girl">Girl</button></div>
