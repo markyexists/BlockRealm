@@ -12,7 +12,7 @@
 // To use your own button instead:  myButton.onclick = window.towerTantrumFullscreen;  (the older names still work too)
 
 (function () {
-  var GAME_URL = "https://towertantrum.com/";
+  var GAME_URL = "https://app.towertantrum.com/";
 
   var inIframe;
   try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }

@@ -4,11 +4,11 @@
 
 **An all-inclusive, epic tower defense by Mark Yanko and Noah Blake.** Free, no download, no ads.
 
-## ▶ [PLAY NOW](https://towertantrum.com/)
+## ▶ [PLAY NOW](https://app.towertantrum.com/)
 
-## 📲 [INSTALL THE GAME](https://towertantrum.com/install)
+## 📲 [INSTALL THE GAME](https://app.towertantrum.com/install)
 
-## [COMMENT: WHAT SHOULD WE DO BETTER?](https://towertantrum.com/install#comments)
+## [COMMENT: WHAT SHOULD WE DO BETTER?](https://towertantrum.com/#comments)
 
 > Played before on the old address? Use a **Save code** to bring your progress along.
 
@@ -72,7 +72,7 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 **v5.85**: The game is now called **Bastion** (it used to be The Land of Agreas), with a new brick tower logo. Your saved XP, unlocks, songs and settings carry over.
 
-**v5.65**: You can install the game! Open the [install page](https://towertantrum.com/install) to put Tower Tantrum on your phone, tablet or computer with its own icon. The installed game opens faster, and Solo works without internet (music needs internet).
+**v5.65**: You can install the game! Open the [install page](https://app.towertantrum.com/install) to put Tower Tantrum on your phone, tablet or computer with its own icon. The installed game opens faster, and Solo works without internet (music needs internet).
 
 **v5.13**: Play your own songs! Tap **My Songs** on the title screen or in the pause menu, add song files from your device (like ones you downloaded from Newgrounds) and pick when each one plays. Songs stay on your device.
 
@@ -109,11 +109,11 @@ The repo can run on Cloudflare as well as Render. Render uses `server.js`; Cloud
 
 **From your own computer instead:** install Node.js, then in the repo folder run `npx wrangler login` and `npx wrangler deploy`. Add the comments token with `npx wrangler secret put COMMENTS_TOKEN`.
 
-The game appears at `https://towertantrum.com`. Online rooms run in one Durable Object called `Relay`.
+The game appears at `https://app.towertantrum.com`. Online rooms run in one Durable Object called `Relay`.
 
 Before each deploy, `cloudflare/build.mjs` copies the game files into a `dist` folder, and only that folder goes online. To try it on your own computer, run `npx wrangler dev`.
 
 **Moving players from Render to Cloudflare:** saves belong to a web address, so players have to bring theirs along. Once the Cloudflare address works, add these in Render's **Environment** page. Delete them to go back.
 
-- `ROOMS_URL` = `wss://towertantrum.com/ws` lets players on both sites meet online.
-- `MOVE_TO` = `https://towertantrum.com/` shows a **Move my progress** button on the Render title screen. Songs that players added themselves don't move.
+- `ROOMS_URL` = `wss://app.towertantrum.com/ws` lets players on both sites meet online.
+- `MOVE_TO` = `https://app.towertantrum.com/` shows a **Move my progress** button on the Render title screen. Songs that players added themselves don't move.
