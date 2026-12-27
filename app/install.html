@@ -7,7 +7,7 @@
 <meta name="description" content="An all-inclusive, epic tower defense by Mark Yanko and Noah Blake. Free, with no app store needed.">
 <meta property="og:title" content="Install Tower Tantrum">
 <meta property="og:description" content="An all-inclusive, epic tower defense by Mark Yanko and Noah Blake.">
-<meta property="og:image" content="https://towertantrum.com/app/castle-wide.jpg?v=4">
+<meta property="og:image" content="https://app.towertantrum.com/app/castle-wide.jpg?v=4">
 <meta name="theme-color" content="#14212b">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" sizes="48x48" href="/app/icon-48.png?v=6">
@@ -16,6 +16,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tower Tantrum">
 <script>
+// The game installs from its own address. The old addresses pass people on to it.
+if(/^((www\.)?towertantrum\.com|bastion\.yankoholdings\.workers\.dev)$/.test(location.hostname))location.replace('https://app.towertantrum.com/install'+location.hash);
 // Catch the browser's install offer as early as possible.
 var offer=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();offer=e;if(window.paint)paint()});
 </script>

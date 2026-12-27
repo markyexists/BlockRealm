@@ -4,6 +4,9 @@
 // Two optional settings help while players move from one address to the other:
 //   ROOMS_URL  play online through another server, e.g. wss://bastion.example.workers.dev/ws
 //   MOVE_TO    show players a "Move my progress" button that takes their save to this address
+// Players on the game's old Cloudflare addresses (OLD below) always get that button.
+const HOME = 'https://app.towertantrum.com/';
+const OLD = '/^((www\\.)?towertantrum\\.com|bastion\\.yankoholdings\\.workers\\.dev)$/';
 const APP_TAGS = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" sizes="48x48" href="/app/icon-48.png?v=6"><link rel="icon" sizes="192x192" href="/app/icon-192.png?v=6">' +
   '<link rel="apple-touch-icon" href="/app/icon-180.png?v=6"><meta name="apple-mobile-web-app-capable" content="yes">' +
   '<meta name="apple-mobile-web-app-title" content="Tower Tantrum"><meta name="theme-color" content="#14212b">' +
@@ -24,7 +27,7 @@ function addTags(html, env = {}) {
   const move = cleanURL(env.MOVE_TO, ['https:', 'http:'], 'MOVE_TO');
   const str = (s) => JSON.stringify(s).replace(/</g, '\\u003c');
   const tag = '<script>window.BR_WS=' + (rooms ? str(rooms) : '(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws"') + ';' +
-    (move ? 'window.BR_MOVE=' + str(move) + ';' : '') + '</script>';
+    (move ? 'window.BR_MOVE=' + str(move) : 'if(' + OLD + '.test(location.hostname))window.BR_MOVE=' + str(HOME)) + ';</script>';
   return html.replace(/<head>/i, () => '<head>' + tag + APP_TAGS);
 }
 
