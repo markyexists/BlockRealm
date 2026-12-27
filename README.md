@@ -8,7 +8,7 @@
 
 ## 📲 [INSTALL THE GAME](https://app.towertantrum.com/install)
 
-## [COMMENT: WHAT SHOULD WE DO BETTER?](https://app.towertantrum.com/install#comments)
+## [COMMENT: WHAT SHOULD WE DO BETTER?](https://towertantrum.com/#comments)
 
 > Played before on the old address? Use a **Save code** to bring your progress along.
 
