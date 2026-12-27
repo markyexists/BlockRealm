@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.37</title>
+<title>Tower Tantrum v6.38</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -1397,7 +1397,7 @@ const CFG={pet_fox:{kind:'quad',col:0xd8742a,ears:1,tail:.5,bulk:.8,snout:.3},pe
   ogre:{skin:0x9a7a5a,tunic:0x6b4a2b,pants:0x4a3828,tusks:1,eye:0xff3b3b,weapon:'club'},
   gking:{skin:0x6fa040,tunic:0x8b1e1e,pants:0x5a4630,boot:0x6fa040,ears:1,eye:0xff3b3b,weapon:'club',helm:'crown',cape:0x8b1e1e},
   lich:{skin:0xe6e1cf,tunic:0x3a2a5a,robe:0x3a2a5a,tTile:0,ribs:1,eye:0x7ee0ff,helm:'crown',crownC:0x9fe8ff,weapon:'staffw',orb:0x9fe8ff,cape:0x241a3a},
-  necro:{skin:0x9aa58a,tunic:0x1a1a1a,robe:0x1a1a1a,tTile:0,eye:0x7bff5a,helm:'hood',hoodC:0x111111,weapon:'staffw',orb:0x7bff5a,cape:0x0e2a0e},
+  necro:{skin:0x8a8580,tunic:0x2e2b29,robe:0x2e2b29,tTile:0,eye:0xff7a1a,helm:'hood',hoodC:0x3a3634,weapon:'staffw',orb:0xff6a1a,cape:0x4a1a0a},
   frost:{skin:0xbfe6ff,tunic:0xe8f4ff,robe:0xbfe6ff,tTile:0,eye:0x3aa0ff,helm:'crown',crownC:0x9fe8ff,weapon:'staffw',orb:0x9fe8ff,cape:0x5a8ab0},
   infernal:{skin:0x8a2a1a,tunic:0x1a1a1a,tTile:0,eye:0xffd36b,tusks:1,helm:'crown',crownC:0xff6a1a,weapon:'club',cape:0x8a1a0a},
   plague:{skin:0x8a9a5a,tunic:0x4a4a2a,robe:0x4a4a2a,tTile:0,eye:0xb0ff5a,helm:'hood',hoodC:0x2a3a1a,weapon:'staffw',orb:0xb0ff5a,cape:0x2a3a1a},
@@ -1439,7 +1439,7 @@ const EN={bat:{n:'Bat',hp:22,spd:5.2,dmg:5,cd:.6,gold:3,s:.8,fly:1,low:1},crow:{
   orc:{n:'Orc',hp:140,spd:2,dmg:16,cd:1.2,gold:12,s:1.25,wall:2},dk:{n:'Vampire',hp:100,spd:2.6,dmg:12,cd:.9,gold:10,s:1.05},
   ogre:{n:'Ogre',hp:900,spd:1.6,dmg:30,cd:1.6,gold:90,s:1.9,wall:3,boss:1},
   gking:{n:'Goblin King',hp:1,spd:2.2,dmg:50,cd:1.3,gold:400,s:2.7,wall:4,boss:1,king:1},lich:{n:'Lich King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
-  necro:{n:'Necro King',hp:1,spd:2,dmg:55,cd:1.3,gold:500,s:2.5,wall:4,boss:1,king:1},frost:{n:'Frost King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
+  necro:{n:'Ash King',hp:1,spd:2,dmg:55,cd:1.3,gold:500,s:2.5,wall:4,boss:1,king:1},frost:{n:'Frost King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
   infernal:{n:'Inferno King',hp:1,spd:2.1,dmg:60,cd:1.3,gold:500,s:2.7,wall:4,boss:1,king:1},plague:{n:'Plague King',hp:1,spd:2,dmg:45,cd:1.3,gold:450,s:2.5,wall:4,boss:1,king:1},
   sandk:{n:'Sand King',hp:1,spd:2.3,dmg:50,cd:1.2,gold:400,s:2.6,wall:4,boss:1,king:1},
   hollow:{n:'THE HOLLOW KING',hp:1,spd:1.9,dmg:65,cd:1.8,gold:5000,s:4.8,wall:6,boss:1,king:1},
@@ -1698,7 +1698,7 @@ function kill(v,quiet){if(v.dead)return;if(v.loot&&v.team=='e'){INV.gold+=v.loot
     if(v.kind=='skel')gain('bone',1+(Math.random()<.5));if(v.kind=='orc'&&Math.random()<.35)gain('iron',1);if(v.kind=='dk'&&Math.random()<.5)gain('iron',1);
     if(v.boss){gain('crystal',v.king?4:2);stats.bosses++;msg(`${e.n} defeated! +${v.kind=='hollow'?30:v.king?4:2} crystals`,'good');sfx('cap');if(v.kind=='hollow'){addXP(Math.round(3000*TH.xp),e.n);gain('crystal',26);flashUI('#e0b0ff');for(let k=0;k<10;k++)burst(v.x+rnd(-2,2),1+k*.7,v.z+rnd(-2,2),[0x7be0ff,0xff6b8a,0x8bff7a,0xffd24a,0xc97bff,0xff9a3a][k%6],10,1.8);bmsg(hollowFinal()?'THE HOLLOW KING HAS FALLEN! His castle has lost its shield. Finish it!':'THE HOLLOW KING HAS FALLEN! But he will be back.','big good')}else if(v.king)addXP(150,e.n)}
     if(TH.rise&&v.kind!='skel'&&!v.boss&&Math.random()<.25){const x=v.x,z=v.z;setTimeout(()=>{if(state=='play'&&phase=='battle'){spawnEnemy('skel',x,z);burst(x,.4,z,0xe6e1cf,8)}},1200)}
-    const nec=units.find(u=>u.kind=='necro'&&!u.dead);if(nec&&v.kind!='necro'&&dist(nec,v)<10&&Math.random()<.4)setTimeout(()=>{if(state=='play'&&!nec.dead){const s=spawnEnemy('skel',v.x,v.z);burst(v.x,.5,v.z,0x7bff5a,10)}},800)}
+    const nec=units.find(u=>u.kind=='necro'&&!u.dead);if(nec&&v.kind!='necro'&&dist(nec,v)<10)burst(v.x,.5,v.z,0x8a8580,12)}
   if(v.player){v.respawn=4;msg('You were knocked out! Back in 4s','bad');sfx('die');addXP(10+5*level,'knocked out');if(MODE=='pvp'){if(isGuest())netAct(['D']);else if(NET)NET.eg+=50}}}
 function hitCastle(c,d){if(c.inv||c.hp<=0)return;if(isGuest()){if(c.team!=myTeam()){netAct(['c',c.team=='p'?0:1,Math.round(d)]);c.shk=.15}return}
   if(gateUp(c))d*=c.weakT>0?.5:.25;if(c.weakT>0)d*=1.5;c.hp-=d;c.shk=.15;
@@ -2547,7 +2547,7 @@ function flameField(x,z,r,dur,dps,src){const g=new THREE.Group(),n=Math.round(5+
     if(tick<=0&&!isGuest()){tick=.5;for(const v of units)if(!v.dead&&v.team==foe(src.team)&&!v.fly&&Math.hypot(v.x-x,v.z-z)<r+v.rad){let d=dps*.5;if(v.player)d=Math.min(d,v.max*.08);hurt(v,d,src,{burn:[dps*.3,3]})}}if(Math.random()<.4)burst(x+rnd(-r,r),rnd(1,3),z+rnd(-r,r),0x4a4a4a,1,.6);return t<dur},g)}
 /* bosses and kings get an elemental attack */
 const BFX={fire:'Firestorm',water:'Tidal Wave',ice:'Ice Prison',pois:'Poison Cloud',shock:'Lightning Storm'};
-function bossEl(u){const k=u.kind,m=curMap;if(k=='hollow')return'shock';if(/magma|infer|lava|fire|dragon|ember|imp/.test(k)||/lav|volc|fire/.test(m))return'fire';if(/frost|ice|yeti|wolf/.test(k)||/ice|glac/.test(m))return'ice';if(/sea|serp|krak|shark/.test(k)||m=='ocean')return'water';if(/plag|pois|swamp|necro|lich/.test(k)||m=='poison')return'pois';if(/storm|sky|harp/.test(k)||/sky/.test(m))return'shock';return['fire','water','ice','pois','shock'][(u.nid||0)%5]}
+function bossEl(u){const k=u.kind,m=curMap;if(k=='hollow')return'shock';if(/magma|infer|lava|fire|dragon|ember|imp|necro/.test(k)||/lav|volc|fire/.test(m))return'fire';if(/frost|ice|yeti|wolf/.test(k)||/ice|glac/.test(m))return'ice';if(/sea|serp|krak|shark/.test(k)||m=='ocean')return'water';if(/plag|pois|swamp|lich/.test(k)||m=='poison')return'pois';if(/storm|sky|harp/.test(k)||/sky/.test(m))return'shock';return['fire','water','ice','pois','shock'][(u.nid||0)%5]}
 function bossFxAI(u,dt){if(u.bfx==null)u.bfx=rnd(3,6);if((u.bfx-=dt)>0||isGuest())return;let t=null,bd=13*13;for(const v of units)if(!v.dead&&v.team=='p'&&!v.fly){const d=(v.x-u.x)**2+(v.z-u.z)**2;if(d<bd||(v.player&&d<bd*1.2)){bd=d;t=v}}if(!t){u.bfx=1.5;return}
   u.bfx=rnd(6,10)*(u.king?.8:1);const el=u.fxEl||(u.fxEl=bossEl(u)),D=u.dmg*1.2,x=t.x,z=t.z,src=u;if(time-(bossFxAI.m||-9)>8&&P&&dist(u,P)<26){bossFxAI.m=time;msg(`${(EN[u.kind]||{n:'The boss'}).n} casts ${BFX[el]}!`,'bad')}
   const hitA=(r,o,k)=>{for(const v of units)if(!v.dead&&v.team=='p'&&!v.fly&&Math.hypot(v.x-x,v.z-z)<r+v.rad){let d=D*(k||1);if(v.player)d=Math.min(d,v.max*.25);hurt(v,d,src,o)}};
@@ -2668,7 +2668,7 @@ const DET={
  ogre:{h:1,f:g=>{g.box(.56,.42,.14,0,.98,.16,0,0x9a7a5a);g.box(.05,.05,.02,0,.95,.235,0,0x6a4a3a);g.box(.42,.32,.05,0,.58,.16,0,0x6b4a2b);g.box(.3,.04,.02,0,1.64,.2,0,0x3a2a1a);g.box(.26,.06,.06,0,1.78,0,0,0xf0e6cc);g.box(.06,.1,.03,.06,1.42,.2,0,0xf0e6cc)}},
  gking:{h:1,f:g=>{g.box(.44,.1,.44,0,1.78,0,0,0xffcf40);for(const[x,z]of[[-.18,.18],[.18,.18],[-.18,-.18],[.18,-.18],[0,.2]])spk(g,x,1.82,z,.2,0xffcf40,.07);g.box(.07,.07,.02,0,1.8,.23,0,0xff2030);g.box(.58,.1,.36,0,1.36,0,0,0xf0e6cc);for(const x of[-.15,0,.15])g.box(.04,.04,.37,x,1.36,0,0,0x2a2a2a);g.box(.4,.04,.05,0,1.28,.16,0,0xffcf40);g.box(.1,.1,.03,0,1.18,.16,0,0xffcf40);g.box(.1,.1,.14,0,1.5,.25,0,0x5a8a30)}},
  lich:{h:1,f:g=>{g.box(.42,.06,.42,0,1.76,0,0,0x3a1a4a);for(const[x,z]of[[-.17,.17],[.17,.17],[0,.2],[-.17,-.17],[.17,-.17]])spk(g,x,1.79,z,.28,0x9a2aff,.07);for(let i=0;i<8;i++){const a=i/8*TAU;g.box(.1,.34,.06,Math.sin(a)*.26,.42,Math.cos(a)*.18,0,i%2?0x2a1a3a:0x3a2a4a)}g.box(.56,.08,.34,0,1.34,0,0,0xe6e1cf);for(const[x,y,z]of[[.5,1.3,.2],[-.5,1.5,.1],[0,1.4,-.4]])g.box(.12,.12,.12,x,y,z,0,0x7bff5a);for(const sx of[-1,1])g.box(.05,.04,.014,sx*.09,1.57,.206,0,0x7bff5a)}},
- necro:{h:1,f:g=>{g.box(.32,.28,.02,0,1.52,.205,0,0xe6e1cf);for(const sx of[-1,1]){g.box(.09,.07,.014,sx*.08,1.57,.212,0,0x0a0a0a);g.box(.03,.03,.012,sx*.08,1.57,.218,0,0x7bff5a);g.box(.24,.1,.3,sx*.34,1.37,0,0,0xe6e1cf);spk(g,sx*.36,1.42,0,.16,0xe6e1cf,.06)}for(let i=0;i<4;i++)g.box(.035,.05,.014,-.06+i*.04,1.43,.212,0,0x0a0a0a)}},
+ necro:{h:1,f:g=>{g.box(.32,.28,.02,0,1.52,.205,0,0xb8b2aa);for(const sx of[-1,1]){g.box(.09,.07,.014,sx*.08,1.57,.212,0,0x0a0a0a);g.box(.03,.03,.012,sx*.08,1.57,.218,0,0xff7a1a);g.box(.24,.1,.3,sx*.34,1.37,0,0,0xb8b2aa);spk(g,sx*.36,1.42,0,.16,0xb8b2aa,.06)}for(let i=0;i<4;i++)g.box(.035,.05,.014,-.06+i*.04,1.43,.212,0,0x0a0a0a)}},
  frost:{h:1,f:g=>{for(const[x,z]of[[-.16,.17],[.16,.17],[0,.2],[-.16,-.16],[.16,-.16]])spk(g,x,1.73,z,.32,0x9fe8ff,.08);g.box(.32,.3,.08,0,1.3,.2,0,0xe8f8ff);g.box(.18,.2,.07,0,1.08,.2,0,0xe8f8ff);for(const sx of[-1,1]){spk(g,sx*.34,1.36,0,.3,0xbfe8ff,.1);spk(g,sx*.4,1.36,-.08,.2,0xe8f8ff,.07)}}},
  infernal:{h:1,f:g=>{for(const sx of[-1,1]){g.box(.1,.1,.1,sx*.2,1.78,0,0,0x2a1a1a);g.box(.08,.14,.08,sx*.28,1.86,-.02,0,0x2a1a1a);g.box(.06,.14,.06,sx*.32,1.98,-.06,0,0x3a2a26);g.box(.24,.14,.3,sx*.34,1.4,0,0,0x3a2a26);g.box(.16,.2,.16,sx*.34,1.56,0,0,0xff7a1a);g.box(.08,.14,.08,sx*.34,1.7,0,0,0xffd84a)}for(const x of[-.12,.04,.15])g.box(.03,.4,.012,x,1.05,.15,0,0xff6a1a);g.box(.2,.03,.012,0,1.15,.15,0,0xff6a1a)}},
  plague:{h:1,f:g=>{g.box(.14,.12,.14,0,1.49,.26,0,0xe8dcc0);g.box(.1,.09,.14,0,1.46,.38,0,0xe8dcc0);g.box(.06,.06,.12,0,1.43,.49,0,0xd8ccb0);for(const sx of[-1,1]){g.box(.11,.11,.03,sx*.09,1.59,.2,0,0x2a4a2a);g.box(.07,.07,.02,sx*.09,1.59,.22,0,0x7bff5a)}g.box(.66,.04,.66,0,1.76,0,0,0x1a1a1a);g.box(.4,.2,.4,0,1.88,0,0,0x1a1a1a);g.box(.42,.05,.42,0,1.8,0,0,0x5a3a22);for(const x of[-.16,0,.16])g.box(.06,.12,.06,x,.84,.17,0,0x7bff5a)}},
@@ -3639,7 +3639,7 @@ function enemyAI(u,dt){
 function kingPower(u,dt){u.kp=(u.kp||0)-dt;if(u.kp>0)return;const near=()=>{let b=null,bd=81;for(const v of units)if(!v.dead&&v.team=='p'){const d=(v.x-u.x)**2+(v.z-u.z)**2;if(d<bd){bd=d;b=v}}return b};
   if(u.kind=='gking'){u.kp=7;for(let k=0;k<3;k++)spawnEnemy('gob',u.x+rnd(-1.5,1.5),u.z+rnd(-1.5,1.5));msg('The Goblin King calls his horde!','bad')}
   else if(u.kind=='lich'){u.kp=3.5;const t=near();if(t)shoot('magic',{x:u.x,y:3,z:u.z,team:'e'},t,30,{slow:3,col:0x9fe8ff});u.sk=(u.sk||0)+1;if(u.sk%4==0)for(let k=0;k<3;k++)spawnEnemy('skel',u.x+rnd(-2,2),u.z+rnd(-2,2))}
-  else if(u.kind=='necro'){u.kp=2.5;const t=near();if(t)shoot('magic',{x:u.x,y:3,z:u.z,team:'e'},t,40,{pois:[8,4],col:0x7bff5a})}
+  else if(u.kind=='necro'){u.kp=2.5;const t=near();if(t)shoot('magic',{x:u.x,y:3,z:u.z,team:'e'},t,40,{aoe:1.5,burn:[8,4],col:0xff6a1a})}
   else if(u.kind=='frost'){u.kp=3;const t=near();if(t)shoot('magic',{x:u.x,y:3,z:u.z,team:'e'},t,35,{slow:3,stun:.5,col:0x9fe8ff});u.sk=(u.sk||0)+1;
     if(u.sk%4==0){for(const v of units)if(!v.dead&&v.team=='p'&&dist(v,u)<7){status(v,{stun:1.5,slow:3});burst(v.x,1,v.z,0x9fe8ff,5)}msg('The Frost King freezes the ground!','bad')}}
   else if(u.kind=='infernal'){u.kp=3;const t=near();if(t)shoot('magic',{x:u.x,y:3,z:u.z,team:'e'},t,45,{aoe:1.8,burn:[10,3],col:0xff5a1a});u.sk=(u.sk||0)+1;if(u.sk%4==0)for(let k=0;k<2;k++)spawnEnemy('orc',u.x+rnd(-2,2),u.z+rnd(-2,2))}
@@ -4569,7 +4569,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.37</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.38</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
