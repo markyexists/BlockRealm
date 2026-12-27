@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tower Tantrum">
 <script>
-// The game installs from its own address. The old addresses pass people on to it.
-if(/^((www\.)?towertantrum\.com|bastion\.yankoholdings\.workers\.dev)$/.test(location.hostname))location.replace('https://app.towertantrum.com/install'+location.hash);
+// The game installs from its own address. On the old addresses, INSTALL opens that one.
+var HOME='app.towertantrum.com/install',old=/^((www\.)?towertantrum\.com|bastion\.yankoholdings\.workers\.dev)$/.test(location.hostname);
 // Catch the browser's install offer as early as possible.
-var offer=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();offer=e;if(window.paint)paint()});
+var offer=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();offer=old?null:e;if(window.paint)paint()});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -112,12 +112,12 @@ var W={
 };
 var u=navigator.userAgent,touchMac=/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
 var me=/iPhone|iPad|iPod/.test(u)||touchMac?'ios':/Android/.test(u)?'android':/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Chromium|Edg|Firefox/.test(u)?'mac':'desk';
-function steps(k){var w=W[k];return'<h2>'+w[0]+'</h2><ol><li>'+w[1].join('</li><li>')+'</li></ol>'+(w[2]?'<p class="note">'+w[2]+'</p>':'')}
+function steps(k){var w=W[k];return'<h2>'+w[0]+'</h2><ol><li>'+w[1].join('</li><li>').replace('Open this page','Open <b>'+(old?HOME:location.host+'/install')+'</b>')+'</li></ol>'+(w[2]?'<p class="note">'+w[2]+'</p>':'')}
 var $=function(i){return document.getElementById(i)},done=false;
-function paint(){$('go').hidden=done||!offer;$('done').hidden=!done;$('mine').hidden=done||!!offer}
+function paint(){$('go').hidden=done||!(offer||old);$('done').hidden=!done;$('mine').hidden=done||old||!!offer}
 $('mine').innerHTML=steps(me);
 $('rest').innerHTML=Object.keys(W).filter(function(k){return k!=me}).map(steps).join('');
-$('go').onclick=function(){if(!offer)return;var o=offer;o.prompt();o.userChoice.then(function(){offer=null;paint()})};
+$('go').onclick=function(){if(old){location.href='https://'+HOME;return}if(!offer)return;var o=offer;o.prompt();o.userChoice.then(function(){offer=null;paint()})};
 addEventListener('appinstalled',function(){done=true;offer=null;paint()});
 paint();
 
