@@ -4,6 +4,7 @@
 // that build.mjs makes. Those visits never run this code, so they are free and unlimited.
 import { DurableObject } from 'cloudflare:workers';
 import comments from './comments.js';
+import { Watch, PAGE } from '../admin.mjs';
 
 const MUSIC = /^\/music\/[A-Za-z0-9_-]+\.mp3$/;
 
@@ -36,6 +37,9 @@ export default {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
       return env.RELAY.getByName('main').fetch(request);
     }
+    // The control board: its page here, and its questions go to the Relay, which sees every player.
+    if (path === '/admin') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+    if (path.startsWith('/api/admin/')) return env.RELAY.getByName('main').fetch(request);
     if (request.method !== 'GET' && request.method !== 'HEAD' && path !== '/api/comments') {
       return new Response('Not allowed', { status: 405 });
     }
@@ -62,13 +66,24 @@ export class Relay extends DurableObject {
     this.rooms = new Map();
     this.clients = new Map();
     this.swept = Date.now();
+    // The control board's watcher (admin.mjs). Bans are kept in storage, everything else in memory.
+    this.watch = new Watch();
+    ctx.blockConcurrencyWhile(async () => {
+      const bans = await ctx.storage.get('bans');
+      if (bans) this.watch.bans = new Map(bans);
+    });
     // Answers "ping" without waking the object.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     for (const ws of ctx.getWebSockets()) {
       const a = ws.deserializeAttachment();
       if (!a) continue;
       const c = this.client(ws, a.id);
+      c.ip = a.ip || '';
       for (const [r, d] of a.rooms || []) this.addTo(c, r, d);
+      // The object woke from sleep: tell the watcher who is still here and what they last shared.
+      this.watch.connect(c.id, c.ip, true);
+      const p = this.watch.players.get(c.id);
+      if (p) for (const [r, d] of c.rooms) try { this.watch.state(p, r, d || {}); } catch { /* skip */ }
     }
   }
 
@@ -85,9 +100,9 @@ export class Relay extends DurableObject {
   }
   save(c) {
     // Kept with each connection, so rooms and what players shared survive the object going to sleep.
-    try { c.ws.serializeAttachment({ id: c.id, rooms: [...c.rooms] }); } catch {
+    try { c.ws.serializeAttachment({ id: c.id, ip: c.ip, rooms: [...c.rooms] }); } catch {
       // Over 16 KB: keep the rooms only. Each player's next update fills in the rest.
-      try { c.ws.serializeAttachment({ id: c.id, rooms: [...c.rooms.keys()].map((r) => [r, {}]) }); } catch { /* closed */ }
+      try { c.ws.serializeAttachment({ id: c.id, ip: c.ip, rooms: [...c.rooms.keys()].map((r) => [r, {}]) }); } catch { /* closed */ }
     }
   }
 
@@ -104,15 +119,33 @@ export class Relay extends DurableObject {
     }
   }
 
-  async fetch() {
+  async fetch(request) {
+    if (new URL(request.url).pathname.startsWith('/api/admin/')) return this.admin(request);
     this.sweep();
+    const ip = request.headers.get('CF-Connecting-IP') || '';
+    const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    if (!this.watch.connect(id, ip)) return new Response('Not allowed', { status: 403 });
     const pair = new WebSocketPair();
     const [user, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    const c = this.client(server, crypto.randomUUID().replace(/-/g, '').slice(0, 16));
+    const c = this.client(server, id);
+    c.ip = ip;
     this.save(c);
     this.send(server, { t: 'hello', peer: c.id });
     return new Response(null, { status: 101, webSocket: user });
+  }
+
+  // The control board asks for a report, or to kick, ban or unban a player.
+  async admin(request) {
+    const path = new URL(request.url).pathname;
+    let body = null;
+    if (request.method === 'POST') { try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch { body = null; } }
+    const given = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+    const out = this.watch.api(path, request.method, body, (this.env.ADMIN_KEY || '').trim(), given, request.headers.get('CF-Connecting-IP') || '');
+    const kicks = new Set(this.watch.takeKicks());
+    if (kicks.size) for (const [ws, c] of [...this.clients]) if (kicks.has(c.id)) { this.gone(ws); try { ws.close(4003, 'kicked'); } catch { /* closed */ } }
+    if (request.method === 'POST' && out.status === 200) await this.ctx.storage.put('bans', [...this.watch.bans]);
+    return new Response(JSON.stringify(out.body), { status: out.status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
 
   send(ws, msg) {
@@ -136,18 +169,20 @@ export class Relay extends DurableObject {
   async webSocketMessage(ws, data) {
     const c = this.clients.get(ws);
     if (!c) return;
-    if (typeof data !== 'string' || data.length > 16 * 1024) return;
+    if (typeof data !== 'string' || data.length > 16 * 1024) return this.watch.bad(c.id, 'too big');
     // simple flood protection: about 60 messages a second
     const now = Date.now();
     c.budget = Math.min(120, c.budget + (now - c.last) * 0.06);
     c.last = now;
     this.sweep();
-    if (c.budget < 1) return;
+    if (c.budget < 1) return this.watch.flood(c.id);
     c.budget -= 1;
 
     let m;
-    try { m = JSON.parse(data); } catch { return; }
-    if (!m || typeof m.r !== 'string' || !ROOM_NAME.test(m.r)) return;
+    try { m = JSON.parse(data); } catch { if (data !== 'ping') this.watch.bad(c.id, 'broken message'); return; }
+    if (!m || typeof m.r !== 'string' || !ROOM_NAME.test(m.r)) return this.watch.bad(c.id, 'unknown room');
+    if ((m.t === 'p' || m.t === 'm') && enc.encode(JSON.stringify(m.d || null)).length > MAX_STATE) return this.watch.bad(c.id, 'too big');
+    this.watch.seen(c.id, m);
 
     if (m.t === 'join') {
       if (c.rooms.has(m.r) || c.rooms.size >= MAX_ROOMS) return;
@@ -185,6 +220,7 @@ export class Relay extends DurableObject {
     if (!c) return;
     for (const room of [...c.rooms.keys()]) this.leave(c, room);
     this.clients.delete(ws);
+    this.watch.leave(c.id);
   }
   async webSocketClose(ws, code) {
     this.gone(ws);

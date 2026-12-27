@@ -15,6 +15,12 @@ const MAX_STATE = 8192;      // bytes of state one player may share
 const MAX_ROOMS = 16;        // rooms one player may be in at once
 const MAX_PEERS = 64;        // players per room
 const ROOM_NAME = /^(lobby|nr:br-[a-z0-9]{5})$/;
+const ADMIN_KEY = (process.env.ADMIN_KEY || '').trim();
+
+// The control board (admin.mjs) watches the rooms. It loads before the server starts.
+let watch = null, admin = null;
+const ready = import('./admin.mjs').then((m) => { admin = m; watch = new m.Watch(); });
+const ipOf = (req) => req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
 
 // The game page, with the lines from page.js added (they tell it where this server is).
 const page = addTags(fs.readFileSync(GAME, 'utf8'), process.env);
@@ -83,6 +89,11 @@ const server = http.createServer((req, res) => {
     sendMusic(req, res, MUSIC.get(url));
   } else if (url === '/api/comments') {
     comments(req, res);
+  } else if (url === '/admin') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(admin.PAGE);
+  } else if (url.startsWith('/api/admin/')) {
+    adminApi(req, res, url);
   } else if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('ok');
@@ -92,8 +103,28 @@ const server = http.createServer((req, res) => {
   }
 });
 
+// The control board asks for a report, or to kick, ban or unban a player.
+async function adminApi(req, res, url) {
+  let body = null;
+  if (req.method === 'POST') {
+    let raw = '';
+    req.setEncoding('utf8');
+    for await (const part of req) { raw += part; if (raw.length > 2000) return req.destroy(); }
+    try { body = JSON.parse(raw); } catch { body = null; }
+  }
+  const given = String(req.headers.authorization || '').replace(/^Bearer /, '');
+  const out = watch.api(url, req.method, body, ADMIN_KEY, given, ipOf(req));
+  kickNow();
+  res.writeHead(out.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(out.body));
+}
+
 // rooms: name -> Map(peerId -> client)
 const rooms = new Map();
+const clients = new Map();   // peerId -> client
+function kickNow() {
+  for (const id of watch.takeKicks()) { const c = clients.get(id); if (c) try { c.ws.close(4003, 'kicked'); } catch { c.ws.terminate(); } }
+}
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
 
 function send(ws, msg) {
@@ -114,8 +145,10 @@ function leave(c, room) {
   if (!members.size) rooms.delete(room);
 }
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
   const c = { id: crypto.randomBytes(8).toString('hex'), ws, rooms: new Map(), budget: 60, last: Date.now() };
+  if (!watch.connect(c.id, ipOf(req))) return ws.close(4003, 'banned');
+  clients.set(c.id, c);
   send(ws, { t: 'hello', peer: c.id });
 
   ws.on('message', (data) => {
@@ -123,12 +156,14 @@ wss.on('connection', (ws) => {
     const now = Date.now();
     c.budget = Math.min(120, c.budget + (now - c.last) * 0.06);
     c.last = now;
-    if (c.budget < 1) return;
+    if (c.budget < 1) return watch.flood(c.id);
     c.budget -= 1;
 
     let m;
-    try { m = JSON.parse(data); } catch { return; }
-    if (!m || typeof m.r !== 'string' || !ROOM_NAME.test(m.r)) return;
+    try { m = JSON.parse(data); } catch { if (String(data) !== 'ping') watch.bad(c.id, 'broken message'); return; }
+    if (!m || typeof m.r !== 'string' || !ROOM_NAME.test(m.r)) return watch.bad(c.id, 'unknown room');
+    if ((m.t === 'p' || m.t === 'm') && Buffer.byteLength(JSON.stringify(m.d || null)) > MAX_STATE) return watch.bad(c.id, 'too big');
+    watch.seen(c.id, m);
 
     if (m.t === 'join') {
       if (c.rooms.has(m.r) || c.rooms.size >= MAX_ROOMS) return;
@@ -161,6 +196,8 @@ wss.on('connection', (ws) => {
 
   ws.on('close', () => {
     for (const room of [...c.rooms.keys()]) leave(c, room);
+    clients.delete(c.id);
+    watch.leave(c.id);
   });
 });
 
@@ -174,4 +211,7 @@ setInterval(() => {
   }
 }, 25000);
 
-server.listen(PORT, () => console.log(`Tower Tantrum server running on port ${PORT}`));
+ready.then(() => server.listen(PORT, () => {
+  console.log(`Tower Tantrum server running on port ${PORT}`);
+  if (!ADMIN_KEY) console.log('The control board at /admin is off. Set ADMIN_KEY to turn it on.');
+}));

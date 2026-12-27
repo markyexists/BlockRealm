@@ -119,3 +119,18 @@ Before each deploy, `cloudflare/build.mjs` copies the game files into a `dist` f
 
 - `ROOMS_URL` = `wss://app.towertantrum.com/ws` lets players on both sites meet online.
 - `MOVE_TO` = `https://app.towertantrum.com/` shows a **Move my progress** button on the Render title screen. Songs that players added themselves don't move.
+
+---
+
+## Control board
+
+The control board shows who is playing online right now and points out signs of cheating. Open it at **https://app.towertantrum.com/admin** (on Render: `/admin` on the Render address).
+
+It shows the players online (name, level, map, and whether they are on the title screen, playing solo or in an online game), the online games, chat, and a list of what happened. Players who look like they might be cheating show up under **Need a look**, for example when someone uses the tester name, says they are on a level higher than 600, jumps up many levels at once, moves impossibly fast, or sends messages the real game never sends. You can **Kick** a player for 10 minutes or **Ban** them for one day.
+
+**Turn it on with a password:**
+
+1. Cloudflare: open the Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `ADMIN_KEY`. Make the password long and don't share it.
+2. Render (optional): add `ADMIN_KEY` in the **Environment** page too.
+
+The board only sees what players send to the online rooms, so it can't catch every cheat. The list starts fresh when the server sleeps. Bans are kept. Everything lives in `admin.mjs`.
