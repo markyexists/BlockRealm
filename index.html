@@ -3340,6 +3340,66 @@ document.addEventListener('click',e=>{if(e.target.closest('.sbo')){openSB();retu
   const j=e.target.closest('[data-sbj]');if(j&&!j.disabled){const m=j.dataset.sbm;selMode=m;$('srvb').hidden=true;joinGame(j.dataset.sbj,m);renderLobby();return}
   const h=e.target.closest('[data-sbh]');if(h&&!h.disabled){const k=h.dataset.sbh,m=k=='coop'||k=='hero'?'coop':'pvp';selMode=m;coopHero=k=='hero';arenaOn=k=='arena';$('srvb').hidden=true;hostGame(m,false,false);renderLobby()}});
 addEventListener('keydown',e=>{if(!$('srvb').hidden&&(e.code=='Escape'||e.code=='Backspace')&&!(e.target&&e.target.tagName=='INPUT')){e.preventDefault();e.stopImmediatePropagation();$('srvb').hidden=true}},true);
+/* v6.78: real bodies for the Ent, Yeti and Iron Minotaur, no monster category, and twelve legends from old epics and classic books */
+{const _u=uGeo;uGeo=function(key,o){const k=o&&o.kind;if(k!='ent'&&k!='yetim'&&k!='minot')return _u(key,o);if(UG[key])return UG[key];
+  const b=new GB(),leg=new GB(),aR=new GB(),aL=new GB(),both=f=>{f(aR,1);f(aL,-1)};
+  if(k=='ent'){const BK2=0x4f3620,MS=0x5a8a3a,EY=0xc8ff6a,FL=[0xff7ab8,0xfff27a,0xffffff];
+    b.box(.62,.95,.46,0,1.18,0,7);b.box(.54,.1,.42,0,.7,0,7);for(const x of[-.2,0,.2])b.box(.06,.9,.03,x,1.18,.235,0,BK2);for(const x of[-.18,.18])b.box(.03,.9,.06,x>0?.315:-.315,1.18,x,0,BK2);
+    for(const sx of[-1,1]){b.box(.11,.07,.03,sx*.12,1.45,.245,0,EY);b.box(.15,.05,.04,sx*.12,1.52,.245,0,BK2)}b.box(.24,.05,.03,0,1.3,.245,0,0x2a1a0e);b.box(.06,.12,.06,0,1.38,.25,7);
+    b.box(.34,.05,.48,0,1.66,0,0,MS);b.box(.16,.22,.03,.2,.95,.24,0,MS);b.box(.12,.14,.03,-.22,1.1,-.24,0,MS);
+    b.box(1.2,.5,1.05,0,1.95,0,6);b.box(.9,.4,.82,.05,2.35,-.05,6);b.box(.52,.3,.52,-.05,2.66,.05,6);b.box(.42,.36,.42,.62,1.86,.15,6);b.box(.42,.36,.42,-.62,1.9,-.15,6);b.box(.36,.3,.36,.1,1.85,.6,6);
+    for(const[x,z,r]of[[.32,0,.45],[-.3,.05,-.45]]){b.box(.08,.5,.08,x,2.0,z,7,null,0,0);b.box(.06,.3,.06,x+(x>0?.1:-.1),2.35,z,7,null,r,0)}
+    for(const[i,[x,y,z]]of[[.32,2.22,.5],[-.42,2.1,.4],[.12,2.55,.3],[.55,2.0,-.3]].entries())b.box(.08,.08,.08,x,y,z,0,FL[i%3]);
+    leg.box(.26,.56,.28,0,-.28,0,7);leg.box(.4,.12,.44,0,-.66,.04,7);for(const x of[-.15,.15])leg.box(.1,.08,.2,x,-.68,.26,7);leg.box(.12,.08,.16,0,-.68,-.2,7);
+    both((a,s)=>{a.box(.2,.45,.2,0,-.2,0,7);a.box(.16,.42,.16,0,-.62,.04,7);for(const x of[-.06,0,.06])a.box(.04,.18,.04,x,-.92,.08,7);a.box(.24,.16,.24,0,-.36,-.06,6);a.box(.05,.22,.05,s*.12,-.3,0,7,null,0,s*.6)});
+    return UG[key]={body:b.geo(),leg:leg.geo(),aR:aR.geo(),aL:aL.geo(),pv:{lL:[-.17,.72,0],lR:[.17,.72,0],aL:[-.44,1.5,0],aR:[.44,1.5,0]}}}
+  if(k=='yetim'){const W=0xf4f8ff,W2=0xdce6f0,F=0x8aa0b8,IC=0x3aa0ff,HN=0xe8dcc0;
+    b.box(.76,.64,.52,0,1.06,0,0,W);b.box(.52,.44,.04,0,1.0,.27,0,W2);for(const sx of[-1,1])b.box(.32,.24,.42,sx*.37,1.4,0,0,W);
+    for(const[x,y]of[[-.2,1.2],[.15,1.3],[0,.95],[-.25,.85],[.25,1.05]])b.box(.16,.14,.1,x,y,-.29,0,W2);b.box(.7,.1,.5,0,.74,0,0,W2);
+    b.box(.46,.42,.44,0,1.58,.12,0,W);b.box(.34,.28,.04,0,1.53,.35,0,F);b.box(.36,.06,.06,0,1.65,.35,0,W2);
+    for(const sx of[-1,1]){b.box(.08,.05,.02,sx*.08,1.59,.375,0,IC);b.box(.04,.09,.04,sx*.06,1.42,.37,0,HN);b.box(.09,.09,.09,sx*.23,1.78,.1,0,HN);b.box(.07,.11,.07,sx*.28,1.86,.07,0,HN);b.box(.05,.09,.05,sx*.29,1.96,.02,0,HN)}
+    b.box(.2,.04,.02,0,1.46,.372,0,0x2a3a4a);b.box(.3,.1,.3,0,1.82,.1,0,W2);
+    leg.box(.3,.5,.32,0,-.25,0,0,W);leg.box(.36,.14,.46,0,-.65,.06,0,W2);leg.box(.36,.03,.46,0,-.72,.06,0,F);for(const x of[-.12,0,.12])leg.box(.06,.06,.08,x,-.68,.31,0,HN);
+    both(a=>{a.box(.26,.42,.28,0,-.2,0,0,W);a.box(.3,.08,.32,0,-.42,0,0,W2);a.box(.24,.42,.26,0,-.62,.02,0,W);a.box(.3,.18,.3,0,-.9,.04,0,W2);for(const x of[-.09,0,.09])a.box(.05,.1,.06,x,-1.02,.16,0,HN)});
+    return UG[key]={body:b.geo(),leg:leg.geo(),aR:aR.geo(),aL:aL.geo(),pv:{lL:[-.19,.72,0],lR:[.19,.72,0],aL:[-.52,1.36,0],aR:[.52,1.36,0]}}}
+  {const BR=0x6b4426,BR2=0x8a6040,ST=0xa8b0b8,ST2=0x7a828a,LE=0x5a3a22,HN=0xf0e6cc,GD=0xffcf40,EY=0xff3a1a;
+    b.box(.62,.64,.36,0,1.08,0,0,BR);b.box(.52,.36,.06,0,1.18,.19,0,ST);b.box(.52,.03,.07,0,1.08,.195,0,ST2);b.box(.52,.03,.07,0,1.26,.195,0,ST2);b.box(.52,.36,.06,0,1.18,-.19,0,ST);
+    b.box(.64,.1,.38,0,.8,0,0,LE);b.box(.1,.08,.03,0,.8,.2,0,GD);b.box(.28,.3,.03,0,.62,.18,8,0x8a1a1a);b.box(.28,.3,.03,0,.62,-.18,8,0x8a1a1a);
+    for(const sx of[-1,1]){b.box(.32,.14,.4,sx*.4,1.4,0,0,ST);b.box(.26,.06,.34,sx*.42,1.5,0,0,ST2);b.box(.14,.06,.2,sx*.48,1.56,0,0,GD)}
+    b.box(.28,.12,.28,0,1.42,0,0,BR);b.box(.4,.38,.4,0,1.63,0,0,BR);b.box(.28,.22,.2,0,1.54,.28,0,BR2);b.box(.11,.04,.03,0,1.47,.38,0,GD);b.box(.36,.05,.05,0,1.75,.19,0,0x4a2e18);b.box(.22,.07,.22,0,1.85,0,0,0x3a2414);
+    for(const sx of[-1,1]){b.box(.045,.045,.02,sx*.06,1.57,.385,0,0x1a1008);b.box(.07,.05,.02,sx*.1,1.69,.205,0,EY);b.box(.13,.06,.09,sx*.25,1.71,0,0,BR);
+      b.box(.18,.09,.09,sx*.28,1.82,0,0,HN);b.box(.09,.18,.09,sx*.4,1.92,0,0,HN);b.box(.07,.13,.07,sx*.4,2.07,.04,0,HN);b.box(.05,.09,.05,sx*.38,2.17,.08,0,HN)}
+    leg.box(.25,.36,.28,0,-.18,0,0,BR);leg.box(.21,.26,.23,0,-.5,0,0,BR2);leg.box(.23,.2,.04,0,-.45,.13,0,ST);leg.box(.24,.12,.28,0,-.69,.02,0,0x1a1410);
+    both((a,s)=>{a.box(.22,.34,.24,0,-.15,0,0,BR);a.box(.24,.16,.26,0,-.42,0,0,ST);a.box(.2,.16,.22,0,-.6,0,0,BR);
+      if(s>0){a.box(.06,.06,1.35,0,-.6,.42,0,LE);a.box(.05,.24,.32,0,-.6+.19,1.0,0,ST);a.box(.05,.24,.32,0,-.6-.19,1.0,0,ST);a.box(.055,.62,.04,0,-.6,1.17,0,0xe3e9ee);a.box(.07,.1,.1,0,-.6,1.0,0,GD)}});
+    return UG[key]={body:b.geo(),leg:leg.geo(),aR:aR.geo(),aL:aL.geo(),pv:{lL:[-.17,.75,0],lR:[.17,.75,0],aL:[-.46,1.38,0],aR:[.46,1.38,0]}}}}}
+Object.assign(CFG,{g_earth:{kind:'ent'},g_ice:{kind:'yetim'},g_metal:{kind:'minot'}});
+for(const k of['g_earth','g_ice','g_metal'])delete DET[k];
+/* titles and subtitles: every word starts with a capital */
+document.head.insertAdjacentHTML('beforeend',`<style>.card h1,.card h2,.card h3,.sec,.cat,summary,#tut,.sbm h3,.card b:not(p b):not(li b):not(.note b):not(.lnote b):not(.tag b):not(.sbt b){text-transform:capitalize}</style>`);
+/* twelve legends: heroes from old epics and classic books (all public domain) */
+const NLEG={
+ ares:['Beowulf','Epic Heroes','The warrior who tore the arm off Grendel and fought a dragon in his old age.','Hrunting',["War Cry","Mead-Hall Charge","Grendel's Bane"],{cfg:null}],
+ hercules:['Gilgamesh','Epic Heroes','The giant king of Uruk from the oldest story ever written down. Two-thirds god and very stubborn.','Axe of Uruk',['Strength of Uruk','Cedar Smash','Bull of Heaven'],{wk:'club',cfg:{tunic:0xc8902a,tTile:0,helm:'crown',crownC:0xffcf40,hair:0x1a1208,beard:0x1a1208,lbeard:1,cape:0x2a4a8a,skin:0xc8915e,weapon:'axe'}}],
+ achilles:['Cú Chulainn','Epic Heroes','The Hound of Ulster from the old Irish tales. Held off a whole army alone at a river ford.','Gáe Bulg',["Hound's Fury",'Salmon Leap','Battle Frenzy'],{wk:'spear',cfg:{tunic:0x2a7a3a,tTile:0,helm:'hair',hair:0xc8501a,cape:0x2a5a2a,shield:1,sc:0xd8c08a,skin:0xf0c8a0,weapon:'spear'}}],
+ thor:['Sigurd','Epic Heroes','The dragonslayer of the Norse sagas. Reforged the broken sword Gram and slew the dragon Fafnir.','Gram',["Dragon's Bane",'Thunder of Gram',"Fafnir's Fire"],{wk:'gsword',cfg:{tunic:0x8a2a1a,tTile:0,helm:'valk',hair:0xe8c860,cape:0x5a1a1a,shield:1,sc:0x8a2a1a,weapon:'sword',blen:.95}}],
+ gaia:['The Green Knight','Knights of Legend','A giant knight, green from head to toe, who could pick up his own head and keep talking.','Green Axe',['Earthquake','Forest Guardians','Rising Mountain','Green Renewal'],null],
+ athena:['Roland','Knights of Legend',"The bravest of Charlemagne's knights. His horn could be heard thirty leagues away.",'Durendal',['Horn of Olifant','Shield Wall','Last Stand at the Pass',"Paladins' Volley"],{wk:'gsword',cfg:{tunic:0xf0f0f4,tTile:0,helm:'plate',cape:0x3d6fd8,shield:1,sc:0x3d6fd8,weapon:'sword',blen:.9}}],
+ perseus:['Don Quixote','Knights of Legend','A knight from La Mancha who charges at windmills, sure they are giants. Never gives up.','Rusty Lance',['Charge the Giants','Rocinante Gallop','Windmill Spin'],{wk:'lance',cfg:{tunic:0x8a8a8a,tTile:0,helm:'steel',beard:0xbfb8a8,cape:0x6a4a2a,shield:1,sc:0xb0a890,skin:0xe8c09a,weapon:'spear'}}],
+ apollo:['William Tell','Knights of Legend','The mountain archer who shot an apple off his own son\'s head and freed his land.','Crossbow',['Apple Shot','Mountain Volley','Freedom Arrow'],{wk:'gbow',cfg:{tunic:0x3a6a2a,tTile:0,helm:'hood',hoodC:0x6a4a2a,beard:0x6a4a2a,cape:0x2a4a1a,weapon:'bow'}}],
+ zeus:['Väinämöinen','Strange Tales','The ancient singer-wizard of the Kalevala. His songs can sink enemies into a swamp.','Kantele Staff',['Song of Thunder','Summon Storm','Ancient Words',"Sampo's Light"],{wk:'bolt',cfg:{tunic:0x2a4a8a,robe:0x2a4a8a,tTile:0,helm:'hair',hair:0xf0f0f0,beard:0xf0f0f0,lbeard:1,cape:0x1a2a5a,weapon:'staffw',orb:0x9fe8ff}}],
+ hera:['Morgan le Fay','Strange Tales','The enchantress of Avalon. She knows every spell in the old books, and a few that were never written down.','Enchanted Rod',['Fey Curse','Avalon Guard',"Witch's Wrath"],{wk:'feather',cfg:{girl:1,hairC:0x1a0a1a,tunic:0x4a1a5a,robe:0x4a1a5a,tTile:0,cape:0x2a0a3a,weapon:'staffw',orb:0xc97bff,skin:0xf0d8c8}}],
+ hephaestus:["Frankenstein's Creature",'Strange Tales','Built from many parts and brought to life by a bolt of lightning. Far stronger than he looks, and he looks very strong.','Iron Fists',['Lightning Surge','Ground Smash','Stitched Strength'],{wk:'hammer',cfg:{skin:0x8ab08a,tunic:0x2a2a30,tTile:0,pants:0x2a2a30,boot:0x1a1a1a,helm:'hair',hair:0x0a0a0a,eye:0xd8e070,weapon:'fist',c2:0x8ab08a}}],
+ poseidon:['Captain Ahab','Strange Tales','The captain who chased the white whale across every ocean. Nothing will stop him.','Harpoon',['White Whale','Harpoon Strike','Stormy Seas','Crew of the Pequod'],{wk:'trident',cfg:{tunic:0x1a1a2a,tTile:0,helm:'hair',hair:0x3a3a3a,beard:0x6a6a6a,lbeard:1,cape:0x1a1a2a,pants:0x3a3a40,skin:0xd8a880,weapon:'spear'}}]};
+setTimeout(()=>{let back=0;
+  for(const id of Object.keys(LEG)){if(NLEG[id])continue;const L=LEG[id];try{if(PS.own&&PS.own['lg_'+id]){back+=(+L.x||0);delete PS.own['lg_'+id]}if(PS.leg==id)PS.leg=null}catch(_){}delete LEG[id];if(typeof LTAG!='undefined')delete LTAG[id]}
+  if(back){PS.xp=(+PS.xp||0)+back;setTimeout(()=>msg(`The legends changed. You got back ${back.toLocaleString()} XP for legends and monsters that left the game.`,'big good'),1500)}
+  for(const id in NLEG){const L=LEG[id];if(!L)continue;const[n,g,t,w,ab,o]=NLEG[id];L.n=n;L.grp=g;L.wn=w;LTAG[id]=t;(L.ab||[]).forEach((a,i)=>{if(ab[i])a.n=ab[i]});if(o){if(o.wk&&LWS[o.wk]){L.wk=o.wk;L.col=LWS[o.wk][1]}if(o.cfg)L.cfg=Object.assign({},o.cfg)}}
+  LGRP.length=0;LGRP.push('Epic Heroes','Knights of Legend','Strange Tales');
+  for(let i=ACAT.length-1;i>=0;i--)if(ACAT[i][0]=='Monsters')ACAT.splice(i,1);for(const s of ASEC)if(Array.isArray(s[2]))s[2]=s[2].filter(x=>x!='Monsters');
+  for(let i=SBT.length-1;i>=0;i--)if(SBT[i][0]=='mon')SBT.splice(i,1);delete ATIP.Monsters;if(typeof sbTab!='undefined'&&sbTab=='mon')sbTab='leg';
+  for(let i=SIDEQ.length-1;i>=0;i--)if(SIDEQ[i][3]=='monster')SIDEQ.splice(i,1);
+  ATIP.Gods='Play as a hero from an old epic or a classic book. Each one has their own weapon and powers.';try{savePS()}catch(_){}},60);
 /* v6.37: an optional tutorial you can skip at any step */
 {
 const touch=()=>matchMedia('(pointer:coarse)').matches;
