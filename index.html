@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v8.68</title>
+<title>Tower Tantrum v8.78</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4132,9 +4132,9 @@ setInterval(()=>{if(state=='play'&&curMap!==lastMap){const was=lastMap;lastMap=c
 const kqFin=()=>TESTER()||!!PS.fin||((PS.bestMap||{}).cosmic|0)>=CAMPMAX;
 const TN=['Swordsman','Archer','Spearman','Knight','Giant'],TD=['Tough all-rounder','Shoots from far away','Beats knights','Fast, beats archers','Huge, smashes castles'];
 const ME=[.2,.5,.98],hsl=(h,s,l)=>{const c=new THREE.Color().setHSL(h/360,s,l);return[c.r,c.g,c.b]};
-const COLS=Array.from({length:40},(_,i)=>{let h=(i*137.5)%300;if(h>190)h+=55;return hsl(h,[.72,.55,.8][i%3],[.48,.36,.6][i%3])});
+const COLS=Array.from({length:60},(_,i)=>{let h=(i*137.5)%300;if(h>190)h+=55;return hsl(h,[.72,.55,.8][i%3],[.48,.36,.6][i%3])});
 const K={on:false,ready:false,id:0,ps:new Map(),land:[],cp:[],time:0,w:{g:0,i:0,cap:0,lv:1,best:1,cr:[],rest:[]},snd:null,five:false,zoom:1};
-const T=2.5,W=240;let prov=null,road=null;
+const T=2.5,MW=240;let W=240,prov=null,road=null;
 document.body.insertAdjacentHTML('beforeend',`<style>
 body.kqon>*:not(#c):not(#kq):not(#msg):not(.ov):not(.socpop){visibility:hidden!important;pointer-events:none!important}
 #kq{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;font:600 15px/1.35 Rubik,sans-serif;color:#fff}#kq[hidden]{display:none}
@@ -4159,11 +4159,12 @@ body.kqon>*:not(#c):not(#kq):not(#msg):not(.ov):not(.socpop){visibility:hidden!i
 </style><div id="kq" hidden><div id="kqn"></div><div id="kjo" hidden><i></i></div><div class="kp" id="kql"></div><div class="kp" id="kqr"></div><div class="kp" id="kqm" role="button" aria-label="Open the world map"><canvas width="240" height="240"></canvas></div><button id="kqq">RULES &amp; LEAVE</button>
 <div id="kqd"><span id="kqs"></span><div>${['Sword','Archer','Spear','Knight','Giant'].map((n,k)=>`<button class="tr" data-tr="${k}" title="${TN[k]}: ${TD[k]}"><u>${k+1}</u><b>${n}</b><small></small></button>`).join('')}<button class="tr" id="kx5" title="How many to hire at once"><b>Hire</b><small>x1</small></button></div>
 <div><button class="ac" id="kach">CHARGE<u>Space</u></button><button class="ac" id="kaup">UPGRADE<u>U</u></button><button class="ac" id="kagu">GUARD<u>G</u></button><button class="ac" id="kaho">HOME<u>H</u></button><button class="ac" id="kama">MAP<u>M</u></button></div></div><div id="kqt" role="status"></div>
-<div id="kqw2" class="kov" hidden><div class="kc"><canvas width="960" height="960"></canvas><div class="kb" style="margin-top:10px"><button id="kmx">BACK</button></div></div></div>
-<div id="kqh" class="kov" hidden><div class="kc"><h2>Kingdom Conquest</h2><p style="margin:0">A whole world of kingdoms. Everyone here has beaten the game, and everyone starts with one castle.</p><ul>
+<div id="kqw2" class="kov" hidden><div class="kc"><canvas width="960" height="960"></canvas><div class="kb" style="margin-top:10px"><button id="kmx">BACK</button><button id="kmz">ZOOM IN</button><span style="align-self:center;font-size:14px">Yellow is you.</span></div></div></div>
+<div id="kqh" class="kov" hidden><div class="kc"><h2>Kingdom Conquest</h2><p style="margin:0">A giant world of kingdoms, with 9 lands and 81 realms. Everyone here has beaten the game, and everyone starts with one castle.</p><ul>
 <li><b>Build an army:</b> hire troops with gold at your castle or at any checkpoint you own. They follow you.</li>
 <li><b>Take checkpoints:</b> beat the guards, then stand there until the flag is yours. The land around it joins your kingdom and pays gold. It has to be next to land you own.</li>
 <li><b>Fight other kingdoms:</b> march up to their army or checkpoints. Charge at a castle to raid it for gold.</li>
+<li><b>Travel:</b> armies ride fast when nobody is fighting. Press M for the world map and HOME to go back to your castle.</li>
 <li><b>Grow:</b> upgrade your castle for a bigger army, knights and giants. Own all 12 checkpoints of a realm for its crown.</li>
 <li><b>You can't be wiped out:</b> your castle can never be taken. If your army is beaten, you start again there with new troops and a shield.</li>
 <li><b>Play fair:</b> kingdoms can't attack anyone less than half their size, you must leave someone alone for a minute after beating them, and waiting outside a castle sends you home.</li></ul>
@@ -4176,7 +4177,7 @@ const CAP=20000;let sc=null,cm,im,mat,colr,cnt=0,sunL;
 function setup(){if(sc)return;sc=new THREE.Scene();sc.background=new THREE.Color(0x7fb6dc);cm=new THREE.PerspectiveCamera(46,1,1,400);
   sc.add(new THREE.HemisphereLight(0xeaf4ff,0x6b7a4a,.5));sunL=new THREE.DirectionalLight(0xfff0d6,.7);sc.add(sunL,sunL.target);sunL.shadow.bias=-.0015;sunL.shadow.normalBias=.06;sunL.shadow.mapSize.set(2048,2048);
   im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),CAP);im.frustumCulled=false;im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.instanceColor.setUsage(THREE.DynamicDrawUsage);mat=im.instanceMatrix.array;colr=im.instanceColor.array;im.castShadow=im.receiveShadow=true;sc.add(im);
-  const w=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshLambertMaterial({color:0x3f8fc9}));w.rotation.x=-Math.PI/2;w.position.set(300,-.8,300);sc.add(w)}
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshLambertMaterial({color:0x3f8fc9}));w.rotation.x=-Math.PI/2;w.position.set(900,-.8,900);sc.add(w)}
 /* a block with its bottom at y. (x,z) turns with ya around (px,pz); f makes it lighter or darker */
 function box(x,y,z,sx,sy,sz,c,f=1,ya=0,px=0,pz=0){if(cnt>=CAP)return;let cs=1,sn=0;if(ya){cs=Math.cos(ya);sn=Math.sin(ya);const a=x*cs+z*sn;z=z*cs-x*sn;x=a}x+=px;z+=pz;
   const o=cnt*16;mat[o]=cs*sx;mat[o+1]=0;mat[o+2]=-sn*sx;mat[o+3]=0;mat[o+4]=0;mat[o+5]=sy;mat[o+6]=0;mat[o+7]=0;mat[o+8]=sn*sz;mat[o+9]=0;mat[o+10]=cs*sz;mat[o+11]=0;mat[o+12]=x;mat[o+13]=y+sy/2;mat[o+14]=z;mat[o+15]=1;
@@ -4185,7 +4186,7 @@ const WOODC=[.42,.29,.18],LEAF=[.24,.48,.2],STONE=[.62,.6,.56],DARK=[.17,.15,.18
 /* ground and plants of each realm */
 const BIO=[{g:[.84,.89,.94],t:0},{g:[.47,.52,.5],t:1},{g:[.55,.5,.68],t:2},{g:[.36,.47,.29],t:3},{g:[.42,.64,.27],t:4},{g:[.87,.75,.46],t:5},{g:[.5,.72,.36],t:6},{g:[.27,.52,.23],t:7},{g:[.33,.24,.22],t:8}];
 const hash=i=>{let h=Math.imul(i+7,2654435761);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h>>>0)/4294967296};
-const colOf=id=>{if(id==K.id)return ME;const p=K.ps.get(id);return p?COLS[p.col%40]:BANDIT};
+const colOf=id=>{if(id==K.id)return ME;const p=K.ps.get(id);return p?COLS[p.col%60]:BANDIT};
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 function plant(b,h,x,z){const s=.8+h*30%.6,v=h*1e4|0;
   if(b==0){if(v%3){box(x,0,z,.4,1,.4,WOODC);box(x,.8,z,2.2*s,.9,2.2*s,LEAF,.8);box(x,1.6,z,1.5*s,.8,1.5*s,WHITE);box(x,2.3,z,.8*s,.7,.8*s,WHITE,1.05)}else{box(x,0,z,1.6*s,1,1.3,STONE,1.1);box(x,1,z,1.3*s,.3,1.1,WHITE)}}
@@ -4230,19 +4231,19 @@ function king(p){const c=colOf(p.id),x=p.rx,z=p.rz,w=p.moving?K.time*13:0,L=Math
 /* ---- armies: every soldier keeps their own spot, and runs to the fight ---- */
 const dead=[],shots=[];
 function troopsOf(p){const A=p.men||(p.men=[]);for(let k=0;k<5;k++){let n=0;for(const m of A)if(m.k==k)n++;const want=p.a[k]|0;for(;n<want;n++)A.push({k,x:p.rx+(Math.random()-.5)*4,z:p.rz+(Math.random()-.5)*4+(p.fresh?0:-2),ya:p.yaw,ph:Math.random()*6});if(n>want)for(let i=A.length-1;i>=0&&n>want;i--)if(A[i].k==k){const m=A[i];A.splice(i,1);n--;if(p.tgt&&dead.length<80)dead.push({m,c:colOf(p.id),t:0})}}p.fresh=false}
-function aimAt(t){if(!t)return null;if(t>=2000){const p=K.ps.get(t-2000),q=p&&K.land[p.home];return q&&{x:q.x,z:q.z,r:12.5}}if(t>=1000){const q=K.land[t-1000];return q&&{x:q.x,z:q.z,r:q.kind==2?7.5:5.5}}const p=K.ps.get(t);return p&&{x:p.rx,z:p.rz,r:1.6}}
+function aimAt(t){if(!t)return null;if(t>=10000){const p=K.ps.get(t-10000),q=p&&K.land[p.home];return q&&{x:q.x,z:q.z,r:12.5}}if(t>=1000){const q=K.land[t-1000];return q&&{x:q.x,z:q.z,r:q.kind==2?7.5:5.5}}const p=K.ps.get(t);return p&&{x:p.rx,z:p.rz,r:1.6}}
 function stepMen(p,dt){const A=p.men||[],g=aimAt(p.tgt),cs=Math.cos(p.yaw),sn=Math.sin(p.yaw);let n0=0,n1=0;const front=A.filter(m=>m.k!=4).length;const kx=g?g.x-p.rx:0,kz=g?g.z-p.rz:0,kd=Math.hypot(kx,kz)||1;
   A.forEach((m,i)=>{let tx,tz,hit=false;const melee=m.k!=1;
     if(g&&melee){const s=(i-A.length/2)*(g.r>5?.22:.09),a=Math.atan2(-kz,-kx)+s,r=g.r+1.2+(i%3)*1.2+(m.k==4?1:0);tx=g.x+Math.cos(a)*r;tz=g.z+Math.sin(a)*r;if(g.r<3){/* army against army: a battle line between the two leaders */const row=Math.floor(i/11),a=(i%11-5+(row%2)*.5)*(m.k==4?2.2:1.65),b=kd/2-1.1-row*1.7-(m.k==4?1:0);tx=p.rx+kx/kd*b-kz/kd*a;tz=p.rz+kz/kd*b+kx/kd*a}hit=Math.hypot(tx-m.x,tz-m.z)<2.5}
     else{let a,b;if(m.k==4){a=(n1%3-1)*3.2;b=-3-Math.floor((front+7)/8)*1.7-2-Math.floor(n1/3)*3;n1++}else{const row=Math.floor(n0/8);a=(n0%8-3.5)*1.55;b=-3.2-row*1.75;n0++}tx=p.rx+a*cs+b*sn;tz=p.rz+b*cs-a*sn;if(g&&m.k==1){hit=true;if(Math.random()<dt*.9&&shots.length<60)shots.push({x:m.x,z:m.z,tx:g.x+(Math.random()-.5)*3,tz:g.z+(Math.random()-.5)*3,t:0,d:Math.max(.25,Math.hypot(g.x-m.x,g.z-m.z)/34)})}}
-    const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);if(d>70){m.x=tx;m.z=tz}else if(d>.25){const v=Math.min(d,dt*Math.max(p.moving?14:9,d*2.2));m.x+=dx/d*v;m.z+=dz/d*v;m.go=1}else m.go=0;
+    const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);if(d>70){m.x=tx;m.z=tz}else if(d>.25){const v=Math.min(d,dt*Math.max(p.moving?p.f&64?22:14:9,d*2.2));m.x+=dx/d*v;m.z+=dz/d*v;m.go=1}else m.go=0;
     let ya=m.go&&d>.9&&!hit?Math.atan2(dx,dz):g?Math.atan2(g.x-m.x,g.z-m.z):p.yaw;ya-=m.ya;m.ya+=Math.atan2(Math.sin(ya),Math.cos(ya))*Math.min(1,dt*10);m.hit=hit})}
 
 function draw(dt){const me=K.ps.get(K.id);if(!me)return;setup();const H=innerHeight,as=innerWidth/H,zo=K.zoom*(as<1?1.25:1),cx=me.rx,cz=me.rz;cnt=0;
   const hx=Math.min(76,38*Math.max(.62,as/1.6)*zo+8),zu=52*zo,zd=27*zo,x0=Math.max(0,Math.floor((cx-hx)/T)),x1=Math.min(W-1,Math.ceil((cx+hx)/T)),z0=Math.max(0,Math.floor((cz-zu)/T)),z1=Math.min(W-1,Math.ceil((cz+zd)/T));
   const F=[...K.ps.values()],inV=(x,z,m)=>x>cx-hx-m&&x<cx+hx+m&&z>cz-zu-m&&z<cz+zd+m,busy=[];for(const p of F)if(!(p.f&4)&&inV(p.rx,p.rz,5))busy.push(p.rx,p.rz,p.men&&p.men.length>10?8:4);for(const q of K.land)if(inV(q.x,q.z,20))busy.push(q.x,q.z,q.kind==1?20:9);
   const own=i=>K.cp[prov[i]][1],free=(x,z)=>{for(let i=0;i<busy.length;i+=3)if(Math.abs(busy[i]-x)<busy[i+2]&&Math.abs(busy[i+1]-z)<busy[i+2])return false;return true};
-  for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){const n=j*W+i,x=(i+.5)*T,z=(j+.5)*T,h=hash(n),q=K.land[prov[n]],b=BIO[q.realm],o=own(n);
+  for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){const n=j*W+i,x=(i+.5)*T,z=(j+.5)*T,h=hash(n),q=K.land[prov[n]],b=BIO[q.bio],o=own(n);
     if(!i||!j||i==W-1||j==W-1){box(x,-.9,z,T,.8,T,SANDC);continue}
     const rim=o!=own(n-1)||o!=own(n+1)||o!=own(n-W)||o!=own(n+W),pr=prov[n]!=prov[n-1]||prov[n]!=prov[n-W];let c=road[n]?ROAD:b.g,f=(.95+h*.1);
     if(o){const k=colOf(o);if(rim){box(x,-.9,z,T,1.25,T,k,f);continue}c=mix(c,k,road[n]?.12:.27)}else if(pr&&!road[n])f*=.9;
@@ -4263,9 +4264,9 @@ function draw(dt){const me=K.ps.get(K.id);if(!me)return;setup();const H=innerHei
   cm.aspect=as;cm.position.set(cx,35*zo,cz+27*zo);cm.lookAt(cx,0,cz-3*zo);cm.updateProjectionMatrix();sunL.castShadow=SET.q!='low';const c=sunL.shadow.camera,sr=58*zo;if(c.right!=sr){c.left=c.bottom=-sr;c.right=c.top=sr;c.near=1;c.far=220;c.updateProjectionMatrix()}sunL.position.set(cx-45,85,cz+25);sunL.target.position.set(cx,0,cz-10);R.render(sc,cm)}
 
 /* ---- what the server says ---- */
-function makeLand(m){K.size=m.size;K.land=m.land.map((q,i)=>({i,x:q[0],z:q[1],realm:q[2],kind:q[3],name:q[4],near:q[5]}));prov=new Uint8Array(W*W);road=new Uint8Array(W*W);
-  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const x=(i+.5)*T,z=(j+.5)*T;let b=0,bd=1e9;for(const q of K.land){const d=(q.x-x)**2+(q.z-z)**2;if(d<bd){bd=d;b=q.i}}prov[j*W+i]=b}
-  for(const q of K.land)for(const s of[q.i%12<11?q.i+1:-1,q.i+12]){const r=K.land[s];if(!r)continue;const L=Math.hypot(r.x-q.x,r.z-q.z);for(let d=0;d<=L;d+=1){const w=Math.sin(d/L*Math.PI)*Math.sin(d*.12+q.i)*2.5,nx=-(r.z-q.z)/L,nz=(r.x-q.x)/L;road[Math.floor((q.z+(r.z-q.z)*d/L+nz*w)/T)*W+Math.floor((q.x+(r.x-q.x)*d/L+nx*w)/T)]=1}}}
+function makeLand(m){K.size=m.size;const G=m.grid,CE=m.size/G;W=Math.round(m.size/T);K.land=m.land.map((q,i)=>({i,x:q[0],z:q[1],realm:q[2],bio:Math.floor(q[2]/9),kind:q[3],name:q[4],near:q[5]}));prov=new Uint16Array(W*W);road=new Uint8Array(W*W);
+  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const x=(i+.5)*T,z=(j+.5)*T;let b=0,bd=1e9;const gx=Math.floor(x/CE),gz=Math.floor(z/CE);for(let v=Math.max(0,gz-1);v<=Math.min(G-1,gz+1);v++)for(let u=Math.max(0,gx-1);u<=Math.min(G-1,gx+1);u++){const q=K.land[v*G+u],d=(q.x-x)**2+(q.z-z)**2;if(d<bd){bd=d;b=q.i}}prov[j*W+i]=b}
+  for(const q of K.land)for(const s of[q.i%G<G-1?q.i+1:-1,q.i+G]){const r=K.land[s];if(!r)continue;const L=Math.hypot(r.x-q.x,r.z-q.z);for(let d=0;d<=L;d+=1){const w=Math.sin(d/L*Math.PI)*Math.sin(d*.12+q.i)*2.5,nx=-(r.z-q.z)/L,nz=(r.x-q.x)/L;road[Math.floor((q.z+(r.z-q.z)*d/L+nz*w)/T)*W+Math.floor((q.x+(r.x-q.x)*d/L+nx*w)/T)]=1}}}
 function addP(p){K.ps.set(p.id,Object.assign({x:0,z:0,rx:0,rz:0,vx:0,vz:0,yaw:0,f:0,hp:100,tgt:0,a:[0,0,0,0,0],men:[],fresh:true},p,{nm:p.n,n:0}))}
 function setF(w,jump){const p=K.ps.get(w[0]);if(!p)return;const far=Math.hypot(w[1]-p.x,w[2]-p.z)>30;p.x=w[1];p.z=w[2];p.dirA=Math.PI/2-w[3]/64*Math.PI*2;p.f=w[4];p.hp=w[5];p.tgt=w[6];p.a=w.slice(7);if(jump||w[4]&8||far){p.rx=p.x;p.rz=p.z;p.yaw=p.dirA;for(const m of p.men){m.x=p.x+(Math.random()-.5)*8;m.z=p.z+4+Math.random()*5}}}
 function setC(w){K.cp[w[0]]=w}
@@ -4278,7 +4279,7 @@ const WHY={small:n=>`${n}'s kingdom is less than half your size, so you can't at
 const NO={level:m=>`Upgrade your castle to level ${m.n} to hire those.`,far:()=>'Hire troops at your castle or at a checkpoint you own.',room:()=>'Your army is full. Take land or upgrade your castle for more room.',gold:()=>'Not enough gold.',castle:()=>'Go to your castle to upgrade it.',post:()=>'Stand at a checkpoint you own to leave guards there.',fight:()=>"You can't go home during a fight.",wait:m=>`You can go home again in ${m.n} seconds.`};
 function xp(n){PS.xp+=n;savePS();return`+${n} XP`}
 function got(m){if(!K.on)return;
-  if(m.a=='in'){if(m.v!=2){leave();msg('Refresh the page to get the newest version.','bad');return}makeLand(m);K.id=m.id;K.cost=m.cost;K.need=m.need;K.up=m.up;K.realms=m.realms;K.cp=[];m.cp.forEach(setC);K.ps.clear();m.ps.forEach(addP);m.f.forEach(w=>setF(w,true));K.ready=true;K.lastD=null;dead.length=shots.length=0;sizes();wait('');hud();maps();if(m.back)toast(`Welcome back! You kept ${m.back} checkpoint${m.back>1?'s':''}, your castle and your troops.`,'good');return}
+  if(m.a=='in'){if(m.v!=3){leave();msg('Refresh the page to get the newest version.','bad');return}makeLand(m);K.id=m.id;K.cost=m.cost;K.need=m.need;K.up=m.up;K.realms=m.realms;K.lands=m.lands;K.cp=[];m.cp.forEach(setC);K.ps.clear();m.ps.forEach(addP);m.f.forEach(w=>setF(w,true));K.ready=true;K.lastD=null;dead.length=shots.length=0;sizes();wait('');hud();maps();if(m.back)toast(`Welcome back! You kept ${m.back} checkpoint${m.back>1?'s':''}, your castle and your troops.`,'good');return}
   if(m.a=='out'){if(m.why=='wait'||m.why=='locked'&&++K.nope<5){setTimeout(ask,900);return}leave();const T={full:'The world is full right now. Try again in a minute.',idle:'You were away for 5 minutes, so you left the world. Your kingdom is saved.',twice:'You opened Kingdom Conquest somewhere else, so it closed here.',locked:`Beat level ${CAMPMAX} to open Kingdom Conquest.`};msg(T[m.why]||'You left Kingdom Conquest.',m.why=='idle'?'':'bad');return}
   if(!K.ready)return;
   if(m.a=='new')addP(m.p);
@@ -4346,17 +4347,25 @@ function bar(){const me=K.ps.get(K.id);if(!me)return;const w=K.w,c=campHere(),n=
   kn.forEach((b,k)=>{const lock=w.lv<K.need[k];txt(b.lastChild,lock?`Level ${K.need[k]}`:K.cost[k]+' gold');b.classList.toggle('off',lock||!c||w.g<K.cost[k]||n>=w.cap)});txt($('kx5').lastChild,K.five?'x5':'x1');
   const u=K.up[w.lv],home=c&&c.kind==1,cd=Math.ceil((K.chT||0)-K.time);$('kaup').firstChild.data=u?`UPGRADE ${u}`:'MAX LEVEL';$('kaup').classList.toggle('off',!u||!home||w.g<u);$('kagu').classList.toggle('off',!c||c.kind==1||n<2);$('kach').firstChild.data=cd>0?`CHARGE ${cd}`:'CHARGE';$('kach').classList.toggle('off',cd>0);
   const near=K.land.find(q=>q.kind!=1&&Math.hypot(q.x-me.x,q.z-me.z)<12&&K.cp[q.i][1]!=K.id);let s;
-  if(near){const g=K.cp[near.i];s=!open1(near)?`${near.name}: too far from your land to take`:g[2]?`${near.name}: beat the ${g[2]} guards`:`${near.name}: stay here to take it (${g[3]}%)`}else if(c)s=home?'At your castle: hire troops or upgrade':`At ${c.name}: hire troops or leave guards`;else{const p=K.land[prov[Math.min(W-1,Math.floor(me.z/T))*W+Math.min(W-1,Math.floor(me.x/T))]],o=K.ps.get(K.cp[p.i][1]);s=`${K.realms[p.realm]} · ${o?o.id==K.id?'your land':o.nm+"'s land":'wild land'}`}
+  if(near){const g=K.cp[near.i];s=!open1(near)?`${near.name}: too far from your land to take`:g[2]?`${near.name}: beat the ${g[2]} guards`:`${near.name}: stay here to take it (${g[3]}%)`}else if(c)s=home?'At your castle: hire troops or upgrade':`At ${c.name}: hire troops or leave guards`;else{const p=K.land[prov[Math.min(W-1,Math.floor(me.z/T))*W+Math.min(W-1,Math.floor(me.x/T))]],o=K.ps.get(K.cp[p.i][1]);s=`${K.realms[p.realm]}, ${K.lands[p.bio]} · ${o?o.id==K.id?'your land':o.nm+"'s land":'wild land'}`}
   txt($('kqs'),s)}
 function hud(){const me=K.ps.get(K.id);if(!me)return;const w=K.w,n=me.a.reduce((a,b)=>a+b,0),L=[...K.ps.values()].sort((p,q)=>q.n-p.n||q.lv-p.lv),r=L.indexOf(me)+1;
   $('kql').innerHTML=`<b>${w.g.toLocaleString()} gold</b><small>+${w.i} a second</small><small>Army ${n} of ${w.cap} · Castle level ${w.lv}</small><small>${me.n-1} checkpoint${me.n==2?'':'s'} · number ${r} of ${L.length}</small>${me.hp<100?`<small>Your health: ${me.hp}%</small>`:''}${w.cr&&w.cr.length?`<small style="color:#ffd968">Ruler of ${w.cr.map(i=>K.realms[i]).join(', ')}</small>`:''}`;
   const S=L.slice(0,6);if(r>6)S[5]=me;$('kqr').replaceChildren(...S.map(p=>{const d=document.createElement('div'),i=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');if(p.id==K.id)d.className='me';i.style.background=css(colOf(p.id));s.textContent=p.id==K.id?'You':p.nm+(p.bot?' (bot)':'');b.textContent=p.n-1;d.append(i,s,b);return d}));bar()}
-let base=null;
-function maps(){if(!prov)return;const x=mini.getContext('2d'),I=x.createImageData(W,W),D=I.data;for(let i=0;i<W*W;i++){const q=prov[i],o=K.cp[q][1],g=BIO[K.land[q].realm].g;let c=o?mix(g,colOf(o),.8):road[i]?mix(g,ROAD,.6):g;if(o&&(i%W&&K.cp[prov[i-1]][1]!=o||i>=W&&K.cp[prov[i-W]][1]!=o))c=mix(c,DARK,.6);const k=i*4;D[k]=c[0]*255;D[k+1]=c[1]*255;D[k+2]=c[2]*255;D[k+3]=255}x.putImageData(I,0,0);
-  if(!$('kqw2').hidden){const g=big.getContext('2d'),s=960/K.size;g.imageSmoothingEnabled=false;g.drawImage(mini,0,0,960,960);g.textAlign='center';const sq=(x,z,r,c,b)=>{g.fillStyle=b||'#1c1612';g.fillRect((x)*s-r-2,z*s-r-2,r*2+4,r*2+4);g.fillStyle=c;g.fillRect(x*s-r,z*s-r,r*2,r*2)},t=(s1,x,y,f)=>{g.font=f;g.lineWidth=4;g.strokeStyle='#1c1612';g.fillStyle='#fff';g.lineJoin='miter';g.strokeText(s1,x,y);g.fillText(s1,x,y)};
-    for(const q of K.land){const o=K.cp[q.i][1];if(q.kind!=1)sq(q.x,q.z,q.kind==3?12:q.kind?9:5,o?css(colOf(o),1.15):q.kind==3?css(VOID):'#cbbfa8')}for(const q of K.land)if(q.kind==1){const p=K.ps.get(K.cp[q.i][1]);if(p){sq(q.x,q.z,11,css(colOf(p.id),1.1),p.id==K.id?'#fff':'');t(p.id==K.id?'You':p.nm,q.x*s,q.z*s-18,'800 17px Rubik,sans-serif')}}
-    K.realms.forEach((n,i)=>t(n,(i%3+.5)*320,Math.floor(i/3)*320+140,'900 24px Cinzel,serif'));for(const p of K.ps.values())if(!(p.f&4))sq(p.rx,p.rz,p.id==K.id?6:4,p.id==K.id?'#ffe04a':'#fff')}
-  for(const q of K.land)if(q.kind==1){const p=K.ps.get(K.cp[q.i][1]);if(p){x.fillStyle='#1c1612';x.fillRect(q.x/T-4,q.z/T-4,9,9);x.fillStyle=css(colOf(p.id),1.2);x.fillRect(q.x/T-3,q.z/T-3,7,7)}}const me=K.ps.get(K.id);if(me){x.fillStyle='#1c1612';x.fillRect(me.rx/T-5,me.rz/T-5,11,11);x.fillStyle='#ffe04a';x.fillRect(me.rx/T-3.5,me.rz/T-3.5,8,8)}}
+/* the small map shows the land around you; the big one shows the whole world, or a closer look around you */
+let wide=true;const wc=document.createElement('canvas'),bc=document.createElement('canvas');
+function ground(cv,x0,z0,w){if(cv.width!=w||cv.height!=w)cv.width=cv.height=w;const x=cv.getContext('2d'),I=x.createImageData(w,w),D=I.data;for(let j=0;j<w;j++)for(let i=0;i<w;i++){const a=i+x0,b=j+z0,k=(j*w+i)*4;let c=[.25,.56,.79];if(a>=0&&b>=0&&a<W&&b<W){const n=b*W+a,q=prov[n],o=K.cp[q][1],g=BIO[K.land[q].bio].g;c=o?mix(g,colOf(o),.8):road[n]?mix(g,ROAD,.6):g;if(o&&(a&&K.cp[prov[n-1]][1]!=o||b&&K.cp[prov[n-W]][1]!=o))c=mix(c,DARK,.6)}D[k]=c[0]*255;D[k+1]=c[1]*255;D[k+2]=c[2]*255;D[k+3]=255}x.putImageData(I,0,0)}
+function maps(){const me=K.ps.get(K.id);if(!prov||!me)return;const x=mini.getContext('2d'),h=MW/2,ox=Math.round(me.rx/T)-h,oz=Math.round(me.rz/T)-h;ground(mini,ox,oz,MW);
+  const dot=(px,pz,r,c)=>{const a=px/T-ox,b=pz/T-oz;if(a<-9||b<-9||a>MW+9||b>MW+9)return;x.fillStyle='#1c1612';x.fillRect(a-r-1.5,b-r-1.5,r*2+3,r*2+3);x.fillStyle=c;x.fillRect(a-r,b-r,r*2,r*2)};
+  for(const q of K.land){const o=K.cp[q.i][1];if(q.kind==1){if(o)dot(q.x,q.z,4,css(colOf(o),1.2))}else if(q.kind==3)dot(q.x,q.z,4,css(VOID))}for(const p of K.ps.values())if(p!=me&&!(p.f&4))dot(p.rx,p.rz,1.5,'#fff');dot(me.rx,me.rz,4,'#ffe04a');
+  if(!$('kqw2').hidden)bigMap(me)}
+function bigMap(me){const S=960,g=big.getContext('2d'),w=wide?W:150,X0=wide?0:Math.round(me.rx/T)-75,Z0=wide?0:Math.round(me.rz/T)-75,u=S/(w*T),mx=x=>(x-X0*T)*u,mz=z=>(z-Z0*T)*u;ground(wide?wc:bc,X0,Z0,w);g.imageSmoothingEnabled=wide;g.drawImage(wide?wc:bc,0,0,S,S);g.textAlign='center';g.lineJoin='miter';
+  const sq=(x,z,r,c,b)=>{x=mx(x);z=mz(z);if(x<-r||z<-r||x>S+r||z>S+r)return;g.fillStyle=b||'#1c1612';g.fillRect(x-r-2,z-r-2,r*2+4,r*2+4);g.fillStyle=c;g.fillRect(x-r,z-r,r*2,r*2)},t=(s1,x,z,dy,f,c)=>{x=mx(x);z=mz(z)+dy;if(x<0||z<0||x>S||z>S)return;g.font=f;g.lineWidth=4;g.strokeStyle='#1c1612';g.fillStyle=c||'#fff';g.strokeText(s1,x,z);g.fillText(s1,x,z)};
+  for(const q of K.land){const o=K.cp[q.i][1];if(q.kind==1||wide&&q.kind==0)continue;sq(q.x,q.z,(q.kind==3?9:q.kind?5:4)*(wide?.8:1.4),o?css(colOf(o),1.15):q.kind==3?css(VOID):'#cbbfa8')}
+  if(wide){const L=K.size/3;K.lands.forEach((n,i)=>t(n,(i%3+.5)*L,(Math.floor(i/3)+.12)*L,0,'900 25px Cinzel,serif','#ffe9a8'))}else{const L=K.size/9;K.realms.forEach((n,i)=>{const b=Math.floor(i/9),k=i%9;t(n,(b%3*3+k%3+.5)*L,(Math.floor(b/3)*3+Math.floor(k/3)+.5)*L,0,'900 24px Cinzel,serif','#ffe9a8')});for(const q of K.land)if(q.kind!=1)t(q.name,q.x,q.z,22,'700 13px Rubik,sans-serif')}
+  for(const q of K.land)if(q.kind==1){const p=K.ps.get(K.cp[q.i][1]);if(p){const mine=p.id==K.id;sq(q.x,q.z,wide?mine?8:5:11,css(colOf(p.id),1.1),mine?'#fff':'');if(!wide||mine||!p.bot)t(mine?'Your castle':p.nm,q.x,q.z,wide?-14:-18,'800 16px Rubik,sans-serif')}}
+  for(const p of K.ps.values())if(!(p.f&4)&&p!=me)sq(p.rx,p.rz,wide?2:4,'#fff');sq(me.rx,me.rz,wide?6:7,'#ffe04a')}
+$('kmz').onclick=()=>{wide=!wide;$('kmz').textContent=wide?'ZOOM IN':'WHOLE WORLD';maps()};
 const lab=new Map(),V3=new THREE.Vector3();
 function label(key,x,y,z,t,c){let d=lab.get(key);if(!d){d=document.createElement('span');$('kqn').append(d);lab.set(key,d)}V3.set(x,y,z).project(cm);const on=Math.abs(V3.x)<1.1&&V3.y>-1.02&&V3.y<1&&V3.z<1;d._s=K.time;if(d._on!=on){d._on=on;d.style.display=on?'':'none'}if(!on)return;txt(d,t);if(d._c!=c){d._c=c;d.style.color=c||'#fff'}d.style.transform=`translate(-50%,-100%) translate(${(V3.x+1)/2*innerWidth}px,${(1-V3.y)/2*innerHeight}px)`}
 function names(){const me=K.ps.get(K.id),SH=['',' · shield',' · protected',' · leave alone'];if(!me)return;for(const p of K.ps.values())if(!(p.f&4)&&Math.hypot(p.rx-me.rx,p.rz-me.rz)<95){const n=p.a.reduce((a,b)=>a+b,0),s=shield(p);label('p'+p.id,p.rx,4.6,p.rz,`${p.id==K.id?'You':p.nm}${p.id==K.id&&p.f&1?' · shield':SH[s]}\n${n} troop${n==1?'':'s'}${p.hp<100?' · '+p.hp+'% health':''}`,p.id==K.id?'#cfe2ff':s?'#e8e0d0':'#ffd2c9')}
@@ -4365,7 +4374,7 @@ function names(){const me=K.ps.get(K.id),SH=['',' · shield',' · protected',' �
   for(const[k,d]of lab)if(d._s!=K.time){d.remove();lab.delete(k)}}
 let hT=0,mT=0;
 function frame(dt){if(state!='menu'||NET){leave();return}K.time+=dt;if(!K.ready){if(sc&&K.ps.size&&K.ps.get(K.id))draw(0);return}steer();
-  for(const p of K.ps.values()){const mine=p.id==K.id;let v=p.a[4]?9.5:p.a[3]&&p.a[3]>=p.a[0]+p.a[1]+p.a[2]?13:11;if(p.f&16)v*=1.45;let go=p.f&32&&!(p.f&2),ya=p.dirA;if(mine){go=ang!=null&&!(p.f&2);if(go)ya=Math.PI/2-ang}
+  for(const p of K.ps.values()){const mine=p.id==K.id;let v=p.a[4]?9.5:p.a[3]&&p.a[3]>=p.a[0]+p.a[1]+p.a[2]?13:11;if(p.f&16)v*=1.45;else if(p.f&64)v*=1.6;let go=p.f&32&&!(p.f&2),ya=p.dirA;if(mine){go=ang!=null&&!(p.f&2);if(go)ya=Math.PI/2-ang}
     const lead=go?.16:0,tx=p.x+Math.sin(ya)*v*lead,tz=p.z+Math.cos(ya)*v*lead;if(go){p.rx+=Math.sin(ya)*v*dt;p.rz+=Math.cos(ya)*v*dt}const e=Math.min(1,dt*(go?3.2:8)),ox=p.rx,oz=p.rz;p.rx+=(tx-p.rx)*e;p.rz+=(tz-p.rz)*e;p.moving=go||Math.hypot(p.rx-ox,p.rz-oz)>dt*2;
     const g=p.tgt&&!go?aimAt(p.tgt):null;let a=(g?Math.atan2(g.x-p.rx,g.z-p.rz):ya)-p.yaw;p.yaw+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*9)}
   draw(dt);names();if((hT-=dt)<=0){hT=.25;sizes();hud()}if((mT-=dt)<=0){mT=1;maps()}}
@@ -5876,7 +5885,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.68</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.78</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>

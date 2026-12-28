@@ -11,11 +11,11 @@
 //   - Waiting around at someone else's castle sends you home.
 //   - Very big kingdoms get rebellions, so nobody can own the whole world.
 
-export const SIZE = 600;                 // the world is SIZE x SIZE steps
-const GRID = 12, CELL = SIZE / GRID;     // 12 x 12 provinces, in 9 realms of 4 x 4
+export const SIZE = 1800;                // the world is SIZE x SIZE steps
+const GRID = 36, CELL = SIZE / GRID;     // 36 x 36 provinces: 9 lands of 12 x 12, each with 9 realms of 4 x 4
 export const TICK = 100;                 // milliseconds between steps
 const SEND_EVERY = 2;                    // tell the players every second step
-const MAX_HUMANS = 28, KINGDOMS = 12, MIN_BOTS = 3;
+const MAX_HUMANS = 48, KINGDOMS = 32, MIN_BOTS = 8;
 
 //               Swordsman Archer Spearman Knight Giant
 export const HP = [60, 32, 55, 130, 520];
@@ -34,14 +34,27 @@ const BULLY = 2, BULLY_MIN = 4;          // kingdoms with 4+ provinces can't tou
 const PAIR_REST = 60e3, START_SHIELD = 60e3, BEAT_SHIELD = 40e3, RAID_SHIELD = 180e3, BEAT_REST = 4e3;
 const FIGHT_BACK = 20e3;
 const CAMP_NEAR = 26, CAMP_TIME = 20e3;
-const REBEL_AT = 24;                     // more provinces than this and checkpoints start to rebel
-const BOT_CAP = 9;
+const REBEL_AT = 48;                     // more provinces than this and checkpoints start to rebel
+const BOT_CAP = 14;
 const GRACE = 20e3, IDLE = 5 * 60e3;
-const BACK_MAX = 7;                      // the most provinces a returning kingdom starts with
-const BOTS = ['Frost King', 'Storm King', 'Sand King', 'Plague King', 'Inferno King', 'Goblin King', 'Lich King', 'Ash King', 'War King', 'Bandit King', 'River King', 'Iron Queen', 'Thorn Queen', 'Moon Queen', 'Raven Queen'];
-export const REALMS = ['The Frostlands', 'Thunder Peaks', 'Crystal Reach', 'Mossy Swamp', 'Heart of Tantrum', 'Golden Desert', 'Flower Fields', 'The Old Jungle', 'Ember Wastes'];
-const NAME_A = ['Oak', 'Iron', 'Raven', 'Stone', 'Wolf', 'Silver', 'Black', 'Red', 'High', 'Old', 'Storm', 'Bright', 'Hawk', 'Lost', 'Bear', 'Twin', 'Dusk', 'King\'s'];
-const NAME_B = ['Gate', 'Watch', 'Ford', 'Hill', 'Cross', 'Hollow', 'Keep', 'Bridge', 'Rest', 'Point', 'Field', 'Tower'];
+const BACK_MAX = 13;                     // the most provinces a returning kingdom starts with
+const BOTS = ['Frost King', 'Storm King', 'Sand King', 'Plague King', 'Inferno King', 'Goblin King', 'Lich King', 'Ash King', 'War King', 'Bandit King', 'River King', 'Mountain King', 'Bone King', 'Copper King', 'Wolf King', 'Thunder King', 'Moss King', 'Salt King', 'Iron Queen', 'Thorn Queen', 'Moon Queen', 'Raven Queen', 'Coral Queen', 'Amber Queen', 'Winter Queen', 'Shadow Queen', 'Tiger Queen', 'Marsh Queen', 'Silver Queen', 'Rose Queen', 'Ember Queen', 'Sky Queen', 'Stone Queen', 'Dune Queen'];
+export const LANDS = ['The Frostlands', 'Thunder Peaks', 'Crystal Reach', 'Mossy Swamp', 'Heart of Tantrum', 'Golden Desert', 'Flower Fields', 'The Old Jungle', 'Ember Wastes'];
+// The nine realms of each land.
+export const REALMS = [
+  ['Icefang', 'Snowmere', 'Whitepine', 'Frostholm', 'Glacier Bay', 'Coldwater', 'Winter Row', 'Sleetmoor', 'Polar Rise'],
+  ['Boltcrag', 'Greystone', 'Eagle Heights', 'Rumble Ridge', 'Stormhold', 'Cliffwatch', 'Slate Hills', 'Highpass', 'Echo Canyon'],
+  ['Amethyst', 'Glimmerdeep', 'Prism Vale', 'Shardlands', 'Geode Hollow', 'Opal Coast', 'Quartz Hills', 'Sparkfield', 'Mirror Lake'],
+  ['Bogwater', 'Toadstool', 'Reedmarsh', 'Murkwood', 'Lilypad Fen', 'Rotroot', 'Foggy Mire', 'Mudbank', 'Willow Sink'],
+  ['Green Meadow', 'Oakshire', 'Kingsfield', 'Riverbend', 'Old Tantrum', 'Applewood', 'Millbrook', 'Fairhaven', 'Shepherd Hills'],
+  ['Sunscar', 'Dune Sea', 'Cactus Flats', 'Mirage', 'Oasis', 'Scorpion Pass', 'Red Mesa', 'Dry Gulch', 'Pyramid Plain'],
+  ['Rosewood', 'Tulip Downs', 'Honeyfield', 'Petal Coast', 'Blossom Heath', 'Daisy Hill', 'Lavender Row', 'Butterfly Glen', 'Sunflower Rise'],
+  ['Vinewood', 'Tiger Creek', 'Parrot Bay', 'Lost Temple', 'Canopy', 'Fern Gully', 'Monkey Ridge', 'Mango Coast', 'Deeproot'],
+  ['Cinderfall', 'Magma Flats', 'Ashmoor', 'Smokestack', 'Burnt Hollow', 'Obsidian', 'Charwood', 'Lavaside', 'Furnace Hills'],
+].flat();
+const KEEPS = ['The Ice Keep', 'The Thunder Keep', 'The Crystal Keep', 'The Bog Keep', 'The Hollow Keep', 'The Sun Keep', 'The Rose Keep', 'The Vine Keep', 'The Ember Keep'];
+const NAME_A = ['Oak', 'Iron', 'Raven', 'Stone', 'Wolf', 'Silver', 'Black', 'Red', 'High', 'Old', 'Storm', 'Bright', 'Hawk', 'Lost', 'Bear', 'Twin', 'Dusk', "King's", 'Queen\'s', 'Copper', 'Fox', 'Long', 'Broken', 'White', 'Green', 'Golden', 'Hidden', 'Windy', 'Quiet', 'Giant\'s', 'Rusty', 'Misty', 'Pine', 'Elm', 'Cold', 'North', 'South', 'Far', 'Deer', 'Badger', 'Lion', 'Star', 'Moon', 'Sun', 'Flint', 'Amber', 'Crow', 'Boar'];
+const NAME_B = ['Gate', 'Watch', 'Ford', 'Hill', 'Cross', 'Hollow', 'Post', 'Bridge', 'Rest', 'Point', 'Field', 'Tower', 'Camp', 'Mill', 'Crossing', 'Wall', 'Rock', 'Corner', 'Lookout', 'Fort', 'Den', 'Market', 'Well', 'Pass', 'Landing', 'Bend', 'Yard', 'Farm', 'Arch', 'Steps'];
 
 const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 const total = (a) => { let s = 0; for (let k = 0; k < KINDS; k++) s += a[k]; return s; };
@@ -50,31 +63,35 @@ const count = (a) => counts(a).reduce((s, v) => s + v, 0);
 const troops = (...n) => HP.map((h, k) => h * (n[k] || 0));
 
 // The same world every time, so players learn their way around.
+let world = null;
 export function makeWorld() {
+  if (world) return world.map((q) => ({ ...q }));
   let seed = 20261228;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const list = [], used = new Set();
   for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) {
-    const home = gx % 2 === 0 && gz % 2 === 0, realm = Math.floor(gz / 4) * 3 + Math.floor(gx / 4);
-    const fort = gx % 4 === 1 && gz % 4 === 1, hollow = gx === 5 && gz === 5;
+    const home = gx % 2 === 0 && gz % 2 === 0, bio = Math.floor(gz / 12) * 3 + Math.floor(gx / 12), realm = bio * 9 + Math.floor(gz % 12 / 4) * 3 + Math.floor(gx % 12 / 4);
+    const fort = gx % 4 === 1 && gz % 4 === 1, hollow = gx % 12 === 5 && gz % 12 === 5;
     const j = home ? 5 : 10;
     let name = '';
-    if (hollow) name = 'The Hollow Keep';
+    if (hollow) name = KEEPS[bio];
     else if (!home) do { name = NAME_A[Math.floor(rnd() * NAME_A.length)] + ' ' + NAME_B[Math.floor(rnd() * NAME_B.length)]; } while (used.has(name));
     used.add(name);
-    list.push({ i: list.length, x: Math.round((gx + .5) * CELL + (rnd() - .5) * 2 * j), z: Math.round((gz + .5) * CELL + (rnd() - .5) * 2 * j), realm, kind: home ? 1 : hollow ? 3 : fort ? 2 : 0, name, near: new Set() });
+    list.push({ i: list.length, x: Math.round((gx + .5) * CELL + (rnd() - .5) * 2 * j), z: Math.round((gz + .5) * CELL + (rnd() - .5) * 2 * j), realm, bio, kind: home ? 1 : hollow ? 3 : fort ? 2 : 0, name, near: new Set() });
   }
   // Provinces are next to each other if their land touches (each spot belongs to the closest middle).
-  const S = 4, W = SIZE / S, own = new Uint8Array(W * W);
+  const S = 4, W = SIZE / S, own = new Uint16Array(W * W);
   for (let z = 0; z < W; z++) for (let x = 0; x < W; x++) {
     let b = 0, bd = 1e9;
-    for (const p of list) { const d = (p.x - x * S - 2) ** 2 + (p.z - z * S - 2) ** 2; if (d < bd) { bd = d; b = p.i; } }
+    const cx = Math.floor((x * S + 2) / CELL), cz = Math.floor((z * S + 2) / CELL);
+    for (let j = Math.max(0, cz - 1); j <= Math.min(GRID - 1, cz + 1); j++) for (let i = Math.max(0, cx - 1); i <= Math.min(GRID - 1, cx + 1); i++) { const p = list[j * GRID + i], d = (p.x - x * S - 2) ** 2 + (p.z - z * S - 2) ** 2; if (d < bd) { bd = d; b = p.i; } }
     own[z * W + x] = b;
   }
-  const edge = new Map(), touch = (a, b) => { if (a !== b) { const k = Math.min(a, b) * 200 + Math.max(a, b); edge.set(k, (edge.get(k) || 0) + 1); } };
+  const edge = new Map(), touch = (a, b) => { if (a !== b) { const k = Math.min(a, b) * 5000 + Math.max(a, b); edge.set(k, (edge.get(k) || 0) + 1); } };
   for (let z = 0; z < W; z++) for (let x = 0; x < W; x++) { const a = own[z * W + x]; if (x < W - 1) touch(a, own[z * W + x + 1]); if (z < W - 1) touch(a, own[z * W + W + x]); }
-  for (const [k, n] of edge) if (n > 1) { const a = Math.floor(k / 200), b = k % 200; list[a].near.add(b); list[b].near.add(a); }
-  return list;
+  for (const [k, n] of edge) if (n > 1) { const a = Math.floor(k / 5000), b = k % 5000; list[a].near.add(b); list[b].near.add(a); }
+  world = list;
+  return world.map((q) => ({ ...q }));
 }
 
 export class Realm {
@@ -86,6 +103,7 @@ export class Realm {
   reset() {
     this.land = makeWorld();
     for (const c of this.land) Object.assign(c, { o: 0, g: this.guards(c), cap: 0, by: 0, hot: 0, said: 0, dirty: false });
+    this.taking = new Set();          // checkpoints being captured right now
     this.ps = new Map();              // number in the world -> player
     this.byFc = new Map();
     this.n = 0;
@@ -132,7 +150,7 @@ export class Realm {
     c.realm = p;
     p.input = this.now();
     this.fillBots();
-    this.send(c, { t: 'k', a: 'in', id: p.id, v: 2, size: SIZE, back, land: this.land.map((q) => [q.x, q.z, q.realm, q.kind, q.name, [...q.near]]), realms: REALMS, hp: HP, cost: COST, need: NEED, up: UPGRADE, cp: this.land.map((q) => this.spot(q)), ps: [...this.ps.values()].map((q) => this.card(q)), f: [...this.ps.values()].map((q) => this.where(q)) });
+    this.send(c, { t: 'k', a: 'in', id: p.id, v: 3, size: SIZE, grid: GRID, back, land: this.land.map((q) => [q.x, q.z, q.realm, q.kind, q.name, [...q.near]]), realms: REALMS, lands: LANDS, hp: HP, cost: COST, need: NEED, up: UPGRADE, cp: this.land.map((q) => this.spot(q)), ps: [...this.ps.values()].map((q) => this.card(q)), f: [...this.ps.values()].map((q) => this.where(q)) });
     this.all({ t: 'k', a: 'new', p: this.card(p) }, p);
     this.wallet(p);
     if (this.timer && !this.iv) this.iv = setInterval(() => { try { this.step(); } catch (e) { console.error('realm', e); } }, TICK);
@@ -166,16 +184,22 @@ export class Realm {
   add({ name, fc = '', c = null, bot = false }) {
     let id = 1;
     while (this.ps.has(id)) id++;
-    // The free castle with the most room around it.
+    // A free castle with room around it, close enough to other kingdoms to have somebody to fight. The world is huge,
+    // so most of the computer kings settle around the players, and the rest live anywhere.
     const free = this.land.filter((q) => q.kind === 1 && !q.o);
     if (!free.length) return null;
-    let home = null, score = -1;
+    const all = [...this.ps.values()], people = all.filter((p) => !p.bot), anywhere = bot && this.rnd() < .35;
+    let home = null, score = -1e9;
     for (const q of free) {
-      let near = 400;
-      for (const p of this.ps.values()) near = Math.min(near, dist(p.hx, p.hz, q.x, q.z));
+      let near = 1e9, person = 1e9;
+      for (const p of all) near = Math.min(near, dist(p.hx, p.hz, q.x, q.z));
+      for (const p of people) person = Math.min(person, dist(p.hx, p.hz, q.x, q.z));
       let wild = 0;
       for (const j of q.near) if (this.land[j].kind !== 1 && !this.land[j].o) wild++;
-      const s = wild * 60 + Math.min(near, 220) + this.rnd() * 40;
+      let s = wild * 30 + Math.min(near, 150) * 1.5 + this.rnd() * 60;
+      if (people.length && !anywhere) s -= Math.max(0, person - 200) * 1.5;
+      else if (anywhere) s += this.rnd() * 400;
+      else s -= dist(q.x, q.z, SIZE / 2, SIZE / 2) * .15;    // the first player starts around the middle
       if (s > score) { score = s; home = q; }
     }
     const used = new Set([...this.ps.values()].map((p) => p.col));
@@ -372,12 +396,15 @@ export class Realm {
     this.toCastle(p); this.wallet(p);
   }
 
+  // Away from any fight, armies travel fast. The world is big!
+  riding(p, t) { return t - p.hit > 5000; }
+
   move(p, t, dt) {
     if (p.rest > t || p.dir < 0) return;
     const n = counts(p.army);
     let v = 11;
     if (n[4]) v = 9.5; else if (n[3] && n[3] >= n[0] + n[1] + n[2]) v = 13;
-    if (p.chargeTo > t) v *= 1.45;
+    if (p.chargeTo > t) v *= 1.45; else if (this.riding(p, t)) v *= 1.6;
     const a = p.dir / 64 * Math.PI * 2;
     let x = p.x + Math.cos(a) * v * dt, z = p.z + Math.sin(a) * v * dt;
     p.face = p.dir;
@@ -414,13 +441,16 @@ export class Realm {
       if (old !== p.tgt) p.moved = true;
     }
     // Checkpoint guards hit back.
-    for (const c of this.land) {
+    // (An army within reach of a checkpoint is always closer to it than to any other, so at() finds the right one.)
+    const here = new Map();
+    for (const p of P) { const c = this.at(p.x, p.z); if (c && c.kind !== 1 && dist(p.x, p.z, c.x, c.z) < CP_REACH) { if (!here.has(c)) here.set(c, []); here.get(c).push(p); } }
+    const quiet = this.n % 40 === 0;
+    for (const c of quiet ? this.land : new Set([...here.keys(), ...this.taking])) {
       if (c.kind === 1) continue;
       const has = total(c.g) > 0;
       let who = null, bd = CP_REACH, held = false, taker = null;
-      for (const p of P) {
+      for (const p of here.get(c) || []) {
         const d = dist(p.x, p.z, c.x, c.z);
-        if (d >= CP_REACH) continue;
         if (p.id === c.o) { held = true; continue; }
         if (this.closed(p, c)) continue;
         if (d < bd) { bd = d; who = p; }
@@ -434,8 +464,9 @@ export class Realm {
         c.cap += dt / TAKE_TIME; c.dirty = true;
         if (c.cap >= 1) this.take(taker, c, t);
       } else if (c.cap && !held) { c.cap = Math.max(0, c.cap - dt / TAKE_TIME); c.dirty = true; }
+      if (c.cap) this.taking.add(c); else this.taking.delete(c);
       // Guards slowly come back when it's quiet.
-      if (t - c.hot > 8000 && this.n % 40 === 0) {
+      if (quiet && t - c.hot > 8000) {
         const p = this.ps.get(c.o);
         if (p) { if (count(c.g) < this.post(c, p)) { c.g[count(c.g) % 3 === 2 ? 1 : 0] += HP[count(c.g) % 3 === 2 ? 1 : 0]; c.dirty = true; } }
         else { const full = this.guards(c); if (total(c.g) < total(full)) { for (let k = 0; k < KINDS; k++) c.g[k] = Math.min(full[k], c.g[k] + full[k] * .12); c.dirty = true; } }
@@ -467,7 +498,7 @@ export class Realm {
     q.wallHit = t;
     q.wall -= this.strike(p.army, [0, 0, 0, 0, 0], dt, d > 17, HERO_DPS, this.power(p, t, q) * (1 + p.army[4] / HP[4] * .15));
     const past = this.strike(troops(3 + q.lv * 2, 4 + q.lv * 3), p.army, dt, false, 0, 1);
-    p.tgt = 2000 + q.id; p.hit = t; p.moved = true;
+    p.tgt = 10000 + q.id; p.hit = t; p.moved = true;
     if (q.wall <= 0) {
       const loot = Math.floor(q.gold * .35) + 40 * q.lv;
       q.gold = Math.max(0, q.gold - loot); p.gold += loot;
@@ -563,7 +594,7 @@ export class Realm {
   // [number, x, z, facing (64 steps), flags, hero health %, who they fight, troops...]
   where(p) {
     const t = this.now();
-    const f = (p.shield > t ? 1 : 0) | (p.rest > t ? 2 : 0) | (p.off ? 4 : 0) | (p.jump ? 8 : 0) | (p.chargeTo > t ? 16 : 0) | (p.dir >= 0 ? 32 : 0);
+    const f = (p.shield > t ? 1 : 0) | (p.rest > t ? 2 : 0) | (p.off ? 4 : 0) | (p.jump ? 8 : 0) | (p.chargeTo > t ? 16 : 0) | (p.dir >= 0 ? 32 : 0) | (this.riding(p, t) ? 64 : 0);
     return [p.id, Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10, p.face, f, Math.max(0, Math.round(p.hp / HERO_HP * 100)), p.tgt, ...counts(p.army)];
   }
   // [province, owner, guards, how far captured %, by whom]
