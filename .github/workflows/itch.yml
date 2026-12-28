@@ -1,0 +1,46 @@
+# Sends each new version of Tower Tantrum to itch.io.
+# Needs two things in the repo's Settings > Secrets and variables > Actions:
+#   Secret   BUTLER_API_KEY   your itch.io API key
+#   Variable ITCH_USER        your itch.io username
+# Optional variable ITCH_GAME: the end of the game's itch.io address (tower-tantrum if not set).
+name: Upload to itch.io
+
+on:
+  push:
+    branches: [main]
+    paths: [index.html, 'app/*.png', 'models/**', 'music/**', 'itch/**', .github/workflows/itch.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One upload at a time. If versions come quickly, only the newest waiting one is sent.
+concurrency:
+  group: itch
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ITCH_USER: ${{ vars.ITCH_USER }}
+      ITCH_GAME: ${{ vars.ITCH_GAME || 'tower-tantrum' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the itch.io files
+        run: node itch/build.mjs
+
+      - name: Upload with butler
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ] || [ -z "$ITCH_USER" ]; then
+            echo "::warning::Not uploaded: add the BUTLER_API_KEY secret and the ITCH_USER variable first (see the README)."
+            exit 0
+          fi
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/butler.zip" https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          target=$(printf '%s/%s:html5' "$ITCH_USER" "$ITCH_GAME" | tr '[:upper:]' '[:lower:]')
+          "$RUNNER_TEMP/butler/butler" push dist-itch "$target" --userversion-file dist-itch-version.txt --if-changed

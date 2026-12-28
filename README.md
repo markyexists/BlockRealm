@@ -134,6 +134,20 @@ Before each deploy, `cloudflare/build.mjs` copies the game files into a `dist` f
 
 ---
 
+## Uploading to itch.io
+
+Each new version on `main` is sent to itch.io by itself (`.github/workflows/itch.yml`). Set it up once:
+
+1. On itch.io, create the project page: kind of project **HTML**, address ending in `tower-tantrum`, saved as a **Draft**.
+2. On itch.io, open **Settings**, then **API keys**, and make a new key. Treat it like a password.
+3. Here on GitHub, open **Settings**, then **Secrets and variables**, then **Actions**. Add a **secret** named `BUTLER_API_KEY` with the key, and a **variable** named `ITCH_USER` with your itch.io username.
+4. Open **Actions**, then **Upload to itch.io**, and press **Run workflow**.
+5. On the itch.io edit page, tick **This file will be played in the browser** on the new `html5` upload and save.
+
+If the itch.io address ends in something else, add a variable named `ITCH_GAME` with that ending. To pause uploads, open the workflow under **Actions** and pick **Disable workflow**.
+
+---
+
 ## Control board
 
 The control board shows who is playing online right now and points out signs of cheating. Open it at **https://app.towertantrum.com/admin** (on Render: `/admin` on the Render address).

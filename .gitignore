@@ -2,3 +2,5 @@ node_modules
 dist
 .wrangler
 __pycache__
+dist-itch
+dist-itch-version.txt
