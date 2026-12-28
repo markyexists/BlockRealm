@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v7.38</title>
+<title>Tower Tantrum v7.48</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -3497,7 +3497,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 {const ws=$('ws');ws&&ws.insertAdjacentHTML('afterend','<div id="lgoal"></div>')}
 let unlT=0;
-function showUnl(L){const items=[];for(const[l,o]of UNL)if(l==L)for(const ns in o)if(ns!='f')for(const k of o[ns])items.push([ns,k]);
+function showUnl(L){if($('t48t')&&!$('t48t').hidden)return;const items=[];for(const[l,o]of UNL)if(l==L)for(const ns in o)if(ns!='f')for(const k of o[ns])items.push([ns,k]);
  const tip=TIPS[L];if(!items.length&&!tip)return;const u=$('unl');
  u.innerHTML=`<h3>${items.length?'NEW AT LEVEL '+L:'LEVEL '+L}</h3>${items.length?`<div class="ui">${items.map(([ns,k])=>`<span>${ico(ns,k)}${esc(nameOf(ns,k)||k)}</span>`).join('')}</div>`:''}${tip?`<p>${tip}</p>`:''}`;u.hidden=false;sfx('cap');clearTimeout(unlT);unlT=setTimeout(()=>u.hidden=true,8000)}
 $('unl').addEventListener('pointerdown',()=>$('unl').hidden=true);
@@ -3518,7 +3518,7 @@ const soloRun=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET;
 setInterval(()=>{if(state!='play'&&state!='hire'&&state!='defs'&&state!='pow'&&state!='craft'&&state!='map')return;const run=soloRun();
  if(level!==LS.lv){const prev=LS.lv;LS.lv=level;LS.base=snap();LS.done=false;LS.ord0=P&&P.order;
   if(run&&prev>0&&level>prev)RTY.fl={};
-  if(lrnOn()){PS.lrn=PS.lrn|0;if(level>PS.lrn){PS.lrn=level;savePS();setTimeout(()=>showUnl(level),prev<0?1800:700)}}
+  if(lrnOn()){PS.lrn=PS.lrn|0;if(level>PS.lrn){PS.lrn=level;savePS();setTimeout(()=>showUnl(level),prev<0?1800:4400)}}
   const c=campC();if(run&&c&&level>c.a&&(level-c.a)%5==0&&level<=c.b){PS.ck=PS.ck||{};if(level>(PS.ck[curMap]|0)){PS.ck[curMap]=level;savePS();setTimeout(()=>bmsg(`Checkpoint! If your castle falls, you can start again from Level ${level}.`,'big good'),2600)}}
   if(run&&prev>0&&level-1>LS.best0&&!LS.beat&&LS.best0>0){LS.beat=true;setTimeout(()=>bmsg(`New best on ${TH.n}: Level ${level-1}!`,'big good'),1300)}}
  const el=$('lgoal');if(!el)return;let h='',ok=false;
@@ -3545,6 +3545,131 @@ setInterval(()=>{if(state!='play'&&!$('unl').hidden)$('unl').hidden=true;for(con
   <div class="go"><button class="big" id="rtyck">TRY AGAIN${ck>c.a?' FROM LEVEL '+ck:''}${bon?`<span class="rbon">+${Math.round(bon*100)}% comeback supplies</span>`:''}</button>${ck>c.a?`<button class="mid" id="again">LEVEL ${c.a}</button>`:''}<button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`}}
 document.addEventListener('click',e=>{if(e.target.closest('#rtyck')){const c=campC();const ck=ckOf();RTY.L=c&&ck>c.a?ck:0;start()}},true);
 addEventListener('keydown',e=>{if(state=='over'&&!$('ov').hidden&&$('rtyck')&&(e.code=='Enter'||e.code=='KeyR'||e.code=='Space')&&!(e.target&&e.target.tagName=='INPUT')){e.preventDefault();e.stopImmediatePropagation();$('rtyck').click()}},true);
+}
+
+/* v7.48: a button tour on Level 1, a sign to the forest, a chat panel on computers, and a reward after every win */
+{
+const coarse=()=>matchMedia('(pointer:coarse)').matches;
+const kn=a=>window.TTKEY?TTKEY(a):a;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#t48t{position:fixed;inset:0;z-index:60;pointer-events:auto}#t48t[hidden]{display:none}
+#t48s{position:fixed;border:3px solid #f2c230;box-shadow:0 0 0 9999px rgba(8,12,18,.62);border-radius:6px;transition:all .25s;pointer-events:none}
+#t48s.none{width:0!important;height:0!important;border:0;left:50%!important;top:40%!important}
+#t48b{position:fixed;width:min(330px,80vw);background:#fbf5e8;color:#2b2420;border:3px solid #2b2420;border-bottom-width:6px;padding:12px 14px 10px;font:500 15px/1.38 Rubik,sans-serif;transition:left .25s,top .25s}
+#t48b.wide{width:min(560px,92vw)}#t48b h3{margin:0 0 5px;font:900 17px Cinzel,serif;color:#c9403a}#t48b p{margin:0}
+#t48b .tb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}#t48b .tb span{font:700 11px Rubik,sans-serif;color:#8a6d3b;letter-spacing:.5px}
+#t48b button{font:700 14px Rubik,sans-serif;padding:8px 14px;border:2px solid #2b2420;background:#efe5d0;color:#2b2420;box-shadow:0 3px 0 #2b2420;cursor:pointer}#t48b button.go{background:#c9403a;color:#fff}#t48b .sk{background:none;border:0;box-shadow:none;text-decoration:underline;color:#6b767c;padding:8px 4px}
+#t48a{position:fixed;width:18px;height:18px;background:#fbf5e8;border:3px solid #2b2420;transform:rotate(45deg);transition:left .25s,top .25s}
+#t48b .kg{display:grid;grid-template-columns:repeat(2,1fr);gap:3px 14px;margin:6px 0 2px;font-size:13px}#t48b .kg div{display:flex;gap:7px;align-items:center}#t48b kbd{min-width:24px;text-align:center;padding:1px 6px;background:#2b2420;color:#fff;font:700 12px Rubik,sans-serif;border-bottom:3px solid #000}
+@media (max-height:520px){#t48b{font-size:13px;padding:8px 10px 7px}#t48b h3{font-size:15px}#t48b .kg{font-size:12px;grid-template-columns:repeat(3,1fr)}}
+#t48r{position:fixed;z-index:29;left:50%;top:36%;transform:translateX(-50%);min-width:min(340px,86vw);padding:12px 18px 14px;background:#fbf5e8;border:3px solid #2b2420;border-bottom-width:7px;color:#2b2420;text-align:center;font:500 14px Rubik,sans-serif;animation:t48in .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none}#t48r[hidden]{display:none}
+@keyframes t48in{from{transform:translate(-50%,10px) scale(.6);opacity:0}}#t48r h2{margin:0 0 8px;font:900 22px Cinzel,serif;color:#2f8a4a}#t48r .rr{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#t48r .rr span{padding:5px 10px;background:#efe5d0;border:2px solid #2b2420;font:800 15px Rubik,sans-serif}#t48r .rr span.gd{background:#f2c230}#t48r .bon{margin-top:8px;font:700 14px Rubik,sans-serif;color:#b0412e}#t48r .nx{margin-top:6px;font-size:12.5px;color:#5a4a3a}
+@media (pointer:fine){#joy{display:none!important}#chatb{display:none!important}}
+@media (pointer:coarse){#chatb{display:none!important}#chatbar{display:none!important}}
+#cpan{position:fixed;z-index:11;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));width:min(340px,34vw);background:rgba(12,20,28,.82);border:2px solid rgba(255,255,255,.25);padding:6px;display:flex;flex-direction:column;gap:5px}#cpan[hidden],#cpopen[hidden]{display:none}
+#cpan .cph{display:flex;align-items:center;gap:6px;color:#fff;font:700 13px Rubik,sans-serif}#cpan .cph b{flex:1}#cpan .cph button,#cpopen{font:700 12px Rubik,sans-serif;padding:5px 9px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+#cpopen{position:fixed;z-index:11;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));padding:8px 12px;background:rgba(12,20,28,.82)}
+#cpan #chatw{position:static;transform:none;width:auto;max-height:150px;overflow-y:auto;pointer-events:auto}#cpan .tcm.old{opacity:1}#cpan #vlist{order:-1}
+#cpan #chatbar{position:static;transform:none;width:auto;display:flex!important}#cpan #chatin{display:block!important;font-size:14px;min-height:34px;padding:4px 8px}#cpan #chsend{min-height:34px;min-width:50px;font-size:13px}#cpan #chx{display:none}#cpan .cbq button{min-height:28px;font-size:12px;padding:2px 9px}
+#cpan #voxb{position:static;width:auto;height:30px;min-height:0;padding:0 10px;display:flex!important;flex-direction:row;align-items:center;gap:5px;border-radius:0}#cpan #voxb svg{width:16px;height:16px}#cpan #voxb .lbl{display:inline!important;font:700 12px Rubik,sans-serif;color:#fff}
+</style>`);
+
+/* ---- a sign in front of your castle that points at the forest ---- */
+let sign=null;
+function signTex(){const c=document.createElement('canvas');c.width=256;c.height=80;const g=c.getContext('2d');g.fillStyle='#c79a5c';g.fillRect(0,0,256,80);g.fillStyle='#3a2414';g.font='900 40px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('FOREST',118,34);g.font='700 18px Rubik,sans-serif';g.fillText('wood this way',118,64);const t=new THREE.CanvasTexture(c);return t}
+function makeSign(){const G=new THREE.Group(),wood=new THREE.MeshLambertMaterial({color:0x8a5a2b}),dark=new THREE.MeshLambertMaterial({color:0x5a3a1c});
+ const box=(w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||wood);b.position.set(x,y,z);G.add(b);return b};
+ box(.16,1.6,.16,-.55,.8,0,dark);const arm=new THREE.Group();G.add(arm);
+ const ab=(w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||wood);b.position.set(x,y,z);arm.add(b);return b};
+ ab(1.5,.5,.08,0,1.35,0);for(let i=0;i<4;i++){const h=.5-i*.13;ab(.12,h,.08,.81+i*.12,1.35,0)}
+ const tx=signTex(),pm=new THREE.MeshBasicMaterial({map:tx});const p1=new THREE.Mesh(new THREE.PlaneGeometry(1.42,.44),pm);p1.position.set(0,1.35,.045);arm.add(p1);const p2=p1.clone();p2.rotation.y=Math.PI;p2.position.z=-.045;arm.add(p2);
+ G.userData.arm=arm;scene.add(G);return G}
+function aimSign(){if(!sign)sign=makeSign();const ok=state!='menu'&&!HERO&&!ARCH&&ZON!='sea'&&typeof OC!='undefined'&&OC;if(!ok){sign.visible=false;return}
+ const m=N>>1,half=N/2;let L=[0,0,0],Rr=[0,0,0];for(const n of nodes){if(n.kind!='tree'||!n.alive||n.z<half-4)continue;const a=n.x<m?L:Rr;a[0]+=n.x;a[1]+=n.z;a[2]++}
+ const pick=L[2]>=Rr[2]?L:Rr;if(!pick[2]){sign.visible=false;return}const tx=pick[0]/pick[2],tz=pick[1]/pick[2],sx=tx<m?-1:1;
+ const x=m+.5+sx*2.6,z=FRONTZ-.5;sign.position.set(x,0,z);const dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz)||1;sign.rotation.y=Math.atan2(-dz/d,dx/d);sign.visible=true;window.TTSIGN={x,z}}
+{const _st=start;start=function(){_st.apply(this,arguments);setTimeout(()=>{try{aimSign()}catch(e){}},400)}}
+setInterval(()=>{try{if(state=='play'&&sign)aimSign();else if(sign&&state=='menu')sign.visible=false}catch(e){}},15000);
+
+/* ---- the button tour on Level 1 ---- */
+document.body.insertAdjacentHTML('beforeend','<div id="t48t" hidden><div id="t48s"></div><div id="t48a"></div><div id="t48b"></div></div><div id="t48r" hidden></div>');
+const keysHTML=()=>{const r=[['up','Walk',kn('up')+kn('left')+kn('down')+kn('right')],['atk','Attack / chop'],['jump','Jump'],['dash','Dash'],['run','Run'],['w1','Weapons',`${kn('w1')}-${kn('w4')}`],['bwall','Build',`${kn('bwall')}-${kn('bmage')}`],['hire','Army (Barracks)'],['defs','Defenses'],['pow','Powers'],['craft','Craft'],['ord','Army orders','Q'],['now','Attack Now'],['upg','Upgrade'],['map','Map'],['quest','Quests']];
+ return `<div class="kg">${r.map(([a,t,k])=>`<div><kbd>${k||kn(a)}</kbd>${t}</div>`).join('')}</div>`};
+const TOUR=[
+ {t:'Welcome, commander!',d:()=>'This is a practice level, so your castle can\'t fall. Follow the arrows to see what everything does, then go and try it all.'},
+ {s:'#tc',t:'The castles',d:()=>'Your castle\'s health is on top, the enemy castle below it, then you. Your wood, stone, iron and gold are listed underneath.'},
+ {s:'#mmw',t:'The map',d:()=>`Blue is your side, red is the enemy. ${coarse()?'Tap':'Click'} it to see the whole island.`},
+ {s:'#lgoal',t:'Your goal',d:()=>'Every early level has a goal. Finish it for bonus gold and XP.'},
+ {s:'#go',t:'Attack Now',d:()=>'Starts the battle early and gives you bonus gold. On this level the battle waits until you press it.'},
+ {s:'#armyb',t:'Army',d:()=>'Army is where you buy troops that fight the enemy for you! Swordsmen, archers and more.'},
+ {s:'#defb',t:'Defenses',d:()=>'Build towers, walls and traps to guard your castle. Towers shoot at enemies all by themselves.'},
+ {s:'#powb',t:'Powers',d:()=>'Big spells like Healing Rain. They cost gold and need time to recharge.'},
+ {s:'#hot',t:'Your hotbar',d:()=>`Your weapons and potions. ${coarse()?'Tap one':'Press 1 to 4 or click one'} to use it.`},
+ {s:'#ord',t:'Army orders',d:()=>`Tell your army to Follow you, Charge the enemy, or Hold their spot.${coarse()?'':' Press Q to switch.'}`},
+ {w:1,t:'The forest sign',d:()=>`This sign points to the forest. Chop trees there for wood: walk up to one and ${coarse()?'tap HIT':'press '+kn('atk')+' or click'}.`},
+ {s:'#pb',t:'Pause',d:()=>'Settings, music, your keys, and a hands-on tutorial if you want one.'},
+ {k:1,t:'Keyboard shortcuts',d:()=>keysHTML()+'<p style="margin-top:6px;font-size:13px">You can change any key in Settings.</p>',pc:1},
+ {t:'Now explore!',d:()=>'Try every button and menu. Over the next 20 levels you\'ll unlock all of the standard troops, towers and powers, a few at a time. Win a level, collect your reward, and go again!',last:1}];
+let TI=-1;
+function visEl(sel){const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();if(r.width<4||r.height<4||getComputedStyle(e).visibility=='hidden'||e.closest('[hidden]'))return null;return r}
+function steps(){return TOUR.filter(s=>(!s.pc||!coarse())&&(!s.s||visEl(s.s))&&(!s.w||(sign&&sign.visible)))}
+function worldRect(){if(!sign)return null;const v=new THREE.Vector3(sign.position.x,1.2,sign.position.z).project(cam);if(v.z>1)return null;const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;return{left:x-55,top:y-60,width:110,height:110,right:x+55,bottom:y+50}}
+function place(rb=true){const L=steps(),s=L[TI];if(!s)return;const spot=$('t48s'),b=$('t48b'),a=$('t48a');
+ let r=s.s?visEl(s.s):s.w?worldRect():null;b.classList.toggle('wide',!!s.k);
+ if(rb)b.innerHTML=`<h3>${s.t}</h3><div>${s.k?s.d():`<p>${s.d()}</p>`}</div><div class="tb"><span>${TI+1} of ${L.length}</span><div><button class="sk">Skip tour</button> <button class="go nx">${s.last?'Let\'s go!':'Next'}</button></div></div>`;
+ if(!r){spot.classList.add('none');a.style.display='none';b.style.left=(innerWidth-b.offsetWidth)/2+'px';b.style.top=Math.max(10,(innerHeight-b.offsetHeight)/2)+'px';return}
+ spot.classList.remove('none');const pad=6;Object.assign(spot.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+2*pad+'px',height:r.height+2*pad+'px'});
+ const bw=b.offsetWidth,bh=b.offsetHeight,cx=r.left+r.width/2,cy=r.top+r.height/2,gap=22;
+ const room={r:innerWidth-r.right,l:r.left,b:innerHeight-r.bottom,t:r.top};let side=Object.keys(room).sort((p,q)=>room[q]-room[p])[0];
+ if((side=='r'||side=='l')&&room[side]<bw+gap)side=room.b>room.t?'b':'t';
+ let x,y;if(side=='r'){x=r.right+gap;y=cy-bh/2}else if(side=='l'){x=r.left-gap-bw;y=cy-bh/2}else if(side=='b'){x=cx-bw/2;y=r.bottom+gap}else{x=cx-bw/2;y=r.top-gap-bh}
+ x=Math.max(8,Math.min(innerWidth-bw-8,x));y=Math.max(8,Math.min(innerHeight-bh-8,y));b.style.left=x+'px';b.style.top=y+'px';
+ a.style.display='block';let ax,ay;if(side=='r'){ax=x-11;ay=Math.max(y+10,Math.min(y+bh-28,cy-9))}else if(side=='l'){ax=x+bw-9;ay=Math.max(y+10,Math.min(y+bh-28,cy-9))}else if(side=='b'){ay=y-11;ax=Math.max(x+10,Math.min(x+bw-28,cx-9))}else{ay=y+bh-7;ax=Math.max(x+10,Math.min(x+bw-28,cx-9))}
+ a.style.left=ax+'px';a.style.top=ay+'px';a.style.borderWidth={r:'0 0 3px 3px',l:'3px 3px 0 0',b:'3px 0 0 3px',t:'0 3px 3px 0'}[side]}
+function tourGo(i){const L=steps();if(i>=L.length){tourEnd(true);return}TI=i;$('t48t').hidden=false;$('unl')&&($('unl').hidden=true);place();sfx('cap')}
+function tourStart(){if(state!='play')return;try{localStorage.setItem('tt-tour','1');localStorage.setItem('tt-tut','1')}catch(e){}$('tutq')&&($('tutq').hidden=true);for(const k in K)K[k]=0;try{resetJoy()}catch(e){}tourGo(0)}
+function tourEnd(done){TI=-1;$('t48t').hidden=true;if(done)msg('Have fun! Press Attack Now when you\'re ready.','big good')}
+window.TTTOUR=tourStart;
+$('t48t').addEventListener('pointerdown',e=>{e.stopPropagation()});
+$('t48t').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.sk')){tourEnd(false);return}if(e.target.closest('.nx')||!e.target.closest('#t48b'))tourGo(TI+1)});
+addEventListener('keydown',e=>{if(TI<0)return;e.preventDefault();e.stopImmediatePropagation();if(e.code=='Escape')tourEnd(false);else if(['Enter','Space','ArrowRight','NumpadEnter'].includes(e.code))tourGo(TI+1);else if(e.code=='ArrowLeft'&&TI>0)tourGo(TI-1)},true);
+addEventListener('resize',()=>{if(TI>=0)place()});
+setInterval(()=>{if(TI<0)return;if(state!='play'){tourEnd(false);return}if(phase=='build')phaseT=Math.max(phaseT,40);const s=steps()[TI];if(s&&s.w)place(false)},250);
+{const _st=start;start=function(){let want=false;try{want=!localStorage.getItem('tt-tour')&&selMode=='solo'&&!window.__tutGo}catch(e){}if(want)try{localStorage.setItem('tt-tut','1')}catch(e){}
+ _st.apply(this,arguments);if(want&&level==1&&MODE=='solo'&&!HERO&&!ARCH&&!NET)setTimeout(()=>{if(state=='play'&&level==1)tourStart()},1500)}}
+document.addEventListener('click',e=>{if(!e.target.closest('.ttour'))return;if(state=='pause'){resume();setTimeout(tourStart,150)}});
+setTimeout(()=>{const pb=document.querySelector('#pause .pbtns');if(pb&&!pb.querySelector('.ttour'))pb.insertAdjacentHTML('beforeend','<button class="mid ttour">BUTTON TOUR</button>')},0);
+
+/* ---- fight, reward, again: a reward after every win ---- */
+const RW={streak:0};let rwT=0;
+const BONUS=[[3,'2 healing potions',()=>{POTN.heal=(POTN.heal||0)+2}],[3,L=>`${10+L} wood and stone`,L=>{gain('wood',10+L);gain('stone',10+L)}],[2,L=>`${3+(L>>2)} iron`,L=>{gain('iron',3+(L>>2))}],[2,L=>`${120+L*25} bonus gold`,L=>{gain('gold',120+L*25)}],[1,'2 crystals',()=>{gain('crystal',2)}],[1,'a strength potion',()=>{POTN.str=(POTN.str||0)+1}]];
+{const _st=start;start=function(){RW.streak=0;return _st.apply(this,arguments)}}
+{const _lw=levelWon;levelWon=function(){if(HERO||phase!='battle')return _lw.apply(this,arguments);const L=level,x0=runXP,g0=INV.gold,k0=stats.kills;_lw.apply(this,arguments);if(level===L)return;
+ RW.streak++;const solo=MODE=='solo'&&!NET;let bon='';
+ if(solo){const st=Math.min(.5,.05*(RW.streak-1)),base=150+60*L;if(st>0)gain('gold',Math.round(base*st));
+  let tot=0;for(const b of BONUS)tot+=b[0];let r=Math.random()*tot,pick=BONUS[0];for(const b of BONUS){if((r-=b[0])<0){pick=b;break}}pick[2](L);bon=typeof pick[1]=='function'?pick[1](L):pick[1]}
+ const gold=Math.round(INV.gold-g0),xp=runXP-x0,el=$('t48r');
+ el.innerHTML=`<h2>LEVEL ${L} CLEARED!</h2><div class="rr"><span class="gd">+${gold} gold</span><span>+${xp} XP</span>${RW.streak>1?`<span>Win streak ${RW.streak}</span>`:''}</div>${bon?`<div class="bon">Bonus reward: ${bon}</div>`:''}<div class="nx">Next battle in ${Math.ceil(phaseT)}s. Attack early for extra gold!</div>`;
+ if(state!='play')return;el.hidden=false;sfx('cap');clearTimeout(rwT);rwT=setTimeout(()=>el.hidden=true,4200)}}
+
+/* ---- chat panel on computers (instead of the joystick); phones get voice only ---- */
+let cpKey=null;
+addEventListener('keydown',e=>{if(cpKey&&window.TTKEY&&e.target.tagName!='INPUT'&&kn('chat')==({Enter:'Enter'}[e.code]||(e.code.startsWith('Key')?e.code.slice(3):e.code)))cpKey()},true);
+setTimeout(()=>{if(coarse())return;
+ document.body.insertAdjacentHTML('beforeend','<div id="cpan" hidden><div class="cph"><b>Team chat</b><span id="cpv"></span><button id="cphide">Hide</button></div></div><button id="cpopen" hidden>Chat</button>');
+ const pan=$('cpan'),w=$('chatw'),bar=$('chatbar'),vx=$('voxb');if(!w||!bar)return;pan.appendChild(w);pan.appendChild(bar);if(vx)$('cpv').appendChild(vx);
+ let open=true;try{open=localStorage.getItem('tt-cpan')!='0'}catch(e){}
+ const sync=()=>{const on=!!(NET&&NET.nr);pan.hidden=!on||!open;$('cpopen').hidden=!on||open;$('cpopen').textContent=`Chat (${kn('chat')})`};
+ $('cphide').onclick=()=>{open=false;try{localStorage.setItem('tt-cpan','0')}catch(e){}sync()};
+ $('cpopen').onclick=()=>{open=true;try{localStorage.setItem('tt-cpan','1')}catch(e){}sync();$('chatin').focus()};
+ for(const id of['cpan','cpopen'])$(id).addEventListener('pointerdown',e=>e.stopPropagation());
+ const ci=$('chatin');ci.addEventListener('focus',()=>{document.body.classList.add('chatting');for(const k in K)K[k]=0});ci.addEventListener('blur',()=>document.body.classList.remove('chatting'));
+ cpKey=()=>{if(NET&&NET.nr&&!open){open=true;sync()}};
+ setInterval(sync,500);sync()},0);
+/* buttons should not keep keyboard focus: Enter must never press Attack Now by accident */
+document.addEventListener('click',e=>{const b=e.target.closest('#go,#tr button,.ab,#hot button,#cpan button,#cpopen');if(b)b.blur()});
+/* show unlocks after the reward card */
 }
 
 /* v6.37: an optional tutorial you can skip at any step */
@@ -3615,7 +3740,7 @@ setTimeout(()=>{const pb=document.querySelector('#pause .pbtns');if(pb&&!pb.quer
 const KBA=[['up','Move forward','KeyW'],['down','Move back','KeyS'],['left','Move left','KeyA'],['right','Move right','KeyD'],['atk','Attack','KeyF'],['jump','Jump','Space'],['dash','Dash','KeyE'],['run','Run (hold)','ShiftLeft'],['runt','Run on or off','KeyR'],
  ['w1','Weapon 1','Digit1'],['w2','Weapon 2','Digit2'],['w3','Weapon 3','Digit3'],['w4','Weapon 4','Digit4'],['ptele','Teleport potion','KeyZ'],['pfly','Flight potion','KeyX'],['pheal','Healing potion','KeyV'],['pstr','Strength potion','KeyB'],
  ['bwall','Build wall','Digit5'],['bbar','Build barricade','Digit6'],['barch','Build archer tower','Digit7'],['bcan','Build cannon','Digit8'],['bmage','Build mage tower','Digit9'],
- ['hire','Barracks','KeyH'],['defs','Defenses','KeyG'],['pow','Powers','KeyP'],['craft','Crafting table','KeyC'],['map','Map','KeyM'],['ord','Army orders','Digit0'],['now','Attack now','KeyN'],['upg','Upgrade','KeyU'],['sold','Become a soldier','Backquote'],['fpv','First-person view','F5'],
+ ['hire','Barracks','KeyH'],['defs','Defenses','KeyG'],['pow','Powers','KeyP'],['craft','Crafting table','KeyC'],['map','Map','KeyM'],['ord','Army orders (Q also works)','Digit0'],['now','Attack now','KeyN'],['upg','Upgrade','KeyU'],['sold','Become a soldier','Backquote'],['fpv','First-person view','F5'],
  ['quest','Quest log','Tab'],['spb','Spellbook','Slash'],['arm','Armory','Backslash'],['chat','Open chat (online)','Enter'],['ptt','Push to talk (online)','BracketLeft']];
 const CUSTOM=['chat','ptt'];
 const KB={};for(const[a,,d]of KBA)KB[a]=d;
@@ -3753,13 +3878,13 @@ async function call(id){const x=peerObj(id);if(!x.pc)return;try{const o=await x.
 async function voiceOn(){if(VC.on||!RM)return;VC.on=true;VC.wait=true;actx();
  if(!VC.stream&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{VC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){line('','No microphone allowed, so you can listen but not talk.','sys')}}
  VC.wait=false;if(!VC.on||!RM){voiceOff();return}
- micOn();startCap();RM.send({k:'vhi'});line('',COMM.vmode=='ptt'?(matchMedia('(pointer:coarse)').matches?'Voice chat on. Hold the Talk button to talk.':`Voice chat on. Hold ${keyName(KB.ptt)} or the Talk button to talk.`):'Voice chat on. Your mic is open: tap the mic button to mute.','sys');drawV()}
+ micOn();startCap();RM.send({k:'vhi'});line('',COMM.vmode=='ptt'?(matchMedia('(pointer:coarse)').matches?'Voice chat on. Hold the Talk button to talk.':`Voice chat on. Hold ${keyName(KB.ptt)} or the Talk button to talk.`):(matchMedia('(pointer:coarse)').matches?'Voice chat on. Your mic is open: tap the mic button to mute.':'Voice chat on. Your mic is open: click the mic button to mute.'),'sys');drawV()}
 function voiceOff(){if(RM&&VC.on)RM.send({k:'vbye'});stopCap();VC.on=false;VC.wait=false;for(const id of [...VC.peers.keys()])dropPeer(id);if(VC.stream){for(const t of VC.stream.getTracks())t.stop();VC.stream=null}VC.ptt=false;btnV();drawV()}
 function setMode(m){const was=COMM.vmode;COMM.vmode=m;saveC();syncCommUI();if(m=='off')voiceOff();else if(RM&&!VC.on)voiceOn();else micOn();if(was!=m&&m=='open'&&VC.on)line('','Open mic: everyone in voice can hear you.','sys')}
 async function onMsg(from,d){if(!d||typeof d!='object'||from===myId())return;
  if(d.k=='chat'){if(!COMM.chat)return;const t=String(d.t||'').slice(0,120),n=String(d.n||'Player').slice(0,20);if(!t||bad(t)||bad(n)||PRIV.test(t))return;line(n,t);return}
  if(d.k=='bye'||d.k=='vbye'){dropPeer(from);return}
- if(d.k=='vhi'&&!VC.on&&!VC.wait){line('',`${nameOf(from)} turned on voice chat. Tap Voice to talk with them.`,'sys');const b=$('voxb');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}return}
+ if(d.k=='vhi'&&!VC.on&&!VC.wait){line('',`${nameOf(from)} turned on voice chat. ${matchMedia('(pointer:coarse)').matches?'Tap':'Click'} Voice to talk with them.`,'sys');const b=$('voxb');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}return}
  if(!VC.on||VC.wait)return;
  if(d.k=='va'&&typeof d.a=='string'){if(Array.isArray(d.v)&&!d.v.includes(myId()))return;const x=VC.peers.get(from)||peerObj(from);if(!x.relay){x.relay=true;if(x.audio)x.audio.muted=true;startCap()}playRelay(x,d.a);return}
  if(d.k=='vrel'){const x=peerObj(from);if(!x.relay){x.relay=true;if(x.audio)x.audio.muted=true;startCap();drawV()}return}
@@ -3771,7 +3896,7 @@ function drawV(){const L=$('vlist');if(!VC.on){L.innerHTML='';return}let h=`<spa
  for(const[id,x]of VC.peers)h+=`<span class="vpp${x.talk?' talk':''}${x.muted?' muted':''}" data-p="${esc(id)}" title="Click to mute"><i></i>${esc(nameOf(id))}</span>`;if(!VC.peers.size)h+='<span class="vpp">Waiting for others to join voice</span>';h+=`<span class="vpp vbtn" data-vm="1">${COMM.vmode=='open'?'Use push to talk':'Use open mic'}</span><span class="vpp vbtn" data-vx="1">Leave voice</span>`;if(L._h!==h){L._h=h;L.innerHTML=h}}
 setInterval(()=>{for(const x of VC.peers.values()){if(x.relay){x.talk=!x.muted&&performance.now()-(x.lastA||0)<350&&x.lvl>.04;continue}if(!x.an)continue;x.an.getByteTimeDomainData(x.buf);let m=0;for(const v of x.buf)m=Math.max(m,Math.abs(v-128));x.talk=m>10&&!x.muted}if(VC.on)drawV()},150);
 const vb=$('voxb');
-vb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();vb.classList.remove('pulse');actx();if(!VC.on){if(COMM.vmode=='off')COMM.vmode=matchMedia('(pointer:coarse)').matches?'open':'ptt',saveC(),syncCommUI();voiceOn();return}if(COMM.vmode=='ptt'){VC.ptt=true;micOn();try{vb.setPointerCapture(e.pointerId)}catch(_){}}else{VC.muted=!VC.muted;micOn();drawV()}});
+vb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();vb.classList.remove('pulse');actx();if(!VC.on){if(COMM.vmode=='off')COMM.vmode='open',saveC(),syncCommUI();voiceOn();return}if(COMM.vmode=='ptt'){VC.ptt=true;micOn();try{vb.setPointerCapture(e.pointerId)}catch(_){}}else{VC.muted=!VC.muted;micOn();drawV()}});
 const pttUp=()=>{if(VC.ptt){VC.ptt=false;micOn();drawV()}};vb.addEventListener('pointerup',pttUp);vb.addEventListener('pointercancel',pttUp);
 /* the keys for chat and push to talk, and closing the Controls page */
 addEventListener('keydown',e=>{
@@ -3784,7 +3909,7 @@ addEventListener('keyup',e=>{if(e.code===KB.ptt&&VC.ptt){VC.ptt=false;micOn();dr
 addEventListener('blur',pttUp);
 /* join and leave rooms as online games start and end */
 setInterval(()=>{const r=NET&&NET.nr&&typeof NET.nr.send=='function'?NET.nr:null;
- if(r!==RM){if(RM){voiceOff();closeChat()}RM=r;if(r){r.onMsg(onMsg);line('',matchMedia('(pointer:coarse)').matches?'Online: tap Chat to send a message, or Voice to talk.':`Online: press ${keyName(KB.chat)} to chat, or click Voice to talk.`,'sys');if(COMM.vmode!='off')setTimeout(voiceOn,500)}}
+ if(r!==RM){if(RM){voiceOff();closeChat()}RM=r;if(r){r.onMsg(onMsg);line('',matchMedia('(pointer:coarse)').matches?'Online: tap Voice to talk with your team.':`Online: press ${keyName(KB.chat)} to chat, or click Voice to talk.`,'sys');if(COMM.vmode!='off')setTimeout(voiceOn,500)}}
  const show=!!RM;$('chatb').hidden=!show||!COMM.chat;$('voxb').hidden=!show;document.body.classList.toggle('netlobby',show&&state!='play');btnV()},500);
 addEventListener('pointerdown',()=>{if(AC&&AC.state=='suspended')AC.resume().catch(()=>{})},true);
 }
@@ -3812,7 +3937,7 @@ addEventListener('pointerdown',()=>{if(AC&&AC.state=='suspended')AC.resume().cat
   if(c=='Tab'){stop();if(vis('qlog')){$('qlog').hidden=true;return}if(state=='play'||state=='menu'||state=='pause')fakeClick('qlo');return}
   if(c=='Slash'){stop();if(vis('spb')){$('spb').hidden=true;return}if(state=='play'||state=='menu'||state=='pause')fakeClick('spbo');return}
   if(c=='Backslash'){stop();if(vis('arm')){$('arm').hidden=true;return}if(state=='play'||state=='menu'||state=='pause')openOv('arm');return}
-  if(c=='Digit0'||c=='Numpad0'){if(state=='play'){stop();toggleOrder()}return}
+  if(c=='Digit0'||c=='Numpad0'||c=='KeyQ'){if(state=='play'){stop();toggleOrder()}return}
   if(BATTLE.includes(state)){
    if(MOVE.includes(c)&&!(state=='craft'&&c=='Space')){closeState();return}
    if(MENUK[c]&&MENUK[c]!=state&&!(c=='KeyH'&&state=='defs'&&HERO)){closeState();return}}
@@ -3821,7 +3946,7 @@ addEventListener('pointerdown',()=>{if(AC&&AC.state=='suspended')AC.resume().cat
  },true);
  document.head.insertAdjacentHTML('beforeend',`<style>@media (hover:hover) and (pointer:fine){#pb,#armyb,#defb,#powb{position:relative}#pb::after,#armyb::after,#defb::after,#powb::after{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.4);color:#f2c230;font:700 10px/15px Rubik,sans-serif;text-align:center;pointer-events:none}#go{position:relative;overflow:visible}#go::after{content:'N';position:absolute;right:-7px;top:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.4);color:#f2c230;font:700 10px/15px Rubik,sans-serif;text-align:center;pointer-events:none}#pb::after{content:'Esc'}#armyb::after{content:'H'}#defb::after{content:'G'}#powb::after{content:'P'}}
 .kl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 10px;font-size:14px}.kl kbd{font:700 12px Rubik,sans-serif;background:#efe5d0;border:1px solid #2b2420;border-bottom-width:3px;border-radius:6px;padding:1px 7px;white-space:nowrap;justify-self:start}</style>`);
- const KEYS=[['WASD or arrows','Move'],['Click, F, J or Enter','Attack'],['Shift (hold) or R','Run'],['Space','Jump'],['E or Q','Dash'],['1 to 4','Pick a weapon'],['Z X V B','Drink a potion'],['5 to 9','Build walls, barricades and towers'],['H','Barracks (hire your army)'],['G','Defenses'],['P','Powers'],['C','Crafting table (stand near it)'],['M','Map'],['0','Army orders: follow, charge, hold'],['N','Attack now (start the battle early)'],['U','Upgrade what you stand next to'],['`','Become one of your soldiers'],['F5','First-person view'],['Tab','Quest log'],['/','Spellbook'],['\\','Armory'],['Esc or Backspace','Close any menu, or pause'],['Move or jump','Leave a battle menu and keep fighting'],['Enter','Play from the title, resume from pause']];
+ const KEYS=[['WASD or arrows','Move'],['Click, F, J or Enter','Attack'],['Shift (hold) or R','Run'],['Space','Jump'],['E or Q','Dash'],['1 to 4','Pick a weapon'],['Z X V B','Drink a potion'],['5 to 9','Build walls, barricades and towers'],['H','Barracks (hire your army)'],['G','Defenses'],['P','Powers'],['C','Crafting table (stand near it)'],['M','Map'],['0','Army orders: follow, charge, hold'],['N','Attack now (start the battle early)'],['U','Upgrade what you stand next to'],['`','Become one of your soldiers'],['F5','First-person view'],['Q or 0','Army orders: follow, charge, hold'],['Tab','Quest log'],['/','Spellbook'],['\\','Armory'],['Esc or Backspace','Close any menu, or pause'],['Move or jump','Leave a battle menu and keep fighting'],['Enter','Play from the title, resume from pause']];
  const kl=`<details class="sbd" style="margin:4px 0 10px"><summary class="sec" style="cursor:pointer">KEYBOARD SHORTCUTS</summary><div class="kl">${KEYS.map(([k,d])=>`<kbd>${k}</kbd><span>${d}</span>`).join('')}</div></details>`;
  const pb=document.querySelector('#pause .pbtns');if(pb)pb.insertAdjacentHTML('afterend',kl);
 }
@@ -5010,7 +5135,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.38</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.48</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
