@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v8.38</title>
+<title>Tower Tantrum v8.48</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -1562,7 +1562,7 @@ const MUS=(()=>{
     if(!D)return;const w=want(),play=SET.mus&&!document.hidden;
     if(play){if(AC.state!='running')AC.resume().catch(()=>{});
       const d=D[cur];const L=tracks(w);if(w!=key||!d||L.join()!=mode&&!L.includes(d.k)||!d.on&&L.length||d.on&&d.a.duration>9&&d.a.duration-d.a.currentTime<FADE)next(w)}
-    const jing=D[2].on,vol=SET.musv*(state=='pause'?.4:1);
+    const jing=D[2].on,vol=SET.musv*(state=='pause'?.4:1)*(window.TTDUCK==null?1:TTDUCK);
     D.forEach((d,i)=>{if(!d.on)return;if(!play){if(!d.a.paused)d.a.pause();return}
       const to=i==2||i==cur?1:0;d.v=i==2?1:Math.max(0,Math.min(1,d.v+(to?dt:-dt)/FADE));
       d.g.gain.setTargetAtTime(d.v*vol*vol1(d.k)*(jing&&i!=2?.08:1),AC.currentTime,.12);
@@ -4465,6 +4465,8 @@ const VC={on:false,stream:null,peers:new Map(),ptt:false,muted:false};
 const ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
 let AC=null;const actx=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume().catch(()=>{});return AC};
 function micOn(){const tr=VC.stream&&VC.stream.getAudioTracks()[0];if(tr)tr.enabled=VC.on&&!VC.muted&&(COMM.vmode=='open'||VC.ptt);btnV()}
+/* v8.48: music gets quieter while anyone is talking on voice chat */
+window.TTDUCK=1;let duckAt=0;setInterval(()=>{const t=performance.now();let talk=false;if(VC.on){if(VC.stream&&!VC.muted&&((COMM.vmode=='ptt'&&VC.ptt)||(COMM.vmode=='open'&&t-(RL.lt||0)<400)))talk=true;for(const x of VC.peers.values())if(x.talk&&!x.muted)talk=true}if(talk)duckAt=t;const want=t-duckAt<900?.22:1;TTDUCK+=(want-TTDUCK)*(want<TTDUCK?.45:.12)},100);
 function btnV(){const b=$('voxb');if(!b)return;const talk=VC.on&&VC.stream&&!VC.muted&&(COMM.vmode=='open'||VC.ptt);b.classList.toggle('on',VC.on);b.classList.toggle('talk',!!talk);b.classList.toggle('mute',VC.on&&VC.muted);const l=b.querySelector('.lbl');if(l){const t=!VC.on?'Voice':!VC.stream?'Listen':COMM.vmode=='ptt'?(VC.ptt?'Talking':'Hold'):VC.muted?'Muted':'Mic on';if(l.textContent!==t)l.textContent=t}}
 function peerObj(id){let x=VC.peers.get(id);if(x)return x;
  if(!window.RTCPeerConnection){x={pc:null,relay:true,muted:false,talk:false,t0:performance.now()};VC.peers.set(id,x);drawV();return x}
@@ -4482,7 +4484,7 @@ const mu=v=>{const sg=v<0?128:0;v=Math.min(1,Math.abs(v));return sg|Math.round(M
 function goRelay(id,x){x=x||VC.peers.get(id);if(!x||x.relay)return;x.relay=true;if(x.audio)x.audio.muted=true;if(RM)RM.send({k:'vrel'},id);startCap();drawV()}
 function relayTo(){const a=[];for(const[id,x]of VC.peers)if(x.relay&&!x.muted)a.push(id);return a}
 function startCap(){if(RL.proc||!VC.stream)return;const a=actx();if(!a)return;try{RL.src=a.createMediaStreamSource(VC.stream);RL.proc=a.createScriptProcessor(2048,1,1);RL.sink=a.createGain();RL.sink.gain.value=0;
-  RL.proc.onaudioprocess=ev=>{const inp=ev.inputBuffer.getChannelData(0);const tr=VC.stream&&VC.stream.getAudioTracks()[0];if(!tr||!tr.enabled||!RM){RL.buf.length=0;return}const st=a.sampleRate/RL.sr;let e=0;for(let p=0;p<inp.length;p+=st){const v=inp[p|0];RL.buf.push(mu(v));e+=v*v}RL.e=(RL.e||0)+e;
+  RL.proc.onaudioprocess=ev=>{const inp=ev.inputBuffer.getChannelData(0);const tr=VC.stream&&VC.stream.getAudioTracks()[0];if(!tr||!tr.enabled||!RM){RL.buf.length=0;return}const st=a.sampleRate/RL.sr;let e=0;for(let p=0;p<inp.length;p+=st){const v=inp[p|0];RL.buf.push(mu(v));e+=v*v}RL.e=(RL.e||0)+e;if(e/Math.max(1,inp.length/st)>4e-4)RL.lt=performance.now();
    if(RL.buf.length>=2400){const to=relayTo(),loud=RL.e/RL.buf.length>2e-6;if(to.length&&loud){let s='';for(const b of RL.buf)s+=String.fromCharCode(b);RM.send({k:'va',a:btoa(s),v:to,q:RL.seq++})}RL.buf.length=0;RL.e=0}};
   RL.src.connect(RL.proc);RL.proc.connect(RL.sink);RL.sink.connect(a.destination)}catch(e){RL.proc=null}}
 function stopCap(){try{RL.src&&RL.src.disconnect();RL.proc&&RL.proc.disconnect();RL.sink&&RL.sink.disconnect()}catch(e){}RL.proc=RL.src=RL.sink=null;RL.buf.length=0}
@@ -5757,7 +5759,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.38</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.48</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
