@@ -57,7 +57,7 @@ export class Hub {
     this.users = new Map();       // friend code -> { n, f: [codes], i: [asks to me], o: [my asks] }
     this.online = new Map();      // friend code -> Set of clients
     this.ready = this.load();
-    // Kingdom Conquest, the online map for players who beat the game (realm.mjs).
+    // Kingdom Conquest, the online world for players who beat the game (realm.mjs).
     this.realm = new Realm({
       now, send,
       load: async (fc) => (await this.user(fc, true)).k || null,
