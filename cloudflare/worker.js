@@ -77,7 +77,17 @@ export class Relay extends DurableObject {
     this.hub = new Hub({
       watch: this.watch,
       board: d1Board(env.DB),
-      store: { get: (k) => ctx.storage.get(k), put: (k, v) => ctx.storage.put(k, v) },
+      store: {
+        get: (k) => ctx.storage.get(k), put: (k, v) => ctx.storage.put(k, v),
+        list: async (prefix) => {
+          const out = [];
+          for (let after; ;) {
+            const part = await ctx.storage.list({ prefix, limit: 500, ...(after ? { startAfter: after } : {}) });
+            for (const row of part) { out.push(row); after = row[0]; }
+            if (part.size < 500) return out;
+          }
+        },
+      },
       send: (c, msg) => { this.send(c.ws, msg); if (msg.t === 'you' || msg.t === 'blocked') this.save(c); },
       close: (c) => { try { c.ws.close(4003, 'blocked'); } catch { /* closed */ } },
       leaveAll: (c) => { for (const room of [...c.rooms.keys()]) this.leave(c, room); this.save(c); },
@@ -165,6 +175,7 @@ export class Relay extends DurableObject {
     if (request.method === 'POST') { try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch { body = null; } }
     const given = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
     const out = await this.answer(path, request.method, body, given, request.headers.get('CF-Connecting-IP') || '');
+    if (out.players) out.body = await this.hub.players();
     this.hub.applyKicks();
     if (request.method === 'POST' && out.status === 200) await this.hub.saveBans();
     return new Response(JSON.stringify(out.body), { status: out.status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });

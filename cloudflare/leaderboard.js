@@ -10,6 +10,7 @@ export function d1Board(db) {
     save: (list) => quiet(db.batch(list.map((e) => db.prepare(
       'INSERT INTO scores (code, name, level, xp, updated_at) VALUES (?1, ?2, ?3, ?4, ?5) ' +
       'ON CONFLICT(code) DO UPDATE SET name = ?2, level = ?3, xp = ?4, updated_at = ?5').bind(e.c, e.n, e.lv, e.xp, e.at)))),
+    all: () => db.prepare('SELECT code AS c, name AS n, level AS lv, xp, updated_at AS at FROM scores').all().then((r) => r.results, () => []),
     drop: (code) => quiet(db.prepare('DELETE FROM scores WHERE code = ?1').bind(code).run()),
   };
 }

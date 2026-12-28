@@ -142,6 +142,7 @@ async function adminApi(req, res, url) {
   }
   const given = String(req.headers.authorization || '').replace(/^Bearer /, '');
   const out = watch.api(url, req.method, body, ADMIN_KEY, given, ipOf(req));
+  if (out.players) out.body = await hub.players();
   hub.applyKicks();
   res.writeHead(out.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(out.body));

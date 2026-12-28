@@ -250,7 +250,21 @@ export class Hub {
     this.watching.delete(c);
     if (!c.fc) return;
     const set = this.online.get(c.fc);
-    if (set) { set.delete(c); if (!set.size) { this.online.delete(c.fc); this.tellFriends(c.fc); } }
+    if (set) { set.delete(c); if (!set.size) { this.online.delete(c.fc); this.tellFriends(c.fc); this.lastSeen(c.fc); } }
+  }
+  async lastSeen(fc) { const u = await this.user(fc); if (u) { u.s = this.now(); this.saveUser(fc); } }
+
+  // Every player the server remembers, for the control board. Newest first.
+  async players() {
+    await this.ready;
+    const all = new Map();
+    // Players from before "last seen" was saved: the website leaderboard knows when their score last changed.
+    for (const e of [...this.lb, ...((this.board && await this.board.all()) || [])]) all.set(e.c, { c: e.c, n: e.n, lv: e.lv, xp: e.xp, s: e.at });
+    const add = (fc, u) => { const o = all.get(fc) || {}; all.set(fc, { c: fc, n: u.n, lv: u.lv ?? o.lv ?? 0, xp: u.xp ?? o.xp ?? 0, s: u.s || o.s || 0, a: u.a || 0 }); };
+    for (const [k, u] of await this.store.list('u:')) if (u) add(k.slice(2), u);
+    for (const fc of this.online.keys()) { const u = this.users.get(fc); if (u) add(fc, u); const o = all.get(fc); if (o) { o.on = 1; o.s = this.now(); } }
+    const list = [...all.values()].sort((a, b) => (b.on || 0) - (a.on || 0) || b.s - a.s || b.lv - a.lv);
+    return { now: this.now(), total: list.length, list: list.slice(0, 5000) };
   }
 
   // ---- who the player is, and their score ----
@@ -261,9 +275,11 @@ export class Hub {
     c.fc = fc;
     const b = this.watch.identify(c.id, fc, name);
     if (b) return this.jail(c, b);
-    const u = await this.user(fc, true);
-    if (u.n !== name) { u.n = name; this.saveUser(fc); }
-    const first = !this.online.has(fc);
+    const isNew = !(await this.user(fc)), u = await this.user(fc, true);
+    const first = !this.online.has(fc), lv = Math.max(0, Math.floor(+m.lv || 0)), xp = Math.max(0, Math.floor(+m.xp || 0));
+    // For the control board's list of all players: s = last seen, a = first seen, lv and xp = what their game last said.
+    if (isNew) u.a = this.now();
+    if (isNew || first || u.n !== name || u.lv !== lv || u.xp !== xp) { Object.assign(u, { n: name, s: this.now(), lv, xp }); this.saveUser(fc); }
     if (!this.online.has(fc)) this.online.set(fc, new Set());
     this.online.get(fc).add(c);
     this.send(c, { t: 'you', c: fc });
@@ -401,7 +417,8 @@ export class Hub {
 // A store that keeps everything in memory (Render, whose files are wiped when it sleeps).
 export function memoryStore() {
   const m = new Map();
-  return { get: (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: (k, v) => { m.set(k, JSON.stringify(v)); } };
+  return { get: (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: (k, v) => { m.set(k, JSON.stringify(v)); },
+    list: (prefix) => [...m].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k, JSON.parse(v)]) };
 }
 
 export { ipCode };

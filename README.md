@@ -220,4 +220,6 @@ The board then shows an "Email me a sign-in link" button instead of a password b
 1. Cloudflare: open the Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `ADMIN_KEY`. Make the password long and don't share it.
 2. Render (optional): add `ADMIN_KEY` in the **Environment** page too.
 
+**All players** lists everyone the server remembers, online or not, with their level, XP, when they were last seen and their friend code. You can search it and sort it. On Render that list starts fresh when the server sleeps.
+
 The board only sees what players send to the online rooms, so it can't catch every cheat. The list starts fresh when the server sleeps. Kicks and bans are kept. The board lives in `admin.mjs`; the leaderboard, friends and the kick warning live in `social.mjs`. On Cloudflare the leaderboard and friends are saved; on Render they start fresh whenever Render sleeps.

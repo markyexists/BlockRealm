@@ -314,6 +314,7 @@ export class Watch {
     if (ok === 'off') return { status: 503, body: { error: 'The control board is off. Set ADMIN_KEY on the server to turn it on.' } };
     if (ok === 'locked') return { status: 429, body: { error: 'Too many wrong passwords. Wait 15 minutes, then try again.' } };
     if (ok === 'wrong') return { status: 401, body: { error: 'Wrong password.' } };
+    if (path === '/api/admin/players' && method === 'GET') return { status: 200, players: true };   // social.mjs has the list
     if (path === '/api/admin/report' && method === 'GET') return { status: 200, body: this.report() };
     if (method !== 'POST' || !body || typeof body !== 'object') return { status: 400, body: { error: 'Something went wrong.' } };
     const id = String(body.id || '');
@@ -409,6 +410,11 @@ input{font:500 16px Rubik,sans-serif;padding:9px 10px;border:2px solid var(--ink
     <section class="card" id="flagged-card" hidden><h2>Need a look</h2><div id="flagged"></div>
       <p class="note">These are signs, not proof. A player with a red sign is the most likely to be cheating.</p></section>
     <section class="card"><h2>Players online</h2><div id="players"></div></section>
+    <section class="card"><h2>All players <span id="a-n"></span></h2>
+      <div class="afind"><input id="a-q" type="search" placeholder="Search a name or friend code" aria-label="Search all players">
+      <div class="filters" id="a-s"><button data-s="seen" aria-pressed="true">Last seen</button><button data-s="lv" aria-pressed="false">Highest level</button><button data-s="n" aria-pressed="false">Name</button></div></div>
+      <div id="all"><p class="empty">Loading…</p></div><button id="a-more" hidden>Show more</button>
+      <p class="note">Everyone who has played while connected to the internet since these lists began in v6.78, online or not.</p></section>
     <section class="card"><h2>Online games</h2><div id="games"></div></section>
     <section class="card"><h2>What happened</h2>
       <div class="filters" id="filters"><button data-f="all" aria-pressed="true">Everything</button><button data-f="flag" aria-pressed="false">Warnings</button><button data-f="chat" aria-pressed="false">Chat</button><button data-f="game" aria-pressed="false">Games</button><button data-f="join" aria-pressed="false">Coming and going</button></div>
@@ -448,9 +454,22 @@ function draw(d){last=d;
   $('log').innerHTML=lg.length?lg.map(function(e){return '<li><time>'+clock(e.at)+'</time><span class="'+e.type+'-t">'+esc(e.text)+'</span></li>'}).join(''):'<li><span class="empty">Nothing yet.</span></li>';
   $('bans').innerHTML=d.bans.length?d.bans.map(function(b){return '<div class="row"><div><div class="nm">'+esc(b.name)+'</div><div class="sub">'+(b.kick?'Kicked · '+ago(b.left)+' left'+(b.waiting?' (counting down, their game is open)':' (paused until they open the game)'):'Banned · '+ago(b.left)+' left')+'</div><div class="sub">'+esc((b.why||[]).join(' '))+'</div></div><div class="acts"><button data-unban="'+esc(b.code)+'">Unban</button></div></div>'}).join(''):'<p class="empty">Nobody is banned.</p>';
   $('status').textContent='Live · updated '+clock(d.now)+' · server awake for '+ago(d.up)+' · most online at once: '+d.peak}
-function load(){if(busy)return;busy=true;call('/api/admin/report').then(function(d){$('login').hidden=true;$('board').hidden=false;$('out').hidden=false;draw(d)})
+function load(){if(busy)return;busy=true;call('/api/admin/report').then(function(d){$('login').hidden=true;$('board').hidden=false;$('out').hidden=false;draw(d);loadAll(d)})
   .catch(function(e){if(e&&(e.status==401||e.status==429||e.status==503)){signOut(e.msg)}else $('status').textContent='Can\\'t reach the server. Trying again…'})
   .then(function(){busy=false})}
+var ALL=null,allAt=0,sortBy='seen',shown=50,onKey='';
+function seen(p){if(p.on)return 'online now';if(!p.s)return 'last seen before Dec 28, 2026';var m=(ALL.now-p.s)/60000;
+  return 'last seen '+(m<1?'just now':m<60?Math.floor(m)+' min ago':m<1440?Math.floor(m/60)+' h ago':new Date(p.s).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))}
+function drawAll(){if(!ALL)return;var q=$('a-q').value.trim().toLowerCase();
+  var L=ALL.list.filter(function(p){return !q||String(p.n).toLowerCase().indexOf(q)>=0||p.c.toLowerCase()===q});
+  if(sortBy=='lv')L.sort(function(a,b){return b.lv-a.lv||b.xp-a.xp});else if(sortBy=='n')L.sort(function(a,b){return String(a.n).localeCompare(String(b.n))});else L.sort(function(a,b){return(b.on||0)-(a.on||0)||b.s-a.s||b.lv-a.lv});
+  $('a-n').textContent='('+ALL.total+')';$('a-more').hidden=L.length<=shown;
+  $('all').innerHTML=L.length?L.slice(0,shown).map(function(p){var bits=[seen(p)];if(p.lv)bits.push('level '+p.lv);if(p.xp)bits.push(Number(p.xp).toLocaleString()+' XP');if(p.a)bits.push('first played '+new Date(p.a).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}));bits.push('friend code '+esc(p.c));
+    return '<div class="row"><div><div class="nm"><span class="dot'+(p.on?'':' off')+'"></span>'+esc(p.n||'Player')+'</div><div class="sub">'+bits.join(' · ')+'</div></div></div>'}).join(''):'<p class="empty">'+(q?'No player matches that.':'No players yet.')+'</p>'}
+function loadAll(d){var k=d.players.map(function(p){return p.fc}).sort().join();if(k===onKey&&Date.now()-allAt<60000)return;onKey=k;allAt=Date.now();
+  call('/api/admin/players').then(function(x){ALL=x;drawAll()}).catch(function(){if(!ALL)$('all').innerHTML='<p class="empty">The list did not load. Trying again soon.</p>'})}
+$('a-q').oninput=function(){shown=50;drawAll()};$('a-more').onclick=function(){shown+=100;drawAll()};
+$('a-s').onclick=function(e){var b=e.target.closest('button');if(!b)return;sortBy=b.dataset.s;[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});drawAll()};
 function start(){clearInterval(timer);load();timer=setInterval(load,3000)}
 function signOut(msg){clearInterval(timer);KEY='';try{sessionStorage.removeItem('tt-admin');localStorage.removeItem('tt-admin-in')}catch(e){}$('board').hidden=true;$('login').hidden=false;$('out').hidden=true;$('status').textContent='Not signed in';$('err').textContent=msg||''}
 $('lf').onsubmit=function(e){e.preventDefault();KEY=$('key').value;try{sessionStorage.setItem('tt-admin',KEY)}catch(_){}$('err').textContent='';start()};
