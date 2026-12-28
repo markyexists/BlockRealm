@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v8.80**: Running and dashing are fair now. Tapping Shift on an empty stamina bar no longer lets you run forever. You can only start a run or a dash when the stamina bar is full. A run lasts about 4 seconds, until you stop or the bar is empty, and then the bar has to fill all the way up again. The bar turns grey while it refills, and the RUN and DASH buttons fade until you can use them. You can still dash in the middle of a run, and the speed potion still lets you run without using stamina.
+
 **v8.79**: The GitHub repo is now called Tower-Tantrum (it was BlockRealm), and the comments feature uses the new name. Nothing changes in the game.
 
 **v8.78**: Kingdom Conquest's world is nine times bigger. There are now 9 huge lands (each as big as the whole old world) with 81 named realms, 324 castles, 972 checkpoints and a great keep in the middle of every land. Up to 48 players and more than 20 computer kings share it. Armies ride 60% faster when nobody is fighting, new players start near other kingdoms so there is always someone to fight, and the map has two views: the whole world, or a closer look around you.

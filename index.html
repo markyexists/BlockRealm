@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v8.79</title>
+<title>Tower Tantrum v8.80</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@ svg{display:block}
   <div class="top"><span>Your castle</span><b id="cvh"></b></div><div class="bar"><i id="cb" style="background:linear-gradient(#7fb6ff,#2f6fd0)"></i></div><div class="bar th"><i id="gb" style="background:#c79a62"></i></div>
   <div class="top"><span>Enemy castle</span><b id="evh"></b></div><div class="bar"><i id="eb" style="background:linear-gradient(#ff8a8a,#c0392b)"></i></div><div class="bar th"><i id="egb" style="background:#c79a62"></i></div>
   <div id="bossr" hidden><div class="top"><span id="bossn"></span><b id="bossh"></b></div><div class="bar"><i id="bb" style="background:#8b1ec0"></i></div></div>
-  <div class="top"><span>You</span><b id="pvh"></b></div><div class="bar"><i id="hpb" style="background:linear-gradient(#ff7b7f,#e5484d)"></i></div><div class="bar th"><i id="stb" style="background:#ffd24a"></i></div>
+  <div class="top"><span>You</span><b id="pvh"></b></div><div class="bar"><i id="hpb" style="background:linear-gradient(#ff7b7f,#e5484d)"></i></div><div class="bar th" id="stbar" title="Stamina"><i id="stb"></i></div>
   <div class="res" id="res"></div><div id="fx"></div>
 </div>
 
@@ -95,6 +95,7 @@ body.arch #tc,body.arch #wv,body.arch #armyb,body.arch #defb,body.arch #powb,bod
 .ab svg{width:46%;height:46%;margin-top:6px}.ab span{margin-top:-12px}
 .ab.press{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .ab.on{background:rgba(255,210,74,.55);border-color:#ffe08a}
+#tc #stbar{height:6px}#stb{background:#ffd24a}#stb.tired{background:#a39c8f}#dash.off,#spr.off{opacity:.5}
 #atk{right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));width:86px;height:86px;background:rgba(200,60,60,.62)}
 #abar{position:fixed;z-index:3;right:calc(14px + var(--sr));bottom:calc(196px + var(--sb));display:grid;grid-template-columns:repeat(4,58px);gap:8px}#abar[hidden]{display:none}#abar .vb{border-color:var(--ac);box-shadow:0 0 12px var(--ac)}#abar .vb em{font-style:normal;font-size:20px;margin-top:2px}#abar .vb i{background:var(--ac)}#abar .vb.on{background:rgba(255,255,255,.35)}
 @media (max-height:520px){#abar{--abw:42px;right:auto;left:50%;transform:translateX(-50%);bottom:calc(6px + var(--sb));grid-template-columns:repeat(4,42px);gap:5px}#abar .vb{width:42px;height:42px}#abar .vb span{display:none}#abar .vb em{font-size:17px}}
@@ -4689,7 +4690,7 @@ addEventListener('pointerdown',()=>{if(AC&&AC.state=='suspended')AC.resume().cat
  },true);
  document.head.insertAdjacentHTML('beforeend',`<style>@media (hover:hover) and (pointer:fine){#pb,#armyb,#defb,#powb{position:relative}#pb::after,#armyb::after,#defb::after,#powb::after{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.4);color:#f2c230;font:700 10px/15px Rubik,sans-serif;text-align:center;pointer-events:none}#go{position:relative;overflow:visible}#go::after{content:'N';position:absolute;right:-7px;top:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2b2420;border:1px solid rgba(255,255,255,.4);color:#f2c230;font:700 10px/15px Rubik,sans-serif;text-align:center;pointer-events:none}#pb::after{content:'Esc'}#armyb::after{content:'H'}#defb::after{content:'G'}#powb::after{content:'P'}}
 .kl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 10px;font-size:14px}.kl kbd{font:700 12px Rubik,sans-serif;background:#efe5d0;border:1px solid #2b2420;border-bottom-width:3px;border-radius:6px;padding:1px 7px;white-space:nowrap;justify-self:start}</style>`);
- const KEYS=[['WASD or arrows','Move'],['Click, F, J or Enter','Attack'],['Shift (hold) or R','Run'],['Space','Jump'],['E or Q','Dash'],['1 to 4','Pick a weapon'],['Z X V B','Drink a potion'],['5 to 9','Build walls, barricades and towers'],['H','Barracks (hire your army)'],['G','Defenses'],['P','Powers'],['C','Crafting table (stand near it)'],['M','Map'],['0','Army orders: follow, charge, hold'],['N','Attack now (start the battle early)'],['U','Upgrade what you stand next to'],['`','Become one of your soldiers'],['F5','First-person view'],['Q or 0','Army orders: follow, charge, hold'],['Tab','Quest log'],['/','Spellbook'],['\\','Armory'],['Esc or Backspace','Close any menu, or pause'],['Move or jump','Leave a battle menu and keep fighting'],['Enter','Play from the title, resume from pause']];
+ const KEYS=[['WASD or arrows','Move'],['Click, F, J or Enter','Attack'],['Shift (hold) or R','Run (needs a full stamina bar)'],['Space','Jump'],['E or Q','Dash (needs a full stamina bar)'],['1 to 4','Pick a weapon'],['Z X V B','Drink a potion'],['5 to 9','Build walls, barricades and towers'],['H','Barracks (hire your army)'],['G','Defenses'],['P','Powers'],['C','Crafting table (stand near it)'],['M','Map'],['0','Army orders: follow, charge, hold'],['N','Attack now (start the battle early)'],['U','Upgrade what you stand next to'],['`','Become one of your soldiers'],['F5','First-person view'],['Q or 0','Army orders: follow, charge, hold'],['Tab','Quest log'],['/','Spellbook'],['\\','Armory'],['Esc or Backspace','Close any menu, or pause'],['Move or jump','Leave a battle menu and keep fighting'],['Enter','Play from the title, resume from pause']];
  const kl=`<details class="sbd" style="margin:4px 0 10px"><summary class="sec" style="cursor:pointer">KEYBOARD SHORTCUTS</summary><div class="kl">${KEYS.map(([k,d])=>`<kbd>${k}</kbd><span>${d}</span>`).join('')}</div></details>`;
  const pb=document.querySelector('#pause .pbtns');if(pb)pb.insertAdjacentHTML('afterend',kl);
 }
@@ -5015,6 +5016,8 @@ function levelWon(){if(HERO)return;if(phase!='battle')return;const L=level;burst
 /* ---------- player ---------- */
 const K={};const joy={x:0,y:0,id:null,ox:0,oy:0},cp={id:null,lx:0,ly:0,sx:0,sy:0,mouse:false};
 let wallMode=0,noResT=-9,upTgt=null;
+/* a dash needs a full stamina bar too, or a run that still has enough left */
+let tiredT=-9;const canDash=u=>u.dashCd<=0&&(u.stam>=100||!!u.run&&u.stam>=25);
 function playerUpdate(u,dt){
   if(u.blink){u.inv=.3;u.vx=u.vz=0;if((u.blinkT-=dt)<=0){u.blinkT=.12;let t=u.blink.shift();while(t&&t.dead)t=u.blink.shift();
       if(!t){u.blink=null;msg('Teleport strike done','good');return}const a=Math.random()*TAU;u.x=t.x+Math.sin(a)*1.1;u.z=t.z+Math.cos(a)*1.1;u.face=Math.atan2(t.x-u.x,t.z-u.z);u.g.rotation.y=u.face;u.atkT=.001;
@@ -5024,11 +5027,17 @@ function playerUpdate(u,dt){
   if(kx||ky){const l=Math.hypot(kx,ky);mx=kx/l;my=ky/l}
   let m=Math.hypot(mx,my);if(m<.15){mx=my=0;m=0}else if(m>1){mx/=m;my/=m;m=1}
   const sy=Math.sin(yaw),cy=Math.cos(yaw),vx=cy*mx+sy*my,vz=-sy*mx+cy*my;
-  const spr=(K.ShiftLeft||K.ShiftRight||sprintTog)&&m>0&&u.stam>1;
-  u.stam=spr?(u.fx.speed>0?u.stam:u.stam-24*dt):Math.min(100,u.stam+(m>0?12:20)*dt);
+  /* v8.80: a run is one burst. It starts only on a full stamina bar and lasts until the player stops or the bar is empty,
+     then the bar has to fill all the way up again. runG lets a run survive a quick change of direction.
+     The speed potion still lets you run without using stamina. */
+  const wantRun=(K.ShiftLeft||K.ShiftRight||sprintTog)&&m>0,freeRun=u.fx.speed>0;
+  if(u.run){if(wantRun)u.runG=.3;else if((u.runG-=dt)<=0)u.run=false;if(!freeRun&&u.stam<=0)u.run=false}
+  else if(wantRun&&(freeRun||u.stam>=100)){u.run=true;u.runG=.3}
+  const spr=!!u.run&&wantRun;
+  if(spr){if(!freeRun)u.stam=Math.max(0,u.stam-24*dt)}else if(!u.run)u.stam=Math.min(100,u.stam+(m>0?12:20)*dt);
   const sp=u.spd*(CLS[PS.cls].spd||1)*(u===P&&TOWN.ae=='swift'?1+.08*TOWN.aeL:1)*(spr?1.7:1)*(u.fx.speed>0?1.45:1)*(u.flyT>0?1.3:1);u.vx=vx*sp;u.vz=vz*sp;if(m>0)u.face=Math.atan2(vx,vz);u.spr=spr;
-  if(act.dash){act.dash=0;if(u.dashCd<=0&&u.stam>=18){const l=m||1;u.dx=m?vx/l:Math.sin(u.face);u.dz=m?vz/l:Math.cos(u.face);u.face=Math.atan2(u.dx,u.dz);
-    u.dashT=.2;u.dashCd=.9;u.stam-=18;u.dHit=new Set();sfx('dash');burst(u.x,u.y+.3,u.z,0xffffff,6)}}
+  if(act.dash){act.dash=0;if(!canDash(u)){if(u.dashCd<=0&&time-tiredT>6){tiredT=time;msg('Wait for your stamina bar to fill up','')}}else{const l=m||1;u.dx=m?vx/l:Math.sin(u.face);u.dz=m?vz/l:Math.cos(u.face);u.face=Math.atan2(u.dx,u.dz);
+    u.dashT=.2;u.dashCd=.9;u.stam-=25;u.dHit=new Set();sfx('dash');burst(u.x,u.y+.3,u.z,0xffffff,6)}}
   if(act.jump){act.jump=0;if(u.flyT>0){u.flyHi=!u.flyHi;msg(u.flyHi?(window.SOLDL&&SOLDL.wk=='sbow'?'Flying high':'Flying high: bigger bombs'):'Flying low')}else if(u.y<=.02){u.vy=7.6;sfx('jump')}}
   const held=atkHeld||K.KeyF||K.KeyJ||K.Enter||K.NumpadEnter||act.atk;
   if(PS.cls=='mage'&&PS.elem=='star'&&hotbar()[sel]=='mstaff'&&!(u.flyT>0)){if(held&&u.atkCd<=0){u.chg=Math.min(3.2,(u.chg||0)+dt);starGlow(u)}else if(u.chg>0){fireStar(u,u.chg);u.chg=0;u.atkCd=.45;starGlow(u)}}
@@ -5300,7 +5309,7 @@ function hud(){const T=myTeam(),MC=castleOf(T),FC=castleOf(foe(T)),pv=MODE=='pvp
   const en=units.filter(u=>u.team==foe(T)&&!u.dead&&!u.hero).length;setT('ws',phase=='build'?(PRAC?'Practice level: no rush':`${HERO?'Next wave':'Prepare'}: ${Math.ceil(phaseT)}s`):HERO?`${en+spawnQ.length} enemies left · best ${PS.heroBest||0}`:`${pv?en+' enemy troops':en+' enemies'} · ${gateUp(FC)?'break their gate':'storm the castle'}`);$('go').hidden=phase!='build'||pv;
   for(const b of document.querySelectorAll('[data-b]'))b.classList.toggle('off',!canPay(BLD[b.dataset.b].c));
   for(const b of document.querySelectorAll('[data-b]'))b.classList.toggle('on',(b.dataset.b=='wall'&&wallMode==1)||(b.dataset.b=='barr'&&wallMode==2));
-  $('dash').classList.toggle('off',P.dashCd>0||P.stam<18);$('spr').classList.toggle('on',sprintTog||!!P.spr);
+  {const tired=!P.run&&P.stam<100&&!(P.fx.speed>0);$('dash').classList.toggle('off',!canDash(P));$('spr').classList.toggle('on',sprintTog||!!P.spr);$('spr').classList.toggle('off',tired);$('stb').classList.toggle('tired',tired)}
   const fxl=[];if(P.flyT>0)fxl.push(['#7ee0ff',P.flyT>900?'Flying':`Flying ${Math.ceil(P.flyT)}s`]);if(P.fx.str>0)fxl.push(['#ff9a1a',`Strength ${Math.ceil(P.fx.str)}s`]);for(const k of TIMED)if(P.fx[k]>0)fxl.push([PUC[k],`${PU[k].name} ${Math.ceil(P.fx[k])}s`]);
   const fx=P.dead?'':fxl.map(([c,t])=>`<span class="chip" style="background:${c}">${t}</span>`).join('');if(hc.fx!==fx){hc.fx=fx;$('fx').innerHTML=fx}
   findUpg();const ul=upLabel();if(hc.upg!==ul){hc.upg=ul;const ub=$('upg');ub.hidden=!ul;if(ul){const[a,b]=ul.split('|');ub.textContent=a;const sm=document.createElement('small');sm.textContent=b;ub.appendChild(sm)}}
@@ -5885,7 +5894,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.79</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.80</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
