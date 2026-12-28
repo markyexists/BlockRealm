@@ -344,7 +344,7 @@ export const PAGE = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Tower Tantrum control board</title>
-<link rel="icon" sizes="48x48" href="/app/icon-48.png?v=6">
+<link rel="icon" sizes="48x48" href="/app/icon-48.png?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>

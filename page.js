@@ -7,8 +7,8 @@
 // Players on the game's old Cloudflare addresses (OLD below) always get that button.
 const HOME = 'https://app.towertantrum.com/';
 const OLD = '/^((www\\.)?towertantrum\\.com|bastion\\.yankoholdings\\.workers\\.dev)$/';
-const APP_TAGS = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" sizes="48x48" href="/app/icon-48.png?v=6"><link rel="icon" sizes="192x192" href="/app/icon-192.png?v=6">' +
-  '<link rel="apple-touch-icon" href="/app/icon-180.png?v=6"><meta name="apple-mobile-web-app-capable" content="yes">' +
+const APP_TAGS = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" sizes="48x48" href="/app/icon-48.png?v=7"><link rel="icon" sizes="192x192" href="/app/icon-192.png?v=7">' +
+  '<link rel="apple-touch-icon" href="/app/icon-180.png?v=7"><meta name="apple-mobile-web-app-capable" content="yes">' +
   '<meta name="apple-mobile-web-app-title" content="Tower Tantrum">' +
   // The picture and text shown when someone shares the game's link (Discord, YouTube, messages and so on).
   '<meta name="description" content="An all-inclusive, epic tower defense by Mark Yanko and Noah Blake.">' +
