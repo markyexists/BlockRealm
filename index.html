@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v8.48</title>
+<title>Tower Tantrum v8.58</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4287,6 +4287,31 @@ document.addEventListener('click',e=>{if(e.target.closest('#kqin,#kqwin')){e.sto
 setTimeout(()=>{try{if(state=='menu')renderTitle()}catch(e){}},0);
 })();
 
+/* v8.58: no spawn camping in PvP, enemy players always visible, and bones for potions in online games */
+{
+const pvp=()=>NET&&MODE=='pvp'&&state=='play'&&P;
+const foes=()=>{const out=[];if(!NET)return out;if(NET.role=='host'){for(const G of NET.peers.values())if(G.proxy&&!G.proxy.dead&&G.team!=P.team)out.push(G.proxy)}else if(NET.pups){for(const u of NET.pups.values())if(!u.dead&&u.team&&u.team!=P.team)out.push(u)}return out};
+/* respawn in the safest of three spots, with a 5-second shield */
+{const _rp=respawnPlayer;respawnPlayer=function(){const r=_rp.apply(this,arguments);if(pvp()||NET&&MODE=='pvp'){const mc=castleOf(P.team),s=P.team=='p'?-1:1,F=foes();
+  const C=[[mc.x,mc.z+s*9],[mc.x-8,mc.z+s*6],[mc.x+8,mc.z+s*6]];let best=C[0],bd=-1;for(const c of C){let d=1e9;for(const f of F)d=Math.min(d,Math.hypot(f.x-c[0],f.z-c[1]));if(!F.length)d=c==C[0]?1e9:0;if(d>bd){bd=d;best=c}}
+  P.x=best[0];P.z=best[1];P.fx.shield=5;P.inv=Math.max(P.inv||0,5);burst(P.x,1,P.z,0x7ee0ff,18,1.2);if(F.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<12))msg('Spawn shield: you can\'t be hurt for 5 seconds.','good')}return r}}
+/* stand in the enemy's spawn and their castle guards shoot you */
+let warnT=0;
+setInterval(()=>{if(!pvp()||P.dead)return;const ec=castleOf(foe(P.team)),s=ec.team=='p'?-1:1;const spots=[[ec.x,ec.z+s*9],[ec.x-8,ec.z+s*6],[ec.x+8,ec.z+s*6]];const near=spots.some(([x,z])=>Math.hypot(P.x-x,P.z-z)<4.2);
+ if(near){const d=P.max*.09;P.hp-=d;burst(P.x,1.4,P.z,0xff4a3a,4,.6);if(time-warnT>3){warnT=time;msg('No spawn camping! Their castle guards are shooting you. Move away from their spawn.','bad');sfx('hit')}if(P.hp<=0){P.hp=0;try{hurt(P,1,null)}catch(e){}}}},500);
+/* enemy players are always visible, with a red marker over their head */
+const mk=new Map();
+setInterval(()=>{if(!pvp()){for(const m of mk.values())scene.remove(m);mk.clear();return}const F=foes(),keep=new Set();for(const u of F){keep.add(u);if(u.g&&!u.g.visible&&!u.dead)u.g.visible=true;let m=mk.get(u);
+  if(!m){m=new THREE.Group();const mt=new THREE.MeshBasicMaterial({color:0xff3a2a,depthTest:false,transparent:true,opacity:.9});const a=new THREE.Mesh(new THREE.BoxGeometry(.5,.18,.5),mt),b=new THREE.Mesh(new THREE.BoxGeometry(.24,.24,.24),mt);b.position.y=-.24;a.renderOrder=b.renderOrder=999;m.add(a,b);scene.add(m);mk.set(u,m)}
+  m.position.set(u.x,(u.y||0)+3.1+Math.sin(time*5)*.12,u.z);m.rotation.y+=.1}
+ for(const[u,m]of mk)if(!keep.has(u)){scene.remove(m);mk.delete(u)}},50);
+/* bones in online games: there are no monsters to drop them, so rocks, ore and enemy troops give some */
+{const _hv=harvest;harvest=function(n){const k=n&&n.kind,alive=n&&n.alive;const r=_hv.apply(this,arguments);if(NET&&n&&alive&&!n.alive&&(k=='rock'||k=='ore'||k=='tree')){const ch=k=='tree'?.25:.6;if(Math.random()<ch){gain('bone',k=='tree'?1:2);msg(`Found ${k=='tree'?'a bone':'some bones'} in the ${k=='tree'?'roots':'rock'}! Bones make potions.`,'good')}}return r}}
+{const _k=kill;kill=function(v,quiet){const was=!v.dead;const r=_k.apply(this,arguments);if(NET&&was&&v.dead&&!quiet&&P&&v.team&&v.team!=P.team&&!EN[v.kind]&&(v.remote||HIRE[v.kind])&&!(typeof isGuest=='function'&&isGuest()))gain('bone',v.remote?3:1);return r}}
+{const _hs=hostStart;hostStart=function(){const r=_hs.apply(this,arguments);if(state=='play'&&INV)INV.bone=(INV.bone||0)+6;return r}}
+{const _gs=guestStart;guestStart=function(h){const r=_gs.apply(this,arguments);setTimeout(()=>{if(INV)INV.bone=(INV.bone||0)+6},500);return r}}
+}
+
 /* v6.37: an optional tutorial you can skip at any step */
 {
 const touch=()=>matchMedia('(pointer:coarse)').matches;
@@ -5759,7 +5784,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.48</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.58</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>

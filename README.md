@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v8.58**: Fairer PvP and potions online. No more spawn camping: when you respawn in PvP you pick the safest of three spots in front of your castle (the one farthest from the enemy player) and get a 5-second shield, and an enemy player who stands in your spawn gets shot by your castle guards (about a fifth of their health every second) until they leave or fall. The enemy player is always shown, with a red marker over their head that shows through walls. Online games (PvP, co-op and the arena) start with 6 bones, rocks and ore often give bones and trees sometimes do, and beating enemy troops or the enemy player gives bones, so potions can be made.
+
 **v8.48**: The music gets quieter while anyone is talking on voice chat (you or a teammate), down to about a fifth of its volume, and comes back smoothly about a second after the talking stops.
 
 **v8.38**: Kingdom Conquest, a new online mode you unlock by beating the last level. The whole kingdom opens up as one big map, and everyone who finished the game fights over it: walk out of your land, draw a loop and come back to claim everything inside, and cross a rival's trail to send them home. Your castle and villages grow with your land, and your kingdom is saved for next time. You can never lose your keep, a 3 by 3 square. Big kingdoms can't touch anyone less than half their size (small ones can fight back), nobody can hit the same player twice within 30 seconds, camping near a keep sends you home, and huge kingdoms crumble at the edges. Computer kings fill the map when few players are on.
