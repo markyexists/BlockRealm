@@ -6,8 +6,10 @@
 // The server never sees the code being typed in by anyone but its owner's game, so nobody can pretend to be someone else.
 
 import { ipCode } from './admin.mjs';
+import { Realm } from './realm.mjs';
 
 const CAMPMAX = 600;
+const BEAT = 150;                      // the last campaign level: beating it opens Kingdom Conquest
 const TESTER = ['whiteboards'];
 const LB_KEEP = 100, LB_SHOW = 50;
 const MAX_FRIENDS = 100, MAX_ASKS = 50;
@@ -55,6 +57,12 @@ export class Hub {
     this.users = new Map();       // friend code -> { n, f: [codes], i: [asks to me], o: [my asks] }
     this.online = new Map();      // friend code -> Set of clients
     this.ready = this.load();
+    // Kingdom Conquest, the online map for players who beat the game (realm.mjs).
+    this.realm = new Realm({
+      now, send,
+      load: async (fc) => (await this.user(fc, true)).k || null,
+      save: async (fc, k) => { const u = await this.user(fc, true); u.k = k; this.saveUser(fc); },
+    });
     this.watching = new Set();    // clients with the leaderboard open
     this.soon = new Map();        // things to send in a moment, so quick changes go out together
     this.invites = new Map();     // 'from>to' -> when, so nobody can spam invites
@@ -142,8 +150,18 @@ export class Hub {
       return true;
     }
     if (m.t === 'fr') { this.ready.then(() => this.friends(c, m)); return true; }
+    if (m.t === 'k') { this.ready.then(() => this.kingdom(c, m)).catch(() => {}); return true; }
     if (m.t === 'lv') { this.ready.then(() => this.levels(c, m)).catch(() => {}); return true; }
     return false;
+  }
+
+  // Only players whose game has beaten the last level get into Kingdom Conquest.
+  async kingdom(c, m) {
+    if (m.a !== 'in') return this.realm.message(c, m);
+    if (!c.fc) return this.send(c, { t: 'k', a: 'out', why: 'wait' });
+    const u = await this.user(c.fc, true), lb = this.lb.find((e) => e.c === c.fc);
+    if (!u.fin && !(lb && lb.lv >= BEAT) && !TESTER.includes(u.n.toLowerCase())) return this.send(c, { t: 'k', a: 'out', why: 'locked' });
+    return this.realm.message(c, m, u.n);
   }
 
   // ---- player-made levels: publish, search, play, like ----
@@ -228,6 +246,7 @@ export class Hub {
   }
 
   goOffline(c) {
+    this.realm.drop(c);
     this.watching.delete(c);
     if (!c.fc) return;
     const set = this.online.get(c.fc);
@@ -259,6 +278,7 @@ export class Hub {
     const red = p && Object.keys(p.flags).some((k) => ['tester', 'level', 'bad'].includes(k));
     if (TESTER.includes(name.toLowerCase()) || red || lv > CAMPMAX) return this.dropScore(fc);
     if (lv < 1) return;
+    if (lv >= BEAT) { const u = this.users.get(fc); if (u && !u.fin) { u.fin = 1; this.saveUser(fc); } }
     const old = this.lb.find((e) => e.c === fc);
     // The website keeps every player, not only the top ones. Sent once per visit, and when something changes.
     if (this.board && c.sent !== name + lv + '/' + xp) {

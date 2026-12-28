@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v8.28</title>
+<title>Tower Tantrum v8.38</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -1552,7 +1552,7 @@ const MUS=(()=>{
   function load(d,k){d.k=k;d.on=true;d.v=0;d.g.gain.value=0;d.a.src=url(k);run(d)}
   function run(d){const q=d.a.play();if(q)q.catch(()=>{})}
   function next(w){const L=tracks(w);key=w;mode=L.join();if(!L.length)return;const i=turn[w]=((turn[w]??-1)+1)%L.length;cur=cur==0?1:0;pl=L[i];load(D[cur],pl)}
-  function want(){if(state=='menu'||state=='over')return'menu';if(ARCH)return'battle';
+  function want(){if(window.TTREALM&&TTREALM.on)return'battle';if(state=='menu'||state=='over')return'menu';if(ARCH)return'battle';
     if(phase=='build')return HERO&&level>1?'battle':'build';
     if(MODE!='pvp'&&units.some(u=>u.team=='e'&&!u.dead&&(u.boss||u.king)))bossT=lastT;
     return lastT-bossT<5?'boss':'battle'}
@@ -4126,6 +4126,167 @@ let lastMap='',lastRun=0;
 setInterval(()=>{if(state=='play'&&curMap!==lastMap){const was=lastMap;lastMap=curMap;if(was){const e=EVT[curMap];if(e&&e.start&&!NET)try{e.start()}catch(err){}setTimeout(intro,1500)}}if(state=='menu')lastMap=''},700);
 }
 
+/* v8.38: Kingdom Conquest. Beat the last level and your whole kingdom opens up: one online map where everybody
+   who finished the game grabs land from each other. The server (realm.mjs) decides everything; this draws it and sends turns. */
+(()=>{
+const kqFin=()=>TESTER()||!!PS.fin||((PS.bestMap||{}).cosmic|0)>=CAMPMAX;
+const ME=[.24,.55,.99],COLS=[0xe5484d,0xf2913d,0xf5c842,0x9ac43c,0x2fa36b,0x2bb5a8,0x8a5cd6,0xc65bcf,0xef6fa4,0x9c6b3f,0xd9d2c0,0x6b7480,0xb5322f,0xd96a1c,0xb8901f,0x5f7f1f,0x1c6f4a,0x18807a,0x5b34a3,0x94318f,0xb83a72,0x6d4524,0xf0b3a0,0x3a424d].map(h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255]);
+const K={on:false,ready:false,n:128,tick:140,id:0,own:null,line:null,t0:null,area:[],ps:new Map(),best:0,time:0,lastD:-1,rank:0};
+const DXZ=[[0,0],[0,-1],[1,0],[0,1],[-1,0]],YAW=[0,Math.PI,Math.PI/2,0,-Math.PI/2];
+document.body.insertAdjacentHTML('beforeend',`<style>
+body.kqon>*:not(#c):not(#kq):not(#msg):not(.ov):not(.socpop){visibility:hidden!important;pointer-events:none!important}
+#kq{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;font:600 15px/1.35 Rubik,sans-serif;color:#fff;cursor:crosshair}#kq[hidden]{display:none}
+#kq .kp{position:absolute;background:rgba(28,22,18,.82);border:2px solid #2b2420;border-radius:8px;padding:8px 12px}
+#kql{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top))}#kql b{display:block;font:900 24px/1.1 Rubik,sans-serif}#kql small{display:block;font-size:13px;color:#e6dcc8}
+#kqr{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:200px}#kqr div{display:flex;gap:7px;align-items:center;font-size:14px;line-height:1.55}#kqr i{width:12px;height:12px;flex:none;border:1px solid #0006}#kqr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kqr .me{color:#ffe08a}
+#kqm{right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));padding:4px!important;line-height:0}#kqm canvas{width:132px;height:132px;image-rendering:pixelated}
+#kqb{position:absolute;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}#kq button{font:800 14px Rubik,sans-serif;min-height:44px;padding:8px 16px;border:2px solid #2b2420;border-radius:8px;background:#efe5d0;color:#2b2420;box-shadow:0 3px 0 #2b2420;cursor:pointer}
+#kqt{position:absolute;left:50%;top:calc(74px + env(safe-area-inset-top));transform:translateX(-50%);width:min(520px,calc(100vw - 24px));display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}#kqt div{background:rgba(28,22,18,.88);border-radius:8px;padding:8px 14px;text-align:center;border-left:5px solid #f5c842}#kqt .good{border-color:#6fcf5a}#kqt .bad{border-color:#e5484d}
+#kqn{position:absolute;inset:0;overflow:hidden;pointer-events:none}#kqn span{position:absolute;left:0;top:0;font:800 13px Rubik,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000}#kqn small{font-weight:600;opacity:.9}
+#kqh{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,16,12,.6);padding:12px;overflow:auto;cursor:default}#kqh[hidden]{display:none}#kqh .kc{background:#fbf6ea;color:#2b2420;border:3px solid #2b2420;border-bottom-width:8px;border-radius:10px;max-width:560px;padding:18px 20px;font-weight:500;touch-action:pan-y}#kqh h2{font:900 26px/1.1 Cinzel,serif;margin:0 0 8px}#kqh ul{margin:8px 0 14px;padding-left:20px}#kqh li{margin:5px 0}#kqh .kb{display:flex;gap:10px;flex-wrap:wrap}#kqh .kb button:first-child{background:#3d8bfd;color:#fff}
+.hubc.k{grid-column:1/-1;min-height:0;background:#e3cff5}.hubc.k.lk{background:#ddd6ca}
+@media (max-width:700px),(max-height:520px){#kqr{width:140px;padding:5px 8px!important}#kqr div{font-size:12px;line-height:1.4}#kqr div:nth-child(n+5):not(.me){display:none}#kql b{font-size:18px}#kqm canvas{width:88px;height:88px}#kqh .kc{padding:12px 14px;font-size:14px}#kqh li{margin:3px 0}#kqt{top:calc(100px + env(safe-area-inset-top))}}
+</style><div id="kq" hidden><div id="kqn"></div><div class="kp" id="kql"></div><div class="kp" id="kqr"></div><div class="kp" id="kqm"><canvas width="128" height="128"></canvas></div><div id="kqb"><button id="kqq">RULES &amp; LEAVE</button></div><div id="kqt" role="status"></div>
+<div id="kqh" hidden><div class="kc"><h2>Kingdom Conquest</h2><p style="margin:0">The whole kingdom is open. Everyone here has beaten the game, and everyone wants more land.</p><ul>
+<li><b>Grab land:</b> walk out of your land, draw a loop, and come back. Everything you circled is yours.</li>
+<li><b>Watch your trail:</b> if a rival crosses it, you lose the trail and go back to your keep. Cross theirs to send them home.</li>
+<li><b>You can't be wiped out:</b> your keep, a 3 by 3 square, can never be taken.</li>
+<li><b>No bullying:</b> kingdoms can't touch anyone less than half their size. Small kingdoms can still attack big ones.</li>
+<li><b>No picking on people:</b> after you hit someone, you must leave them alone for 30 seconds.</li>
+<li><b>No camping:</b> wait around near someone's keep and you get sent home.</li></ul>
+<p style="margin:0 0 12px" id="kqc"></p><div class="kb"><button id="kqgo">PLAY</button><button id="kqlv">LEAVE</button></div></div></div></div>`);
+const el=$('kq'),mini=el.querySelector('canvas'),mx=mini.getContext('2d'),mImg=mx.createImageData(128,128);
+$('kqc').textContent=matchMedia('(pointer:coarse)').matches?'Swipe to turn. Tap to stop when you are on your own land.':'Turn with WASD or the arrow keys, or drag the mouse. Space stops you on your own land.';
+
+/* ---- one pool of blocks draws everything ---- */
+const CAP=9000;let sc=null,cm,im,mat,colr,cnt=0,sunL;
+function setup(){if(sc)return;sc=new THREE.Scene();sc.background=new THREE.Color(0x8cc4e8);cm=new THREE.PerspectiveCamera(48,1,.5,160);
+  sc.add(new THREE.HemisphereLight(0xeaf4ff,0x6b7a4a,.5));sunL=new THREE.DirectionalLight(0xfff0d6,.68);sc.add(sunL,sunL.target);const c=sunL.shadow.camera;c.left=c.bottom=-30;c.right=c.top=30;c.near=1;c.far=110;sunL.shadow.bias=-.0015;sunL.shadow.normalBias=.03;sunL.shadow.mapSize.set(2048,2048);
+  im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),CAP);im.frustumCulled=false;im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.instanceColor.setUsage(THREE.DynamicDrawUsage);mat=im.instanceMatrix.array;colr=im.instanceColor.array;im.castShadow=im.receiveShadow=true;sc.add(im);
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:0x3f8fc9}));w.rotation.x=-Math.PI/2;w.position.set(64,-.6,64);sc.add(w)}
+/* a block with its bottom at y; f makes it lighter or darker; ya turns it around (px,pz) */
+function box(x,y,z,sx,sy,sz,c,f=1,ya=0,px=0,pz=0){if(cnt>=CAP)return;let cs=1,sn=0;if(ya){cs=Math.cos(ya);sn=Math.sin(ya);const a=x*cs+z*sn,b=z*cs-x*sn;x=a+px;z=b+pz}
+  const o=cnt*16;mat[o]=cs*sx;mat[o+1]=0;mat[o+2]=-sn*sx;mat[o+3]=0;mat[o+4]=0;mat[o+5]=sy;mat[o+6]=0;mat[o+7]=0;mat[o+8]=sn*sz;mat[o+9]=0;mat[o+10]=cs*sz;mat[o+11]=0;mat[o+12]=x;mat[o+13]=y+sy/2;mat[o+14]=z;mat[o+15]=1;
+  const q=cnt*3;colr[q]=Math.min(1,c[0]*f);colr[q+1]=Math.min(1,c[1]*f);colr[q+2]=Math.min(1,c[2]*f);cnt++}
+const G1=[.37,.62,.25],SAND=[.86,.78,.55],WOODC=[.42,.29,.18],LEAF=[.25,.5,.2],STONE=[.61,.58,.53],DARK=[.2,.18,.2],WHITE=[.95,.92,.86],SKINC=[.88,.68,.53],GOLD=[.98,.79,.26],FL=[[.95,.35,.4],[.98,.85,.35],[.8,.6,.95]];
+const hash=i=>{let h=Math.imul(i+7,2654435761);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h>>>0)/4294967296};
+const colOf=id=>{if(id==K.id)return ME;const p=K.ps.get(id);return p?COLS[p.col%COLS.length]:STONE};
+const tierOf=a=>a<60?0:a<250?1:a<800?2:3;
+function drawKeep(p){const c=colOf(p.id),t=tierOf(K.area[p.id]||0),x=p.hx,z=p.hz,h=.9+t*.35,y=.3;
+  box(x,y,z,2.5,h,2.5,STONE,1);box(x,y,z+1.27,.7,.75,.1,DARK);
+  for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const th=h+.5+t*.25;box(x+a*1.15,y,z+b*1.15,.7,th,.7,STONE,1.12);box(x+a*1.15,y+th,z+b*1.15,.86,.22,.86,c,1.05);box(x+a*1.15,y+th+.22,z+b*1.15,.5,.24,.5,c,.85)}
+  for(let i=-1;i<2;i++){box(x+i*.55,y+h,z+1.12,.3,.22,.25,STONE,1.2);box(x+i*.55,y+h,z-1.12,.3,.22,.25,STONE,1.2)}
+  if(t>0){const kh=1+t*.7;box(x,y+h,z,1.2,kh,1.2,STONE,1.18);box(x,y+h+kh,z,1.4,.25,1.4,c);box(x,y+h+kh+.25,z,.9,.3,.9,c,.85);box(x,y+h+kh+.55,z,.08,.9,.08,WOODC);box(x+.3,y+h+kh+1.05,z,.55,.35,.06,c,1.2);if(t>2)box(x,y+h+kh+.55,z,.45,.35,.45,GOLD)}
+  else{box(x,y+h,z,.08,1.1,.08,WOODC);box(x+.3,y+h+.7,z,.55,.35,.06,c,1.2)}}
+function drawHero(p){const c=colOf(p.id),x=p.rx,z=p.rz,mv=p.moving,sw=mv?Math.sin(K.time*14)*.16:0,y=p.ry,q=(bx,by,bz,a,b,d,k,f)=>box(bx,y+by,bz,a,b,d,k,f,p.yaw,x,z);
+  if(p.f&2&&(K.time*6|0)%2)return;
+  q(-.16,0,sw,.24,.4,.26,DARK);q(.16,0,-sw,.24,.4,.26,DARK);q(0,.4,0,.66,.6,.4,c,1);q(-.43,.45,-sw,.18,.52,.24,c,.85);q(.43,.45,sw,.18,.52,.24,c,.85);q(0,1,0,.5,.46,.46,SKINC);q(0,1.4,0,.56,.12,.52,GOLD);for(const a of[-.2,0,.2])q(a,1.52,.18,.1,.13,.1,GOLD);q(-.12,1.18,.24,.08,.1,.03,DARK);q(.12,1.18,.24,.08,.1,.03,DARK);
+  q(0,.3,-.27,.62,.72,.08,c,.7);q(-.5,.3,-.1,.07,1.75,.07,WOODC);q(-.5,1.55,-.38,.06,.45,.5,c,1.25);
+  if(p.f&1)for(let i=0;i<4;i++){const a=K.time*2+i*Math.PI/2;box(Math.sin(a)*.95,y+.55+Math.sin(K.time*3+i)*.1,Math.cos(a)*.95,.4,.5,.1,GOLD,1.1,0);const o=(cnt-1)*16;mat[o+12]+=x;mat[o+14]+=z}}
+function draw(){const me=K.ps.get(K.id);if(!me)return;setup();const W=innerWidth,H=innerHeight,as=W/H,tall=as<1?1.3:1,n=K.n;
+  const hx=Math.min(34,Math.ceil(13*as*tall)+5),zu=Math.ceil(20*tall),zd=Math.ceil(11*tall),cx=me.cx,cz=me.cz;cnt=0;
+  const x0=Math.max(-1,Math.floor(cx-hx)),x1=Math.min(n,Math.ceil(cx+hx)),z0=Math.max(-1,Math.floor(cz-zu)),z1=Math.min(n,Math.ceil(cz+zd));
+  const near=(x,z)=>{for(const p of K.ps.values())if(Math.abs(p.rx-x)<.9&&Math.abs(p.rz-z)<.9||Math.abs(p.hx-x)<2&&Math.abs(p.hz-z)<2)return true;return false};
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(x<0||z<0||x>=n||z>=n){box(x,-.7,z,1,.62,1,SAND,(x+z)&1?1:.96);continue}
+    const i=z*n+x,o=K.own[i],l=K.line[i],h=hash(i),ck=((x+z)&1?1:.95)*(.97+h*.06),ag=K.time-K.t0[i];
+    const up=ag<.5?Math.sin(ag/.5*Math.PI)*.5:0;
+    if(o){const c=colOf(o),pro=o!=K.id&&K.safe[o];box(x,-.7,z,1,1+up,1,c,(pro&&(x+z)%4==0?.72:1)*ck)}else box(x,-.7,z,1,.7+up*.5,1,G1,ck);
+    const y=o?.3+up:up*.5;
+    if(l){box(x,y,z,.72,.12+Math.sin(K.time*7+x+z)*.03,.72,colOf(l),1.35);continue}
+    if(h>.09||near(x,z))continue;
+    if(o){if(h<.022){const c=colOf(o);box(x,y,z,.62,.45,.56,WHITE);box(x,y+.45,z,.76,.17,.7,c,.75);box(x,y+.62,z,.46,.15,.7,c,.62);box(x,y,z+.29,.16,.27,.03,WOODC)}
+      else if(h<.034){const c=colOf(o);box(x,y,z,.42,1,.42,STONE,1.05);box(x,y+1,z,.58,.18,.58,STONE,1.2);box(x,y+1.18,z,.4,.2,.4,c,.8)}
+      else if(h<.055){box(x,y,z,.16,.4,.16,WOODC);box(x,y+.35,z,.66,.42,.66,LEAF,1.1);box(x,y+.77,z,.4,.28,.4,LEAF,1.3)}
+      else if(h<.066){box(x,y,z,.85,.1,.85,GOLD,.85);box(x-.2,y+.1,z,.12,.14,.7,GOLD);box(x+.2,y+.1,z,.12,.14,.7,GOLD)}}
+    else if(h<.045){const s=.9+h*8;box(x,y,z,.2,.5,.2,WOODC);box(x,y+.45,z,.85*s,.5,.85*s,LEAF);box(x,y+.95,z,.52*s,.4,.52*s,LEAF,1.2)}
+    else if(h<.056){box(x,y,z,.6,.35,.5,STONE);box(x+.12,y+.35,z,.32,.2,.3,STONE,1.12)}
+    else{const f=FL[(h*1e4|0)%3];box(x+.2,y,z-.1,.1,.18,.1,f);box(x-.2,y,z+.2,.1,.14,.1,f,.9)}}
+  for(const p of K.ps.values()){if(p.hx>x0-3&&p.hx<x1+3&&p.hz>z0-3&&p.hz<z1+3)drawKeep(p);if(!(p.f&4)&&p.rx>x0-1&&p.rx<x1+1&&p.rz>z0-1&&p.rz<z1+1)drawHero(p)}
+  im.count=cnt;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;
+  cm.aspect=as;cm.position.set(cx,17.5*tall,cz+11.5*tall);cm.lookAt(cx,0,cz-1.5);cm.updateProjectionMatrix();sunL.castShadow=SET.q!='low';sunL.position.set(cx-22,40,cz+14);sunL.target.position.set(cx,0,cz-4);
+  R.render(sc,cm)}
+
+/* ---- what the server says ---- */
+function areas(){K.area=[];for(const o of K.own)if(o)K.area[o]=(K.area[o]||0)+1;safes()}
+function safes(){const a=K.area[K.id]||0;K.safe=[];for(const p of K.ps.values())K.safe[p.id]=p.id!=K.id&&(a>60&&a>(K.area[p.id]||0)*2||p.f&5)}
+function addP(p){Object.assign(p,{rx:p.x,rz:p.z,ry:.3,yaw:0,f:0,cx:p.x,cz:p.z});K.ps.set(p.id,p)}
+function open(r){const a=new Uint8Array(K.n*K.n);let i=0;for(let k=0;k<r.length;k+=2){a.fill(r[k+1],i,i+r[k]);i+=r[k]}return a}
+function toast(t,k){const d=document.createElement('div');d.className=k||'';d.textContent=t;$('kqt').prepend(d);while($('kqt').children.length>3)$('kqt').lastChild.remove();setTimeout(()=>d.remove(),4200)}
+const WHY={small:n=>`${n}'s kingdom is less than half your size, so it is protected.`,shield:n=>`${n} has a shield right now.`,rest:n=>`You just hit ${n}. Leave them alone for a bit.`,away:n=>`${n} lost their connection, so their land is safe for now.`,keep:n=>`That's ${n}'s keep. Nobody can take it.`};
+function got(m){if(!K.on)return;
+  if(m.a=='in'){K.n=m.n;K.tick=m.tick;K.id=m.id;K.best=m.best;K.own=open(m.map);K.line=open(m.lines);K.t0=new Float32Array(K.own.length).fill(-9);K.ps.clear();m.ps.forEach(addP);K.ready=true;K.lastD=-1;areas();wait('');hud();if(m.back)toast(`Welcome back! You start with ${m.back} tiles of your old kingdom.`,'good');return}
+  if(m.a=='out'){if(m.why=='wait'||m.why=='locked'&&++K.nope<5){setTimeout(ask,900);return}leave();const T={full:'The kingdom map is full right now. Try again in a minute.',idle:'You were away for 5 minutes, so you left the map. Your kingdom is saved.',twice:'You opened Kingdom Conquest somewhere else, so it closed here.',locked:`Beat level ${CAMPMAX} to open Kingdom Conquest.`};msg(T[m.why]||'You left Kingdom Conquest.',m.why=='idle'?'':'bad');return}
+  if(!K.ready)return;
+  if(m.a=='new'){addP(m.p);return}
+  if(m.a=='bye'){K.ps.delete(m.id);return}
+  if(m.a=='t'){
+    if(m.o){for(let k=0;k<m.o.length;k+=3){const o=m.o[k+2];for(let i=m.o[k];i<m.o[k]+m.o[k+1];i++){const w=K.own[i];if(w)K.area[w]--;if(o)K.area[o]=(K.area[o]||0)+1;K.own[i]=o;K.t0[i]=K.time+(o==K.id?hash(i)*.15:0)}}safes()}
+    if(m.l)for(let k=0;k<m.l.length;k+=2)K.line[m.l[k]]=m.l[k+1];
+    if(m.p)for(const[id,x,z,d,f]of m.p){const p=K.ps.get(id);if(!p)continue;p.x=x;p.z=z;p.d=d;if((p.f&5)!=(f&5)){p.f=f;safes()}p.f=f;p.mt=K.time;if(f&8){p.rx=x;p.rz=z}}
+    return}
+  if(m.a=='e'){const n=m.by;
+    if(m.e=='took'){const xp=Math.min(60,Math.ceil(m.n/4));PS.xp+=xp;savePS();toast(`+${m.n} tile${m.n>1?'s':''}, +${xp} XP`,'good');sfx('cap')}
+    else if(m.e=='cut'){toast(`${n} crossed your trail! You're back at your keep with a shield.`,'bad');sfx('boom')}
+    else if(m.e=='got'){PS.xp+=25;savePS();toast(`You sent ${n} home! +25 XP`,'good');sfx('horn')}
+    else if(m.e=='lost')toast(`${n} took ${m.n} tile${m.n>1?'s':''} from you.`,'bad');
+    else if(m.e=='camp')toast(`No camping! You waited too long near ${n}'s keep.`,'bad');
+    else if(m.e=='big')toast('Your kingdom is so big that its edges are crumbling.','');
+    else if(m.e=='stop'&&WHY[m.n])toast(WHY[m.n](n),'')}}
+addEventListener('tt-kq',e=>got(e.detail));
+function wait(t){let d=$('kqw');if(!t){if(d)d.remove();return}if(!d){$('kqt').insertAdjacentHTML('beforeend','<div id="kqw"></div>');d=$('kqw')}d.textContent=t}
+function ask(){if(!K.on||K.ready)return;if(window.TTSEND)window.TTSEND({t:'k',a:'in'})}
+/* the connection dropped or came back */
+setInterval(()=>{if(!K.on)return;const s=window.TTSEND;if(s!==K.snd){K.snd=s;K.ready=false;if(s)setTimeout(ask,500);else wait('Connection lost. Getting you back in…')}else if(!K.ready&&s&&++K.tries%6==0)ask();
+  if(!K.ready&&++K.waited==40)toast("The online server isn't answering. Check your internet, or leave and try again.",'bad')},500);
+
+/* ---- coming and going ---- */
+function enter(){if(K.on||NET||state!='menu')return;if(!kqFin()){msg(`Beat level ${CAMPMAX} to open Kingdom Conquest.`,'bad');return}
+  if(!SET.online||!room&&!window.TTSEND){msg(SET.online?'Still connecting to the online server. Try again in a moment.':'Kingdom Conquest is online. Turn Online on first.','bad');return}
+  try{setup()}catch(e){}K.on=true;K.ready=false;K.snd=window.TTSEND;K.tries=0;K.waited=0;K.nope=0;if(window.TTSEND)SOC.open(window.TTSEND);/* tell the server our newest level first */K.ps.clear();$('ov').hidden=true;el.hidden=false;document.body.classList.add('kqon');$('kql').innerHTML='';$('kqr').innerHTML='';$('kqn').innerHTML='';$('kqt').innerHTML='';wait('Opening the kingdom…');
+  let seen=false;try{seen=!!localStorage.getItem('tt-kq-seen')}catch(e){}$('kqh').hidden=seen;ask();sfx('horn')}
+function leave(){if(!K.on)return;if(window.TTSEND)window.TTSEND({t:'k',a:'out'});K.on=K.ready=false;el.hidden=true;document.body.classList.remove('kqon');if(state=='menu'){$('ov').hidden=false;renderTitle()}}
+function rules(on){$('kqh').hidden=!on;if(on)turn(0);else try{localStorage.setItem('tt-kq-seen','1')}catch(e){}}
+$('kqq').onclick=()=>rules(true);$('kqgo').onclick=()=>rules(false);$('kqlv').onclick=()=>{$('kqh').hidden=true;leave()};
+
+/* ---- controls ---- */
+function turn(d){if(!K.ready||d&&!$('kqh').hidden||d==K.lastD)return;K.lastD=d;if(window.TTSEND)window.TTSEND({t:'k',a:'d',d})}
+const KEYD={KeyW:1,ArrowUp:1,KeyD:2,ArrowRight:2,KeyS:3,ArrowDown:3,KeyA:4,ArrowLeft:4,Space:0};
+addEventListener('keydown',e=>{if(!K.on)return;const t=e.target&&e.target.closest&&e.target.closest('#kq button');if(e.code=='Tab'||t&&(e.code=='Enter'||e.code=='Space')||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;if(document.querySelector('.ov:not(#ov):not([hidden])'))return;e.stopImmediatePropagation();
+  if(e.code=='Escape'){rules($('kqh').hidden);return}if(e.code in KEYD){e.preventDefault();if(!e.repeat)turn(KEYD[e.code])}},true);
+let pt=null;el.addEventListener('pointerdown',e=>{if(e.target.closest('button,#kqh'))return;pt={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+el.addEventListener('pointermove',e=>{if(!pt||e.pointerId!=pt.id)return;const dx=e.clientX-pt.x,dy=e.clientY-pt.y;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;pt.x=e.clientX;pt.y=e.clientY;pt.moved=true;turn(Math.abs(dx)>Math.abs(dy)?dx>0?2:4:dy>0?3:1)});
+for(const n of['pointerup','pointercancel'])el.addEventListener(n,e=>{if(pt&&e.pointerId==pt.id){if(!pt.moved&&n=='pointerup')turn(0);pt=null}});
+
+/* ---- numbers, names and the small map ---- */
+const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join()})`;
+function hud(){const a=K.area[K.id]||0,L=[...K.ps.values()].sort((p,q)=>(K.area[q.id]||0)-(K.area[p.id]||0)),r=L.findIndex(p=>p.id==K.id)+1;K.best=Math.max(K.best,a);
+  $('kql').innerHTML=`<b>${a.toLocaleString()} tiles</b><small>${(a*100/K.own.length).toFixed(1)}% of the map · number ${r} of ${L.length}</small><small>Your biggest: ${K.best.toLocaleString()}</small>`;
+  const T=L.slice(0,6);if(r>6)T[5]=L[r-1];$('kqr').replaceChildren(...T.map(p=>{const d=document.createElement('div'),i=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');if(p.id==K.id)d.className='me';i.style.background=css(colOf(p.id));s.textContent=p.id==K.id?'You':p.n+(p.bot?' (bot)':'');b.textContent=(K.area[p.id]||0).toLocaleString();d.append(i,s,b);return d}));
+  const D=mImg.data,cc=[];for(let i=0;i<K.own.length;i++){const o=K.line[i]||K.own[i],c=o?cc[o]||(cc[o]=colOf(o)):G1,k=i*4;D[k]=c[0]*255;D[k+1]=c[1]*255;D[k+2]=c[2]*255;D[k+3]=255}mx.putImageData(mImg,0,0);
+  for(const p of K.ps.values()){if(p.f&4)continue;const s=p.id==K.id?5:3;mx.fillStyle='#000';mx.fillRect(p.x-s/2-1|0,p.z-s/2-1|0,s+2,s+2);mx.fillStyle=p.id==K.id?'#fff':css(colOf(p.id));mx.fillRect(p.x-s/2|0,p.z-s/2|0,s,s)}}
+const lab=new Map(),V3=new THREE.Vector3();
+function names(){for(const[id,d]of lab)if(!K.ps.has(id)||!d.isConnected){d.remove();lab.delete(id)}
+  for(const p of K.ps.values()){let d=lab.get(p.id);if(!d){d=document.createElement('span');$('kqn').append(d);lab.set(p.id,d)}
+    const t=(p.id==K.id?'You':p.n)+(p.f&1?' · shield':p.id!=K.id&&K.safe[p.id]?' · protected':'');if(d._t!=t){d._t=t;d.textContent=t}
+    V3.set(p.rx,2.5,p.rz).project(cm);const on=!(p.f&4)&&Math.abs(V3.x)<1.05&&Math.abs(V3.y)<1.05;d.style.display=on?'':'none';if(on)d.style.transform=`translate(-50%,-100%) translate(${(V3.x+1)/2*innerWidth}px,${(1-V3.y)/2*innerHeight}px)`}}
+let hT=0;
+function frame(dt){if(state!='menu'||NET){leave();return}K.time+=dt;if(!K.ready){if(sc&&K.ps.size)draw();return}
+  const st=Math.min(1,dt*1000/K.tick*1.12);
+  for(const p of K.ps.values()){const dx=p.x-p.rx,dz=p.z-p.rz,l=Math.abs(dx)+Math.abs(dz);if(l>4){p.rx=p.x;p.rz=p.z}else if(l>0){const k=Math.min(1,st*Math.max(1,l)/l);p.rx+=dx*k;p.rz+=dz*k}
+    p.moving=l>.01||K.time-(p.mt||0)<.2&&p.d>0;if(p.d){let a=YAW[p.d]-p.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));p.yaw+=a*Math.min(1,dt*16)}
+    const o=K.own[Math.round(p.rz)*K.n+Math.round(p.rx)];p.ry+=((o?.3:0)-p.ry)*Math.min(1,dt*14);
+    const far=Math.abs(p.rx-p.cx)+Math.abs(p.rz-p.cz)>25,e=far?1:Math.min(1,dt*7);p.cx+=(p.rx-p.cx)*e;p.cz+=(p.rz-p.cz)*e}
+  draw();names();if((hT-=dt)<=0){hT=.3;hud()}}
+window.TTREALM={get on(){return K.on},frame,enter,leave,K};
+
+/* ---- how you get here: the title screen, and the screen for beating the game ---- */
+{const _rt=renderTitle;renderTitle=function(){const r=_rt.apply(this,arguments);try{const h=document.querySelector('#card .hubv');if(h&&!h.querySelector('.k')){const ok=kqFin();
+  h.insertAdjacentHTML('beforeend',`<button class="hubc k${ok?'':' lk'}" id="kqin"><span class="h8n">${ok?'YOUR KINGDOM':'LOCKED · BEAT THE GAME'}</span><span class="h8b">Kingdom Conquest</span><span class="h8d">${ok?'The whole kingdom is open. Claim land, take it from other champions, and grow your castle. You can never lose your keep.':`Beat all ${CAMPMAX} levels to open the full kingdom, and fight other champions for land online.`}</span>${ok?'<span class="h8g">ENTER YOUR KINGDOM</span>':''}</button>`)}}catch(e){}return r}}
+document.addEventListener('click',e=>{if(e.target.closest('#kqin,#kqwin')){e.stopImmediatePropagation();if(e.target.closest('#kqwin')){toTitle();setTimeout(enter,60)}else enter()}},true);
+{const _ce=campEnd;campEnd=function(L){const last=campOf(curMap)==CAMP.length-1,r=_ce.apply(this,arguments);if(r&&last){PS.fin=1;savePS();delete $('card').dataset.v;const g=document.querySelector('#card .go'),s=document.querySelector('#card .stat');if(g&&!$('kqwin')){s&&s.insertAdjacentHTML('beforeend','<br><b>Kingdom Conquest is unlocked!</b> Your full kingdom is open: claim land and fight other champions for it.');g.insertAdjacentHTML('afterbegin','<button class="big" id="kqwin">ENTER YOUR KINGDOM</button>')}}return r}}
+setTimeout(()=>{try{if(state=='menu')renderTitle()}catch(e){}},0);
+})();
+
 /* v6.37: an optional tutorial you can skip at any step */
 {
 const touch=()=>matchMedia('(pointer:coarse)').matches;
@@ -5327,6 +5488,7 @@ function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}ca
       /* leaderboard, friends, and the warning for kicked or banned players */
       if(m.t=='blocked'){const w=ws;ctl.until=Date.now()+(+m.left||0);if(m.kick)setTimeout(()=>{try{w.close()}catch(_){}},(+m.left||0)+1500);SOC.got(m);return}
       if(m.t=='you'||m.t=='lb'||m.t=='fr'||m.t=='inv'){SOC.got(m);return}
+      if(m.t=='k'){dispatchEvent(new CustomEvent('tt-kq',{detail:m}));return}
       if(m.t=='lv'){dispatchEvent(new CustomEvent('tt-lv',{detail:m}));return}
       if(m.t=='chatwarn'){dispatchEvent(new Event('tt-chatwarn'));return}
       const r=rooms.get(m.r);if(!r)return;if(m.t=='peers'){r._o.clear();for(const x of m.list||[])r._o.set(x.peer,Object.freeze(x.d||{}))}
@@ -5595,7 +5757,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.28</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.38</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -5722,6 +5884,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
   if(live){if(isGuest())guestStep(dt);else step(dt);if((hudT+=dt)>.1){hudT=0;hud()}if((mmT+=dt)>.35){mmT=0;drawWorld(mc,4,false);drawOnline()}}
   if((state=='hire'||state=='pow'||state=='wand')&&(panT-=raw)<=0){panT=1;if(state=='pow')renderPow();if(state=='wand'){if(!wTgt||wTgt.dead||!wTgt.wander){closeWand();msg('He left the island.','bad')}else renderWand()}}
   netTick(dt);syncOnline(dt);if(state=='menu'&&(ostT-=dt)<=0){ostT=.5;updOst();renderLobby()}
+  if(window.TTREALM&&TTREALM.on){TTREALM.frame(Math.min(.1,raw));tune(raw,now);return}
   if(live||state=='menu'||state=='over')visuals(dt);updateCam(dt);R.render(scene,cam);tune(raw,now)}
 
 /* full screen */
