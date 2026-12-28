@@ -105,11 +105,14 @@ def h_steel():
     if lo():
         box('h', 'steel', .42, .18, .42, 0, 1.77, 0); box('h', 'steel', .46, .04, .46, 0, 1.69, 0); box('h', 'steel', .04, .14, .03, 0, 1.61, .2)
         return
-    ball('h', 'steel', .225, 0, 1.68, 0, sy=.85)
-    cyl('h', 'steel', .24, .05, 0, 1.68, 0, seg=pick(4, 12, 20))
+    box('h', 'steel', .42, .18, .42, 0, 1.77, 0)
+    box('h', 'steel', .46, .05, .46, 0, 1.68, 0)
+    box('h', 'steel', .3, .06, .3, 0, 1.88, 0)
     box('h', 'steel', .045, .16, .04, 0, 1.6, .22)
     if hi():
-        box('h', 'steel', .03, .2, .38, 0, 1.86, 0, bevel=.5)
+        box('h', 'steel', .04, .14, .36, 0, 1.96, 0)
+        for sx in (-1, 1):
+            box('h', 'steel', .04, .2, .2, sx * .22, 1.6, .02)
 
 
 def h_crown():
@@ -118,23 +121,26 @@ def h_crown():
         for a, c in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
             box('h', 'crown', .08, .13, .08, a * .16, 1.88, c * .16)
         return
-    rbox('h', 'hair', .4, .1, .39, 0, 1.75, 0, round_=.6)
-    cyl('h', 'crown', .2, .08, 0, 1.8, 0, seg=pick(4, 10, 20))
-    n = pick(4, 5, 8)
-    for i in range(n):
-        a = i / n * math.tau
-        cone('h', 'crown', .045, .14, math.sin(a) * .18, 1.9, math.cos(a) * .18, seg=pick(4, 4, 6))
-        if hi():
-            ball('h', 'glow', .025, math.sin(a) * .2, 1.8, math.cos(a) * .2)
+    box('h', 'hair', .4, .1, .4, 0, 1.75, 0)
+    box('h', 'crown', .42, .07, .42, 0, 1.8, 0)
+    spots = ((-1, -1), (1, -1), (-1, 1), (1, 1)) + (((0, -1), (0, 1), (-1, 0), (1, 0)) if hi() else ())
+    for a, c in spots:
+        box('h', 'crown', .08, .14, .08, a * .17, 1.89, c * .17)
+    if hi():
+        for a, c in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            box('h', 'glow', .05, .04, .05, a * .21, 1.8, c * .21)
 
 
 def h_hood():
     if lo():
         box('h', 'hood', .42, .2, .42, 0, 1.76, 0); box('h', 'hood', .44, .1, .1, 0, 1.66, -.18)
         return
-    ball('h', 'hood', .235, 0, 1.64, -.02, sy=1.02, sz=1.05)
-    cone('h', 'hood', .12, .2, 0, 1.78, -.2, rx=-1.0)
-    box('h', 'hood', .44, .1, .12, 0, 1.4, -.05)
+    box('h', 'hood', .44, .22, .44, 0, 1.76, -.01)
+    for sx in (-1, 1):
+        box('h', 'hood', .05, .38, .4, sx * .215, 1.56, -.02)
+    box('h', 'hood', .44, .4, .06, 0, 1.56, -.21)
+    box('h', 'hood', .2, .14, .14, 0, 1.82, -.26)
+    box('h', 'hood', .46, .08, .46, 0, 1.36, -.02)
 
 
 def h_plate():
@@ -151,11 +157,13 @@ def h_hair():
     if lo():
         box('h', 'hair', .4, .12, .4, 0, 1.77, 0)
         return
-    ball('h', 'hair', .205, 0, 1.68, -.01, sy=.62)
-    rbox('h', 'hair', .4, .2, .1, 0, 1.6, -.16, round_=.5)
+    box('h', 'hair', .4, .12, .4, 0, 1.77, 0)
+    box('h', 'hair', .4, .22, .08, 0, 1.62, -.17)
+    for sx in (-1, 1):
+        box('h', 'hair', .04, .14, .3, sx * .2, 1.66, -.04)
     if hi():
-        for i in range(5):
-            box('h', 'hair', .09, .06, .1, -.16 + i * .08, 1.73, .17, rx=.4, bevel=.5)
+        for i in range(4):
+            box('h', 'hair', .1, .06, .06, -.15 + i * .1, 1.71, .2)
 
 
 def h_mage():
@@ -185,15 +193,15 @@ def w_sword():
     if lo():
         box(P, 'lea', .05, .05, .16, 0, -.6, .04); box(P, 'steel', .26, .05, .06, 0, -.6, .14); box(P, 'blade', .06, .035, .7, 0, -.6, .52)
         return
-    cyl(P, 'lea', .025, .18, 0, -.6, .03, rx=math.pi / 2, seg=pick(4, 6, 10))
-    ball(P, 'gold', .035, 0, -.6, -.07)
-    box(P, 'steel', .28, .05, .05, 0, -.6, .14)
-    blade = [(-.03, 0, .17), (.03, 0, .17), (.03, 0, .8), (0, 0, .88), (-.03, 0, .8)]
-    v = [(x, y - .6 + .012, z) for x, y, z in blade] + [(x, y - .6 - .012, z) for x, y, z in blade]
-    f = [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5), (0, 5, 6, 1), (1, 6, 7, 2), (2, 7, 8, 3), (3, 8, 9, 4), (4, 9, 5, 0)]
-    mesh_from(P, 'blade', v, f, smooth=30)
+    box(P, 'lea', .05, .05, .18, 0, -.6, .03)
+    box(P, 'gold', .07, .07, .06, 0, -.6, -.08)
+    box(P, 'steel', .28, .06, .06, 0, -.6, .14)
+    box(P, 'blade', .065, .035, .62, 0, -.6, .48)
+    box(P, 'blade', .04, .03, .08, 0, -.6, .83)
     if hi():
-        box(P, 'steel', .008, .01, .6, 0, -.6 + .013, .48, bevel=0)
+        box(P, 'steel', .02, .04, .5, 0, -.6, .46)
+        for sx in (-1, 1):
+            box(P, 'gold', .05, .07, .05, sx * .15, -.6, .14)
 
 
 def w_bow():
@@ -201,18 +209,14 @@ def w_bow():
     if lo():
         box(P, 'wood', .05, .95, .05, 0, -.55, .14); box(P, 'string', .012, .9, .012, 0, -.55, .06)
         return
-    n = pick(1, 6, 10)
-    pts = []
-    for i in range(n + 1):
-        t = i / n * 2 - 1
-        pts.append((t * .48, .14 + .1 * (1 - t * t)))
-    for i in range(n):
-        (y0, z0), (y1, z1) = pts[i], pts[i + 1]
-        l = math.hypot(y1 - y0, z1 - z0)
-        ang = math.atan2(z1 - z0, y1 - y0)
-        cyl(P, 'wood', .022 if hi() else .025, l + .01, 0, -.55 + (y0 + y1) / 2, (z0 + z1) / 2, rx=ang, seg=pick(4, 6, 8), bevel=0)
-    cyl(P, 'string', .006, .96, 0, -.55, .14, seg=4, bevel=0)
-    rbox(P, 'lea', .06, .12, .06, 0, -.55, .24, round_=.5)
+    box(P, 'wood', .05, .3, .05, 0, -.55, .2)
+    box(P, 'wood', .05, .36, .05, 0, -.55 + .3, .16, rx=-.35)
+    box(P, 'wood', .05, .36, .05, 0, -.55 - .3, .16, rx=.35)
+    box(P, 'string', .012, .94, .012, 0, -.55, .08)
+    box(P, 'lea', .07, .12, .07, 0, -.55, .2)
+    if hi():
+        for sy in (-1, 1):
+            box(P, 'steel', .06, .05, .06, 0, -.55 + sy * .46, .1)
 
 
 def w_spear():
@@ -221,8 +225,9 @@ def w_spear():
     if lo():
         box(P, 'steel', .09, .09, .22, 0, -.6, 1.25)
     else:
-        cone(P, 'steel', .06, .28, 0, -.6, 1.33, rx=math.pi / 2, seg=pick(4, 4, 6))
-        cyl(P, 'steel', .035, .06, 0, -.6, 1.18, rx=math.pi / 2, seg=8)
+        box(P, 'steel', .1, .03, .2, 0, -.6, 1.27)
+        box(P, 'steel', .06, .03, .12, 0, -.6, 1.42)
+        box(P, 'steel', .07, .07, .06, 0, -.6, 1.16)
 
 
 def w_axe():
@@ -231,9 +236,10 @@ def w_axe():
     if lo():
         box(P, 'steel', .05, .3, .22, 0, -.6, .58)
     else:
-        v = [(0, -.6 + .02, .5), (0, -.6 + .2, .68), (0, -.6 - .2, .68), (0, -.6 - .02, .5)]
-        verts = [(x + .025, y, z) for x, y, z in v] + [(x - .025, y, z) for x, y, z in v]
-        mesh_from(P, 'steel', verts, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
+        box(P, 'steel', .05, .18, .12, 0, -.6, .55)
+        box(P, 'steel', .05, .32, .1, 0, -.6, .64)
+        if hi():
+            box(P, 'blade', .055, .34, .03, 0, -.6, .7)
 
 
 def w_club():
@@ -241,8 +247,8 @@ def w_club():
     cyl(P, 'lea', .04, .5, 0, -.58, .28, rx=math.pi / 2, seg=pick(4, 6, 8))
     rbox(P, 'wood', .2, .2, .3, 0, -.58, .58, round_=.6)
     if hi():
-        for a in range(5):
-            cone(P, 'steel', .025, .08, math.sin(a * 1.3) * .1, -.58 + math.cos(a * 1.3) * .1, .6, rx=math.cos(a * 1.3) * 1.5, rz=-math.sin(a * 1.3) * 1.5, seg=4)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            box(P, 'steel', .05, .05, .05, dx * .12, -.58 + dy * .12, .6)
 
 
 def w_staffw():
@@ -251,18 +257,19 @@ def w_staffw():
     if lo():
         box(P, 'orb', .16, .16, .16, 0, -.6, 1.1)
     else:
-        ball(P, 'orb', .09, 0, -.6, 1.12)
-        for a in range(3):
-            box(P, 'wood', .02, .02, .14, math.sin(a * 2.09) * .06, -.6 + math.cos(a * 2.09) * .06, 1.06, bevel=0)
+        box(P, 'orb', .16, .16, .16, 0, -.6, 1.12)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            box(P, 'wood', .03, .03, .14, dx * .09, -.6 + dy * .09, 1.06)
 
 
 def w_mace():
     P = 'w'
     cyl(P, 'lea', .03, .6, 0, -.6, .3, rx=math.pi / 2, seg=pick(4, 6, 8))
-    ball(P, 'metal', .12, 0, -.6, .66)
+    box(P, 'metal', .24, .24, .24, 0, -.6, .66)
     if not lo():
-        for a in range(6):
-            cone(P, 'metal', .03, .1, math.sin(a * 1.05) * .12, -.6 + math.cos(a * 1.05) * .12, .66, rx=math.cos(a * 1.05) * 1.57, rz=-math.sin(a * 1.05) * 1.57, seg=4)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            box(P, 'metal', .07, .07, .07, dx * .15, -.6 + dy * .15, .66)
+        box(P, 'metal', .07, .07, .07, 0, -.6, .81)
 
 
 def w_hammer():
@@ -286,19 +293,15 @@ def shield():
         box(P, 'shield', .05, .52, .42, -.1, -.42, .06, tile=8)
         box(P, 'metal', .06, .12, .12, -.13, -.42, .06)
         return
-    # a heater shield
-    w, hh = .22, .3
-    pts = [(0, hh), (w, hh * .9), (w, -hh * .2), (0, -hh), (-w, -hh * .2), (-w, hh * .9)]
-    verts = [(-.08, -.42 + y, .06 + x) for x, y in pts] + [(-.13, -.42 + y, .06 + x) for x, y in pts]
-    faces = [tuple(range(6)), tuple(range(11, 5, -1))] + [(i, (i + 1) % 6, (i + 1) % 6 + 6, i + 6) for i in range(6)]
-    mesh_from(P, 'shield', verts, faces, tile=8)
-    ball(P, 'metal', .05, -.14, -.4, .06, sx=.5)
+    box(P, 'shield', .05, .52, .42, -.1, -.42, .06, tile=8)
+    box(P, 'shield', .05, .1, .26, -.1, -.72, .06, tile=8)
+    box(P, 'metal', .06, .12, .12, -.13, -.42, .06)
+    for y in (-.17, -.67):
+        box(P, 'metal', .06, .04, .44, -.105, y, .06)
     if hi():
-        for i in range(6):
-            a, b = pts[i], pts[(i + 1) % 6]
-            l = math.hypot(b[0] - a[0], b[1] - a[1])
-            ang = math.atan2(b[1] - a[1], b[0] - a[0])
-            box(P, 'metal', .06, .03, l, -.105, -.42 + (a[1] + b[1]) / 2, .06 + (a[0] + b[0]) / 2, rx=-ang, bevel=0)
+        for z in (-.15, .27):
+            box(P, 'metal', .06, .5, .04, -.105, -.42, z)
+        box(P, 'gold', .065, .06, .06, -.14, -.42, .06)
 
 
 def cape():
@@ -306,22 +309,12 @@ def cape():
     if lo():
         box(P, 'cape', .48, .86, .04, 0, 1.0, -.18, rx=.1, tile=8)
         return
-    cols, rows = pick(1, 4, 7), pick(1, 4, 7)
-    verts = []
-    for r in range(rows + 1):
-        t = r / rows
-        for c in range(cols + 1):
-            s = c / cols * 2 - 1
-            w = .25 + t * .07
-            z = -.17 - t * .1 - (1 - s * s) * .03 * t + math.sin(s * 3 + t * 2) * .015 * t
-            verts.append((s * w, 1.36 - t * .9, z))
-    faces = []
-    for r in range(rows):
-        for c in range(cols):
-            a = r * (cols + 1) + c
-            faces.append((a, a + 1, a + cols + 2, a + cols + 1))
-            faces.append((a + cols + 1, a + cols + 2, a + 1, a))
-    mesh_from(P, 'cape', verts, faces, tile=8, smooth=50)
+    rows = pick(1, 3, 5)
+    for i in range(rows):
+        t = (i + .5) / rows
+        box(P, 'cape', .48 + t * .1, .88 / rows + .005, .04, 0, 1.36 - t * .88, -.17 - t * .1, tile=8)
+    box(P, 'gold', .08, .08, .05, -.2, 1.32, -.15)
+    box(P, 'gold', .08, .08, .05, .2, 1.32, -.15)
 
 
 # ------------------------------------------------------------------ the Hollow King's gear (fixed colours)
@@ -365,10 +358,10 @@ def hollow():
     for s in (-1, 1):
         cone('hwd', 'hst', .06, .22, s * .27, -.6, .36, rx=math.pi / 2, seg=pick(4, 6, 8))
     ball('hwg', 'v1', .07, 0, -.6, .28)
-    blade = [(-.04, .2), (.04, .2), (.05, .9), (0, 1.62), (-.05, .9)]
-    v = [(x, -.6 + .03, z) for x, z in blade] + [(x, -.6 - .03, z) for x, z in blade]
-    f = [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5), (0, 5, 6, 1), (1, 6, 7, 2), (2, 7, 8, 3), (3, 8, 9, 4), (4, 9, 5, 0)]
-    mesh_from('hwg', 'v1', v, f, smooth=30)
+    box('hwg', 'v1', .06, .22, .95, 0, -.6, .82)
+    box('hwg', 'v2', .07, .09, 1.05, 0, -.6, .86)
+    box('hwg', 'v1', .05, .14, .18, 0, -.6, 1.36)
+    box('hwg', 'v1', .05, .07, .16, 0, -.6, 1.5)
     for z in (.55, .85, 1.1):
         for s in (-1, 1):
             cone('hwg', 'v2', .03, .12, 0, -.6 + s * .1, z, rx=-s * 1.57 + (0 if s > 0 else 3.14), seg=4)

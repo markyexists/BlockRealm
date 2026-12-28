@@ -151,10 +151,9 @@ def mage(lv):
     if lo():
         box('base', 'gold', .12, .26, .12, 0, 4.2 + h, 0)
     else:
-        ball('base', 'orb', .12, 0, 4.25 + h, 0)
-        for i in range(3):
-            a = i / 3 * math.tau
-            box('base', 'gold', .03, .2, .03, math.sin(a) * .1, 4.12 + h, math.cos(a) * .1, rx=math.cos(a) * .5, rz=-math.sin(a) * .5)
+        box('base', 'orb', .2, .2, .2, 0, 4.27 + h, 0)
+        for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            box('base', 'gold', .04, .16, .04, sx * .1, 4.12 + h, sz * .1)
     if lv >= 3:
         box('base', 'gold', 1.1, .08, 1.1, 0, 2.49 + h, 0)
     gold5(lv)
@@ -202,9 +201,9 @@ def frost(lv):
     if lo():
         box('base', 'ice', .12, .22, .12, 0, 3.0 + h, 0)
     else:
-        for i in range(5):
-            a = i / 5 * math.tau
-            cone('base', 'ice', .05, .3, math.sin(a) * .12, 3.0 + h, math.cos(a) * .12, seg=5, rx=math.cos(a) * .4, rz=-math.sin(a) * .4)
+        box('base', 'ice', .14, .3, .14, 0, 3.05 + h, 0)
+        for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            box('base', 'ice', .08, .18, .08, sx * .12, 2.98 + h, sz * .12)
     BAN(.85, 1.2, .5)
     gold5(lv)
 

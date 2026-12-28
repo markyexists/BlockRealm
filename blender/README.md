@@ -2,9 +2,11 @@
 
 These scripts build every model the game loads from `models/`, in three styles:
 
-- `low`: blocky, like the original game (fast on phones)
-- `med`: smooth low-poly with chamfered edges and soft baked shadows
-- `high`: the most detail: rounded bevels, smooth shading, extra pieces
+Everything is made of blocks (no round shapes), in three levels of detail:
+
+- `low`: simple, like the original game (fast on phones)
+- `med`: more blocks and soft baked shadows
+- `high`: the most blocks and detail
 
 Run them with Blender's Python (Blender 4.1 or newer, or the `bpy` package):
 

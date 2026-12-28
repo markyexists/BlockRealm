@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.58**: Every Blender model is made of blocks now, with no round shapes. Low is simple, Medium and High add more blocks and detail (stonework, trims, extra leaves, berries). Bushes and trees use the green leaf texture again, so they're never white.
+
 **v6.48**: New models designed in Blender for castles, gates, all nine defense towers (every upgrade level), trees, rocks, ores, lamps, bushes, the bodies of heroes, soldiers and humanoid enemies, helmets, weapons, shields, capes and the Hollow King's armor. The Graphics setting picks the style: **Low** is blocky like before (fast on phones), **Medium** is smooth low-poly, and **High** is the most detailed. Auto uses Low on phones and Medium on computers. The Blender scripts that make them are in the `blender` folder (`python3 blender/build.py` rebuilds `models/`).
 
 **v6.38**: The Necro King is now the Ash King, a smoldering grey king with glowing orange eyes. His fire bolts burst and set you burning, and fallen fighters near him crumble into ash.

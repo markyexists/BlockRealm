@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.48</title>
+<title>Tower Tantrum v6.58</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -3231,14 +3231,14 @@ renderSpb=function(){$('sbtabs').innerHTML=SBT.map(([k,n])=>`<button class="chip
  $('sbbody').innerHTML=h};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sbx]');if(b)for(const d of document.querySelectorAll('#sbbody details'))d.open=b.dataset.sbx=='1'});
 
-/* v6.48: models designed in Blender. The detail setting picks blocky (Low), smooth low-poly (Medium) or detailed (High) shapes.
+/* v6.58: models designed in Blender, all made of blocks. The detail setting picks how many blocks: Low (simple), Medium or High (most detail).
    If the model file can't load (the offline copy), everything keeps the built-in shapes. */
 const BM={ok:false,q:null,M:{},busy:false};
 const BMDEF={wall:0xe2ddd3,trim:0xd8d2c6,stone:0xc4bdb0,roof:0xffffff,dark:0x1a1a22,door:0xffffff,wood:0x8a6a42,metal:0x5a5f66,flag:0xffffff,gold:0xffcf40,moss:0x5a8a3a,
   glow:0xb36bff,orb:0x9fe8ff,coil:0xc08040,fire:0xff7a1a,ice:0xbfe8ff,leaf:0x4f8f3a,leaf2:0x3f7a2c,bark:0x7a5230,rock:0x9a968f,ore:0xd88a4a,lea:0x6b4a2b,steel:0xb9c2ca,
   blade:0xe3e9ee,string:0xeeeeee,skull:0xe6e1cf,eye:0x1e1e1e,white:0xf6f2ea,brow:0x3a2a1a,mouth:0x7a3a2a,skin:0xe8b48a,skind:0xbf946f,tunic:0x3d6fd8,pants:0x4a3b2e,
   boot:0x2a211a,belt:0x6b4a2b,hair:0x5a3a22,crown:0xffcf40,hood:0x4f6b3a,hat:0x3a3aa0,hatb:0x2a2a70,cape:0x8a1a1a,shield:0x3d6fd8,
-  hst:0x5c4d80,hdk:0x352a50,hvoid:0x05020a,v1:0x9a2bff,v2:0xf0d0ff,hgd:0x7a3ad8,g1:0x7be0ff,g2:0xff6b8a,g3:0x8bff7a,g4:0xffd24a,g5:0xc97bff,g6:0xff9a3a};
+  hst:0x5c4d80,hdk:0x352a50,hvoid:0x05020a,v1:0x9a2bff,v2:0xf0d0ff,hgd:0x7a3ad8,g1:0x7be0ff,g2:0xff6b8a,g3:0x8bff7a,g4:0xffd24a,g5:0xc97bff,g6:0xff9a3a,fruit:0xd83a2a,berry:0xe8304a,glow2:0xe0c0ff};
 const BMID=new THREE.Matrix4(),BMC=new THREE.Color();
 GB.prototype.addAO=function(geo,m,tile,col,noAO){const P=geo.attributes.position,Nn=geo.attributes.normal,U=geo.attributes.uv,A=geo.attributes.color,I=geo.index;NM.getNormalMatrix(m);BMC.setHex(col==null?0xffffff:col);
   const u0=(tile%4)*.25+PAD,v0=1-((tile/4|0)+1)*.25+PAD;
@@ -4633,7 +4633,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.48</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.58</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>

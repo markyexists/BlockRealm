@@ -116,76 +116,44 @@ def _finish(bm, part, slot, tile, roof, bevel, smooth, jitter=0.0):
     return ob
 
 
-def _bev(dims, scale=1.0):
-    m = min(dims)
-    if lo():
-        return None
-    if med():
-        return (min(.035, m * .1) * scale, 1)
-    return (min(.05, m * .12) * scale, 1 if m < .2 else 2)
-
-
-def box(part, slot, w, h, d, x=0, y=0, z=0, rx=0, ry=0, rz=0, tile=0, roof=False, bevel=1.0, jitter=0.0):
+def _cube(x, y, z, rx, ry, rz, w, h, d, top=1.0):
+    """A block. top<1 shrinks the top face (a tapered block); top~0 makes a pyramid."""
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
+    if top != 1.0:
+        for v in bm.verts:
+            if v.co.z > 0:
+                v.co.x *= top; v.co.y *= top
     bmesh.ops.transform(bm, matrix=_xf(x, y, z, rx, ry, rz, w, h, d), verts=bm.verts)
-    return _finish(bm, part, slot, tile, roof, _bev((w, h, d), bevel) if bevel else None, 35 if hi() else 0, jitter)
+    return bm
 
 
-def cyl(part, slot, r, h, x=0, y=0, z=0, r2=None, seg=None, rx=0, ry=0, rz=0, tile=0, roof=False, bevel=1.0, caps=True, jitter=0.0):
-    """Upright cylinder (or cone when r2 is given) centred at (x,y,z)."""
-    if r2 is None:
-        r2 = r
-    n = seg or pick(4 if r2 == r else 4, 8, 16)
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=caps, cap_tris=False, segments=n, radius1=max(r, 1e-4), radius2=max(r2, 1e-4), depth=h)
-    rot = math.pi / 4 if n == 4 else 0
-    bmesh.ops.transform(bm, matrix=_xf(x, y, z, rx, ry + rot, rz), verts=bm.verts)
-    b = None
-    if bevel and not lo():
-        b = (min(.03, max(r, r2) * .1, h * .1) * bevel, 1)
-    return _finish(bm, part, slot, tile, roof, b, 40 if (not lo()) else 0, jitter)
+# Everything is made of blocks, in every style: no spheres, cylinders, bevels or smooth shading.
+def box(part, slot, w, h, d, x=0, y=0, z=0, rx=0, ry=0, rz=0, tile=0, roof=False, bevel=None, jitter=0.0):
+    return _finish(_cube(x, y, z, rx, ry, rz, w, h, d), part, slot, tile, roof, None, 0)
+
+
+def cyl(part, slot, r, h, x=0, y=0, z=0, r2=None, seg=None, rx=0, ry=0, rz=0, tile=0, roof=False, bevel=None, caps=True, jitter=0.0):
+    """A square column (tapered when r2 is given)."""
+    top = 1.0 if r2 is None or r <= 0 else max(r2, .0005) / r
+    return _finish(_cube(x, y, z, rx, ry, rz, 2 * r, h, 2 * r, top), part, slot, tile, roof, None, 0)
 
 
 def cone(part, slot, r, h, x=0, y=0, z=0, seg=None, tile=0, roof=False, rx=0, ry=0, rz=0):
-    return cyl(part, slot, r, h, x, y, z, r2=0.0005, seg=seg or pick(4, 8, 20), tile=tile, roof=roof, bevel=0, rx=rx, ry=ry, rz=rz)
+    """A square pyramid, like the game's roofs."""
+    return _finish(_cube(x, y, z, rx, ry, rz, 2 * r, h, 2 * r, .002), part, slot, tile, roof, None, 0)
 
 
 def ball(part, slot, r, x=0, y=0, z=0, sx=1, sy=1, sz=1, tile=0, roof=False, jitter=0.0, seg=None):
-    bm = bmesh.new()
-    if lo():
-        bmesh.ops.create_cube(bm, size=2.0)
-    elif med():
-        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
-    else:
-        u = seg or 18
-        bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=max(8, u // 2 + 1), radius=1.0)
-    bmesh.ops.transform(bm, matrix=_xf(x, y, z, 0, 0, 0, r * sx, r * sy, r * sz), verts=bm.verts)
-    return _finish(bm, part, slot, tile, roof, None, 60 if not lo() else 0, jitter)
+    return _finish(_cube(x, y, z, 0, 0, 0, 2 * r * sx, 2 * r * sy, 2 * r * sz), part, slot, tile, roof, None, 0)
 
 
 def rbox(part, slot, w, h, d, x=0, y=0, z=0, rx=0, ry=0, rz=0, tile=0, roof=False, round_=.5, jitter=0.0):
-    """A softer box: plain in low, rounded more strongly in med and high (good for heads, rocks, bodies)."""
-    if lo():
-        return box(part, slot, w, h, d, x, y, z, rx, ry, rz, tile, roof, bevel=0, jitter=jitter)
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.transform(bm, matrix=_xf(x, y, z, rx, ry, rz, w, h, d), verts=bm.verts)
-    m = min(w, h, d)
-    b = (m * round_ * (.35 if med() else .45), 1 if med() else 4)
-    return _finish(bm, part, slot, tile, roof, b, 50, jitter)
+    return box(part, slot, w, h, d, x, y, z, rx, ry, rz, tile, roof)
 
 
 def mesh_from(part, slot, verts, faces, tile=0, roof=False, smooth=None):
-    bm = bmesh.new()
-    vs = [bm.verts.new(_g2b(*v)) for v in verts]
-    for f in faces:
-        try:
-            bm.faces.new([vs[i] for i in f])
-        except ValueError:
-            pass
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return _finish(bm, part, slot, tile, roof, None, smooth if smooth is not None else (40 if hi() else 0))
+    raise RuntimeError('only blocks: use box()')
 
 
 # ---------------------------------------------------------------- baking & export

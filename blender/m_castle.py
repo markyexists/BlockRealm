@@ -22,21 +22,24 @@ def stones(part, slot, w, h, d, x, y, z, face_z):
 
 def tower(part, x, z, h, roof_kind, front=False):
     w = .95
-    if lo() or med():
-        box(part, 'wall', w, h, w, x, h / 2, z, tile=1 if lo() else 1)
-    else:
-        cyl(part, 'wall', w * .56, h, x, h / 2, z, seg=16, tile=1)
-        cyl(part, 'trim', w * .6, .12, x, .06, z, seg=16)
-        cyl(part, 'trim', w * .6, .1, x, h * .55, z, seg=16)
+    box(part, 'wall', w, h, w, x, h / 2, z, tile=1)
+    if not lo():
+        box(part, 'trim', w + .08, .12, w + .08, x, .06, z)
+        box(part, 'trim', w + .06, .08, w + .06, x, h * .55, z)
+        box(part, 'trim', w + .1, .1, w + .1, x, h - .02, z)
+    if hi():
+        # corner stones up the tower
+        n = int(h / .4)
+        for i in range(n):
+            for e, f in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+                if (i + (e > 0) + (f > 0)) % 2:
+                    box(part, 'stone', .14, .3, .14, x + e * (w / 2 - .04), .25 + i * .4, z + f * (w / 2 - .04))
     # crenellations
-    if lo() or med():
-        for e, f in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-            box(part, 'wall', .2, .24, .2, x + e * .33, h + .12, z + f * .33, tile=1)
-    else:
-        cyl(part, 'trim', w * .62, .14, x, h + .02, z, seg=16)
-        for i in range(8):
-            a = i / 8 * math.tau
-            box(part, 'wall', .16, .24, .12, x + math.sin(a) * .5, h + .2, z + math.cos(a) * .5, ry=a)
+    for e, f in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        box(part, 'wall', .2, .24, .2, x + e * .33, h + .12, z + f * .33, tile=1)
+    if not lo():
+        for e, f in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            box(part, 'wall', .16, .2, .16, x + e * .35, h + .1, z + f * .35, tile=1)
     # arrow slit
     oz = 1 if z > 0 else -1
     box(part, 'dark', .1 if not lo() else .22, .34, .06, x, h * .62, z + oz * (.48 if not hi() else .54), bevel=0)
@@ -46,19 +49,16 @@ def tower(part, x, z, h, roof_kind, front=False):
         if lo():
             cone('roof_cone', 'roof', .68, 1.2, x, top + .6, z, seg=4, tile=4, roof=True)
         else:
-            cone('roof_cone', 'roof', .66, 1.3, x, top + .65, z, seg=pick(4, 8, 24), tile=4, roof=True)
-            cyl('roof_cone', 'roof', .68, .08, x, top + .02, z, seg=pick(4, 8, 24), tile=4, roof=True)
+            cone('roof_cone', 'roof', .68, 1.25, x, top + .66, z, tile=4, roof=True)
+            box('roof_cone', 'roof', 1.0, .08, 1.0, x, top + .04, z, tile=4, roof=True)
             if hi():
-                cyl('roof_cone', 'gold', .03, .25, x, top + 1.4, z, seg=8)
-                ball('roof_cone', 'gold', .05, x, top + 1.55, z)
+                box('roof_cone', 'gold', .06, .22, .06, x, top + 1.38, z)
+                box('roof_cone', 'gold', .1, .1, .1, x, top + 1.52, z)
     elif roof_kind == 'dome':
-        if lo():
-            for i in range(4):
-                f = 1 - i * .24
-                box('roof_dome', 'roof', .95 * f, .31, .95 * f, x, top + i * .29, z, tile=4, roof=True)
-        else:
-            ball('roof_dome', 'roof', .5, x, top + .1, z, sy=1.15, tile=4, roof=True, seg=24)
-            cyl('roof_dome', 'gold', .03, .35, x, top + .75, z, seg=8)
+        steps = pick(4, 5, 7)
+        for i in range(steps):
+            f = 1 - i / steps * .9
+            box('roof_dome', 'roof', .95 * f, 1.2 / steps, .95 * f, x, top + i * 1.15 / steps, z, tile=4, roof=True)
     else:
         box('roof_flat', 'roof', 1.02, .18, 1.02, x, top, z, tile=4, roof=True)
         for e, f in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
@@ -102,9 +102,8 @@ def castle(lv, enemy=False):
         for sx in (-1, 1):
             box(P, 'trim', .1, 1.4, .1, sx * .5, .95, fz * 1.13)
         if hi():
-            for i in range(5):
-                a = math.pi * i / 4
-                box(P, 'trim', .14, .12, .1, math.cos(a) * .5, 1.62 + math.sin(a) * .16, fz * 1.13, rz=a)
+            for x, y in ((-.4, 1.66), (-.22, 1.74), (0, 1.78), (.22, 1.74), (.4, 1.66)):
+                box(P, 'trim', .2, .1, .1, x, y, fz * 1.13)
             for sx in (-1, 1):
                 for y in (.6, 1.25):
                     box(P, 'metal', .3, .05, .02, sx * .2, y, fz * 1.15)
@@ -133,19 +132,11 @@ def castle(lv, enemy=False):
     if lo():
         box('roof', 'flag', .7, .42, .04, .37, kh + 2.8, 0, tile=8, roof=True)
     else:
-        # a waving flag
-        verts = []; faces = []
-        cols = 6
-        for i in range(cols + 1):
-            t = i / cols
-            wv = math.sin(t * math.pi * 1.6) * .08 * t
-            verts += [(.04 + t * .72, kh + 2.59, wv), (.04 + t * .72, kh + 3.01, wv)]
-        for i in range(cols):
-            a = i * 2
-            faces.append((a, a + 2, a + 3, a + 1))
-            faces.append((a + 1, a + 3, a + 2, a))
-        mesh_from('roof', 'flag', verts, faces, tile=8, roof=True, smooth=40)
-        ball(P, 'gold', .06, 0, kh + 3.08, 0)
+        n = pick(1, 3, 5)
+        for i in range(n):
+            t = (i + .5) / n
+            box('roof', 'flag', .72 / n + .005, .42, .04, .04 + t * .72, kh + 2.8, (.05 if i % 2 else -.02) * t, tile=8, roof=True)
+        box(P, 'gold', .1, .1, .1, 0, kh + 3.1, 0)
     # gold trim from level 3 (separate part, game adds it when lv>=3)
     for sx in (-1, 1):
         for sz in (-1, 1):
@@ -166,14 +157,11 @@ def castle(lv, enemy=False):
 def _roof_only(kind, x, z, h):
     top = h + .24
     if kind == 'dome':
-        if lo():
-            for i in range(4):
-                f = 1 - i * .24
-                box('roof_dome', 'roof', .95 * f, .31, .95 * f, x, top + i * .29, z, tile=4, roof=True)
-            box('roof_dome', 'trim', .06, .3, .06, x, top + 1.2, z)
-        else:
-            ball('roof_dome', 'roof', .5, x, top + .1, z, sy=1.15, tile=4, roof=True, seg=24)
-            cyl('roof_dome', 'gold', .03, .35, x, top + .75, z, seg=8)
+        steps = pick(4, 5, 7)
+        for i in range(steps):
+            f = 1 - i / steps * .9
+            box('roof_dome', 'roof', .95 * f, 1.2 / steps, .95 * f, x, top + i * 1.15 / steps, z, tile=4, roof=True)
+        box('roof_dome', 'trim', .06, .3, .06, x, top + 1.25, z)
     else:
         box('roof_flat', 'roof', 1.02, .18, 1.02, x, top, z, tile=4, roof=True)
         for e, f in ((-1, -1), (1, -1), (-1, 1), (1, 1)):

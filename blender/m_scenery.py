@@ -1,57 +1,64 @@
-"""Scenery: trees, rocks, ores, lamps, bushes. Sizes match the game's resource nodes."""
+"""Scenery, all blocks: trees, rocks, ores, lamps, bushes. Sizes match the game's resource nodes.
+Leaves and bark use the game's own leaf and bark textures, so they stay green and brown on every map."""
 from ttlib import *
+
+LEAF, BARK, ROCK = 6, 7, 13
 
 
 def pine():
-    cyl('t', 'bark', .11 if not lo() else .11, 1.2, 0, .6, 0, r2=.08 if not lo() else None, seg=pick(4, 7, 10), tile=7, bevel=0)
+    box('t', 'bark', .22, 1.2, .22, 0, .6, 0, tile=BARK)
     if lo():
-        cone('t', 'leaf', .75, 1.3, 0, 1.55, 0, seg=4, tile=6)
-        cone('t', 'leaf', .55, 1.0, 0, 2.25, 0, seg=4, tile=6)
+        cone('t', 'leaf', .75, 1.3, 0, 1.55, 0, tile=LEAF)
+        cone('t', 'leaf', .55, 1.0, 0, 2.25, 0, tile=LEAF)
         return
-    layers = pick(0, 3, 5)
+    # stepped layers of leaf blocks, narrowing to the top
+    layers = pick(0, 5, 8)
     for i in range(layers):
         f = i / (layers - 1)
-        r = .82 - f * .55
-        h = .9 - f * .3
-        y = 1.15 + f * 1.45
-        cyl('t', 'leaf' if i % 2 == 0 else 'leaf2', r, h, 0, y, 0, r2=.02, seg=pick(4, 8, 12), ry=i * .4, tile=0 if hi() else 6, bevel=0,
-            jitter=.0 if med() else .03)
+        w = 1.5 - f * 1.25
+        y = 1.0 + f * 1.75
+        box('t', 'leaf' if i % 2 == 0 else 'leaf2', w, 2.0 / layers, w, 0, y, 0, tile=LEAF)
+        if hi() and w > .5:
+            for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                box('t', 'leaf2', .16, .1, .16, sx * (w / 2 + .02), y - .08, sz * (w / 2 + .02), tile=LEAF)
+    box('t', 'leaf', .14, .22, .14, 0, 2.95, 0, tile=LEAF)
     if hi():
-        cyl('t', 'bark', .15, .14, 0, .07, 0, r2=.11, seg=10, bevel=0)
-        for a in range(4):
-            box('t', 'bark', .06, .06, .28, math.sin(a * 1.6) * .1, .05, math.cos(a * 1.6) * .1, ry=a * 1.6, bevel=0)
+        for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            box('t', 'bark', .1, .08, .14, sx * .14, .04, sz * .14, ry=0 if sx else 1.5708, tile=BARK)
 
 
 def oak():
+    box('t', 'bark', .26, 1.3, .26, 0, .65, 0, tile=BARK)
     if lo():
-        box('t', 'bark', .26, 1.3, .26, 0, .65, 0, tile=7)
-        box('t', 'leaf', 1.25, .8, 1.25, 0, 1.6, 0, tile=6)
-        box('t', 'leaf2', .85, .6, .85, .1, 2.15, -.1, tile=6)
+        box('t', 'leaf', 1.25, .8, 1.25, 0, 1.6, 0, tile=LEAF)
+        box('t', 'leaf2', .85, .6, .85, .1, 2.15, -.1, tile=LEAF)
         return
-    cyl('t', 'bark', .16, 1.4, 0, .7, 0, r2=.11, seg=pick(4, 7, 10), tile=7 if med() else 0, bevel=0)
-    for a, l in ((.6, .45), (2.4, .4), (4.2, .42)):
-        box('t', 'bark', .07, .07, l, math.sin(a) * l * .4, 1.25, math.cos(a) * l * .4, ry=a, rx=-.7, bevel=0)
-    blobs = [(0, 1.75, 0, .7), (.35, 1.6, .2, .45), (-.35, 1.65, -.15, .5), (.1, 2.2, -.1, .5), (-.2, 1.5, .35, .4), (.3, 1.95, -.35, .4)]
+    box('t', 'bark', .5, .1, .1, .22, 1.2, 0, tile=BARK)
+    box('t', 'bark', .1, .1, .45, 0, 1.3, -.2, tile=BARK)
+    # a blocky canopy built from big and small leaf cubes
+    blocks = [(0, 1.6, 0, 1.25, .7, 1.25), (0, 2.15, 0, .95, .5, .95), (.45, 1.75, .3, .5, .4, .5), (-.45, 1.7, -.35, .5, .45, .5),
+              (.35, 2.05, -.4, .4, .35, .4), (-.4, 2.0, .35, .45, .35, .45), (0, 2.5, 0, .5, .25, .5)]
     if hi():
-        blobs += [(-.45, 2.0, .15, .35), (.45, 2.15, .15, .3), (0, 2.45, .1, .3)]
-    for i, (x, y, z, r) in enumerate(blobs):
-        ball('t', 'leaf' if i % 3 else 'leaf2', r, x, y, z, sy=.85, tile=0, jitter=pick(0, .02, .03), seg=12)
+        blocks += [(.65, 1.55, -.1, .25, .3, .3), (-.1, 1.5, .65, .3, .3, .25), (-.62, 1.5, .1, .25, .25, .3), (.15, 2.7, .1, .25, .2, .25)]
+    for i, (x, y, z, w, h, d) in enumerate(blocks):
+        box('t', 'leaf' if i % 3 else 'leaf2', w, h, d, x, y, z, tile=LEAF)
     if hi():
-        for k in range(6):
-            a = k / 6 * math.tau
-            box('t', 'bark', .1, .05, .25, math.sin(a) * .18, .03, math.cos(a) * .18, ry=a, bevel=0)
+        for x, z in ((.25, .66), (-.5, .2), (.5, -.5)):
+            box('t', 'fruit', .08, .08, .08, x, 1.3, z)
+        for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            box('t', 'bark', .1, .08, .16, sx * .16, .04, sz * .16, ry=0 if sx else 1.5708, tile=BARK)
 
 
-def _rock_body(slot='rock', tile=13):
-    if lo():
-        box('t', slot, .85, .55, .75, 0, .27, 0, tile=tile)
-        box('t', slot, .5, .42, .5, .15, .6, -.05, tile=tile, ry=.6)
-        return
-    ball('t', slot, .45, 0, .26, 0, sx=1, sy=.62, sz=.88, tile=tile if med() else 0, jitter=pick(0, .06, .07), seg=10)
-    ball('t', slot, .3, .15, .58, -.05, sy=.8, tile=tile if med() else 0, jitter=pick(0, .05, .05), seg=8)
+def _rock_body(slot='rock', tile=ROCK):
+    box('t', slot, .85, .55, .75, 0, .27, 0, tile=tile)
+    box('t', slot, .5, .42, .5, .15, .6, -.05, tile=tile)
+    if not lo():
+        box('t', slot, .35, .25, .3, -.3, .12, .3, tile=tile)
+        box('t', slot, .28, .2, .25, .32, .1, .35, tile=tile)
     if hi():
-        ball('t', slot, .17, -.35, .12, .3, tile=0, jitter=.03, seg=8)
-        ball('t', 'moss', .16, -.05, .5, .1, sy=.25, seg=10)
+        box('t', slot, .25, .2, .22, -.18, .62, .12, tile=tile)
+        box('t', 'moss', .4, .04, .35, .1, .83, -.05)
+        box('t', 'moss', .3, .04, .3, -.25, .56, -.15)
 
 
 def rock():
@@ -61,57 +68,54 @@ def rock():
 def ore():
     _rock_body('rock', 10)
     if not lo():
-        for x, y, z in ((.3, .4, .25), (-.25, .35, .3), (.05, .7, .2), (.35, .25, -.3)):
-            ball('t', 'ore', .07, x, y, z, jitter=.015, seg=6)
+        for x, y, z in ((.3, .4, .38), (-.25, .35, .38), (.05, .7, .2), (.43, .25, -.2)):
+            box('t', 'ore', .1, .1, .1, x, y, z)
 
 
 def goldore():
-    _rock_body('rock', 13)
+    _rock_body('rock', ROCK)
     pts = ((.3, .45, .3), (-.32, .3, .2), (.1, .86, .05), (-.1, .5, -.38), (.43, .25, -.15))
+    if hi():
+        pts += ((.0, .3, .38), (-.4, .15, -.2), (.25, .7, -.2))
     for x, y, z in pts:
-        if lo():
-            box('t', 'gold', .15, .15, .15, x, y, z)
-        else:
-            ball('t', 'gold', .09, x, y, z, jitter=.02, seg=8)
+        box('t', 'gold', .15, .15, .15, x, y, z)
 
 
 def crysore():
-    if lo():
-        box('t', 'rock', .85, .45, .75, 0, .22, 0, tile=13)
-    else:
-        ball('t', 'rock', .45, 0, .2, 0, sy=.5, sz=.85, jitter=.05, seg=10)
-    for x, z, h, rx, rz in ((0, 0, .8, 0, .15), (.25, .12, .6, .5, -.4), (-.24, -.1, .55, -.4, .45), (.05, -.3, .4, 0, -.5)):
-        if lo():
-            box('t', 'glow', .2, h, .2, x, .35 + h / 2, z, rx=rx, rz=rz)
-        else:
-            cyl('t', 'glow', .1, h * .8, x, .35 + h * .4, z, seg=6, rx=rx, rz=rz, bevel=0)
-            cone('t', 'glow', .1, h * .3, x + math.sin(rz) * -h * .55, .35 + h * .95, z + math.sin(rx) * h * .55, seg=6, rx=rx, rz=rz)
+    box('t', 'rock', .85, .45, .75, 0, .22, 0, tile=ROCK)
+    crystals = ((0, 0, .8, 0, .15), (.25, .12, .6, .5, -.4), (-.24, -.1, .55, -.4, .45), (.05, -.3, .4, 0, -.5))
+    if hi():
+        crystals += ((-.3, .25, .35, .3, .5), (.3, -.25, .3, -.3, -.4))
+    for x, z, h, rx, rz in crystals:
+        box('t', 'glow', .2, h, .2, x, .35 + h / 2, z, rx=rx, rz=rz)
+        if not lo():
+            box('t', 'glow2', .12, .14, .12, x - math.sin(rz) * h * .55, .35 + h * 1.0, z + math.sin(rx) * h * .55, rx=rx, rz=rz)
 
 
 def lamp():
-    if lo():
-        box('t', 'metal', .08, 1.7, .08, 0, .85, 0)
-        box('t', 'glow', .24, .26, .24, 0, 1.8, 0)
-        box('t', 'metal', .3, .05, .3, 0, 1.95, 0)
-        return
-    cyl('t', 'metal', .045, 1.65, 0, .82, 0, seg=pick(4, 6, 10))
-    cyl('t', 'metal', .09, .12, 0, .06, 0, seg=pick(4, 8, 12))
-    cyl('t', 'metal', .12, .05, 0, 1.66, 0, seg=pick(4, 6, 8))
-    cyl('t', 'glow', .1, .26, 0, 1.81, 0, r2=.12, seg=pick(4, 6, 8), bevel=0)
-    cone('t', 'metal', .17, .16, 0, 2.02, 0, seg=pick(4, 6, 8))
+    box('t', 'metal', .08, 1.7, .08, 0, .85, 0)
+    box('t', 'glow', .24, .26, .24, 0, 1.8, 0)
+    box('t', 'metal', .3, .05, .3, 0, 1.95, 0)
+    if not lo():
+        box('t', 'metal', .2, .1, .2, 0, .05, 0)
+        box('t', 'metal', .28, .04, .28, 0, 1.66, 0)
+        box('t', 'metal', .16, .08, .16, 0, 2.02, 0)
     if hi():
-        for a in range(4):
-            box('t', 'metal', .02, .28, .02, math.sin(a * 1.571 + .785) * .115, 1.81, math.cos(a * 1.571 + .785) * .115, bevel=0)
-        ball('t', 'metal', .03, 0, 2.12, 0, seg=8)
+        for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            box('t', 'metal', .03, .26, .03, sx * .12, 1.8, sz * .12)
+        box('t', 'metal', .06, .1, .06, 0, 2.11, 0)
 
 
 def bush():
-    if lo():
-        box('t', 'leaf', .7, .42, .62, 0, .21, 0, tile=6)
-        box('t', 'leaf', .46, .3, .44, .12, .5, -.05, tile=6)
-        return
-    for x, y, z, r in ((0, .2, 0, .36), (.18, .3, .1, .26), (-.16, .26, -.08, .28), (.05, .45, -.05, .22)):
-        ball('t', 'leaf', r, x, y, z, sy=.8, jitter=.02, seg=10)
+    box('t', 'leaf', .7, .42, .62, 0, .21, 0, tile=LEAF)
+    box('t', 'leaf', .46, .3, .44, .12, .5, -.05, tile=LEAF)
+    if not lo():
+        box('t', 'leaf', .3, .24, .3, -.28, .24, .22, tile=LEAF)
+        box('t', 'leaf', .26, .2, .26, .3, .2, .25, tile=LEAF)
+    if hi():
+        box('t', 'leaf', .22, .16, .22, -.12, .66, .05, tile=LEAF)
+        for x, y, z in ((.2, .44, .3), (-.25, .4, .1), (.05, .7, -.15)):
+            box('t', 'berry', .07, .07, .07, x, y, z)
 
 
 BUILD = {n: (f, dict(cam_dist=4, cam_h=1.5, target=(0, 1.0, 0))) for n, f in dict(pine=pine, oak=oak, rock=rock, ore=ore, goldore=goldore, crysore=crysore, lamp=lamp, bush=bush).items()}
