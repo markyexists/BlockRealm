@@ -5,6 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import comments from './comments.js';
 import { Watch, PAGE } from '../admin.mjs';
+import { Hub } from '../social.mjs';
 
 const MUSIC = /^\/music\/[A-Za-z0-9_-]+\.mp3$/;
 
@@ -66,25 +67,41 @@ export class Relay extends DurableObject {
     this.rooms = new Map();
     this.clients = new Map();
     this.swept = Date.now();
-    // The control board's watcher (admin.mjs). Bans are kept in storage, everything else in memory.
+    // The control board's watcher (admin.mjs), and the leaderboard, friends and kick warnings (social.mjs).
+    // Kicks, bans, the leaderboard and friends are kept in storage. Everything else is in memory.
     this.watch = new Watch();
-    ctx.blockConcurrencyWhile(async () => {
-      const bans = await ctx.storage.get('bans');
-      if (bans) this.watch.bans = new Map(bans);
+    this.hub = new Hub({
+      watch: this.watch,
+      store: { get: (k) => ctx.storage.get(k), put: (k, v) => ctx.storage.put(k, v) },
+      send: (c, msg) => { this.send(c.ws, msg); if (msg.t === 'you' || msg.t === 'blocked') this.save(c); },
+      close: (c) => { try { c.ws.close(4003, 'blocked'); } catch { /* closed */ } },
+      leaveAll: (c) => { for (const room of [...c.rooms.keys()]) this.leave(c, room); this.save(c); },
+      find: (id) => { for (const c of this.clients.values()) if (c.id === id) return c; return null; },
     });
     // Answers "ping" without waking the object.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
-    for (const ws of ctx.getWebSockets()) {
-      const a = ws.deserializeAttachment();
-      if (!a) continue;
-      const c = this.client(ws, a.id);
-      c.ip = a.ip || '';
-      for (const [r, d] of a.rooms || []) this.addTo(c, r, d);
-      // The object woke from sleep: tell the watcher who is still here and what they last shared.
-      this.watch.connect(c.id, c.ip, true);
-      const p = this.watch.players.get(c.id);
-      if (p) for (const [r, d] of c.rooms) try { this.watch.state(p, r, d || {}); } catch { /* skip */ }
-    }
+    ctx.blockConcurrencyWhile(async () => {
+      await this.hub.ready;
+      for (const ws of ctx.getWebSockets()) {
+        const a = ws.deserializeAttachment();
+        if (!a) continue;
+        const c = this.client(ws, a.id);
+        c.ip = a.ip || '';
+        for (const [r, d] of a.rooms || []) this.addTo(c, r, d);
+        // The object woke from sleep: tell the watcher who is still here and what they last shared.
+        this.watch.connect(c.id, c.ip, true);
+        const p = this.watch.players.get(c.id);
+        if (p) for (const [r, d] of c.rooms) try { this.watch.state(p, r, d || {}); } catch { /* skip */ }
+        const b = a.jail && this.watch.block(a.jail);
+        if (b) { c.jail = b; this.watch.jailOpen(b); }
+        else if (a.fc) {
+          c.fc = a.fc;
+          this.watch.identify(c.id, a.fc);
+          if (!this.hub.online.has(a.fc)) this.hub.online.set(a.fc, new Set());
+          this.hub.online.get(a.fc).add(c);
+        }
+      }
+    });
   }
 
   client(ws, id) {
@@ -100,9 +117,10 @@ export class Relay extends DurableObject {
   }
   save(c) {
     // Kept with each connection, so rooms and what players shared survive the object going to sleep.
-    try { c.ws.serializeAttachment({ id: c.id, ip: c.ip, rooms: [...c.rooms] }); } catch {
+    const who = { id: c.id, ip: c.ip, fc: c.fc || '', jail: c.jail ? this.watch.keyOf(c.jail) : '' };
+    try { c.ws.serializeAttachment({ ...who, rooms: [...c.rooms] }); } catch {
       // Over 16 KB: keep the rooms only. Each player's next update fills in the rest.
-      try { c.ws.serializeAttachment({ id: c.id, ip: c.ip, rooms: [...c.rooms.keys()].map((r) => [r, {}]) }); } catch { /* closed */ }
+      try { c.ws.serializeAttachment({ ...who, rooms: [...c.rooms.keys()].map((r) => [r, {}]) }); } catch { /* closed */ }
     }
   }
 
@@ -124,7 +142,6 @@ export class Relay extends DurableObject {
     this.sweep();
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-    if (!this.watch.connect(id, ip)) return new Response('Not allowed', { status: 403 });
     const pair = new WebSocketPair();
     const [user, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -132,6 +149,7 @@ export class Relay extends DurableObject {
     c.ip = ip;
     this.save(c);
     this.send(server, { t: 'hello', peer: c.id });
+    this.hub.connect(c, ip);
     return new Response(null, { status: 101, webSocket: user });
   }
 
@@ -142,9 +160,8 @@ export class Relay extends DurableObject {
     if (request.method === 'POST') { try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch { body = null; } }
     const given = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
     const out = this.watch.api(path, request.method, body, (this.env.ADMIN_KEY || '').trim(), given, request.headers.get('CF-Connecting-IP') || '');
-    const kicks = new Set(this.watch.takeKicks());
-    if (kicks.size) for (const [ws, c] of [...this.clients]) if (kicks.has(c.id)) { this.gone(ws); try { ws.close(4003, 'kicked'); } catch { /* closed */ } }
-    if (request.method === 'POST' && out.status === 200) await this.ctx.storage.put('bans', [...this.watch.bans]);
+    this.hub.applyKicks();
+    if (request.method === 'POST' && out.status === 200) await this.hub.saveBans();
     return new Response(JSON.stringify(out.body), { status: out.status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
 
@@ -180,6 +197,7 @@ export class Relay extends DurableObject {
 
     let m;
     try { m = JSON.parse(data); } catch { if (data !== 'ping') this.watch.bad(c.id, 'broken message'); return; }
+    if (m && this.hub.message(c, m)) return;   // leaderboard, friends, or a kicked player
     if (!m || typeof m.r !== 'string' || !ROOM_NAME.test(m.r)) return this.watch.bad(c.id, 'unknown room');
     if ((m.t === 'p' || m.t === 'm') && enc.encode(JSON.stringify(m.d || null)).length > MAX_STATE) return this.watch.bad(c.id, 'too big');
     this.watch.seen(c.id, m);
@@ -220,6 +238,7 @@ export class Relay extends DurableObject {
     if (!c) return;
     for (const room of [...c.rooms.keys()]) this.leave(c, room);
     this.clients.delete(ws);
+    this.hub.closed(c);
     this.watch.leave(c.id);
   }
   async webSocketClose(ws, code) {

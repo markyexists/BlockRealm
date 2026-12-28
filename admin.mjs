@@ -6,13 +6,15 @@
 //
 // What it can see: only what players send to the online rooms (names, levels, maps, online games and chat).
 // The game itself runs in each player's browser, so this can't catch every cheat. It points out the signs.
-// Nothing here is saved, except bans. A kick lasts 10 minutes, a ban one day.
+// Nothing here is saved, except kicks and bans. A ban lasts one day. A kick lasts 10 minutes, and those
+// 10 minutes only count down while the kicked player has the game open, so they can't wait it out offline.
+// Kicked and banned players see a warning in the game that says what they did (social.mjs sends it).
 
 const CAMPMAX = 600;                  // the highest campaign level in the game
 const TESTER = ['whiteboards'];       // names that turn on the game's tester mode (everything free)
 const LOG_MAX = 300;                  // how many recent events the board keeps
 const BAN_TIME = 24 * 3600e3;
-const KICK_TIME = 10 * 60e3;          // a kicked player can't come back for 10 minutes (the game reconnects by itself)
+const KICK_TIME = 10 * 60e3;          // a kicked player can't play online for 10 minutes of having the game open
 const MODES = { coop: 'co-op', pvp: 'PvP', arch: 'Sandbox Arena' };
 
 // A short code for an internet address, so the board never stores or shows the address itself.
@@ -31,19 +33,30 @@ const FLAGS = {
   bad: ['red', 'Sent messages the real game never sends (could be a hacked game)'],
   names: ['yellow', 'Keeps changing their name'],
 };
+// The same signs, as the kicked or banned player reads them in their warning.
+const YOU = {
+  tester: 'You used the tester name. It makes everything in the game free, so it is only for testing.',
+  level: 'Your game said you were on a level higher than the game has.',
+  jump: 'You jumped up a lot of levels much faster than anyone can play them.',
+  speed: 'You moved super fast, again and again.',
+  flood: 'Your game sent messages much too fast (spamming).',
+  bad: 'Your game sent messages the real game never sends. That happens with a hacked or changed game.',
+  names: 'You kept changing your name.',
+};
 
 export class Watch {
   constructor(now = Date.now) {
     this.now = now;
     this.players = new Map();   // connection id -> player
     this.log = [];
-    this.bans = new Map();      // ip code -> { until, name }
+    this.bans = new Map();      // 'ip:code' or 'id:friend code' -> { kick, name, why, until (ban), left and since (kick) }
     this.started = now();
     this.peak = 0;
     this.visits = 0;
     this.fails = new Map();     // ip code -> wrong password times
-    this.kicks = [];            // connection ids the server should close
-    this.turned = new Map();    // ip code -> when a blocked player was last turned away
+    this.kicks = [];            // connection ids the server should stop
+    this.turned = new Map();    // block key -> when a blocked player was last turned away
+    this.onFlag = null;         // social.mjs listens, to keep cheaters off the leaderboard
   }
 
   add(type, text, p) {
@@ -52,23 +65,30 @@ export class Watch {
   }
   label(p) { return p.name || 'A player with no name'; }
 
-  // A new connection. Returns false if this player is banned.
+  // A new connection. Returns the kick or ban that applies to it, if there is one.
   connect(id, ip, resumed) {
     const code = ipCode(ip);
-    if (this.banned(code)) {
-      const b = this.bans.get(code), t0 = this.turned.get(code) || 0;
-      if (this.now() - t0 > 10 * 60e3) { this.turned.set(code, this.now()); this.add('ban', `${b.name} tried to come back and was turned away`); }
-      return false;
-    }
     const t = this.now();
     this.players.set(id, {
-      id, code, since: t, last: t, name: '', names: [], level: 0, levelAt: 0, map: '', where: 'title', game: '',
+      id, code, fc: '', since: t, last: t, name: '', names: [], level: 0, levelAt: 0, map: '', where: 'title', game: '',
       mode: '', host: false, msgs: 0, floods: 0, bads: 0, speeds: [], flags: {}, pos: null, chats: 0, resumed: !!resumed,
     });
     this.visits++;
     this.peak = Math.max(this.peak, this.players.size);
     if (!resumed) this.add('join', 'Someone came online', null);
-    return true;
+    return this.block('ip:' + code);
+  }
+  // The game told us who the player is (their friend code). Returns the kick or ban on that code, if any.
+  identify(id, fc, name) {
+    const p = this.players.get(id);
+    if (!p) return null;
+    p.fc = fc;
+    if (name && !p.name) { p.name = name; if (!p.names.includes(name)) p.names.push(name); }
+    return this.block('id:' + fc);
+  }
+  turnedAway(key) {
+    const b = this.bans.get(key), t0 = this.turned.get(key) || 0;
+    if (b && this.now() - t0 > 10 * 60e3) { this.turned.set(key, this.now()); this.add(b.kick ? 'kick' : 'ban', `${b.name} came back while ${b.kick ? 'kicked' : 'banned'} and saw the warning`); }
   }
 
   leave(id) {
@@ -81,6 +101,7 @@ export class Watch {
   flag(p, key, more) {
     if (p.flags[key]) { p.flags[key].n++; return; }
     p.flags[key] = { at: this.now(), n: 1, more: more || '' };
+    if (this.onFlag) try { this.onFlag(p, key, FLAGS[key][0]); } catch { /* keep going */ }
     this.add('flag', `${this.label(p)}: ${FLAGS[key][1][0].toLowerCase() + FLAGS[key][1].slice(1)}${more ? ' (' + more + ')' : ''}`, p);
   }
 
@@ -168,31 +189,67 @@ export class Watch {
     if (p.speeds.length >= 3) this.flag(p, 'speed');
   }
 
-  // ---- bans ----
-  banned(code) {
-    const b = this.bans.get(code);
-    if (b && b.until > this.now()) return true;
-    if (b) this.bans.delete(code);
-    return false;
+  // ---- kicks and bans ----
+  // Returns the block for a key, if it is still on. A kick's time only runs while the player has the game open.
+  block(key) {
+    const b = this.bans.get(key);
+    if (!b) return null;
+    if (this.left(b) > 0) return b;
+    this.bans.delete(key);
+    return null;
   }
-  ban(id, kick) {
+  left(b) { return b.kick ? b.left - (b.since ? this.now() - b.since : 0) : b.until - this.now(); }
+  keyOf(b) { for (const [k, v] of this.bans) if (v === b) return k; return ''; }
+  // A kicked player's game is open (a waiting connection) or closed again: start or stop their clock.
+  jailOpen(b) {
+    if (!b.kick) return;
+    b.jailed = (b.jailed || 0) + 1;
+    if (b.jailed === 1) b.since = this.now();
+  }
+  jailClose(b) {
+    if (!b.kick) return;
+    b.jailed = Math.max(0, (b.jailed || 0) - 1);
+    if (!b.jailed && b.since) { b.left -= this.now() - b.since; b.since = null; }
+  }
+  why(p, reason) {
+    const w = Object.keys(p.flags).map((k) => YOU[k]).filter(Boolean);
+    if (reason) w.unshift(String(reason).replace(/[\u0000-\u001f<>]/g, '').slice(0, 200));
+    return w.length ? w : ['You broke the rules of the game.'];
+  }
+  ban(id, kick, reason) {
     const p = this.players.get(id);
     if (!p) return false;
-    const old = this.bans.get(p.code), until = this.now() + (kick ? KICK_TIME : BAN_TIME);
-    this.bans.set(p.code, { until: Math.max(until, old ? old.until : 0), name: this.label(p), kick: !!kick && !(old && !old.kick) });
-    this.add(kick ? 'kick' : 'ban', `${this.label(p)} was ${kick ? 'kicked out for 10 minutes' : 'banned for one day'}`, p);
-    for (const o of this.players.values()) if (o.code === p.code) this.kicks.push(o.id);
+    const rec = { kick: !!kick, name: this.label(p), why: this.why(p, reason), at: this.now() };
+    if (kick) { rec.left = KICK_TIME; rec.since = null; rec.jailed = 0; } else rec.until = this.now() + BAN_TIME;
+    const keys = kick ? [p.fc ? 'id:' + p.fc : 'ip:' + p.code] : ['ip:' + p.code, ...(p.fc ? ['id:' + p.fc] : [])];
+    for (const k of keys) {
+      const old = this.block(k);
+      if (kick && old && !old.kick) continue;   // a ban is stronger than a kick
+      this.bans.set(k, rec);
+    }
+    this.add(kick ? 'kick' : 'ban', `${this.label(p)} was ${kick ? 'kicked out for 10 minutes' : 'banned for one day'}${reason ? ': ' + rec.why[0] : ''}`, p);
+    for (const o of this.players.values()) if ((kick ? (p.fc ? o.fc === p.fc : o.code === p.code) : (o.code === p.code || (p.fc && o.fc === p.fc)))) this.kicks.push(o.id);
     return true;
   }
-  unban(code) {
-    const b = this.bans.get(code);
+  unban(key) {
+    const b = this.bans.get(key);
     if (!b) return false;
-    this.bans.delete(code);
-    this.add('ban', `${b.name} was unbanned`);
+    for (const [k, v] of [...this.bans]) if (v === b) this.bans.delete(k);
+    this.add('ban', `${b.name} was ${b.kick ? 'let back in' : 'unbanned'}`);
     return true;
   }
-  kick(id) { return this.ban(id, true); }
+  kick(id, reason) { return this.ban(id, true, reason); }
   takeKicks() { const k = this.kicks; this.kicks = []; return k; }
+  // Kicks and bans as they are saved, and read back.
+  saveBans() { return [...this.bans].map(([k, b]) => [k, { ...b, left: b.kick ? this.left(b) : undefined, since: null, jailed: 0 }]); }
+  loadBans(list) {
+    const objs = new Map();
+    for (const [k, b] of list || []) {
+      const id = JSON.stringify(b);
+      if (!objs.has(id)) objs.set(id, { ...b, jailed: 0, since: null });
+      this.bans.set(k, objs.get(id));
+    }
+  }
 
   // ---- the board's password ----
   // Returns 'ok', 'wrong', 'locked' or 'off'.
@@ -212,7 +269,7 @@ export class Watch {
   report() {
     const t = this.now();
     const players = [...this.players.values()].map((p) => ({
-      id: p.id, name: p.name, names: p.names, level: p.level, map: p.map, where: p.where, game: p.game.toUpperCase(),
+      id: p.id, fc: p.fc, name: p.name, names: p.names, level: p.level, map: p.map, where: p.where, game: p.game.toUpperCase(),
       mode: p.mode, for: t - p.since, idle: t - p.last, msgs: p.msgs, chats: p.chats, resumed: p.resumed,
       flags: Object.entries(p.flags).map(([k, f]) => ({ key: k, color: FLAGS[k][0], text: FLAGS[k][1], more: f.more, n: f.n, at: f.at })),
     }));
@@ -223,10 +280,16 @@ export class Watch {
       if (p.where === 'host') { g.mode = p.mode; g.map = p.map; g.host = p.name || 'No name'; }
       games.set(p.game, g);
     }
-    for (const [code, b] of this.bans) if (b.until <= t) this.bans.delete(code);
+    const bans = [], seen = new Set();
+    for (const [k] of [...this.bans]) {
+      const b = this.block(k);
+      if (!b || seen.has(b)) continue;
+      seen.add(b);
+      bans.push({ code: k, name: b.name, kick: b.kick, left: this.left(b), waiting: !!(b.kick && b.since), why: b.why });
+    }
     return {
       now: t, up: t - this.started, visits: this.visits, peak: this.peak, players, games: [...games.values()],
-      log: this.log.slice(-150).reverse(), bans: [...this.bans].map(([code, b]) => ({ code, name: b.name, until: b.until, kick: b.kick })),
+      log: this.log.slice(-150).reverse(), bans,
     };
   }
 
@@ -240,8 +303,9 @@ export class Watch {
     if (method !== 'POST' || !body || typeof body !== 'object') return { status: 400, body: { error: 'Something went wrong.' } };
     const id = String(body.id || '');
     let done = false;
-    if (path === '/api/admin/kick') done = this.kick(id);
-    else if (path === '/api/admin/ban') done = this.ban(id);
+    const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+    if (path === '/api/admin/kick') done = this.kick(id, reason);
+    else if (path === '/api/admin/ban') done = this.ban(id, false, reason);
     else if (path === '/api/admin/unban') done = this.unban(id);
     else return { status: 404, body: { error: 'Not found.' } };
     return done ? { status: 200, body: { ok: true } } : { status: 404, body: { error: 'That player is not online any more.' } };
@@ -332,7 +396,7 @@ input{font:500 16px Rubik,sans-serif;padding:9px 10px;border:2px solid var(--ink
       <ul class="log" id="log"></ul>
       <p class="note">The list starts fresh when the server goes to sleep.</p></section>
     <section class="card"><h2>Kicked and banned players</h2><div id="bans"></div>
-      <p class="note">A kick blocks that player's internet connection for 10 minutes, and a ban for one day. Everyone on the same Wi-Fi is blocked too, so ban only when you are sure.</p></section>
+      <p class="note">A kick stops that player playing online for 10 minutes, and the time only counts down while their game is open. A ban blocks their internet connection for one day. Both show the player a warning that says what they did. Everyone on the same Wi-Fi is blocked too, so ban only when you are sure.</p></section>
     <p class="note" style="color:#c9d4db">The board can only see what players send to the online rooms. The game runs on each player's own device, so it can't catch every cheat.</p>
   </div>
 </main>
@@ -347,7 +411,7 @@ function call(path,body){return fetch(path,{method:body?'POST':'GET',headers:Obj
 var WHERE={title:'On the title screen',solo:'Playing solo',host:'Hosting an online game',game:'In an online game'};
 function where(p){var w=WHERE[p.where]||'Online';if(p.game)w+=' '+p.game;if(p.mode)w+=' ('+p.mode+')';return w}
 function playerRow(p){var n=p.name?esc(p.name):'<i>No name yet</i>';
-  var bits=[where(p)];if(p.level)bits.push('level '+p.level);if(p.map)bits.push(esc(p.map));bits.push('online '+ago(p.for)+(p.resumed?'+':''));
+  var bits=[where(p)];if(p.level)bits.push('level '+p.level);if(p.map)bits.push(esc(p.map));bits.push('online '+ago(p.for)+(p.resumed?'+':''));if(p.fc)bits.push('friend code '+esc(p.fc));
   if(p.names.length>1)bits.push('also called '+esc(p.names.filter(function(x){return x!==p.name}).join(', ')));
   var f=p.flags.map(function(x){return '<span class="flag '+x.color+'">'+esc(x.text)+(x.more?' ('+esc(x.more)+')':'')+'</span>'}).join('');
   return '<div class="row"><div><div class="nm"><span class="dot'+(p.idle>60000?' off':'')+'"></span>'+n+'</div><div class="sub">'+bits.join(' · ')+'</div>'+f+'</div>'+
@@ -362,7 +426,7 @@ function draw(d){last=d;
   $('games').innerHTML=d.games.length?d.games.map(function(g){return '<div class="row"><div><div class="nm">Game '+esc(g.code)+(g.mode?' · '+esc(g.mode):'')+'</div><div class="sub">'+(g.map?esc(g.map)+' · ':'')+esc(g.players.join(', '))+(g.host?' · host: '+esc(g.host):'')+'</div></div></div>'}).join(''):'<p class="empty">No online games right now.</p>';
   var lg=d.log.filter(function(e){return filter=='all'||e.type==filter||(filter=='flag'&&(e.type=='ban'||e.type=='kick'))||(filter=='join'&&e.type=='leave')||(filter=='game'&&e.type=='name')});
   $('log').innerHTML=lg.length?lg.map(function(e){return '<li><time>'+clock(e.at)+'</time><span class="'+e.type+'-t">'+esc(e.text)+'</span></li>'}).join(''):'<li><span class="empty">Nothing yet.</span></li>';
-  $('bans').innerHTML=d.bans.length?d.bans.map(function(b){return '<div class="row"><div><div class="nm">'+esc(b.name)+'</div><div class="sub">'+(b.kick?'kicked':'banned')+' until '+clock(b.until)+'</div></div><div class="acts"><button data-unban="'+esc(b.code)+'">Unban</button></div></div>'}).join(''):'<p class="empty">Nobody is banned.</p>';
+  $('bans').innerHTML=d.bans.length?d.bans.map(function(b){return '<div class="row"><div><div class="nm">'+esc(b.name)+'</div><div class="sub">'+(b.kick?'Kicked · '+ago(b.left)+' left'+(b.waiting?' (counting down, their game is open)':' (paused until they open the game)'):'Banned · '+ago(b.left)+' left')+'</div><div class="sub">'+esc((b.why||[]).join(' '))+'</div></div><div class="acts"><button data-unban="'+esc(b.code)+'">Unban</button></div></div>'}).join(''):'<p class="empty">Nobody is banned.</p>';
   $('status').textContent='Live · updated '+clock(d.now)+' · server awake for '+ago(d.up)+' · most online at once: '+d.peak}
 function load(){if(busy)return;busy=true;call('/api/admin/report').then(function(d){$('login').hidden=true;$('board').hidden=false;$('out').hidden=false;draw(d)})
   .catch(function(e){if(e&&(e.status==401||e.status==429||e.status==503)){signOut(e.msg)}else $('status').textContent='Can\\'t reach the server. Trying again…'})
@@ -375,9 +439,9 @@ $('filters').onclick=function(e){var b=e.target.closest('button');if(!b)return;f
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-kick],button[data-ban],button[data-unban]');if(!b)return;
   var act=b.dataset.kick?'kick':b.dataset.ban?'ban':'unban',id=b.dataset.kick||b.dataset.ban||b.dataset.unban;
   var p=last&&last.players.filter(function(x){return x.id==id})[0],nm=p&&p.name||'this player';
-  if(act=='ban'&&!confirm('Ban '+nm+' for one day? Anyone on the same Wi-Fi is blocked too.'))return;
-  if(act=='kick'&&!confirm('Kick '+nm+' out of the game? They can come back in 10 minutes.'))return;
-  b.disabled=true;call('/api/admin/'+act,{id:id}).then(load).catch(function(err){alert(err.msg||'That didn\\'t work.');b.disabled=false})});
+  var reason='';
+  if(act!='unban'){reason=prompt((act=='ban'?'Ban '+nm+' from online play for one day? Anyone on the same Wi-Fi is blocked too.':'Kick '+nm+' out of online play for 10 minutes? The time only counts down while their game is open.')+'\n\nWhy? They will see this in their warning, along with any warning signs. You can leave it empty.','');if(reason===null)return}
+  b.disabled=true;call('/api/admin/'+act,{id:id,reason:reason}).then(load).catch(function(err){alert(err.msg||'That didn\\'t work.');b.disabled=false})});
 if(KEY)start();
 </script>
 </body>

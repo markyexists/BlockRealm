@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.78**: A leaderboard and friends. Tap LEADERBOARD on the title screen to see the best players by the highest level they've reached. Tap FRIENDS to get your own friend code, add friends by their code or from the leaderboard, say yes or no to friend requests, see when friends are online, and join their games with one tap. Players who get kicked or banned now see a warning that says what they did, and kicked players are told they can get banned too.
+
 **v6.68**: Ages are gone: every weapon can be crafted from the start if you have the materials. New **Server Browser** on the title screen lists every public online game for each mode (Co-op, Hero Co-op, PvP, Sandbox Arena) with the map, players and whether it's in battle, so you can join one or host your own. Bushes can be chopped (2 hits): they heal you, and sometimes drop gold, wood or a potion. They grow back.
 
 **v6.58**: Every Blender model is made of blocks now, with no round shapes. Low is simple, Medium and High add more blocks and detail (stonework, trims, extra leaves, berries). Bushes and trees use the green leaf texture again, so they're never white.
@@ -132,11 +134,11 @@ Before each deploy, `cloudflare/build.mjs` copies the game files into a `dist` f
 
 The control board shows who is playing online right now and points out signs of cheating. Open it at **https://app.towertantrum.com/admin** (on Render: `/admin` on the Render address).
 
-It shows the players online (name, level, map, and whether they are on the title screen, playing solo or in an online game), the online games, chat, and a list of what happened. Players who look like they might be cheating show up under **Need a look**, for example when someone uses the tester name, says they are on a level higher than 600, jumps up many levels at once, moves impossibly fast, or sends messages the real game never sends. You can **Kick** a player for 10 minutes or **Ban** them for one day.
+It shows the players online (name, level, map, and whether they are on the title screen, playing solo or in an online game), the online games, chat, and a list of what happened. Players who look like they might be cheating show up under **Need a look**, for example when someone uses the tester name, says they are on a level higher than 600, jumps up many levels at once, moves impossibly fast, or sends messages the real game never sends. You can **Kick** a player out of online play for 10 minutes or **Ban** them for one day, and type why. The player sees a warning in the game with your reason and the warning signs, and a kicked player is told they can get banned too. A kick's 10 minutes only count down while the kicked player has the game open, so they can't wait it out by closing the game.
 
 **Turn it on with a password:**
 
 1. Cloudflare: open the Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `ADMIN_KEY`. Make the password long and don't share it.
 2. Render (optional): add `ADMIN_KEY` in the **Environment** page too.
 
-The board only sees what players send to the online rooms, so it can't catch every cheat. The list starts fresh when the server sleeps. Bans are kept. Everything lives in `admin.mjs`.
+The board only sees what players send to the online rooms, so it can't catch every cheat. The list starts fresh when the server sleeps. Kicks and bans are kept. The board lives in `admin.mjs`; the leaderboard, friends and the kick warning live in `social.mjs`. On Cloudflare the leaderboard and friends are saved; on Render they start fresh whenever Render sleeps.

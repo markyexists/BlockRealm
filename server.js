@@ -18,9 +18,22 @@ const MAX_PEERS = 64;        // players per room
 const ROOM_NAME = /^(lobby|nr:br-[a-z0-9]{5})$/;
 const ADMIN_KEY = (process.env.ADMIN_KEY || '').trim();
 
-// The control board (admin.mjs) watches the rooms. It loads before the server starts.
-let watch = null, admin = null;
-const ready = import('./admin.mjs').then((m) => { admin = m; watch = new m.Watch(); });
+// The control board (admin.mjs) watches the rooms, and social.mjs runs the leaderboard, friends and
+// kick warnings. They load before the server starts. Render forgets everything when it sleeps,
+// so here the leaderboard and friends start fresh each time (Cloudflare keeps them).
+let watch = null, admin = null, hub = null;
+const ready = Promise.all([import('./admin.mjs'), import('./social.mjs')]).then(([m, s]) => {
+  admin = m;
+  watch = new m.Watch();
+  hub = new s.Hub({
+    watch, store: s.memoryStore(),
+    send: (c, msg) => send(c.ws, msg),
+    close: (c) => { try { c.ws.close(4003, 'blocked'); } catch { c.ws.terminate(); } },
+    leaveAll: (c) => { for (const room of [...c.rooms.keys()]) leave(c, room); },
+    find: (id) => clients.get(id),
+  });
+  return hub.ready;
+});
 const ipOf = (req) => req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
 
 // The game page, with the lines from page.js added (they tell it where this server is).
@@ -128,7 +141,7 @@ async function adminApi(req, res, url) {
   }
   const given = String(req.headers.authorization || '').replace(/^Bearer /, '');
   const out = watch.api(url, req.method, body, ADMIN_KEY, given, ipOf(req));
-  kickNow();
+  hub.applyKicks();
   res.writeHead(out.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(out.body));
 }
@@ -136,9 +149,6 @@ async function adminApi(req, res, url) {
 // rooms: name -> Map(peerId -> client)
 const rooms = new Map();
 const clients = new Map();   // peerId -> client
-function kickNow() {
-  for (const id of watch.takeKicks()) { const c = clients.get(id); if (c) try { c.ws.close(4003, 'kicked'); } catch { c.ws.terminate(); } }
-}
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
 
 function send(ws, msg) {
@@ -161,9 +171,9 @@ function leave(c, room) {
 
 wss.on('connection', (ws, req) => {
   const c = { id: crypto.randomBytes(8).toString('hex'), ws, rooms: new Map(), budget: 60, last: Date.now() };
-  if (!watch.connect(c.id, ipOf(req))) return ws.close(4003, 'banned');
   clients.set(c.id, c);
   send(ws, { t: 'hello', peer: c.id });
+  hub.connect(c, ipOf(req));
 
   ws.on('message', (data) => {
     // simple flood protection: about 60 messages a second
@@ -175,6 +185,7 @@ wss.on('connection', (ws, req) => {
 
     let m;
     try { m = JSON.parse(data); } catch { if (String(data) !== 'ping') watch.bad(c.id, 'broken message'); return; }
+    if (m && hub.message(c, m)) return;   // leaderboard, friends, or a kicked player
     if (!m || typeof m.r !== 'string' || !ROOM_NAME.test(m.r)) return watch.bad(c.id, 'unknown room');
     if ((m.t === 'p' || m.t === 'm') && Buffer.byteLength(JSON.stringify(m.d || null)) > MAX_STATE) return watch.bad(c.id, 'too big');
     watch.seen(c.id, m);
@@ -211,6 +222,7 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => {
     for (const room of [...c.rooms.keys()]) leave(c, room);
     clients.delete(c.id);
+    hub.closed(c);
     watch.leave(c.id);
   });
 });
