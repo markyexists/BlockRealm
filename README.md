@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v8.89**: The game speaks Spanish and French. Pick English, Español or Français with the 🌐 buttons on the title screen or under Language in the pause menu's Settings; the choice is saved. Players whose browser is set to Spanish or French start in that language. The title screen, menus, buttons, the top bar, the button tour, the tutorial, the editor, win and lose screens, and in-game messages are translated. Names and descriptions of weapons, troops, towers, creatures and legends stay in English for now. How it works: the English text is swapped as it appears on screen, using the Spanish and French lines in `window.L10N` (the script just before the game script). To translate new text, add a line there; `#` stands for a number and `*` for any text. Chat stays exactly as players typed it.
+
 **v8.80**: Running and dashing are fair now. Tapping Shift on an empty stamina bar no longer lets you run forever. You can only start a run or a dash when the stamina bar is full. A run lasts about 4 seconds, until you stop or the bar is empty, and then the bar has to fill all the way up again. The bar turns grey while it refills, and the RUN and DASH buttons fade until you can use them. You can still dash in the middle of a run, and the speed potion still lets you run without using stamina.
 
 **v8.79**: The GitHub repo is now called Tower-Tantrum (it was BlockRealm), and the comments feature uses the new name. Nothing changes in the game.
