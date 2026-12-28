@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.58</title>
+<title>Tower Tantrum v6.68</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -538,7 +538,7 @@ function initFort(){for(const i of ringTiles)wallF[i]=5}
 /* ---------- resource nodes: trees, rocks, iron ore (instanced) ---------- */
 const nodes=[];const tooClose=(x,z)=>road[tileAt(x,z)]||terr[tileAt(x,z)]||nearCastle(x|0,z|0,5)||cheb(x|0,z|0,TABLE[0],TABLE[1])<2||cheb(x|0,z|0,TABLE2[0],TABLE2[1])<2||PADS.some(([a,b])=>cheb(a,b,x|0,z|0)<1)||nodes.some(n=>Math.hypot(n.x-x,n.z-z)<1.7);
 function placeNodes(kind,n,f){for(let k=0,t=0;k<n&&t<5000;t++){const x=srnd(1.2,N-1.2),z=srnd(1.2,N-1.2);if(tooClose(x,z)||!f(x,z))continue;const zi=ZT.length==NN?ZT[tileAt(x,z)]:0,cor=ZON=='sea'&&kind=='tree';if(cor?zi!=1:zi)continue;
-  nodes.push({coral:cor?1:0,kind,sub:SR()<.4?1:0,x,z,r:kind=='tree'?.3:.42,hp:kind=='tree'?3:4,max:kind=='tree'?3:4,alive:true,g:1,rt:0,rot:SR()*TAU,sc:srnd(.85,1.15)});k++}}
+  nodes.push({coral:cor?1:0,kind,sub:SR()<.4?1:0,x,z,r:kind=='tree'?.3:kind=='bush'?.34:.42,hp:kind=='tree'?3:kind=='bush'?2:4,max:kind=='tree'?3:kind=='bush'?2:4,alive:true,g:1,rt:0,rot:SR()*TAU,sc:srnd(.85,1.15)});k++}}
 const pineG=new GB().box(.22,1.2,.22,0,.6,0,7).cone(.75,1.3,0,1.55,0,6).cone(.55,1,0,2.25,0,6).geo();
 const oakG=new GB().box(.26,1.3,.26,0,.65,0,7).box(1.25,.8,1.25,0,1.6,0,6).box(.85,.6,.85,.1,2.15,-.1,6,0xe6ffe0).geo();
 const rockG=new GB().box(.85,.55,.75,0,.27,0,13).box(.5,.42,.5,.15,.6,-.05,13,0xdddddd,.6).geo();
@@ -547,9 +547,10 @@ const goldG=new GB().box(.85,.55,.75,0,.27,0,13,0xe8dcc0).box(.5,.42,.5,.15,.6,-
 const crysOreG=new GB().box(.85,.45,.75,0,.22,0,13,0x77707a).box(.22,.8,.22,0,.75,0,0,0xb070ff,0,.15).box(.18,.6,.18,.25,.6,.12,0,0xc890ff,.5,-.4).box(.16,.55,.16,-.24,.55,-.1,0,0x9a5cf0,-.4,.45).box(.12,.4,.12,.05,.5,-.3,0,0xe0c0ff,0,-.5).geo();
 const mystG=(()=>{const g=new GB().box(.86,.86,.86,0,.47,0,0,0xf2b81e).box(.9,.08,.9,0,.06,0,0,0xb7800a).box(.9,.08,.9,0,.88,0,0,0xb7800a);
   const Q=['.XX.','X..X','...X','..X.','....','..X.'];for(let side=0;side<4;side++){const a=side*Math.PI/2;for(let r=0;r<6;r++)for(let c=0;c<4;c++)if(Q[r][c]=='X'){const lx=(c-1.5)*.11,ly=.78-r*.11;g.box(.1,.1,.04,Math.sin(a)*.445+Math.cos(a)*lx,ly,Math.cos(a)*.445-Math.sin(a)*lx,0,0x5a3a00,a)}}return g.geo()})();
-const NIM={pine:new THREE.InstancedMesh(pineG,MA,120),oak:new THREE.InstancedMesh(oakG,MA,120),rock:new THREE.InstancedMesh(rockG,MA,40),ore:new THREE.InstancedMesh(oreG,MA,20),gold:new THREE.InstancedMesh(goldG,MA,16),crys:new THREE.InstancedMesh(crysOreG,MA,16),myst:new THREE.InstancedMesh(mystG,MA,16)};
-const NRES={tree:'wood',rock:'stone',ore:'iron',gold:'gold',crys:'crystal'},NCOL={tree:0x4f8f3a,rock:0x8d8a84,ore:0xe0a060,gold:0xffcf30,crys:0xb070ff,myst:0xffd84a};
-const RT=n=>({tree:40,rock:55,ore:80,gold:90,crys:110,myst:1e9})[n.kind]||60;
+let bushG=c=>new GB().box(.7,.42,.62,0,.21,0,6,c).box(.46,.3,.44,.12,.5,-.05,6,c).box(.07,.07,.07,.2,.45,.2,0,0xe8304a).box(.07,.07,.07,-.15,.45,-.1,0,0xe8304a).geo();
+const NIM={bush:new THREE.InstancedMesh(bushG(0xffffff),MA,80),pine:new THREE.InstancedMesh(pineG,MA,120),oak:new THREE.InstancedMesh(oakG,MA,120),rock:new THREE.InstancedMesh(rockG,MA,40),ore:new THREE.InstancedMesh(oreG,MA,20),gold:new THREE.InstancedMesh(goldG,MA,16),crys:new THREE.InstancedMesh(crysOreG,MA,16),myst:new THREE.InstancedMesh(mystG,MA,16)};
+const NRES={tree:'wood',rock:'stone',ore:'iron',gold:'gold',crys:'crystal'},NCOL={bush:0x4f8f3a,tree:0x4f8f3a,rock:0x8d8a84,ore:0xe0a060,gold:0xffcf30,crys:0xb070ff,myst:0xffd84a};
+const RT=n=>({tree:40,rock:55,ore:80,gold:90,crys:110,myst:1e9,bush:45})[n.kind]||60;
 for(const k in NIM){NIM[k].frustumCulled=false;scene.add(NIM[k])}
 let rockGeo=(tile,c)=>new GB().box(.85,.55,.75,0,.27,0,tile,c).box(.5,.42,.5,.15,.6,-.05,tile,c,.6).geo();
 function treeGeos(T){const t=T.tree;if(t=='coral')return[new GB().box(.2,1.4,.2,0,.7,0,0,0xff6a8a).box(.16,.7,.16,.3,1.2,0,0,0xff6a8a,0,.5).box(.16,.6,.16,-.28,1.05,.1,0,0xff8aa0,0,-.5).box(.22,.22,.22,0,1.45,0,0,0xffb0c0).box(.18,.18,.18,.48,1.5,0,0,0xffb0c0).geo(),new GB().box(.5,.9,.5,0,.45,0,0,0xff8a2a).box(.3,.6,.3,.25,1.1,.1,0,0xffb03a).box(.3,.5,.3,-.2,1,-.15,0,0xffb03a).box(.22,.3,.22,0,1.4,0,0,0xffd36b).geo()];
@@ -562,7 +563,7 @@ function treeGeos(T){const t=T.tree;if(t=='coral')return[new GB().box(.2,1.4,.2,
 let nodesDirty=true;
 function layNodes(){nodes.length=0;const side=x=>x<8.5||x>N-8.5,f=N/48;placeNodes('tree',Math.round(58*f),side);placeNodes('rock',Math.round(24*f),(x,z)=>side(x)&&z>EC[1]+5);placeNodes('ore',Math.round(12*f),(x,z)=>side(x)&&z>EC[1]+3&&z<OC[1]-6);
   placeNodes('gold',Math.round(6*f),(x,z)=>side(x)&&z>EC[1]+4&&z<OC[1]-4);placeNodes('crys',Math.round(5*f),(x,z)=>side(x)&&z>EC[1]+4&&z<OC[1]-4);placeNodes('myst',Math.round(6*f),(x,z)=>z>EC[1]+4&&z<OC[1]-4&&Math.abs(x-N/2)>2);for(const n of nodes)if(n.kind=='myst'){n.hp=n.max=3;n.rot=0}
-  const c={pine:0,oak:0,rock:0,ore:0,gold:0,crys:0,myst:0};for(const n of nodes){const k=n.kind=='tree'?(n.sub?'oak':'pine'):n.kind;n.im=k;n.idx=c[k]++}for(const k in c)NIM[k].count=c[k];nodesDirty=true}
+  placeNodes('bush',Math.round(16*f),(x,z)=>z>EC[1]+4&&z<OC[1]-4);const c={pine:0,oak:0,rock:0,ore:0,gold:0,crys:0,myst:0,bush:0};for(const n of nodes){const k=n.kind=='tree'?(n.sub?'oak':'pine'):n.kind;n.im=k;n.idx=c[k]++}for(const k in c)NIM[k].count=c[k];nodesDirty=true}
 layNodes();
 function nodeMatrices(){for(const n of nodes){const s=n.sc*Math.max(.001,n.g)*(n.bump>0?1.08:1);M4.compose(V3.set(n.x,n.coral?-.55:0,n.z),Q.setFromEuler(E.set(0,n.rot,0)),S3.set(s,s,s));NIM[n.im].setMatrixAt(n.idx,M4)}
   for(const k in NIM)NIM[k].instanceMatrix.needsUpdate=true;nodesDirty=false}
@@ -580,7 +581,7 @@ function buildDeco(T){if(decoM){scene.remove(decoM);decoM.geometry.dispose()}con
     else{g.box(1,.04,1,x+.5,.02,z+.5,0,0x9fd0f4);g.box(.8,.05,.8,x+.5,.025,z+.5,0,0xc8e6fb);if((x*5+z*3)%3==0)g.box(.5,.06,.4,x+.5,.03,z+.5,0,0xe8f4ff);
       for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N||terr[nz*N+nx]==2)continue;g.box(dx?.12:1,.25,dz?.12:1,x+.5+dx*.47,.1,z+.5+dz*.47,13,0x8a7a6a)}}}
   const okD=(x,z)=>x>.5&&z>.5&&x<N-.5&&z<N-.5&&!road[tileAt(x,z)]&&!terr[tileAt(x,z)]&&!ZT[tileAt(x,z)]&&!nearCastle(x|0,z|0,5);
-  for(let k=0;k<Math.round(70*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const c=T.bc||0x3f7a2c,s2=rnd(.7,1.15);if(!bmAt(g,'bush',x,0,z,Math.random()*6.3,{leaf:c},s2)){g.box(.7*s2,.42*s2,.62*s2,x,.21*s2,z,6,c,Math.random());g.box(.46*s2,.3*s2,.44*s2,x+.12,.5*s2,z-.05,6,c,Math.random())}if(Math.random()<.35)for(let j=0;j<3;j++)g.box(.07,.07,.07,x+rnd(-.3,.3),.45*s2,z+rnd(-.3,.3),0,0xe8304a)}
+  for(let k=0;k<0;k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const c=T.bc||0x3f7a2c,s2=rnd(.7,1.15);if(!bmAt(g,'bush',x,0,z,Math.random()*6.3,{leaf:c},s2)){g.box(.7*s2,.42*s2,.62*s2,x,.21*s2,z,6,c,Math.random());g.box(.46*s2,.3*s2,.44*s2,x+.12,.5*s2,z-.05,6,c,Math.random())}if(Math.random()<.35)for(let j=0;j<3;j++)g.box(.07,.07,.07,x+rnd(-.3,.3),.45*s2,z+rnd(-.3,.3),0,0xe8304a)}
   for(let k=0;k<Math.round(40*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;for(let j=0;j<3;j++)g.box(rnd(.12,.22),rnd(.06,.12),rnd(.12,.2),x+rnd(-.25,.25),.04,z+rnd(-.25,.25),13,T.rock,Math.random())}
   for(let k=0;k<Math.round(26*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const cap=Math.random()<.5?0xd03030:0xc89a5a;g.box(.06,.16,.06,x,.08,z,0,0xf0e6cc);g.box(.2,.08,.2,x,.19,z,0,cap);if(cap==0xd03030)g.box(.04,.02,.04,x+.05,.235,z,0,0xffffff)}
   for(let k=0;k<Math.round(14*N/48);k++){const x=rnd(1,N-1),z=rnd(1,N-1);if(!okD(x,z))continue;const r=Math.random()*PI;g.box(.22,.22,1.1,x,.11,z,7,null,r);g.box(.16,.16,.08,x+Math.sin(r)*.56,.12,z+Math.cos(r)*.56,0,0xc8a070,r)}
@@ -618,7 +619,7 @@ function stepSkyIsl(dt){if(!skyIsl)return;const t=performance.now()/1000;for(con
 const barrier=new THREE.Mesh(new THREE.PlaneGeometry(1,5),new THREE.MeshBasicMaterial({color:0xff4a4a,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}));barrier.scale.x=N;barrier.position.set(N/2,2.5,15);barrier.visible=false;scene.add(barrier);
 function applyTheme(){TH=MAPS[curMap]||MAPS.meadow;paintTheme(TH);setSky(TH.sky[0],TH.sky[1]);scene.fog.color.setHex(TH.sky[0]);hemi.groundColor.setHex(TH.hemiG);
   water.material.emissive.setHex(TH.wEm||0);sand.material.color.setHex(TH.sand);clouds.material.color.setHex(TH.cloud);clouds.material.emissive.copy(new THREE.Color(TH.cloud)).multiplyScalar(.5);
-  const[a,b]=treeGeos(TH);NIM.pine.geometry=a;NIM.oak.geometry=b;NIM.rock.geometry=rockGeo(13,TH.rock);NIM.ore.geometry=rockGeo(10,TH.rock);buildDeco(TH);buildSkyIsl(TH)}
+  const[a,b]=treeGeos(TH);NIM.pine.geometry=a;NIM.oak.geometry=b;NIM.rock.geometry=rockGeo(13,TH.rock);NIM.ore.geometry=rockGeo(10,TH.rock);NIM.bush.geometry=bushG(TH.bc||0x3f7a2c);buildDeco(TH);buildSkyIsl(TH)}
 const gateG=new GB().box(1,1.9,.3,0,.95,0,9).box(1.1,.12,.34,0,.4,0,14).box(1.1,.12,.34,0,1.5,0,14).geo();
 const gmP=new THREE.Mesh(gateG,MA),gmE=new THREE.Mesh(gateG,MA);scene.add(gmP,gmE);let gateM={};
 function placeGates(){gateM={};gateM[OG]=gmP;gateM[EG]=gmE;for(const i of[OG,EG])gateM[i].position.set(i%N+.5,0,(i/N|0)+.5)}placeGates();
@@ -3295,6 +3296,50 @@ function bmWep(b,w,o,lea,steel){const m={sword:['w_sword',{lea,steel,blade:o.bla
   club:['w_club',{lea,wood:0x5a3d22,steel}],staffw:['w_staffw',{wood:0x6b4a2b,orb:o.orb||0x9fe8ff}],mace:['w_mace',{lea,metal:o.maceC||0x666b72}],hammer:['w_hammer',{lea,metal:0x8a8a8f}],daggers:['w_daggers',{lea,blade:0xc8ccd0}]}[w];
   if(!m)return false;let M=null;if(w=='sword'&&o.blen&&o.blen!=.7){M=new THREE.Matrix4().makeTranslation(0,-.6,0).multiply(new THREE.Matrix4().makeScale(1,1,o.blen/.7)).multiply(new THREE.Matrix4().makeTranslation(0,.6,0))}
   return bmPut(b,m[0],'w',m[1],M?{M}:{})}
+/* v6.68: no more ages (every weapon can be crafted from the start), a Server Browser, and bushes you can chop for health */
+setTimeout(()=>{for(let i=REC.length-1;i>=0;i--)if(REC[i].adv)REC.splice(i,1);
+  for(const r of REC)if(r.d)r.d=r.d.replace(/^(Stone|Farming|Viking|Medieval|Common|Nuclear|Plasma|Void|Cold War) Age\.\s*|^Renaissance\.\s*/,'');
+  const i=CCAT.findIndex(c=>c[0]=='ages');if(i>=0)CCAT.splice(i,1);if(typeof selR=='number'&&selR>=REC.length)selR=0},0);
+/* bushes: blocky like the scenery, recoloured per map, and Blender versions when they're loaded */
+{const _bg=bushG;bushG=function(c){if(bmOn('bush'))return bmGeoOf('bush',['t'],{leaf:c});return _bg(c)}}
+{const _sw=bmSwap;bmSwap=function(){_sw();if(BM.ok&&typeof TH!='undefined'&&TH)NIM.bush.geometry=bushG(TH.bc||0x3f7a2c)}}
+function bushReward(n){if(!P||P.dead)return;const heal=Math.round(Math.max(20,P.max*.22));P.hp=Math.min(P.max,P.hp+heal);let t=`Berries! +${heal} health`;const r=Math.random();
+  if(r<.12){const ks=Object.keys(POTS),k=ks[Math.random()*ks.length|0];POTN[k]=(POTN[k]||0)+1;hc.hot=null;t+=` and a ${POTS[k].n} potion`}
+  else if(r<.45){const g=5+(Math.random()*10|0)+Math.min(60,level|0);gain('gold',g);t+=` and ${g} gold`}
+  else if(r<.6){gain('wood',2);t+=' and 2 wood'}
+  burst(n.x,.9,n.z,0xff4a6a,10,.8);burst(P.x,1.2,P.z,0x7bff8a,8,.6);msg(t,'good');sfx('cap')}
+/* ---- Server Browser: every public online game, for each game mode ---- */
+const SBM=[['all','All'],['coop','Co-op'],['hero','Hero Co-op'],['pvp','PvP'],['arena','Sandbox Arena']];let srvTab='all';
+function allGames(){const out=[];if(!room)return out;for(const pe of room.peers()){if(pe.sameTab||pe.kind!='viewer')continue;const l=pe.presence&&pe.presence.lob;
+  if(!l||typeof l!='object'||typeof l.c!='string'||!/^[a-z0-9]{5}$/.test(l.c)||(l.m!='coop'&&l.m!='pvp'))continue;
+  out.push({c:l.c,m:l.m,sub:l.m=='coop'?(l.h?'hero':'coop'):(l.a?'arena':'pvp'),n:cleanName(l.n)||'Knight',map:(MAPS[l.map]||MAPS.meadow).n,k:num(l.k,1,4,1)|0,max:l.m=='pvp'?2:4,open:!!l.open,live:!!l.live,lv:num(l.lv,0,99999,0)|0})}
+  return out.sort((a,b)=>(b.open-a.open)||(b.k-a.k))}
+document.body.insertAdjacentHTML('beforeend',`<div id="srvb" class="ov" hidden style="z-index:31"><div class="card wcard"><h1>Server Browser</h1><p class="tag">Public online games running right now. Join one, or host your own so other players can find it here.</p><div class="chips" id="sbtabs"></div><div id="sblist"></div><div class="sec">HOST A PUBLIC GAME</div><div class="sbhost" id="sbhost"></div><button class="big" id="sbx" style="width:100%;margin-top:12px">CLOSE</button></div></div>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#sblist{display:grid;gap:6px;margin:8px 0}.sbr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:8px 10px;border:2px solid #2b2420;border-radius:10px;background:#fff}
+.sbr b{font:900 15px Cinzel,serif}.sbr small{display:block;color:#56636a;font-size:12.5px;margin-top:2px}.sbm{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#efe5d0;border:1px solid #2b2420;font:700 11px Rubik,sans-serif;vertical-align:2px}
+.sbp{font:800 15px Rubik,sans-serif;color:#1d6f8c;white-space:nowrap}.sbr button{min-width:76px}.sbr button:disabled{opacity:.5}.sblive{color:#c9403a;font-weight:700}.sbwait{color:#2f8a4a;font-weight:700}
+.sbhost{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.sbempty{padding:14px;text-align:center;color:#56636a;background:#fff;border:2px dashed #b8ab95;border-radius:10px}
+</style>`);
+const sbLabel=k=>(SBM.find(x=>x[0]==k)||[0,k])[1];
+function renderSB(){if($('srvb').hidden)return;const gs=allGames(),cnt=k=>k=='all'?gs.length:gs.filter(g=>g.sub==k).length;
+  const tabs=SBM.map(([k,n])=>`<button class="chip2${srvTab==k?' on':''}" data-sbt="${k}">${n} (${cnt(k)})</button>`).join('');
+  let L='';
+  if(!room)L=`<div class="sbempty">${roomState=='file'||roomState=='srvfail'?'Online play needs the game\'s website. Open app.towertantrum.com to see public games.':'Connecting to online play…'}</div>`;
+  else if(NET)L=`<div class="sbempty">You're already in an online game (code <b>${esc(NET.code)}</b>). Leave it on the title screen to join another.</div>`;
+  else{const show=gs.filter(g=>srvTab=='all'||g.sub==srvTab);
+    L=show.length?show.map(g=>`<div class="sbr"><div><b>${esc(g.n)}</b><span class="sbm">${sbLabel(g.sub)}</span><small>${esc(g.map)} · ${g.live?`<span class="sblive">In battle${g.lv?` · level ${g.lv}`:''}</span>`:'<span class="sbwait">Waiting for players</span>'}</small></div><div class="sbp">${g.k}/${g.max}</div><button class="mid" data-sbj="${g.c}" data-sbm="${g.m}"${g.open?'':' disabled'}>${g.open?'JOIN':'FULL'}</button></div>`).join('')
+      :`<div class="sbempty">No public ${srvTab=='all'?'':sbLabel(srvTab)+' '}games right now. Host one below and other players will see it here.</div>`}
+  const hosts=SBM.slice(1).filter(([k])=>srvTab=='all'||srvTab==k).map(([k,n])=>`<button class="mid" data-sbh="${k}"${!room||NET?' disabled':''}>HOST ${n.toUpperCase()}</button>`).join('');
+  const key=tabs+L+hosts;if($('srvb')._k===key)return;$('srvb')._k=key;$('sbtabs').innerHTML=tabs;$('sblist').innerHTML=L;$('sbhost').innerHTML=hosts}
+function openSB(){if(state!='menu'){msg('Open the Server Browser from the title screen.','bad');return}$('srvb').hidden=false;$('srvb')._k='';renderSB()}
+setInterval(renderSB,1000);
+document.addEventListener('click',e=>{if(e.target.closest('.sbo')){openSB();return}
+  const t=e.target.closest('[data-sbt]');if(t){srvTab=t.dataset.sbt;renderSB();return}
+  if(e.target.closest('#sbx')){$('srvb').hidden=true;return}
+  const j=e.target.closest('[data-sbj]');if(j&&!j.disabled){const m=j.dataset.sbm;selMode=m;$('srvb').hidden=true;joinGame(j.dataset.sbj,m);renderLobby();return}
+  const h=e.target.closest('[data-sbh]');if(h&&!h.disabled){const k=h.dataset.sbh,m=k=='coop'||k=='hero'?'coop':'pvp';selMode=m;coopHero=k=='hero';arenaOn=k=='arena';$('srvb').hidden=true;hostGame(m,false,false);renderLobby()}});
+addEventListener('keydown',e=>{if(!$('srvb').hidden&&(e.code=='Escape'||e.code=='Backspace')&&!(e.target&&e.target.tagName=='INPUT')){e.preventDefault();e.stopImmediatePropagation();$('srvb').hidden=true}},true);
 /* v6.37: an optional tutorial you can skip at any step */
 {
 const touch=()=>matchMedia('(pointer:coarse)').matches;
@@ -3671,9 +3716,9 @@ function swing(u){const W=u.player?curW():null,FT=foe(u.team),FC=castleOf(FT);u.
   if(u.player&&!any){let wi=tileAt(u.x+Math.sin(u.face)*.9,u.z+Math.cos(u.face)*.9);if(MGATE[wi]>=0)wi=MGATE[wi];if(wallF[wi]==(u.team=='p'?3:4)){hitWall(wi,dmg);any=true}}
   if(u.player)sfx(any?'hit':'swish')}
 function harvest(n){if(n.coral&&P)P.diveT=.9;if((n.kind=='ore'||n.kind=='gold'||n.kind=='crys')&&!have.pick){if(time-(harvest.t||0)>2){harvest.t=time;msg(`${n.kind=='ore'?'Iron':n.kind=='gold'?'Gold':'Crystal'} ore needs a Stone Pickaxe. Craft one at the table.`,'bad')}sfx('no');return}
-  if(n.kind!='myst'){const k=NRES[n.kind],amt=n.kind=='tree'?(curW()==WP.axe?2:1):n.kind=='rock'?(have.pick?2:1):n.kind=='gold'?12:1;gain(k,amt)}
+  if(n.kind!='myst'&&n.kind!='bush'){const k=NRES[n.kind],amt=n.kind=='tree'?(curW()==WP.axe?2:1):n.kind=='rock'?(have.pick?2:1):n.kind=='gold'?12:1;gain(k,amt)}
   n.hp--;n.bump=.12;nodesDirty=true;burst(n.x,.8,n.z,NCOL[n.kind]||0x8d8a84,5);sfx('chop');
-  if(n.hp<=0){n.alive=false;n.g=0;n.rt=RT(n);burst(n.x,.8,n.z,n.kind=='tree'?0x6b4a2b:NCOL[n.kind]||0x8d8a84,12);if(isGuest())netAct(['n',nodes.indexOf(n)]);if(n.kind=='myst')mysteryReward(n)}}
+  if(n.hp<=0){n.alive=false;n.g=0;n.rt=RT(n);burst(n.x,.8,n.z,n.kind=='tree'?0x6b4a2b:NCOL[n.kind]||0x8d8a84,12);if(isGuest())netAct(['n',nodes.indexOf(n)]);if(n.kind=='myst')mysteryReward(n);else if(n.kind=='bush')bushReward(n)}}
 const MYS_TROOPS=['soldier','bowman','spear','mace','merc','cav','champ','flyk'];
 function mysteryReward(n){burst(n.x,1,n.z,0xffd84a,30,1.6);sfx('cap');const r=Math.random(),T=myTeam(),L=Math.max(1,level);
   const troopCount=()=>units.filter(u=>!u.dead&&u.team==T&&!u.hero&&!u.siege&&!u.work&&!u.summ&&(isGuest()||!u.own)).length;
@@ -3982,13 +4027,13 @@ function castPow(k){const p=POW[k];if(!owns(p.lock)){msg('Unlock this power in t
 /* ---------- crafting ---------- */
 let selR=0;
 const need=r=>{const c={};for(const row of r.p)for(const ch of row)if(ch!='.'){const k=LET[ch];c[k]=(c[k]||0)+1}if(r.x)for(const k in r.x)c[k]=(c[k]||0)+r.x[k];return c};
-const recShown=r=>true;const ageLocked=r=>r.age>AGE||(r.adv&&r.adv>AGE+1);
-const canCraft=r=>(r.pot||!have[r.id])&&!(r.age>AGE)&&!(r.adv&&AGE!=r.adv-1)&&canPay(need(r));
+const recShown=r=>true;const ageLocked=r=>false;
+const canCraft=r=>(r.pot||!have[r.id])&&!r.adv&&canPay(need(r));
 function renderCraft(){
   tabBar('ctabs','craft',[['all','All'],...CCAT.map(c=>[c[0],c[1]])]);const ri=i=>{const r=REC[i];return`<button class="ri${i==selR?' sel':''}${!r.pot&&have[r.id]?' own':ageLocked(r)?' lock':canCraft(r)?' ok':' need'}" data-i="${i}">${ICO[r.id]}<span>${r.n}</span>${r.pot?`<b>×${POTN[r.pot]||0}</b>`:have[r.id]?'<b>✓</b>':''}</button>`};
   const inC=new Set(CCAT.flatMap(c=>c[2]));let rh='';for(const[id,lb,ks]of[...CCAT,['misc','Other',REC.map(r=>r.id).filter(x=>!inC.has(x))]]){if(TAB.craft!='all'&&TAB.craft!=id)continue;const ix=ks.map(k=>REC.findIndex(r=>r.id==k)).filter(i=>i>=0&&recShown(REC[i]));if(!ix.length)continue;if(TAB.craft=='all')rh+=`<div class="rlh">${lb.toUpperCase()}</div>`;rh+=ix.map(ri).join('')}
-  if(!rh)rh='<p class="ost" style="color:#fff;padding:6px">Nothing here yet. Advance your Age to unlock more.</p>';
-  $('rl').innerHTML=`<div class="agebar">${AGES[AGE]} Age</div>`+rh;
+  if(!rh)rh='<p class="ost" style="color:#fff;padding:6px">Nothing here yet.</p>';
+  $('rl').innerHTML=rh;
   const r=REC[selR];$('g3').innerHTML=r.p.join('').split('').map(ch=>`<div class="slot">${ch=='.'?'':ICO[LET[ch]]}</div>`).join('');
   $('cres').innerHTML=ICO[r.id];$('cname').textContent=r.n;$('cdesc').textContent=r.d+(r.pot?` Key: ${POTS[r.pot].key}.`:'')+(ageLocked(r)?` Reach the ${AGES[r.adv?r.adv-1:r.age]} Age first.`:'');
   const c=need(r);$('cneed').innerHTML=Object.keys(c).map(k=>`<span class="${INV[k]>=c[k]?'ok':'no'}">${ICO[k]}${Math.floor(INV[k])}/${c[k]}</span>`).join('');
@@ -4628,16 +4673,16 @@ function renderLobby(){const w=$('lobw'),pb=$('play');if(!w)return;
       :`<p class="lnote">No open ${selMode=='pvp'?'PvP matches':'co-op games'} right now. Tap Quick Play to start one.</p>`;if(lh!==gl._h){gl._h=lh;gl.innerHTML=lh}}}
 function netTick(dt){if(!NET||!NET.nr)return;
   if(NET.role=='host'){hostRead();if((NET.pt-=dt)<=0){NET.pt=NET.live?.1:.5;const p=myP();NET.nr.presence({p,h:hostSnap(p)}).catch(e=>{NET&&(NET.err=String(e&&e.message||e))})}
-    if(room&&(NET.lt-=dt)<=0){NET.lt=1.5;const n=1+NET.peers.size;room.presence({lob:NET.priv?null:{m:NET.mode,c:NET.code,n:nick,map:NET.live?curMap:PS.map,k:n,open:(NET.mode=='pvp'?!NET.live&&n<2:n<4)?1:0}}).catch(()=>{})}}
+    if(room&&(NET.lt-=dt)<=0){NET.lt=1.5;const n=1+NET.peers.size;room.presence({lob:NET.priv?null:{m:NET.mode,c:NET.code,n:nick,map:NET.live?curMap:PS.map,k:n,h:NET.hero?1:0,a:NET.arena?1:0,live:NET.live?1:0,lv:NET.live?level:0,open:(NET.mode=='pvp'?!NET.live&&n<2:n<4)?1:0}}).catch(()=>{})}}
   else{guestRead();if(NET&&(NET.pt-=dt)<=0){NET.pt=NET.live?.066:.5;NET.nr.presence({p:myP()}).catch(()=>{})}}}
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.58</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.68</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
-  <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">Sandbox Arena</button></div><div id="lobw"></div>
+  <div class="sec">MODE</div><div class="chips" id="mdr"><button class="chip2" data-md="solo">Solo</button><button class="chip2" data-md="hero">Hero Mode</button><button class="chip2" data-md="coop">Co-op online</button><button class="chip2" data-md="pvp">PvP online</button><button class="chip2" data-md="arch">Sandbox Arena</button></div><div class="lrow" style="margin:6px 0 2px"><button class="mid sbo" style="width:100%">SERVER BROWSER</button></div><div id="lobw"></div>
   <div class="sec">CHOOSE YOUR HERO <span class="xpb">· ${TESTER()?'TEST ACCOUNT · all unlocked':PS.xp+' XP'}</span></div><div class="clsr" id="clsr"></div>
   <div id="elw"></div><div class="sec">MAP <span class="xpb">· one map at a time, each harder</span></div><div class="clsr" id="mapr"></div><div class="sec">SKIN</div><div class="chips" id="skr"></div><div class="sec">BOY OR GIRL</div><div class="chips"><button class="chip2${PS.gender!='girl'?' on':''}" data-gd="boy">Boy</button><button class="chip2${PS.gender=='girl'?' on':''}" data-gd="girl">Girl</button></div>
   ${ACC?`<div class="nkrow"><span class="acme">Signed in as ${esc(ACC)}</span><button class="chip2" id="acode">Save code</button><button class="mid" id="aout" style="min-height:38px;padding:4px 14px">SIGN OUT</button></div>`:`<div class="nkrow"><label class="nk" for="nick">Your name</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></div><div class="nkrow"><span class="nk">Save your progress:</span><button class="chip2" id="ain">Sign in</button><button class="chip2" id="aup">Create account</button></div>`}${STORE_OK?'':'<p class="lnote bad">This page blocks saving, so your XP and unlocks will be lost when you close it. Play on your Render link to keep your progress.</p>'}<p id="ost" class="ost"></p>${TESTER()?`<div class="nkrow"><label class="nk" for="tlv">Start at level</label><input id="tlv" type="number" min="1" max="100" value="${testLvl}" style="font:600 16px Rubik,sans-serif;padding:8px 10px;border:2px solid #2b2420;border-radius:8px;width:90px"></div>`:''}
