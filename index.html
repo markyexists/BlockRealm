@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v7.58</title>
+<title>Tower Tantrum v7.68</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -2204,7 +2204,7 @@ function stepSwarm(dt){const S=swarm;if(!S)return;S.life-=dt;S.fr++;if(S.life<=0
   if(S.fr%8==0){const src={x:S.own.x,z:S.own.z,team:T};for(const[v,dm]of S.acc){if(v.isCastle){if(!v.inv)hitCastle(v,dm*.5)}else if(!v.dead)hurt(v,dm,src)}S.acc.clear()}}
 
 /* ================= v4.22 campaign: one map at a time, each one harder ================= */
-const CAMP=[{m:'meadow',a:1,b:20},{m:'river',a:21,b:35},{m:'poison',a:36,b:50},{m:'ocean',a:51,b:65},{m:'lavaf',a:66,b:84},{m:'skyc',a:85,b:99},{m:'saw',a:100,b:114},{m:'firebl',a:115,b:129},{m:'icef',a:130,b:148},{m:'cloudb',a:149,b:163},{m:'aztec',a:164,b:178},{m:'tree',a:179,b:195},{m:'udcity',a:196,b:212},{m:'web',a:213,b:227},{m:'flower',a:228,b:242},{m:'maze',a:243,b:259},{m:'whirl',a:260,b:276},{m:'solar',a:277,b:288},{m:'cosmic',a:289,b:300}],CAMPMAX=300;
+const CAMP=[{m:'meadow',a:1,b:20},{m:'river',a:21,b:27},{m:'poison',a:28,b:34},{m:'ocean',a:35,b:41},{m:'lavaf',a:42,b:50},{m:'skyc',a:51,b:57},{m:'saw',a:58,b:64},{m:'firebl',a:65,b:71},{m:'icef',a:72,b:80},{m:'cloudb',a:81,b:87},{m:'aztec',a:88,b:94},{m:'tree',a:95,b:102},{m:'udcity',a:103,b:110},{m:'web',a:111,b:117},{m:'flower',a:118,b:124},{m:'maze',a:125,b:132},{m:'whirl',a:133,b:140},{m:'solar',a:141,b:145},{m:'cosmic',a:146,b:150}],CAMPMAX=150;
 const campI=()=>Math.max(0,Math.min(CAMP.length-1,PS.camp|0));
 const campMap=()=>CAMP[campI()].m;
 const campOf=k=>CAMP.findIndex(c=>c.m==k);
@@ -3402,7 +3402,7 @@ setTimeout(()=>{let back=0;
   ATIP.Gods='Play as a hero from an old epic or a classic book. Each one has their own weapon and powers.';try{savePS()}catch(_){}},60);
 /* v7.08: Level 1 is a practice level (mostly set up for you, no rush, your castle can't fall), and bigger, friendlier phone controls */
 let PRAC=false;
-function pracSetup(){if(state!='play'||level!=1||MODE!='solo'||HERO||ARCH||NET)return;PRAC=true;
+function pracSetup(){if(state!='play'||level!=1||MODE!='solo'||HERO||ARCH||NET||window.TTCUST)return;PRAC=true;
   INV.gold=Math.max(INV.gold,1500);INV.wood=Math.max(INV.wood,40);INV.stone=Math.max(INV.stone,40);INV.iron=Math.max(INV.iron,12);INV.crystal=Math.max(INV.crystal,3);INV.bone=Math.max(INV.bone,6);
   POTN.heal=(POTN.heal||0)+2;have.pick=true;hc.hot=null;
   castleE.max=castleE.hp=900;castleE.gateMax=300;wallHP[EG]=300;
@@ -3450,7 +3450,7 @@ const UNL=[[1,{b:['wall','archer'],h:['soldier','bowman']}],[2,{b:['barr'],h:['l
  [11,{b:['ballista'],h:['halberd','shieldb','xbowman']}],[12,{h:['kami','cav'],p:['poison','tsunami']}],[13,{b:['flame','frost'],h:['stower','grap']}]];
 const ALL=15;
 const ulv=(ns,k)=>{for(const[L,o]of UNL)if(o[ns]&&o[ns].includes(k))return L;return ALL};
-const lrnOn=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET&&curMap=='meadow'&&(PS.camp|0)==0&&!(typeof TESTER=='function'&&TESTER());
+const lrnOn=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET&&!window.TTCUST&&curMap=='meadow'&&(PS.camp|0)==0&&!(typeof TESTER=='function'&&TESTER());
 const reached=()=>Math.max(level,((PS.bestMap||{}).meadow||0)+1);
 const lockL=(ns,k)=>{if(!lrnOn())return 0;const L=ulv(ns,k);return reached()<L?L:0};
 window.TTLOCK=lockL;
@@ -3507,7 +3507,7 @@ const RTY={L:0,fl:{}};
 const campC=()=>CAMP[campOf(curMap)];
 const ckOf=()=>{const c=campC();if(!c)return 1;PS.ck=PS.ck||{};const v=PS.ck[curMap]|0;return v>c.a&&v<=c.b?v:c.a};
 const bonusOf=k=>Math.min(.6,.2*(RTY.fl[k]||0));
-const soloRun=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET;
+const soloRun=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET&&!window.TTCUST;
 {const _cs=campStart;campStart=function(o){if(o&&!o.carry&&soloRun()){const c=campC(),L=RTY.L||(c?c.a:1),key=curMap+':'+L,bon=bonusOf(key);RTY.L=0;
   if(c&&L>c.a&&L<=c.b&&!(typeof TESTER=='function'&&TESTER()&&testLvl>1)){level=L;INV.gold+=Math.round((150+L*55)*(1+bon));for(const[k,n]of[['wood',7],['stone',7],['iron',2.5],['crystal',.2],['bone',1]])if(k in INV)INV[k]+=Math.round(L*n*(1+bon));
    castleP.max=castleP.hp=2500+L*40;setCastleLv(castleP,L>=40?3:L>=15?2:1);setECastle(L);setTimeout(()=>state=='play'&&msg(`Back at the checkpoint: Level ${L}.${bon?` Comeback bonus: +${Math.round(bon*100)}% supplies.`:''}`,'big good'),500);return}
@@ -3638,7 +3638,7 @@ addEventListener('keydown',e=>{if(TI<0)return;e.preventDefault();e.stopImmediate
 addEventListener('resize',()=>{if(TI>=0)place()});
 setInterval(()=>{if(TI<0)return;if(state!='play'){tourEnd(false);return}if(phase=='build')phaseT=Math.max(phaseT,40);const s=steps()[TI];if(s&&s.w)place(false)},250);
 {const _st=start;start=function(){let want=false;try{want=!localStorage.getItem('tt-tour')&&selMode=='solo'&&!window.__tutGo}catch(e){}if(want)try{localStorage.setItem('tt-tut','1')}catch(e){}
- _st.apply(this,arguments);if(want&&level==1&&MODE=='solo'&&!HERO&&!ARCH&&!NET)setTimeout(()=>{if(state=='play'&&level==1)tourStart()},1500)}}
+ _st.apply(this,arguments);if(want&&level==1&&MODE=='solo'&&!HERO&&!ARCH&&!NET&&!window.TTCUST)setTimeout(()=>{if(state=='play'&&level==1)tourStart()},1500)}}
 document.addEventListener('click',e=>{if(!e.target.closest('.ttour'))return;if(state=='pause'){resume();setTimeout(tourStart,150)}});
 setTimeout(()=>{const pb=document.querySelector('#pause .pbtns');if(pb&&!pb.querySelector('.ttour'))pb.insertAdjacentHTML('beforeend','<button class="mid ttour">BUTTON TOUR</button>')},0);
 
@@ -3675,7 +3675,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#go,#tr button,.
 
 /* v7.58: a twist on every level, difficulty that adapts to you, surprises, a journey you can see, and more cheerful animations */
 {
-const soloR=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET;
+const soloR=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET&&!window.TTCUST;const twOK=()=>soloR()||!!window.TTCUST;
 document.head.insertAdjacentHTML('beforeend',`<style>
 #twist{margin-top:5px;padding:5px 7px;background:rgba(201,64,58,.22);border:1px solid rgba(255,140,120,.6);font:600 12px/1.3 Rubik,sans-serif;color:#ffd9cf}#twist:empty{display:none}#twist b{color:#fff}#twist i{display:none;font-style:normal;font-weight:500;color:#ffe9e2;font-size:11px;margin-top:2px}
 #t58l{position:fixed;z-index:28;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#fff;text-shadow:0 4px 0 #2b2420,0 0 18px rgba(0,0,0,.5)}#t58l[hidden]{display:none}
@@ -3726,21 +3726,21 @@ document.body.insertAdjacentHTML('beforeend','<div id="t58l" hidden></div>');
 let introT=0;
 function intro(L){const el=$('t58l');if($('t48t')&&!$('t48t').hidden)return;const t=TWN?TW[TWN]:null;const boss=L%10==0;
  el.innerHTML=`<div class="lv">LEVEL ${L}</div>${t?`<div class="tw">${t.n}</div><div class="hn">${t.h}</div>`:boss?'<div class="tw">Boss Level</div><div class="hn">A king rides out with this wave. Be ready!</div>':''}`;el.className='';el.hidden=false;clearTimeout(introT);introT=setTimeout(()=>{el.className='out';setTimeout(()=>el.hidden=true,420)},t||boss?3800:1800)}
-{const _se=spawnEnemy2;spawnEnemy2=function(e,t){const r=_se.apply(this,arguments);if(!e||!soloR()||e.team!='e')return r;const f=dFac(level);e.max=e.hp=Math.round(e.hp*f);e.dmg*=Math.sqrt(f);
+{const _se=spawnEnemy2;spawnEnemy2=function(e,t){const r=_se.apply(this,arguments);if(!e||!twOK()||e.team!='e')return r;const f=dFac(level);e.max=e.hp=Math.round(e.hp*f);e.dmg*=Math.sqrt(f);
   if(TWN=='swift'&&!e.boss){e.spd*=1.4;e.max=e.hp=Math.round(e.hp*.72)}else if(TWN=='swarm'&&!e.boss){e.max=e.hp=Math.round(e.hp*.5)}else if(TWN=='giants'&&!e.boss){e.max=e.hp=Math.round(e.hp*2.3);e.dmg*=1.4;if(e.g)e.g.scale.multiplyScalar(1.3);e.s=(e.s||1)*1.3;e.rad=(e.rad||.4)*1.2}
   if(TWN=='flank'&&!e.boss&&!e.king&&Math.random()<.8&&typeof EC!='undefined'){const ln=[6,N-6],lx=ln[Math.random()*2|0];e.wp=[{x:lx+.5,z:EC[1]+6.5},{x:lx+.5,z:FRONTZ+.5}];e.wpT=0}return r}}
 {const _sb=startBattle;startBattle=function(){const was=phase;const r=_sb.apply(this,arguments);if(was=='build'&&phase=='battle'&&soloR()){if(TWN=='swarm')spawnQ=spawnQ.concat(spawnQ.filter(k=>!EN[k]||!EN[k].boss));else if(TWN=='giants')spawnQ=spawnQ.filter((k,i)=>i%2==0||(EN[k]&&EN[k].boss))}return r}}
 const SPL=new Set(['cannon','mage','flame','frost','tesla','mortar','cata','dragon']);
-{const _h=hurt;hurt=function(v,d,src,o){if(TWN=='armor'&&v&&v.team=='e'&&src&&soloR()){const ty=src.type||src.kind;if(ty&&!SPL.has(ty)&&!(o&&o.burn))d*=.5}return _h.call(this,v,d,src,o)}}
-{const _k=kill;kill=function(v,quiet){const g=!v.dead&&!quiet&&TWN=='rush'&&v.team=='e'&&EN[v.kind]&&soloR();const r=_k.apply(this,arguments);if(g&&v.dead)gain('gold',EN[v.kind].gold);return r}}
+{const _h=hurt;hurt=function(v,d,src,o){if(TWN=='armor'&&v&&v.team=='e'&&src&&twOK()){const ty=src.type||src.kind;if(ty&&!SPL.has(ty)&&!(o&&o.burn))d*=.5}return _h.call(this,v,d,src,o)}}
+{const _k=kill;kill=function(v,quiet){const g=!v.dead&&!quiet&&TWN=='rush'&&v.team=='e'&&EN[v.kind]&&twOK();const r=_k.apply(this,arguments);if(g&&v.dead)gain('gold',EN[v.kind].gold);return r}}
 let eHP=0,eHit=0;
-setInterval(()=>{if(state!='play'||!soloR())return;if(TWN=='regen'&&phase=='battle'&&castleE.max){if(castleE.hp<eHP-1)eHit=time;eHP=castleE.hp;if(time-eHit>5&&castleE.hp>0&&castleE.hp<castleE.max){castleE.hp=Math.min(castleE.max,castleE.hp+castleE.max*.006);eHP=castleE.hp}}},500);
+setInterval(()=>{if(state!='play'||!twOK())return;if(TWN=='regen'&&phase=='battle'&&castleE.max){if(castleE.hp<eHP-1)eHit=time;eHP=castleE.hp;if(time-eHit>5&&castleE.hp>0&&castleE.hp<castleE.max){castleE.hp=Math.min(castleE.max,castleE.hp+castleE.max*.006);eHP=castleE.hp}}},500);
 /* each new level: set the twist, scale the castle, show the intro */
 const LV={run:0,L:-1,key:''};
 {const _st=start;start=function(){LV.run++;LV.L=-1;lastTw=null;TWN=null;return _st.apply(this,arguments)}}
 setInterval(()=>{if(state=='menu'||state=='over'){TWN=null;$('twist').innerHTML='';return}if(!P)return;const key=LV.run+':'+level;if(key===LV.key)return;
  const prev=LV.L;LV.key=key;LV.L=level;if(prev>0&&level==prev+1&&soloR()){const r=castleP.max?castleP.hp/castleP.max:1;PS.sk=Math.max(.85,Math.min(1.25,(PS.sk||1)+(r>.85?.03:r<.4?-.02:0)));savePS()}
- lastTw=TWN;TWN=twFor(level);if(soloR()&&phase=='build'){const f=dFac(level);if(f!==1){castleE.max=castleE.hp=castleE.max*f;castleE.gateMax*=f;if(wallF[EG])wallHP[EG]=castleE.gateMax}if(TWN=='rush')phaseT=Math.min(phaseT,15)}
+ lastTw=TWN;TWN=window.TTCUST?(TTCUST.d.tw||null):twFor(level);if(soloR()&&phase=='build'){const f=dFac(level);if(f!==1){castleE.max=castleE.hp=castleE.max*f;castleE.gateMax*=f;if(wallF[EG])wallHP[EG]=castleE.gateMax}if(TWN=='rush')phaseT=Math.min(phaseT,15)}
  const tw=TWN?TW[TWN]:null;$('twist').innerHTML=tw?`<b>Twist:</b> ${tw.n}<i>${tw.h}</i>`:'';$('twist').title=tw?tw.h:'';
  if(level>1||prev>0)setTimeout(()=>{if(state=='play'&&LV.L==level)intro(level)},prev>0?4500:1300)},250);
 {const _eg=endGame;endGame=function(){if(soloR()&&state=='play'){PS.sk=Math.max(.85,(PS.sk||1)-.06);savePS()}return _eg.apply(this,arguments)}}
@@ -3777,6 +3777,160 @@ function goblin(){const dir=Math.random()<.5?1:-1,z=Math.max(N/2+2,Math.min(FRON
   if(x<0||x>N){msg('The golden goblin got away. Maybe next time!','bad');scene.remove(G);return false}return true})}
 window.TTSURP={crate:()=>dropCrate(),goblin:()=>goblin(),tw:()=>TWN};
 setInterval(()=>{if(!canSurp())return;if((crT-=1)<=0){crT=85+Math.random()*70;try{dropCrate()}catch(e){}}if((gbT-=1)<=0){gbT=170+Math.random()*120;if(level>=3&&Math.random()<.65)try{goblin()}catch(e){}}},1000);
+}
+
+/* v7.68: the level editor and online levels. Make a level, test it, share it, and play levels other people made */
+{
+const coarse=()=>matchMedia('(pointer:coarse)').matches;
+const TT=['archer','cannon','mage','ballista','flame','frost','tesla','mortar','sentry'].filter(k=>BLD[k]);
+const ENL=()=>Object.keys(EN).filter(k=>!['wagon','cguard','hollow'].includes(k)&&!EN[k].king&&EN[k].n).sort((a,b)=>(EN[a].hp||0)-(EN[b].hp||0));
+const TWL={'':'None',armor:'Armored Foes',swift:'Swift Raiders',giants:'Giants',swarm:'The Swarm',flank:'Flank Attack',rush:'Gold Rush',regen:'Stubborn Castle'};
+const mapN=k=>(MAPS[k]||{}).n||k;
+const blank=()=>({v:1,n:'',d:'',map:'meadow',seed:(Math.random()*1e9)|0,N:0,gold:600,wood:30,stone:30,iron:5,prep:45,ehp:1,win:'castle',tw:'',gap:25,waves:[[['skel',6]],[['skel',6],['orc',2]],[['orc',4],['dk',1]]],troops:{soldier:2,bowman:2},items:[],allowT:null,allowH:null});
+const mine=()=>{try{return JSON.parse(localStorage.getItem('tt-mylv')||'[]')}catch(e){return[]}};
+const saveMine=a=>{try{localStorage.setItem('tt-mylv',JSON.stringify(a.slice(0,60)))}catch(e){msg('Could not save: your browser storage is full.','bad')}};
+let LAUNCH=false,ED=null,EDI=-1;
+/* ---- talking to the server ---- */
+let qid=0;const waits=new Map();
+function ask(o,cb){if(!window.TTSEND){cb&&cb({err:'You need to be online for this. Check your internet connection.'});return}const id=++qid;o.t='lv';o.qid=id;waits.set(id,cb);try{TTSEND(o)}catch(e){waits.delete(id);cb&&cb({err:'Could not reach the server.'});return}setTimeout(()=>{if(waits.has(id)){waits.delete(id);cb&&cb({err:'The server did not answer. Try again in a moment.'})}},9000)}
+addEventListener('tt-lv',e=>{const m=e.detail;const cb=waits.get(m.q);if(cb){waits.delete(m.q);cb(m)}});
+/* ---- styles ---- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#lvov .card{width:min(820px,96vw);max-height:92vh;overflow:auto}#lvov .lvtop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}#lvov input[type=search]{flex:1;min-width:160px;font:600 16px Rubik,sans-serif;padding:8px 10px;border:2px solid #2b2420}
+.lvl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:52vh;overflow:auto}.lvi{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#efe5d0;border:2px solid #2b2420}.lvi .tx{flex:1;min-width:0}.card .lvi b,.lvi b{font:800 16px Rubik,sans-serif;text-transform:none!important}#lved input,#lved .wv h4{text-transform:none}.lvi small{display:block;color:#6b5a48;font:500 12.5px Rubik,sans-serif}.lvi .st{font:700 12px Rubik,sans-serif;color:#2f6f3a}.lvi button{flex:none}.lvi .cd{font:700 11px ui-monospace,monospace;background:#2b2420;color:#fff;padding:1px 5px}
+.lvnote{padding:10px;background:#fff3c4;border:2px solid #e0b830;font:500 14px Rubik,sans-serif}
+#lved{position:fixed;inset:0;z-index:48;background:#1d2530;color:#2b2420;display:flex;flex-direction:column;font:500 14px Rubik,sans-serif}#lved[hidden]{display:none}
+#lved .eh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px calc(8px);background:#fbf5e8;border-bottom:4px solid #2b2420;padding-top:calc(8px + var(--st))}#lved .eh input{flex:1;min-width:140px;font:700 17px Rubik,sans-serif;padding:7px 9px;border:2px solid #2b2420}
+#lved .eb{flex:1;display:flex;gap:10px;padding:10px;min-height:0;overflow:auto}#lved .em{flex:1.1;display:flex;flex-direction:column;gap:6px;min-width:260px}#lved .ep{flex:1;min-width:280px;background:#fbf5e8;border:3px solid #2b2420;padding:10px;overflow:auto}
+#lved .pal{display:flex;flex-wrap:wrap;gap:4px}#lved .pal button{font:700 12px Rubik,sans-serif;padding:6px 8px;border:2px solid #2b2420;background:#efe5d0;cursor:pointer}#lved .pal button.on{outline:3px solid #f2c230}#lved .pal .e{background:#f4c9c2}#lved .pal .p{background:#c9dcf4}#lved .pal span{color:#fff;font:700 12px Rubik,sans-serif;align-self:center;margin:0 4px}
+#lvcw{flex:1;overflow:auto;background:#111;border:3px solid #2b2420;min-height:200px}#lvc{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 230px);aspect-ratio:1;image-rendering:pixelated;cursor:crosshair;touch-action:none}#lvcw.z #lvc{width:200%;max-width:none;max-height:none}@media (max-width:700px){#lvc{max-height:none;width:100%}}
+#lved .ehint{color:#cfe3ef;font-size:12.5px}
+#lved .tabs{display:flex;gap:4px;margin-bottom:8px}#lved .tabs button{flex:1;font:800 13px Rubik,sans-serif;padding:7px;border:2px solid #2b2420;background:#efe5d0}#lved .tabs button.on{background:#c9403a;color:#fff}
+#lved label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-weight:600}#lved label input,#lved label select{font:600 15px Rubik,sans-serif;padding:5px;border:2px solid #2b2420;max-width:55%}#lved textarea{width:100%;font:500 14px Rubik,sans-serif;border:2px solid #2b2420;padding:6px;min-height:52px}
+#lved .wv{border:2px solid #2b2420;background:#efe5d0;padding:6px;margin:6px 0}#lved .wv h4{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;font:800 14px Rubik,sans-serif}#lved .wv .en{display:flex;flex-wrap:wrap;gap:4px}#lved .wv .en span{display:flex;align-items:center;gap:4px;background:#fbf5e8;border:1px solid #2b2420;padding:2px 4px;font-weight:700;font-size:13px}
+#lved .sm{font:700 12px Rubik,sans-serif;padding:3px 8px;border:2px solid #2b2420;background:#fbf5e8;cursor:pointer;min-width:26px}#lved .ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:2px 8px;font-size:13px}#lved .ck label{justify-content:flex-start;margin:2px 0;font-weight:500}
+#lved h3{margin:10px 0 4px;font:900 15px Cinzel,serif;color:#c9403a}
+@media (max-height:520px){#lved .pal button{font-size:11px;padding:3px 6px}#lved .pal span{font-size:11px}#lved .eh{padding:5px 8px}#lved .eh input{font-size:15px;padding:4px 7px}#lved .eh .big,#lved .eh .mid{padding:4px 12px;font-size:14px;min-height:0}#lvc{max-height:calc(100vh - 150px)}}
+@media (max-width:700px){#lved .eb{flex-direction:column}#lved .ep{min-width:0}#lved .em{min-width:0}}
+#cust{margin-top:5px;padding:5px 7px;background:rgba(47,111,208,.25);border:1px solid rgba(140,190,255,.6);font:600 12px/1.3 Rubik,sans-serif;color:#dcebff}#cust:empty{display:none}#cust b{color:#fff}
+.lvb{background:#f2c230!important;color:#2b2420!important}
+</style>`);
+/* ---- the levels menu ---- */
+document.body.insertAdjacentHTML('beforeend',`<div id="lvov" class="ov" hidden style="z-index:40"><div class="card"><h1>LEVELS</h1><p class="tag">Play levels made by other players, or build your own and share it with everyone.</p>
+<div class="chips" id="lvtabs"><button class="chip2 on" data-t="on">Online levels</button><button class="chip2" data-t="my">My levels</button></div><div id="lvbody"></div>
+<div class="go"><button class="big" id="lvnew">CREATE A LEVEL</button><button class="mid" id="lvx">CLOSE</button></div></div></div>
+<div id="lved" hidden></div>`);
+let tab='on',sort='new',query='',lastList=null;
+function openLevels(t){if(t)tab=t;state=='menu'&&($('ov').hidden=true);$('lvov').hidden=false;renderLV()}
+function closeLevels(){$('lvov').hidden=true;if(state=='menu')$('ov').hidden=false}
+window.TTLEVELS=openLevels;
+function rowOn(e){const pc=e.pl?Math.round(100*e.cl/e.pl):0;return `<div class="lvi"><div class="tx"><b>${esc(e.n)}</b> <span class="cd">${e.id}</span><small>by ${esc(e.an)} · ${esc(mapN(e.map))}${e.tw?' · '+esc(TWL[e.tw]||''):''} · ${e.w=='survive'?'Survive the waves':'Destroy the castle'}</small><span class="st">${e.pl} play${e.pl==1?'':'s'} · ${pc}% cleared · ${e.lk} like${e.lk==1?'':'s'}</span></div><button class="mid" data-play="${e.id}">PLAY</button></div>`}
+function renderLV(){for(const b of document.querySelectorAll('#lvtabs button'))b.classList.toggle('on',b.dataset.t==tab);const B=$('lvbody');
+ if(tab=='on'){B.innerHTML=`<div class="lvtop"><input type="search" id="lvq" placeholder="Search by name, maker or level code" value="${esc(query)}"><button class="mid" id="lvgo">SEARCH</button></div><div class="chips">${[['new','Newest'],['top','Most played'],['liked','Most liked']].map(([k,t])=>`<button class="chip2${sort==k?' on':''}" data-s="${k}">${t}</button>`).join('')}</div><div class="lvl" id="lvlist"><div class="lvnote">Loading levels…</div></div>`;
+  ask({a:'find',s:query,o:sort},m=>{const L=$('lvlist');if(!L)return;if(m.err){L.innerHTML=`<div class="lvnote">${esc(m.err)}</div>`;return}lastList=m.list;L.innerHTML=m.list.length?m.list.map(rowOn).join(''):`<div class="lvnote">${query?'No levels match that search.':'No levels yet. Be the first to make one!'}</div>`})}
+ else{const a=mine();B.innerHTML=`<div class="lvl">${a.length?a.map((l,i)=>`<div class="lvi"><div class="tx"><b>${esc(l.n||'Untitled level')}</b> ${l.id?`<span class="cd">${l.id}</span>`:''}<small>${esc(mapN(l.map))} · ${l.waves.length} wave${l.waves.length==1?'':'s'} · ${l.id?'Shared online':'Not shared yet'}</small></div><button class="mid" data-ed="${i}">EDIT</button><button class="mid" data-mp="${i}">PLAY</button><button class="mid" data-del="${i}">DELETE</button></div>`).join(''):'<div class="lvnote">You haven\'t made any levels yet. Press Create a Level to start.</div>'}</div>`}}
+$('lvov').addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('#lvtabs [data-t]')){tab=b.dataset.t;renderLV();return}if(b=t.closest('[data-s]')){sort=b.dataset.s;renderLV();return}
+ if(t.closest('#lvgo')){query=$('lvq').value.trim();renderLV();return}if(t.closest('#lvx')){closeLevels();return}if(t.closest('#lvnew')){openEditor(-1);return}
+ if(b=t.closest('[data-play]')){const id=b.dataset.play;b.textContent='…';ask({a:'get',id},m=>{if(m.err){msg(m.err,'bad');b.textContent='PLAY';return}playCustom(m.lv,{id,info:m.info})});return}
+ if(b=t.closest('[data-ed]')){openEditor(+b.dataset.ed);return}if(b=t.closest('[data-mp]')){const l=mine()[+b.dataset.mp];if(l)playCustom(l,{id:l.id,test:true,mi:+b.dataset.mp});return}
+ if(b=t.closest('[data-del]')){const a=mine(),i=+b.dataset.del,l=a[i];if(!l)return;if(b.dataset.sure!='1'){b.dataset.sure='1';b.textContent='SURE?';return}a.splice(i,1);saveMine(a);if(l.id)ask({a:'del',id:l.id},()=>{});renderLV()}});
+$('lvov').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='lvq'){e.preventDefault();e.stopPropagation();query=e.target.value.trim();renderLV()}},true);
+/* ---- the editor ---- */
+let tool='p:archer',etab='waves',zoom=false;
+function loadMap(){newGame({map:ED.map,seed:ED.seed});ED.N=N;state='menu'}
+function openEditor(i){EDI=i;ED=i>=0?JSON.parse(JSON.stringify(mine()[i])):blank();$('lvov').hidden=true;$('ov').hidden=true;loadMap();renderEd();$('lved').hidden=false;draw()}
+function closeEditor(){$('lved').hidden=true;ED=null;try{toTitle()}catch(e){}openLevels('my')}
+function stepper(k,min,max,st){return `<span style="display:flex;gap:4px;align-items:center"><button class="sm" data-st="${k}" data-d="-${st}">-</button><b style="min-width:48px;text-align:center">${ED[k]}</b><button class="sm" data-st="${k}" data-d="${st}">+</button></span>`}
+function renderEd(){const E=$('lved');const en=ENL();
+ const pal=`<div class="pal"><span>Your towers</span>${TT.map(k=>`<button class="p${tool=='p:'+k?' on':''}" data-tool="p:${k}">${esc(BLD[k].n)}</button>`).join('')}</div><div class="pal"><span>Enemy towers</span>${TT.map(k=>`<button class="e${tool=='e:'+k?' on':''}" data-tool="e:${k}">${esc(BLD[k].n)}</button>`).join('')}<button class="${tool=='x'?'on':''}" data-tool="x">Eraser</button><button data-zoom="1">${zoom?'Zoom out':'Zoom in'}</button></div>`;
+ let P2='';
+ if(etab=='waves'){P2=`<label>Seconds between waves ${stepper('gap',5,90,5)}</label>`+ED.waves.map((w,wi)=>`<div class="wv"><h4>Wave ${wi+1}<span><button class="sm" data-wdel="${wi}">Remove</button></span></h4><div class="en">${w.map(([k,n],ei)=>`<span>${esc(EN[k]?EN[k].n:k)} <button class="sm" data-ec="${wi}:${ei}" data-d="-1">-</button>${n}<button class="sm" data-ec="${wi}:${ei}" data-d="1">+</button></span>`).join('')}</div><div style="display:flex;gap:4px;margin-top:5px"><select data-wsel="${wi}">${en.map(k=>`<option value="${k}">${esc(EN[k].n)}${EN[k].boss?' (boss)':''}</option>`).join('')}</select><button class="sm" data-wadd="${wi}">Add</button></div></div>`).join('')+`<button class="mid" data-addw="1" ${ED.waves.length>=15?'disabled':''}>ADD A WAVE</button>`}
+ else if(etab=='rules'){P2=`<label>How to win<select data-k="win"><option value="castle"${ED.win=='castle'?' selected':''}>Destroy the enemy castle</option><option value="survive"${ED.win=='survive'?' selected':''}>Survive every wave</option></select></label>
+  <label>Twist<select data-k="tw">${Object.entries(TWL).map(([k,t])=>`<option value="${k}"${ED.tw==k?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label>Starting gold ${stepper('gold',0,20000,100)}</label><label>Wood ${stepper('wood',0,999,10)}</label><label>Stone ${stepper('stone',0,999,10)}</label><label>Iron ${stepper('iron',0,999,5)}</label><label>Time to prepare (s) ${stepper('prep',10,180,5)}</label><label>Enemy castle strength ${stepper('ehp',.25,8,.25)}</label>
+  <h3>Starting Army</h3>${['soldier','bowman','spear','mace','medic'].filter(k=>HIRE[k]).map(k=>`<label>${esc(HIRE[k].n)} <span style="display:flex;gap:4px;align-items:center"><button class="sm" data-tr="${k}" data-d="-1">-</button><b style="min-width:30px;text-align:center">${ED.troops[k]||0}</b><button class="sm" data-tr="${k}" data-d="1">+</button></span></label>`).join('')}
+  <h3>Allowed Towers</h3><div class="ck">${Object.keys(BLD).filter(k=>!isBk(k)).map(k=>`<label><input type="checkbox" data-at="${k}"${!ED.allowT||ED.allowT.includes(k)?' checked':''}>${esc(BLD[k].n)}</label>`).join('')}</div>
+  <h3>Allowed Troops</h3><div class="ck">${Object.keys(HIRE).filter(k=>!MYTH[k]).map(k=>`<label><input type="checkbox" data-ah="${k}"${!ED.allowH||ED.allowH.includes(k)?' checked':''}>${esc(HIRE[k].n)}</label>`).join('')}</div>`}
+ else{P2=`<label>Map<select data-k="map">${CAMP.map(c=>`<option value="${c.m}"${ED.map==c.m?' selected':''}>${esc(mapN(c.m))}</option>`).join('')}</select></label><button class="sm" data-reseed="1">New layout for this map</button><p style="margin:10px 0 4px;font-weight:700">Description</p><textarea data-k="d" maxlength="120" placeholder="Tell players what to expect">${esc(ED.d||'')}</textarea>${ED.id?`<p>Shared online with the code <b>${ED.id}</b>. Publishing again updates it.</p>`:'<p>Test your level, then press Publish so everyone can play it.</p>'}`}
+ E.innerHTML=`<div class="eh"><input id="edn" maxlength="28" placeholder="Name your level" value="${esc(ED.n||'')}"><button class="mid" id="edtest">TEST</button><button class="mid" id="edsave">SAVE</button><button class="big" id="edpub">PUBLISH</button><button class="mid" id="edx">CLOSE</button></div>
+ <div class="eb"><div class="em">${pal}<div id="lvcw"${zoom?' class="z"':''}><canvas id="lvc"></canvas></div><div class="ehint">${coarse()?'Tap':'Click'} the map to place a tower. Blue is your side (bottom), red is the enemy side (top). Towers can't go on roads or next to each other. ${ED.items.length}/80 placed.</div></div>
+ <div class="ep"><div class="tabs">${[['waves','Waves'],['rules','Rules'],['info','Map and Info']].map(([k,t])=>`<button data-et="${k}" class="${etab==k?'on':''}">${t}</button>`).join('')}</div>${P2}</div></div>`;draw()}
+function draw(){const c=$('lvc');if(!c||!ED)return;const S=4;c.width=c.height=N*S;const g=c.getContext('2d');g.fillStyle=TH.g||'#5e9c3e';g.fillRect(0,0,N*S,N*S);g.fillStyle=TH.rg||'#5a554f';
+ for(let z=0;z<N;z++)for(let x=0;x<N;x++)if(road[z*N+x])g.fillRect(x*S,z*S,S,S);
+ for(const n of nodes){if(!n.alive)continue;g.fillStyle=n.kind=='tree'?'#2d5a22':n.kind=='bush'?'#4a8a3a':'#8d8d8d';g.fillRect(Math.floor(n.x)*S,Math.floor(n.z)*S,S,S)}
+ g.globalAlpha=.25;g.fillStyle='#2f6fd0';g.fillRect(0,(N>>1)*S,N*S,N*S/2);g.fillStyle='#c0392b';g.fillRect(0,0,N*S,(N>>1)*S);g.globalAlpha=1;
+ const sq=(x,z,col,r)=>{g.fillStyle=col;g.fillRect((x-r)*S,(z-r)*S,(2*r+1)*S,(2*r+1)*S)};sq(OC[0],OC[1],'#2f6fd0',3);sq(EC[0],EC[1],'#c0392b',3);
+ for(const[tm,ty,x,z]of ED.items){g.fillStyle=tm=='e'?'#ff4a3a':'#5fa8ff';g.fillRect(x*S-S,z*S-S,S*3,S*3);g.strokeStyle='#000';g.lineWidth=1;g.strokeRect(x*S-S+.5,z*S-S+.5,S*3-1,S*3-1)}}
+function canvasTile(e){const c=$('lvc'),r=c.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*N),Math.floor((e.clientY-r.top)/r.height*N)]}
+$('lved').addEventListener('pointerdown',e=>{if(e.target.id!='lvc'||!ED)return;e.preventDefault();const[x,z]=canvasTile(e);
+ if(tool=='x'){const i=ED.items.findIndex(([,,a,b])=>Math.abs(a-x)<=1&&Math.abs(b-z)<=1);if(i>=0){ED.items.splice(i,1);renderEd()}return}
+ if(ED.items.length>=80){msg('That\'s the most towers a level can have.','bad');return}const[tm,ty]=tool.split(':');
+ const saved=towers;towers=ED.items.map(([a,b,cx,cz])=>({tx:cx,tz:cz}));let why='';try{why=spotOK(x,z,false,tm)}catch(err){why='No room here'}towers=saved;
+ if(why){msg(why,'bad');return}ED.items.push([tm,ty,x,z]);sfx&&sfx('cap');renderEd()});
+$('lved').addEventListener('click',e=>{if(!ED)return;const t=e.target;let b;
+ if(b=t.closest('[data-tool]')){tool=b.dataset.tool;renderEd();return}if(t.closest('[data-zoom]')){zoom=!zoom;renderEd();return}if(b=t.closest('[data-et]')){etab=b.dataset.et;ED.n=$('edn').value;renderEd();return}
+ if(b=t.closest('[data-st]')){const k=b.dataset.st,d=+b.dataset.d,lim={gap:[5,90],gold:[0,20000],wood:[0,999],stone:[0,999],iron:[0,999],prep:[10,180],ehp:[.25,8]}[k];ED[k]=Math.round(Math.max(lim[0],Math.min(lim[1],ED[k]+d))*100)/100;ED.n=$('edn').value;renderEd();return}
+ if(b=t.closest('[data-tr]')){const k=b.dataset.tr;ED.troops[k]=Math.max(0,Math.min(12,(ED.troops[k]||0)+ +b.dataset.d));ED.n=$('edn').value;renderEd();return}
+ if(b=t.closest('[data-ec]')){const[wi,ei]=b.dataset.ec.split(':').map(Number),w=ED.waves[wi];w[ei][1]+=+b.dataset.d;if(w[ei][1]<=0)w.splice(ei,1);else w[ei][1]=Math.min(60,w[ei][1]);ED.n=$('edn').value;renderEd();return}
+ if(b=t.closest('[data-wadd]')){const wi=+b.dataset.wadd,k=document.querySelector(`[data-wsel="${wi}"]`).value,w=ED.waves[wi],f=w.find(x=>x[0]==k);if(f)f[1]=Math.min(60,f[1]+1);else if(w.length<8)w.push([k,EN[k].boss?1:4]);ED.n=$('edn').value;renderEd();return}
+ if(b=t.closest('[data-wdel]')){if(ED.waves.length>1){ED.waves.splice(+b.dataset.wdel,1);ED.n=$('edn').value;renderEd()}return}
+ if(t.closest('[data-addw]')){ED.waves.push([['skel',5]]);ED.n=$('edn').value;renderEd();return}
+ if(t.closest('[data-reseed]')){ED.seed=(Math.random()*1e9)|0;ED.items=[];ED.n=$('edn').value;loadMap();renderEd();return}
+ if(t.closest('#edx')){closeEditor();return}
+ if(t.closest('#edsave')){saveEd();msg('Level saved on this device.','good');return}
+ if(t.closest('#edtest')){saveEd();playCustom(JSON.parse(JSON.stringify(ED)),{test:true,mi:EDI,edit:true});return}
+ if(t.closest('#edpub')){saveEd();const err=check(ED);if(err){msg(err,'bad');return}b=t.closest('#edpub');b.textContent='…';const lv=Object.assign({},ED);delete lv.id;
+  ask({a:'pub',lv,id:ED.id},m=>{b.textContent='PUBLISH';if(m.err){msg(m.err,'bad');return}ED.id=m.id;saveEd();renderEd();bmsg(m.upd?`Level updated! Code: ${m.id}`:`Your level is online! Its code is ${m.id}. Anyone can search for it.`,'big good');window.TTFX&&TTFX.confetti(40)});return}});
+$('lved').addEventListener('change',e=>{if(!ED)return;const t=e.target;
+ if(t.dataset.k){const k=t.dataset.k;ED[k]=t.value;if(k=='map'){ED.items=[];ED.n=$('edn').value;loadMap()}renderEd();return}
+ if(t.dataset.at){const all=Object.keys(BLD).filter(k=>!isBk(k));let a=ED.allowT||all.slice();a=t.checked?[...new Set([...a,t.dataset.at])]:a.filter(k=>k!=t.dataset.at);ED.allowT=a.length==all.length?null:a;return}
+ if(t.dataset.ah){const all=Object.keys(HIRE).filter(k=>!MYTH[k]);let a=ED.allowH||all.slice();a=t.checked?[...new Set([...a,t.dataset.ah])]:a.filter(k=>k!=t.dataset.ah);ED.allowH=a.length==all.length?null:a;return}});
+$('lved').addEventListener('input',e=>{if(ED&&e.target.dataset.k=='d')ED.d=e.target.value.slice(0,120)});
+$('lved').addEventListener('keydown',e=>e.stopPropagation());
+function check(L){if((L.n||'').trim().length<3)return'Give your level a name first (at least 3 letters).';if(!L.waves.some(w=>w.length))return'Add at least one enemy to a wave.';return''}
+function saveEd(){if(!ED)return;const n=$('edn');if(n)ED.n=n.value.slice(0,28);const a=mine();if(EDI>=0&&a[EDI])a[EDI]=ED;else{a.unshift(ED);EDI=0}saveMine(a)}
+/* ---- playing a custom level ---- */
+function playCustom(L,meta){LAUNCH=true;window.TTCUST={d:L,m:meta||{},wave:0,next:0,won:false};$('lved').hidden=true;$('lvov').hidden=true;selMode='solo';if(NET)try{leaveNet()}catch(e){}start()}
+{const _ng=newGame;newGame=function(o){if(window.TTCUST&&!(o&&o.map)){const d=TTCUST.d;o=Object.assign({},o||{},{map:d.map,seed:d.seed})}return _ng.call(this,o||{})}}
+{const _cs=campStart;campStart=function(o){if(window.TTCUST)return;return _cs.apply(this,arguments)}}
+{const _st=start;start=function(){if(!LAUNCH)window.TTCUST=null;LAUNCH=false;const r=_st.apply(this,arguments);if(window.TTCUST&&state=='play')setupCustom();return r}}
+function setupCustom(){const C=TTCUST,d=C.d;level=1;for(const k of RES)INV[k]=0;INV.gold=+d.gold||0;INV.wood=+d.wood||0;INV.stone=+d.stone||0;INV.iron=+d.iron||0;phaseT=+d.prep||45;
+ const m=Math.max(.25,Math.min(8,+d.ehp||1));castleE.max=castleE.hp=7500*TH.diff*m;castleE.gateMax=2400*TH.diff*m;wallHP[EG]=castleE.gateMax;
+ const sc=d.N&&d.N!==N?N/d.N:1;let bad=0;for(const[tm,ty,x,z]of(d.items||[]).slice(0,80)){if(!BLD[ty]||!TT.includes(ty))continue;const tx=Math.round(x*sc),tz=Math.round(z*sc);try{if(spotOK(tx,tz,false,tm=='e'?'e':'p')==='')addTower(ty,tx,tz,tm=='e'?'e':'p');else bad++}catch(e){bad++}}
+ for(const[k,n]of Object.entries(d.troops||{}))if(HIRE[k])for(let i=0;i<Math.min(12,n|0);i++){const u=addUnit(k,OC[0]+.5+rnd(-3,3),FRONTZ+rnd(.5,2.5),{team:'p'})}
+ const tw=d.tw&&TWL[d.tw]?TWL[d.tw]:'';setTimeout(()=>{if(!window.TTCUST)return;bmsg(`${d.n||'Custom level'}${C.m.info?' by '+C.m.info.an:''}: ${d.win=='survive'?'survive all '+d.waves.length+' waves':'destroy the enemy castle'}!${tw?' Twist: '+tw+'.':''}`,'big good')},700)}
+{const _sb=startBattle;startBattle=function(){const r=_sb.apply(this,arguments);if(window.TTCUST&&phase=='battle'){spawnQ=[];pulseT=1e9;TTCUST.wave=0;TTCUST.next=time;if(TTCUST.d.win=='survive')castleE.inv=true}return r}}
+{const _pb=pBuild;pBuild=function(t){const d=window.TTCUST&&TTCUST.d;if(d&&d.allowT&&!d.allowT.includes(t)){msg('That isn\'t allowed in this level.','bad');sfx('no');return}return _pb.apply(this,arguments)}}
+{const _h=hire;hire=function(k){const d=window.TTCUST&&TTCUST.d;if(d&&d.allowH&&!d.allowH.includes(k)){msg('That isn\'t allowed in this level.','bad');sfx('no');return}return _h.apply(this,arguments)}}
+const markC=(sel,key)=>{const d=window.TTCUST&&TTCUST.d;if(!d||!d[key])return;for(const b of document.querySelectorAll(sel)){const k=b.dataset.db||b.dataset.k;if(k&&!d[key].includes(k)&&(key=='allowT'?BLD[k]:HIRE[k])){b.classList.add('lock','lrnl');const s=b.querySelector('small');if(s)s.textContent='Not in this level'}}};
+{const _r=renderDefs;renderDefs=function(){_r.apply(this,arguments);markC('#dgrid [data-db]','allowT')}}
+{const _r=renderHire;renderHire=function(){_r.apply(this,arguments);markC('#hgrid .hc[data-k]','allowH')}}
+{const g=$('lgoal')||$('ws');g&&g.insertAdjacentHTML('afterend','<div id="cust"></div>')}
+setInterval(()=>{const el=$('cust');const C=window.TTCUST;if(!C||state=='menu'){if(el&&el.innerHTML)el.innerHTML='';return}if(state!='play')return;const d=C.d,n=d.waves.length;
+ if(phase=='battle'){pulseT=1e9;if(C.wave<n&&time>=C.next){const w=d.waves[C.wave],tw=d.tw;for(const[k,c]of w)if(EN[k]){const boss=EN[k].boss;let n=Math.min(60,c);if(!boss&&tw=='swarm')n*=2;else if(!boss&&tw=='giants')n=Math.ceil(n/2);for(let i=0;i<n;i++)spawnQ.push(k)}C.wave++;C.next=time+Math.max(5,+d.gap||25);bmsg(`Wave ${C.wave} of ${n}!`,'bad')}
+  if(d.win=='survive'&&C.wave>=n&&!spawnQ.length&&!units.some(u=>u.team=='e'&&!u.dead&&EN[u.kind]&&!u.cv))customWin()}
+ const h=`<b>${esc(d.n||'Custom level')}</b><br>${phase=='battle'?`Wave ${Math.max(1,C.wave)} of ${n}`:`${n} wave${n==1?'':'s'} coming`} · ${d.win=='survive'?'Survive':'Destroy the castle'}`;if(el&&el._h!==h){el._h=h;el.innerHTML=h}},250);
+function endCard(win){const C=TTCUST,d=C.d,info=C.m.info,on=!!C.m.id&&!C.m.test;const t=Math.floor(time),tm=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+ $('card').innerHTML=`<h1>${win?'LEVEL <em>CLEARED!</em>':'YOUR CASTLE <em>FELL</em>'}</h1><p class="stat"><b>${esc(d.n||'Custom level')}</b>${info?' by '+esc(info.an):''}<br>${win?`You beat it in <b>${tm}</b> and defeated <b>${stats.kills}</b> enemies.`:`You made it to wave <b>${Math.max(1,C.wave)}</b> of ${d.waves.length}. One more try?`}${info&&info.pl?`<br><small>${Math.round(100*info.cl/Math.max(1,info.pl))}% of players clear this level.</small>`:''}</p>
+ <div class="go"><button class="big" id="lvagain">${win?'PLAY AGAIN':'TRY AGAIN'}</button>${on?'<button class="mid" id="lvlike">LIKE</button>':''}${C.m.edit?'<button class="mid" id="lvedit">BACK TO EDITOR</button>':''}<button class="mid" id="lvback">LEVELS</button><button class="mid" id="totitle">TITLE</button></div>`;
+ for(const id of['hire','pow','craft','pause','mapov','defs','rack'])$(id)&&($(id).hidden=true);$('ov').hidden=false;
+ if(on)ask({a:'res',id:C.m.id,win:!!win},m=>{if(m.info)C.m.info=m.info})}
+function customWin(){const C=TTCUST;if(C.won||state!='play')return;C.won=true;sfx('cap');burst(castleE.x,3,castleE.z,0xffcf40,40,2);state='over';try{finishRun()}catch(e){}
+ if(C.m.id&&!C.m.test){PS.lvc=PS.lvc||{};if(!PS.lvc[C.m.id]){PS.lvc[C.m.id]=1;addXP(60,'first clear of a player level')}savePS()}window.TTFX&&(TTFX.confetti(60),TTFX.coinFly(10));endCard(true)}
+{const _lw=levelWon;levelWon=function(){if(window.TTCUST){if(phase=='battle')customWin();return}return _lw.apply(this,arguments)}}
+{const _eg=endGame;endGame=function(){const c=window.TTCUST&&state!='over';const r=_eg.apply(this,arguments);if(c&&state=='over')endCard(false);return r}}
+document.addEventListener('click',e=>{const C=window.TTCUST;if(!C)return;const t=e.target;
+ if(t.closest('#lvagain')){e.stopImmediatePropagation();playCustom(C.d,C.m);return}
+ if(t.closest('#lvlike')){const b=t.closest('#lvlike');ask({a:'like',id:C.m.id},m=>{b.textContent=m.err?'COULD NOT LIKE':'LIKED!';b.disabled=true});return}
+ if(t.closest('#lvedit')){e.stopImmediatePropagation();const d=C.d,i=C.m.mi;window.TTCUST=null;toTitle();EDI=i;ED=d;$('ov').hidden=true;loadMap();renderEd();$('lved').hidden=false;return}
+ if(t.closest('#lvback')){e.stopImmediatePropagation();window.TTCUST=null;toTitle();openLevels();return}
+ if(t.closest('#totitle'))window.TTCUST=null},true);
+{const _tt=toTitle;toTitle=function(){const r=_tt.apply(this,arguments);if(!LAUNCH)window.TTCUST=null;return r}}
+/* a LEVELS button on the title screen */
+{const _rt=renderTitle;renderTitle=function(){_rt.apply(this,arguments);const go=document.querySelector('#card .go')||[...document.querySelectorAll('#card button')].find(b=>/PLAY/.test(b.textContent))?.parentElement;if(go&&!document.querySelector('#lvbtn')){const pb=[...go.querySelectorAll('button')].find(b=>/^\s*PLAY\s*$/.test(b.textContent));const h='<button class="mid lvb" id="lvbtn">LEVELS</button>';if(pb)pb.insertAdjacentHTML('afterend',h);else go.insertAdjacentHTML('afterbegin',h)}}}
+document.addEventListener('click',e=>{if(e.target.closest('#lvbtn')){e.stopImmediatePropagation();openLevels()}},true);
+addEventListener('keydown',e=>{if(e.code=='Escape'){if(!$('lved').hidden){e.stopImmediatePropagation();closeEditor()}else if(!$('lvov').hidden){e.stopImmediatePropagation();closeLevels()}}},true);
 }
 
 /* v6.37: an optional tutorial you can skip at any step */
@@ -3835,7 +3989,7 @@ function askClose(){$('tutq').hidden=true;try{localStorage.setItem('tt-tut','1')
 $('tutq').addEventListener('click',e=>{if(e.target.closest('#tqgo')){askClose();startTut()}else if(e.target.closest('#tqno')){askClose();msg('No problem. The tutorial is in the pause menu if you want it.','good')}});
 addEventListener('keydown',e=>{if(!$('tutq').hidden&&(e.code=='Escape'||e.code=='Backspace')){e.preventDefault();e.stopImmediatePropagation();askClose()}else if(!$('tutq').hidden&&(e.code=='Enter'||e.code=='NumpadEnter')){e.preventDefault();e.stopImmediatePropagation();askClose();startTut()}},true);
 {const _s=start;start=function(){const fromTut=window.__tutGo;window.__tutGo=false;_s.apply(this,arguments);
- if(state=='play'&&MODE=='solo'&&!HERO&&!ARCH&&!NET){if(fromTut)setTimeout(startTut,600);else{let seen=null;try{seen=localStorage.getItem('tt-tut')}catch(e){}if(!seen&&(PS.xp||0)<500&&level<=3)setTimeout(()=>{if(state=='play'&&!TU)$('tutq').hidden=false},700)}}}}
+ if(state=='play'&&MODE=='solo'&&!HERO&&!ARCH&&!NET){if(fromTut)setTimeout(startTut,600);else{let seen=null;try{seen=localStorage.getItem('tt-tut')}catch(e){}if(!seen&&(PS.xp||0)<500&&level<=3&&!window.TTCUST)setTimeout(()=>{if(state=='play'&&!TU)$('tutq').hidden=false},700)}}}}
 document.addEventListener('click',e=>{const b=e.target.closest('.tuto');if(!b)return;
  if(state=='pause'){resume();setTimeout(startTut,100);return}
  if(state=='menu'&&!NET){selMode='solo';window.__tutGo=true;start()}});
@@ -4947,7 +5101,7 @@ const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,b
     if(t.closest('#frcp')){if(code&&navigator.clipboard)navigator.clipboard.writeText(code).then(()=>say('Copied your friend code!'),()=>{});return}});
   document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&e.target.id=='frin'){e.preventDefault();$('frgo').click()}});
   return{
-    open(fn){send=fn;lastMe='';if(fn)me(true)},
+    open(fn){send=fn;window.TTSEND=fn;lastMe='';if(fn)me(true)},
     got(m){if(m.t=='you'){code=m.c;renderFR();renderLB()}
       else if(m.t=='lb'){lb=m;renderLB()}
       else if(m.t=='fr'){fr={f:m.f||[],i:m.i||[],o:m.o||[]};if(m.note)note=m.note,noteBad=false;
@@ -4975,6 +5129,7 @@ function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}ca
       /* leaderboard, friends, and the warning for kicked or banned players */
       if(m.t=='blocked'){const w=ws;ctl.until=Date.now()+(+m.left||0);if(m.kick)setTimeout(()=>{try{w.close()}catch(_){}},(+m.left||0)+1500);SOC.got(m);return}
       if(m.t=='you'||m.t=='lb'||m.t=='fr'||m.t=='inv'){SOC.got(m);return}
+      if(m.t=='lv'){dispatchEvent(new CustomEvent('tt-lv',{detail:m}));return}
       if(m.t=='chatwarn'){dispatchEvent(new Event('tt-chatwarn'));return}
       const r=rooms.get(m.r);if(!r)return;if(m.t=='peers'){r._o.clear();for(const x of m.list||[])r._o.set(x.peer,Object.freeze(x.d||{}))}
       else if(m.t=='p')r._o.set(m.peer,Object.freeze(m.d||{}));else if(m.t=='bye'){r._o.delete(m.peer);for(const f of r._h)try{f(m.peer,{k:'bye'})}catch(_){}}else if(m.t=='m'&&m.d){for(const f of r._h)try{f(m.peer,m.d)}catch(_){}}};
@@ -5242,7 +5397,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.58</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.68</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>

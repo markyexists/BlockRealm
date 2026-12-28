@@ -142,7 +142,84 @@ export class Hub {
       return true;
     }
     if (m.t === 'fr') { this.ready.then(() => this.friends(c, m)); return true; }
+    if (m.t === 'lv') { this.ready.then(() => this.levels(c, m)).catch(() => {}); return true; }
     return false;
+  }
+
+  // ---- player-made levels: publish, search, play, like ----
+  async lvIndex() {
+    if (!this.lvi) { try { this.lvi = (await this.store.get('lvidx')) || []; } catch { this.lvi = []; } }
+    return this.lvi;
+  }
+  lvSave() { this.later('lvidx', 1500, () => { try { this.store.put('lvidx', this.lvi); } catch { /* skip */ } }); }
+  async levels(c, m) {
+    const idx = await this.lvIndex(), now = this.now();
+    const reply = (o) => this.send(c, Object.assign({ t: 'lv', a: m.a, q: m.qid }, o));
+    const pub = (e) => ({ id: e.id, n: e.n, an: e.an, map: e.map, tw: e.tw || '', w: e.w, pl: e.pl, cl: e.cl, lk: e.lk, t: e.t, mine: !!c.fc && e.a === c.fc });
+    if (m.a === 'find') {
+      const q = String(m.s || '').toLowerCase().slice(0, 30).trim();
+      let L = idx.filter((e) => !q || e.id.toLowerCase() === q || e.n.toLowerCase().includes(q) || e.an.toLowerCase().includes(q));
+      const sort = m.o === 'top' ? (a, b) => b.pl - a.pl || b.t - a.t : m.o === 'liked' ? (a, b) => b.lk - a.lk || b.pl - a.pl : m.o === 'mine' ? (a, b) => b.t - a.t : (a, b) => b.t - a.t;
+      if (m.o === 'mine') L = L.filter((e) => c.fc && e.a === c.fc);
+      L = L.slice().sort(sort).slice(0, 40);
+      return reply({ list: L.map(pub), total: idx.length });
+    }
+    if (m.a === 'get') {
+      const id = String(m.id || '').toUpperCase();
+      if (!CODE.test(id)) return reply({ err: 'No level has that code.' });
+      let e = null; try { e = await this.store.get('lv:' + id); } catch { e = null; }
+      if (!e) return reply({ err: 'No level has that code.' });
+      return reply({ lv: e.data, info: pub(idx.find((x) => x.id === id) || e) });
+    }
+    if (!c.fc) return reply({ err: 'Connect to the internet to share levels.' });
+    if (m.a === 'pub') {
+      const raw = JSON.stringify(m.lv || null);
+      if (!m.lv || typeof m.lv !== 'object' || raw.length > 12000) return reply({ err: 'That level is too big to share.' });
+      const n = String(m.lv.n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 28), d = String(m.lv.d || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 120);
+      if (n.length < 3) return reply({ err: 'Give your level a name (at least 3 letters).' });
+      if (offensive(n) || offensive(d)) return reply({ err: 'Please pick a kinder name and description.' });
+      const u = await this.user(c.fc, true);
+      if (now - (c.lvPubAt || 0) < 20000) return reply({ err: 'Wait a few seconds before publishing again.' });
+      let id = String(m.id || '').toUpperCase(), old = CODE.test(id) ? idx.find((e) => e.id === id) : null;
+      if (old && old.a !== c.fc) old = null;
+      if (!old) {
+        if (idx.filter((e) => e.a === c.fc).length >= 40) return reply({ err: 'You can share up to 40 levels. Delete one first.' });
+        do { id = ''; for (let i = 0; i < 6; i++) id += ABC[Math.floor(Math.random() * 32)]; } while (idx.some((e) => e.id === id));
+      }
+      c.lvPubAt = now;
+      const lv = Object.assign({}, m.lv, { n, d });
+      const e = old || { id, a: c.fc, pl: 0, cl: 0, lk: 0, t: now };
+      Object.assign(e, { n, an: u.n || 'Player', map: String(lv.map || 'meadow').slice(0, 12), tw: String(lv.tw || '').slice(0, 8), w: lv.win === 'survive' ? 'survive' : 'castle', u: now });
+      if (!old) { idx.push(e); if (idx.length > 650) { idx.sort((a, b) => (b.pl + b.lk * 5) - (a.pl + a.lk * 5) || b.t - a.t); for (const x of idx.splice(550)) try { this.store.put('lv:' + x.id, null); } catch { /* skip */ } } }
+      await this.store.put('lv:' + e.id, { id: e.id, a: e.a, an: e.an, n, data: lv, likes: old ? ((await this.store.get('lv:' + e.id)) || {}).likes || [] : [] });
+      this.lvSave();
+      this.watch.levelShared && this.watch.levelShared(c.id, n);
+      return reply({ ok: 1, id: e.id, upd: !!old });
+    }
+    const id = String(m.id || '').toUpperCase(), e = CODE.test(id) ? idx.find((x) => x.id === id) : null;
+    if (!e) return reply({ err: 'No level has that code.' });
+    if (m.a === 'res') {
+      c.lvRes = c.lvRes || new Set();
+      const k = id + (m.win ? 'w' : 'p');
+      if (c.lvRes.has(k)) return;
+      c.lvRes.add(k);
+      if (!m.win) e.pl++; else if (!c.lvRes.has(id + 'p')) { e.pl++; e.cl++; c.lvRes.add(id + 'p'); } else e.cl++;
+      this.lvSave();
+      return reply({ info: pub(e) });
+    }
+    if (m.a === 'like') {
+      let full = null; try { full = await this.store.get('lv:' + id); } catch { full = null; }
+      if (!full) return;
+      full.likes = full.likes || [];
+      if (!full.likes.includes(c.fc)) { full.likes.push(c.fc); if (full.likes.length > 3000) full.likes.shift(); e.lk++; await this.store.put('lv:' + id, full); this.lvSave(); }
+      return reply({ info: pub(e) });
+    }
+    if (m.a === 'del') {
+      if (e.a !== c.fc) return reply({ err: 'Only the maker can delete a level.' });
+      idx.splice(idx.indexOf(e), 1); try { await this.store.put('lv:' + id, null); } catch { /* skip */ }
+      this.lvSave();
+      return reply({ ok: 1, id });
+    }
   }
 
   closed(c) {
