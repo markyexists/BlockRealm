@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v7.88</title>
+<title>Tower Tantrum v7.98</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -2276,7 +2276,7 @@ function buildZoneFx(){if(zGrp){scene.remove(zGrp);zGrp.traverse(o=>{if(o.geomet
     if(sky){const lk=new GB();for(const[a,b]of CHAINS){const A=SKYI[a],B=SKYI[b];if(!A||!B)continue;const ax=A[0]*N,az=A[1]*N,bx=B[0]*N,bz=B[1]*N,L=Math.hypot(bx-ax,bz-az),n=Math.floor(L/.55);
         for(let k=0;k<=n;k++){const f=k/n,x=ax+(bx-ax)*f,z=az+(bz-az)*f,y=-.15-Math.sin(f*PI)*1.6;if(!zOpen((z|0)*N+(x|0)))continue;const rot=Math.atan2(bx-ax,bz-az);if(k%2)lk.box(.08,.32,.5,x,y,z,0,0x8a8f99,rot,0);else lk.box(.32,.08,.5,x,y,z,0,0x6a6f78,rot,0)}}
       const cm=new THREE.Mesh(lk.geo(),MA);zGrp.add(cm)}}
-  if(ZON=='lava'){if(!lavaTex){lavaTex=ctex(64,(x,s)=>{x.fillStyle='#ff5a10';x.fillRect(0,0,s,s);for(let k=0;k<160;k++){x.fillStyle=['#ffb03a','#ff3a0a','#ffd36b','#c82a00'][k%4];x.globalAlpha=rnd(.3,.9);x.fillRect(rnd(0,s),rnd(0,s),rnd(2,9),rnd(1,4))}},true);lavaMat=new THREE.MeshBasicMaterial({map:lavaTex})}
+  if(ZON=='lava'||(window.TTCTER&&ZT.includes(3))){if(!lavaTex){lavaTex=ctex(64,(x,s)=>{x.fillStyle='#ff5a10';x.fillRect(0,0,s,s);for(let k=0;k<160;k++){x.fillStyle=['#ffb03a','#ff3a0a','#ffd36b','#c82a00'][k%4];x.globalAlpha=rnd(.3,.9);x.fillRect(rnd(0,s),rnd(0,s),rnd(2,9),rnd(1,4))}},true);lavaMat=new THREE.MeshBasicMaterial({map:lavaTex})}
     const pos=[],uv=[];for(let i=0;i<NN;i++)if(ZT[i]==3){const x=i%N,z=i/N|0,y=.04;pos.push(x,y,z,x,y,z+1,x+1,y,z,x+1,y,z,x,y,z+1,x+1,y,z+1);uv.push(x/3,z/3,x/3,(z+1)/3,(x+1)/3,z/3,(x+1)/3,z/3,x/3,(z+1)/3,(x+1)/3,(z+1)/3)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const m=new THREE.Mesh(g,lavaMat);m.userData.ns=1;zGrp.add(m);
     const cl=new GB();for(let z=-2;z<N+2;z++){const h=7+Math.abs(Math.sin(z*.7))*3;cl.box(3,h,1,N+2,h/2-.2,z+.5,13,0x3a2a26)}zGrp.add(new THREE.Mesh(cl.geo(),MA));
@@ -3841,12 +3841,57 @@ $('lvov').addEventListener('click',e=>{const t=e.target;let b;
 $('lvov').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='lvq'){e.preventDefault();e.stopPropagation();query=e.target.value.trim();renderLV()}},true);
 /* ---- the editor ---- */
 let tool='p:archer',etab='waves',zoom=false;
-function loadMap(){newGame({map:ED.map,seed:ED.seed});ED.N=N;state='menu'}
+
+/* ---- v7.98: build your own map: islands, sky gaps, chain bridges, lava, roads, trees and rocks ---- */
+let emode='tow',tb='land',tsh='brush',tsz=2,drag=null;
+const rle=a=>{let o='',v=a[0],n=0;for(let i=0;i<=a.length;i++){if(i<a.length&&a[i]===v&&n<1295)n++;else{o+=v+n.toString(36)+'.';if(i<a.length){v=a[i];n=1}}}return o};
+const unrle=(t,len)=>{const a=new Uint8Array(len);let p=0;for(const r of String(t||'').split('.')){if(!r)continue;const v=+r[0],n=parseInt(r.slice(1),36)||0;for(let k=0;k<n&&p<len;k++)a[p++]=v}return a};
+const NK={t:'tree',k:'rock',b:'bush'};
+function capOf(k){const m=NIM[k];return m&&m.instanceMatrix?m.instanceMatrix.count:60}
+function reindexNodes(){const c={};for(const n of nodes){const k=n.kind=='tree'?(n.sub?'oak':'pine'):n.kind;c[k]=c[k]||0;if(c[k]>=capOf(k)){n.alive=false;n.dropMe=1;continue}n.im=k;n.idx=c[k]++}for(let i=nodes.length-1;i>=0;i--)if(nodes[i].dropMe)nodes.splice(i,1);for(const k in NIM)NIM[k].count=c[k]||0;nodesDirty=true}
+function mkNode(kind,x,z){return{coral:0,kind,sub:kind=='tree'?(Math.random()<.4?1:0):0,x,z,r:kind=='tree'?.3:kind=='bush'?.34:.42,hp:kind=='tree'?3:kind=='bush'?2:4,max:kind=='tree'?3:kind=='bush'?2:4,alive:true,g:1,rt:0,rot:Math.random()*6.28,sc:.85+Math.random()*.3}}
+const nearC=(x,z,r)=>Math.max(Math.abs(x-OC[0]),Math.abs(z-OC[1]))<=r||Math.max(Math.abs(x-EC[0]),Math.abs(z-EC[1]))<=r;
+function applyTerr(t,vis){if(!t||!t.z)return;const old=ZT.length==NN?ZT.slice():new Uint8Array(NN),oz=ZON;if(ZT.length!=NN)ZT=new Uint8Array(NN);ZT.set(unrle(t.z,NN));if(t.r)road.set(unrle(t.r,NN));let gap=false,lava=false;
+ for(let i=0;i<NN;i++){let v=ZT[i];if(v==1||v==5)v=ZT[i]=2;if(v==2||v==4)gap=true;if(v==3)lava=true;if(v==2){road[i]=0;blockT[i]=1}else if(old[i]==1||old[i]==2){if(oz=='isles')blockT[i]=0}}
+ ZON=gap?'isles':lava?'lava':null;window.TTCTER=1;
+ if(t.nd){for(let i=nodes.length-1;i>=0;i--)if(nodes[i].kind in{tree:1,rock:1,bush:1})nodes.splice(i,1);for(const e of String(t.nd).split(';')){if(!e)continue;const[k,x,z]=e.split(',');if(NK[k])nodes.push(mkNode(NK[k],(+x)/10,(+z)/10))}}
+ for(let i=nodes.length-1;i>=0;i--){const n=nodes[i],j=(n.z|0)*N+(n.x|0);if(ZT[j]==2||ZT[j]==4||ZT[j]==3)nodes.splice(i,1)}reindexNodes();
+ if(vis){try{mkGroundTex();GU.oT.value=ownTex;GU.zT.value=zTex;GU.mT.value=rdTex;buildZoneFx();if(zGrp)buildMapFx()}catch(e){}flowDirty=wallsDirty=true}}
+function saveTerr(edNodes){if(!ED)return;ED.terr=ED.terr||{};ED.terr.z=rle(ZT);ED.terr.r=rle(road);if(edNodes||ED.terr.nd){ED.terr.nd=nodes.filter(n=>n.alive&&(n.kind=='tree'||n.kind=='rock'||n.kind=='bush')).map(n=>({tree:'t',rock:'k',bush:'b'}[n.kind])+','+Math.round(n.x*10)+','+Math.round(n.z*10)).join(';')}}
+function paintAt(x,z){if(x<0||z<0||x>=N||z>=N)return;const i=z*N+x,b=tb;
+ if(b=='tree'||b=='rock'||b=='bush'){if(ZT[i]==2||ZT[i]==4||ZT[i]==3||road[i]||nearC(x,z,5)||blockT[i])return;if(nodes.some(n=>n.alive&&Math.abs(n.x-x-.5)<.9&&Math.abs(n.z-z-.5)<.9))return;if(ED.items.some(([,,a,c])=>Math.abs(a-x)<=1&&Math.abs(c-z)<=1))return;
+  const k=b=='tree'?'pine':b;if(nodes.filter(n=>(b=='tree'?n.kind=='tree':n.kind==b)).length>=(b=='tree'?capOf('pine')+capOf('oak')-4:capOf(k)-1)){drag&&(drag.full=1);return}nodes.push(mkNode(b,x+.5,z+.5));drag&&(drag.nd=1);return}
+ if(b=='clear'){for(let k=nodes.length-1;k>=0;k--){const n=nodes[k];if((n.kind=='tree'||n.kind=='rock'||n.kind=='bush')&&Math.abs(n.x-x-.5)<1&&Math.abs(n.z-z-.5)<1){nodes.splice(k,1);drag&&(drag.nd=1)}}return}
+ if(b=='road'){if(ZT[i]==2||nearC(x,z,4))return;road[i]=1;if(ZT[i]==3)ZT[i]=0;return}if(b=='noroad'){if(nearC(x,z,4))return;road[i]=0;return}
+ const v={land:0,gap:2,bridge:4,lava:3}[b];if(v==null)return;if(v&&nearC(x,z,6))return;if(v==4&&ZT[i]!=2&&ZT[i]!=4)return;ZT[i]=v;if(v==2)blockT[i]=1;else if(blockT[i]&&!nearC(x,z,6))blockT[i]=0;if(v==2||v==3)road[i]=0;if(v)ED.items=ED.items.filter(([,,a,c])=>!(a==x&&c==z))}
+function stamp(cx,cz,w,h,f){for(let z=Math.round(cz-h);z<=Math.round(cz+h);z++)for(let x=Math.round(cx-w);x<=Math.round(cx+w);x++){const dx=(x-cx)/w,dz=(z-cz)/h;if(Math.pow(Math.abs(dx),3)+Math.pow(Math.abs(dz),3)<=1.05)f(x,z)}}
+function lineAt(a,b,cz,f){const[x0,z0]=a,[x1,z1]=b,n=Math.max(Math.abs(x1-x0),Math.abs(z1-z0))||1;for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),z=Math.round(z0+(z1-z0)*k/n);for(let o=-1;o<=0;o++)Math.abs(x1-x0)>Math.abs(z1-z0)?f(x,z+o):f(x+o,z)}}
+function reach(){const st=[EC[0],Math.min(N-1,EC[1]+6)],en=[OC[0],FRONTZ];const ok=i=>ZT[i]!=2&&!(blockT[i]&&ZT[i]!=2&&blockT[i]!==0&&!(ZT[i]==4));const seen=new Uint8Array(NN),q=[st[1]*N+st[0]];seen[q[0]]=1;const tgt=en[1]*N+en[0];
+ while(q.length){const i=q.shift();if(i==tgt)return true;const x=i%N,z=i/N|0;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=N||Z>=N)continue;const j=Z*N+X;if(seen[j]||ZT[j]==2)continue;if(blockT[j]&&Math.abs(X-OC[0])>6&&Math.abs(X-EC[0])>6)continue;seen[j]=1;q.push(j)}}return false}
+function preset(k){if(k=='reset'){if(ED.terr)delete ED.terr;loadMap();renderEd();return}const m=N>>1;
+ if(k=='land'){ZT.fill(0)}else if(k=='sky'){ZT.fill(2);stamp(m,(EC[1]+FRONTZ)/2*0+EC[1]+4,22,8,(x,z)=>{if(x>=0&&z>=0&&x<N&&z<N)ZT[z*N+x]=0});stamp(m,OC[1]-3,24,10,(x,z)=>{if(x>=0&&z>=0&&x<N&&z<N)ZT[z*N+x]=0})}
+ else if(k=='chain'){ZT.fill(2);const pts=[[m,EC[1]+4,22,8]];const n=3+(Math.random()*2|0);for(let i=1;i<=n;i++){const f=i/(n+1);pts.push([Math.round(m+(Math.random()*2-1)*N*.25),Math.round(EC[1]+4+(OC[1]-3-EC[1]-4)*f),6+Math.random()*6|0,4+Math.random()*3|0])}pts.push([m,OC[1]-3,24,10]);
+  for(const[x,z,w,h]of pts)stamp(x,z,w,h,(a,b)=>{if(a>=0&&b>=0&&a<N&&b<N)ZT[b*N+a]=0});for(let i=0;i<pts.length-1;i++)lineAt([pts[i][0],pts[i][1]],[pts[i+1][0],pts[i+1][1]],0,(x,z)=>{if(x>=0&&z>=0&&x<N&&z<N&&ZT[z*N+x]==2)ZT[z*N+x]=4})}
+ for(let i=0;i<NN;i++){const x=i%N,z=i/N|0;if(nearC(x,z,6))ZT[i]=0;if(ZT[i]==2){road[i]=0;blockT[i]=1}else if(!nearC(x,z,6))blockT[i]=0}for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(ZT[(n.z|0)*N+(n.x|0)]==2)nodes.splice(i,1)}reindexNodes();ED.items=ED.items.filter(([,,x,z])=>ZT[z*N+x]==0);saveTerr(true);renderEd()}
+window.TTED=()=>ED;window.TTREACH=()=>reach();
+function terrPal(){const B=(k,t,c)=>`<button class="${c||''}${tb==k?' on':''}" data-tb="${k}">${t}</button>`,S=(k,t)=>`<button class="${tsh==k?'on':''}" data-tsh="${k}">${t}</button>`;
+ return `<div class="pal"><span>Ground</span>${B('land','Land','p')}${B('gap','Sky gap','e')}${B('bridge','Chain bridge')}${B('lava','Lava','e')}${B('road','Road')}${B('noroad','Remove road')}</div><div class="pal"><span>Nature</span>${B('tree','Trees','p')}${B('rock','Rocks')}${B('bush','Bushes','p')}${B('clear','Clear nature')}</div>
+ <div class="pal"><span>Tool</span>${S('brush','Brush')}${S('rect','Rectangle')}${S('island','Island')}${S('line','Line')}${[1,2,4].map(z=>`<button class="${tsz==z?'on':''}" data-tsz="${z}">${z==1?'Small':z==2?'Medium':'Big'}</button>`).join('')}</div>
+ <div class="pal"><span>Start from</span><button data-pre="chain">Island chain</button><button data-pre="sky">Two islands</button><button data-pre="land">All land</button><button data-pre="reset">This map's layout</button></div>`}
+function terrDown(e){const[x,z]=canvasTile(e);drag={x0:x,z0:z,x1:x,z1:z,nd:0};$('lvc').setPointerCapture&&$('lvc').setPointerCapture(e.pointerId);if(tsh=='brush')brushAt(x,z);else if(tsh=='island'){const r=tsz==1?4:tsz==2?7:11;const keep=tb;stamp(x,z,r*1.3,r,(a,b)=>{if(a>=0&&b>=0&&a<N&&b<N)paintAt(a,b)});tb=keep;terrUp();return}draw()}
+function brushAt(x,z){const r=tsz-1;for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)paintAt(x+dx,z+dz)}
+function terrMove(e){if(!drag)return;const[x,z]=canvasTile(e);if(tsh=='brush'){if(x!=drag.x1||z!=drag.z1){lineAt([drag.x1,drag.z1],[x,z],0,(a,b)=>brushAt(a,b))}drag.x1=x;drag.z1=z;draw()}else{drag.x1=x;drag.z1=z;draw();const c=$('lvc'),g=c.getContext('2d'),S=4;g.strokeStyle='#fff';g.lineWidth=2;if(tsh=='rect')g.strokeRect(Math.min(drag.x0,x)*S,Math.min(drag.z0,z)*S,(Math.abs(x-drag.x0)+1)*S,(Math.abs(z-drag.z0)+1)*S);else{g.beginPath();g.moveTo((drag.x0+.5)*S,(drag.z0+.5)*S);g.lineTo((x+.5)*S,(z+.5)*S);g.stroke()}}}
+function terrUp(){if(!drag)return;const d=drag;drag=null;if(tsh=='rect'){for(let z=Math.min(d.z0,d.z1);z<=Math.max(d.z0,d.z1);z++)for(let x=Math.min(d.x0,d.x1);x<=Math.max(d.x0,d.x1);x++)paintAt(x,z)}else if(tsh=='line'){const keep=tb;lineAt([d.x0,d.z0],[d.x1,d.z1],0,(a,b)=>{if(tsz>2&&tb!='bridge')brushAt(a,b);else paintAt(a,b)});tb=keep}
+ reindexNodes();saveTerr(!!d.nd||!!(ED.terr&&ED.terr.nd));if(d.full)msg('That\'s as many of those as a map can hold.','bad');renderEd()}
+addEventListener('pointermove',e=>{if(drag&&ED&&!$('lved').hidden)terrMove(e)});addEventListener('pointerup',()=>{if(drag&&ED)terrUp()});
+
+function loadMap(){newGame({map:ED.map,seed:ED.seed});ED.N=N;state='menu';if(ED.terr)applyTerr(ED.terr,false)}
 function openEditor(i){EDI=i;ED=i>=0?JSON.parse(JSON.stringify(mine()[i])):blank();$('lvov').hidden=true;$('ov').hidden=true;loadMap();renderEd();$('lved').hidden=false;draw()}
 function closeEditor(){$('lved').hidden=true;ED=null;try{toTitle()}catch(e){}openLevels('my')}
 function stepper(k,min,max,st){return `<span style="display:flex;gap:4px;align-items:center"><button class="sm" data-st="${k}" data-d="-${st}">-</button><b style="min-width:48px;text-align:center">${ED[k]}</b><button class="sm" data-st="${k}" data-d="${st}">+</button></span>`}
 function renderEd(){const E=$('lved');const en=ENL();
- const pal=`<div class="pal"><span>Your towers</span>${TT.map(k=>`<button class="p${tool=='p:'+k?' on':''}" data-tool="p:${k}">${esc(BLD[k].n)}</button>`).join('')}</div><div class="pal"><span>Enemy towers</span>${TT.map(k=>`<button class="e${tool=='e:'+k?' on':''}" data-tool="e:${k}">${esc(BLD[k].n)}</button>`).join('')}<button class="${tool=='x'?'on':''}" data-tool="x">Eraser</button><button data-zoom="1">${zoom?'Zoom out':'Zoom in'}</button></div>`;
+ let pal=`<div class="pal"><span>Your towers</span>${TT.map(k=>`<button class="p${tool=='p:'+k?' on':''}" data-tool="p:${k}">${esc(BLD[k].n)}</button>`).join('')}</div><div class="pal"><span>Enemy towers</span>${TT.map(k=>`<button class="e${tool=='e:'+k?' on':''}" data-tool="e:${k}">${esc(BLD[k].n)}</button>`).join('')}<button class="${tool=='x'?'on':''}" data-tool="x">Eraser</button><button data-zoom="1">${zoom?'Zoom out':'Zoom in'}</button></div>`;
+ pal=`<div class="pal"><span>Edit</span><button class="${emode=='tow'?'on':''}" data-em="tow">Towers</button><button class="${emode=='terr'?'on':''}" data-em="terr">Build the map</button></div>`+(emode=='terr'?terrPal():pal);
  let P2='';
  if(etab=='waves'){const tot=ED.waves.reduce((a,w)=>a+w.reduce((b,x)=>b+x[1],0),0);P2=`<p style="margin:0 0 6px;font-size:13px">${ED.waves.length} wave${ED.waves.length==1?'':'s'}, ${tot} enemies in all. Each wave has its own route, timing, spawn speed and strength.</p>`+ED.waves.map((w,wi)=>{const o=WOPT(ED,wi);const sel=(f,opts,v)=>`<select data-wo="${wi}:${f}">${Object.entries(opts).map(([k,t])=>`<option value="${k}"${String(v)==k?' selected':''}>${t}</option>`).join('')}</select>`;return `<div class="wv"><h4>Wave ${wi+1}<span><button class="sm" data-wmv="${wi}" data-d="-1" ${wi==0?'disabled':''}>Up</button> <button class="sm" data-wmv="${wi}" data-d="1" ${wi==ED.waves.length-1?'disabled':''}>Down</button> <button class="sm" data-wcp="${wi}">Copy</button> <button class="sm" data-wdel="${wi}">Remove</button></span></h4>
 <div class="wo"><label>Starts${sel('t',wi==0?{timer:'When the battle starts'}:{timer:'Timer after last wave',clear:'Last wave beaten'},o.t)}</label><label>Wait ${`<span style="display:flex;gap:3px;align-items:center"><button class="sm" data-wn="${wi}:dl:-5">-</button><b style="min-width:40px;text-align:center">${o.dl}s</b><button class="sm" data-wn="${wi}:dl:5">+</button></span>`}</label><label>Route${sel('r',ROUTES,o.r)}</label><label>Spawning${sel('rt',RATES,o.rt)}</label><label>Speed${sel('v',SPEEDS,o.v)}</label><label>Health ${`<span style="display:flex;gap:3px;align-items:center"><button class="sm" data-wn="${wi}:s:-0.25">-</button><b style="min-width:40px;text-align:center">x${o.s}</b><button class="sm" data-wn="${wi}:s:0.25">+</button></span>`}</label></div><div class="en">${w.map(([k,n],ei)=>`<span>${esc(EN[k]?EN[k].n:k)} <button class="sm" data-ec="${wi}:${ei}" data-d="-1">-</button>${n}<button class="sm" data-ec="${wi}:${ei}" data-d="1">+</button></span>`).join('')}</div><div style="display:flex;gap:4px;margin-top:5px"><select data-wsel="${wi}">${en.map(k=>`<option value="${k}">${esc(EN[k].n)}${EN[k].boss?' (boss)':''}</option>`).join('')}</select><button class="sm" data-wadd="${wi}">Add</button></div></div>`}).join('')+`<button class="mid" data-addw="1" ${ED.waves.length>=15?'disabled':''}>ADD A WAVE</button>`}
@@ -3858,22 +3903,24 @@ function renderEd(){const E=$('lved');const en=ENL();
   <h3>Allowed Troops</h3><div class="ck">${Object.keys(HIRE).filter(k=>!MYTH[k]).map(k=>`<label><input type="checkbox" data-ah="${k}"${!ED.allowH||ED.allowH.includes(k)?' checked':''}>${esc(HIRE[k].n)}</label>`).join('')}</div>`}
  else{P2=`<label>Map<select data-k="map">${CAMP.map(c=>`<option value="${c.m}"${ED.map==c.m?' selected':''}>${esc(mapN(c.m))}</option>`).join('')}</select></label><button class="sm" data-reseed="1">New layout for this map</button><p style="margin:10px 0 4px;font-weight:700">Description</p><textarea data-k="d" maxlength="120" placeholder="Tell players what to expect">${esc(ED.d||'')}</textarea>${ED.id?`<p>Shared online with the code <b>${ED.id}</b>. Publishing again updates it.</p>`:'<p>Test your level, then press Publish so everyone can play it.</p>'}`}
  E.innerHTML=`<div class="eh"><input id="edn" maxlength="28" placeholder="Name your level" value="${esc(ED.n||'')}"><button class="mid" id="edtest">TEST</button><button class="mid" id="edsave">SAVE</button><button class="big" id="edpub">PUBLISH</button><button class="mid" id="edx">CLOSE</button></div>
- <div class="eb"><div class="em">${pal}<div id="lvcw"${zoom?' class="z"':''}><canvas id="lvc"></canvas></div><div class="ehint">${coarse()?'Tap':'Click'} the map to place a tower. Blue is your side (bottom), red is the enemy side (top). Towers can't go on roads or next to each other. ${ED.items.length}/80 placed.</div></div>
+ <div class="eb"><div class="em">${pal}<div id="lvcw"${zoom?' class="z"':''}><canvas id="lvc"></canvas></div><div class="ehint">${emode=='terr'?`${coarse()?'Drag':'Click and drag'} on the map to build. Sky gaps can only be crossed on chain bridges, by flyers, or by you. ${ED.terr&&!reach()?'<b style="color:#ff8a7a">Enemies can\'t reach your castle! Connect the islands with a chain bridge.</b>':'Enemies can reach your castle.'}`:''}${emode=='terr'?'<span hidden>':''}${coarse()?'Tap':'Click'} the map to place a tower. Blue is your side (bottom), red is the enemy side (top). Towers can't go on roads or next to each other. ${ED.items.length}/80 placed.${emode=='terr'?'</span>':''}</div></div>
  <div class="ep"><div class="tabs">${[['waves','Waves'],['rules','Rules'],['info','Map and Info']].map(([k,t])=>`<button data-et="${k}" class="${etab==k?'on':''}">${t}</button>`).join('')}</div>${P2}</div></div>`;draw()}
 function draw(){const c=$('lvc');if(!c||!ED)return;const S=4;c.width=c.height=N*S;const g=c.getContext('2d');g.fillStyle=TH.g||'#5e9c3e';g.fillRect(0,0,N*S,N*S);g.fillStyle=TH.rg||'#5a554f';
  for(let z=0;z<N;z++)for(let x=0;x<N;x++)if(road[z*N+x])g.fillRect(x*S,z*S,S,S);
+ if(ZT.length==NN){const gc=TH.float?'#cfe0ee':'#3f7fb0';for(let i=0;i<NN;i++){const v=ZT[i];if(!v)continue;const x=i%N,z=i/N|0;g.fillStyle=v==2||v==1||v==5?gc:v==4?((x+z)%2?'#7a4a22':'#9a9aa6'):v==3?'#ff6a1a':'#888';g.fillRect(x*S,z*S,S,S)}}
  for(const n of nodes){if(!n.alive)continue;g.fillStyle=n.kind=='tree'?'#2d5a22':n.kind=='bush'?'#4a8a3a':'#8d8d8d';g.fillRect(Math.floor(n.x)*S,Math.floor(n.z)*S,S,S)}
  g.globalAlpha=.25;g.fillStyle='#2f6fd0';g.fillRect(0,(N>>1)*S,N*S,N*S/2);g.fillStyle='#c0392b';g.fillRect(0,0,N*S,(N>>1)*S);g.globalAlpha=1;
  g.strokeStyle='rgba(255,90,70,.85)';g.lineWidth=2;g.setLineDash([6,5]);for(const lx of[6,N-6]){g.beginPath();g.moveTo((lx+.5)*S,(EC[1]+6.5)*S);g.lineTo((lx+.5)*S,(FRONTZ+.5)*S);g.stroke()}g.setLineDash([]);
  const sq=(x,z,col,r)=>{g.fillStyle=col;g.fillRect((x-r)*S,(z-r)*S,(2*r+1)*S,(2*r+1)*S)};sq(OC[0],OC[1],'#2f6fd0',3);sq(EC[0],EC[1],'#c0392b',3);
  for(const[tm,ty,x,z]of ED.items){g.fillStyle=tm=='e'?'#ff4a3a':'#5fa8ff';g.fillRect(x*S-S,z*S-S,S*3,S*3);g.strokeStyle='#000';g.lineWidth=1;g.strokeRect(x*S-S+.5,z*S-S+.5,S*3-1,S*3-1)}}
 function canvasTile(e){const c=$('lvc'),r=c.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*N),Math.floor((e.clientY-r.top)/r.height*N)]}
-$('lved').addEventListener('pointerdown',e=>{if(e.target.id!='lvc'||!ED)return;e.preventDefault();const[x,z]=canvasTile(e);
+$('lved').addEventListener('pointerdown',e=>{if(e.target.id!='lvc'||!ED)return;e.preventDefault();if(emode=='terr'){terrDown(e);return}const[x,z]=canvasTile(e);
  if(tool=='x'){const i=ED.items.findIndex(([,,a,b])=>Math.abs(a-x)<=1&&Math.abs(b-z)<=1);if(i>=0){ED.items.splice(i,1);renderEd()}return}
  if(ED.items.length>=80){msg('That\'s the most towers a level can have.','bad');return}const[tm,ty]=tool.split(':');
  const saved=towers;towers=ED.items.map(([a,b,cx,cz])=>({tx:cx,tz:cz}));let why='';try{why=spotOK(x,z,false,tm)}catch(err){why='No room here'}towers=saved;
- if(why){msg(why,'bad');return}ED.items.push([tm,ty,x,z]);sfx&&sfx('cap');renderEd()});
+ if(!why&&ZT.length==NN&&ZT[z*N+x])why='Towers need solid land.';if(why){msg(why,'bad');return}ED.items.push([tm,ty,x,z]);sfx&&sfx('cap');renderEd()});
 $('lved').addEventListener('click',e=>{if(!ED)return;const t=e.target;let b;
+ if(b=t.closest('[data-em]')){emode=b.dataset.em;ED.n=$('edn').value;renderEd();return}if(b=t.closest('[data-tb]')){tb=b.dataset.tb;if(tb=='bridge'&&tsh=='brush')tsh='line';renderEd();return}if(b=t.closest('[data-tsh]')){tsh=b.dataset.tsh;renderEd();return}if(b=t.closest('[data-tsz]')){tsz=+b.dataset.tsz;renderEd();return}if(b=t.closest('[data-pre]')){ED.n=$('edn').value;preset(b.dataset.pre);return}
  if(b=t.closest('[data-tool]')){tool=b.dataset.tool;renderEd();return}if(t.closest('[data-zoom]')){zoom=!zoom;renderEd();return}if(b=t.closest('[data-et]')){etab=b.dataset.et;ED.n=$('edn').value;renderEd();return}
  if(b=t.closest('[data-st]')){const k=b.dataset.st,d=+b.dataset.d,lim={gap:[5,90],gold:[0,20000],wood:[0,999],stone:[0,999],iron:[0,999],prep:[10,180],ehp:[.25,8]}[k];ED[k]=Math.round(Math.max(lim[0],Math.min(lim[1],ED[k]+d))*100)/100;ED.n=$('edn').value;renderEd();return}
  if(b=t.closest('[data-tr]')){const k=b.dataset.tr;ED.troops[k]=Math.max(0,Math.min(12,(ED.troops[k]||0)+ +b.dataset.d));ED.n=$('edn').value;renderEd();return}
@@ -3884,7 +3931,7 @@ $('lved').addEventListener('click',e=>{if(!ED)return;const t=e.target;let b;
  if(b=t.closest('[data-wcp]')){if(ED.waves.length>=15)return;const i=+b.dataset.wcp;const o=WOPT(ED,i);ED.waves.splice(i+1,0,JSON.parse(JSON.stringify(ED.waves[i])));ED.wopt.splice(i+1,0,Object.assign({},o,{t:o.t}));ED.n=$('edn').value;renderEd();return}
  if(b=t.closest('[data-wn]')){const[i,f,d]=b.dataset.wn.split(':');const o=WOPT(ED,+i);if(f=='dl')o.dl=Math.max(0,Math.min(180,o.dl+ +d));else o.s=Math.round(Math.max(.25,Math.min(6,o.s+ +d))*100)/100;ED.n=$('edn').value;renderEd();return}
  if(t.closest('[data-addw]')){if(ED.waves.length>=15)return;WOPT(ED,ED.waves.length-1);ED.waves.push([['skel',5]]);ED.wopt.push({r:'mix',t:'timer',dl:25,rt:'normal',s:1,v:1});ED.n=$('edn').value;renderEd();return}
- if(t.closest('[data-reseed]')){ED.seed=(Math.random()*1e9)|0;ED.items=[];ED.n=$('edn').value;loadMap();renderEd();return}
+ if(t.closest('[data-reseed]')){ED.seed=(Math.random()*1e9)|0;ED.items=[];delete ED.terr;ED.n=$('edn').value;loadMap();renderEd();return}
  if(t.closest('#edx')){closeEditor();return}
  if(t.closest('#edsave')){saveEd();msg('Level saved on this device.','good');return}
  if(t.closest('#edtest')){saveEd();playCustom(JSON.parse(JSON.stringify(ED)),{test:true,mi:EDI,edit:true});return}
@@ -3892,19 +3939,19 @@ $('lved').addEventListener('click',e=>{if(!ED)return;const t=e.target;let b;
   ask({a:'pub',lv,id:ED.id},m=>{b.textContent='PUBLISH';if(m.err){msg(m.err,'bad');return}ED.id=m.id;saveEd();renderEd();bmsg(m.upd?`Level updated! Code: ${m.id}`:`Your level is online! Its code is ${m.id}. Anyone can search for it.`,'big good');window.TTFX&&TTFX.confetti(40)});return}});
 $('lved').addEventListener('change',e=>{if(!ED)return;const t=e.target;
  if(t.dataset.wo){const[i,f]=t.dataset.wo.split(':');const o=WOPT(ED,+i);o[f]=f=='v'?+t.value:t.value;ED.n=$('edn').value;renderEd();return}
- if(t.dataset.k){const k=t.dataset.k;ED[k]=t.value;if(k=='map'){ED.items=[];ED.n=$('edn').value;loadMap()}renderEd();return}
+ if(t.dataset.k){const k=t.dataset.k;ED[k]=t.value;if(k=='map'){if(!ED.terr)ED.items=[];ED.n=$('edn').value;loadMap()}renderEd();return}
  if(t.dataset.at){const all=Object.keys(BLD).filter(k=>!isBk(k));let a=ED.allowT||all.slice();a=t.checked?[...new Set([...a,t.dataset.at])]:a.filter(k=>k!=t.dataset.at);ED.allowT=a.length==all.length?null:a;return}
  if(t.dataset.ah){const all=Object.keys(HIRE).filter(k=>!MYTH[k]);let a=ED.allowH||all.slice();a=t.checked?[...new Set([...a,t.dataset.ah])]:a.filter(k=>k!=t.dataset.ah);ED.allowH=a.length==all.length?null:a;return}});
 $('lved').addEventListener('input',e=>{if(ED&&e.target.dataset.k=='d')ED.d=e.target.value.slice(0,120)});
 $('lved').addEventListener('keydown',e=>e.stopPropagation());
-function check(L){if((L.n||'').trim().length<3)return'Give your level a name first (at least 3 letters).';if(!L.waves.some(w=>w.length))return'Add at least one enemy to a wave.';return''}
+function check(L){if(L.terr&&!reach())return'Enemies can\'t reach your castle. Connect the islands with chain bridges first.';if(JSON.stringify(L).length>11500)return'This map is too detailed to share. Use bigger shapes or fewer trees.';if((L.n||'').trim().length<3)return'Give your level a name first (at least 3 letters).';if(!L.waves.some(w=>w.length))return'Add at least one enemy to a wave.';return''}
 function saveEd(){if(!ED)return;const n=$('edn');if(n)ED.n=n.value.slice(0,28);const a=mine();if(EDI>=0&&a[EDI])a[EDI]=ED;else{a.unshift(ED);EDI=0}saveMine(a)}
 /* ---- playing a custom level ---- */
 function playCustom(L,meta){LAUNCH=true;window.TTCUST={d:L,m:meta||{},wave:0,next:0,won:false};$('lved').hidden=true;$('lvov').hidden=true;selMode='solo';if(NET)try{leaveNet()}catch(e){}start()}
 {const _ng=newGame;newGame=function(o){if(window.TTCUST&&!(o&&o.map)){const d=TTCUST.d;o=Object.assign({},o||{},{map:d.map,seed:d.seed})}return _ng.call(this,o||{})}}
 {const _cs=campStart;campStart=function(o){if(window.TTCUST)return;return _cs.apply(this,arguments)}}
 {const _st=start;start=function(){if(!LAUNCH)window.TTCUST=null;LAUNCH=false;const r=_st.apply(this,arguments);if(window.TTCUST&&state=='play')setupCustom();return r}}
-function setupCustom(){const C=TTCUST,d=C.d;level=1;for(const k of RES)INV[k]=0;INV.gold=+d.gold||0;INV.wood=+d.wood||0;INV.stone=+d.stone||0;INV.iron=+d.iron||0;phaseT=+d.prep||45;
+function setupCustom(){const C=TTCUST,d=C.d;if(d.terr)try{applyTerr(d.terr,true)}catch(e){console.warn(e)}level=1;for(const k of RES)INV[k]=0;INV.gold=+d.gold||0;INV.wood=+d.wood||0;INV.stone=+d.stone||0;INV.iron=+d.iron||0;phaseT=+d.prep||45;
  const m=Math.max(.25,Math.min(8,+d.ehp||1));castleE.max=castleE.hp=7500*TH.diff*m;castleE.gateMax=2400*TH.diff*m;wallHP[EG]=castleE.gateMax;
  const sc=d.N&&d.N!==N?N/d.N:1;let bad=0;for(const[tm,ty,x,z]of(d.items||[]).slice(0,80)){if(!BLD[ty]||!TT.includes(ty))continue;const tx=Math.round(x*sc),tz=Math.round(z*sc);try{if(spotOK(tx,tz,false,tm=='e'?'e':'p')==='')addTower(ty,tx,tz,tm=='e'?'e':'p');else bad++}catch(e){bad++}}
  for(const[k,n]of Object.entries(d.troops||{}))if(HIRE[k])for(let i=0;i<Math.min(12,n|0);i++){const u=addUnit(k,OC[0]+.5+rnd(-3,3),FRONTZ+rnd(.5,2.5),{team:'p'})}
@@ -5414,7 +5461,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.88</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.98</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
