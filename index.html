@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v7.68</title>
+<title>Tower Tantrum v7.78</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -842,8 +842,8 @@ for(let i=PERM.length-1;i>=0;i--){const q=PERM[i];if(q.id.startsWith('el_')&&MGM
 const LET={W:'wood',S:'stone',I:'iron',B:'bone',C:'crystal'};
 const REC=[
   {id:'wsword',n:'Wooden Sword',p:['.W.','.W.','.W.'],d:'14 damage per hit.'},{id:'ssword',n:'Stone Sword',p:['.S.','.S.','.W.'],d:'20 damage per hit.'},
-  {id:'pick',n:'Stone Pickaxe',p:['SSS','.W.','.W.'],d:'Mine iron ore, and rocks give double stone.'},{id:'isword',n:'Iron Sword',p:['.I.','.I.','.W.'],d:'30 damage per hit.'},
-  {id:'bow',n:'Bow',p:['.WB','W.B','.WB'],d:'Shoots arrows 12 blocks for 18 damage. Aims for you.'},{id:'axe',n:'Battle Axe',p:['II.','IW.','.W.'],d:'40 damage in a wide, slow swing. Double wood.'},
+  {id:'pick',n:'Stone Pickaxe',p:['SSS','.W.','.W.'],d:'Mine iron ore, and rocks give double stone. You use it automatically when you mine.'},{id:'isword',n:'Iron Sword',p:['.I.','.I.','.W.'],d:'30 damage per hit.'},
+  {id:'bow',n:'Bow',p:['.WB','W.B','.WB'],d:'Shoots arrows 12 blocks for 18 damage. Aims for you.'},{id:'axe',n:'Battle Axe',p:['II.','IW.','.W.'],d:'40 damage in a wide, slow swing. Double wood, and you use it automatically when you chop.'},
   {id:'armor',n:'Iron Armor',p:['I.I','III','III'],d:'You take 40% less damage.'},{id:'staff',n:'Fire Staff',p:['.C.','.W.','.W.'],d:'Fireballs that explode for 30 damage.'},
   {id:'firearr',n:'Fire Arrows',p:['.I.','.W.','.B.'],d:'Every bow you use sets enemies on fire.'},{id:'poisarr',n:'Poison Arrows',p:['.B.','.W.','.B.'],d:'Every bow you use poisons enemies, hurting them over time.'},
   {id:'club',n:'Stone Club',p:['.S.','.W.','.W.'],age:0,d:'Stone Age. 18 damage in a wide swing.'},{id:'sling',n:'Slingshot',p:['W.W','.B.','.W.'],age:0,d:'Stone Age. Flings stones 10 blocks for 15 damage.'},
@@ -1483,6 +1483,7 @@ const WG={};
 {const sword=(c,len)=>new GB().box(.05,.05,.16,0,-.6,.04,0,0x6b4a2b).box(.26,.05,.06,0,-.6,.14,0,0xb9c2ca).box(.07,.04,len,0,-.6,.17+len/2,0,c).geo();
   WG.wsword=sword(0xb98a52,.7);WG.ssword=sword(0x9a978f,.75);WG.isword=sword(0xeef2f5,.85);
   WG.axe=new GB().box(.06,.06,1.05,0,-.6,.38,0,0x6b4a2b).box(.06,.42,.3,0,-.6,.82,0,0xd8dde2).geo();
+  WG.pick=new GB().box(.06,.06,1,0,-.6,.36,0,0x6b4a2b).box(.07,.62,.09,0,-.6,.84,0,0x8a8a8f).box(.05,.1,.07,0,-.26,.8,0,0x8a8a8f).box(.05,.1,.07,0,-.94,.8,0,0x8a8a8f).geo();
   WG.bow=WG.rbow=new GB().box(.05,1,.05,0,-.55,.14,0,0x7a5230).box(.012,.95,.012,0,-.55,.06,0,0xeeeeee).geo();
   WG.staff=new GB().box(.06,.06,1.3,0,-.6,.45,0,0x6b4a2b).box(.16,.16,.16,0,-.6,1.12,0,0xff7a1a).geo();
   WG.mstaff=mageStaff();
@@ -4320,6 +4321,7 @@ function swing(u){const W=u.player?curW():null,FT=foe(u.team),FC=castleOf(FT);u.
   if(!u.player&&u.blindT>0&&Math.random()<.6){burst(u.x,u.y+1.5,u.z,0xfff3b0,2,.3);return}
   const mul=u.player?heroDmg()*(u.fx.rage>0||u.fx.str>0?2:1):(u.fx.rage>0?2:1)*formMul(u);
   if(u.player&&u.flyT>0){shoot('bomb',{x:u.x,y:u.y,z:u.z,team:u.team},null,(40+u.y*25)*mul);u.atkCd=.5;sfx('swish');return}
+  if(u.player&&W&&W.ranged){const bn=frontNode(u,1.1);if(bn&&!units.some(v=>!v.dead&&v.team==FT&&dist(u,v)<4)){u.face=Math.atan2(bn.x-u.x,bn.z-u.z);u.g.rotation.y=u.face;u.atkCd=.35;harvest(bn);sfx('hit');return}}
   if(W&&W.ranged){const AA=!u.player||aimAssist();if(u.player&&!AA&&(document.pointerLockElement||SET.fpv))u.face=yaw+PI;let best=null,bs=1e9;for(const v of units)if(!v.dead&&v.team==FT){const d=dist(u,v);if(d<W.range&&(AA||Math.abs(ang(Math.atan2(v.x-u.x,v.z-u.z),u.face))<.09)){const sc=d+Math.abs(ang(Math.atan2(v.x-u.x,v.z-u.z),u.face))*4;if(sc<bs){bs=sc;best=v}}}
     if(!best&&FC.hp>0&&!FC.inv&&dist(u,FC)<W.range+1)best=FC;
     if(best)u.face=Math.atan2(best.x-u.x,best.z-u.z);u.g.rotation.y=u.face;
@@ -4334,12 +4336,15 @@ function swing(u){const W=u.player?curW():null,FT=foe(u.team),FC=castleOf(FT);u.
     if(d<reach&&(d<.6||Math.abs(ang(Math.atan2(dx,dz),u.face))<arc)){hurt(v,dmg,u,MYTH[u.kind]?MYTH[u.kind].o||null:u.team=='e'?(EN[u.kind]&&EN[u.kind].hit)||TH.hit:(W&&W.fx)||null);any=true;goreFx(v,u,dmg);if(MYTH[u.kind])mythHit(u,v,dmg);
       if(u.kind=='mace'&&perk(u.team,'a_light')&&Math.random()<.5)chainBolt({x:v.x,y:v.y+1,z:v.z,team:u.team},v,12,2,u.team);if(u.kind!='giant'&&u.kind!='eleph'&&u.kind!='oath'&&u.kind!='barb'&&u.kind!='dragon'&&u.kind!='halberd'&&!MYW.has(u.kind)&&!(W&&(W===WP.pmace||W.multi))&&u.kind!='mace')break}}
   for(const c of[castleP,castleE])if(c.team!=u.team&&!c.inv&&dist(u,c)-c.r<reach+.2){hitCastle(c,dmg);any=true}
-  if(u.player&&!any){let bn=null,bd=1.7;for(const n of nodes)if(n.alive&&n.g>=1){const d=Math.hypot(n.x-u.x,n.z-u.z)-n.r;if(d<bd&&(d<.3||Math.abs(ang(Math.atan2(n.x-u.x,n.z-u.z),u.face))<1.3)){bd=d;bn=n}}
-    if(bn){u.face=Math.atan2(bn.x-u.x,bn.z-u.z);harvest(bn);any=true}}
+  if(u.player&&!any){const bn=frontNode(u,1.7);if(bn){u.face=Math.atan2(bn.x-u.x,bn.z-u.z);harvest(bn);any=true}}
   if(u.player&&!any){let wi=tileAt(u.x+Math.sin(u.face)*.9,u.z+Math.cos(u.face)*.9);if(MGATE[wi]>=0)wi=MGATE[wi];if(wallF[wi]==(u.team=='p'?3:4)){hitWall(wi,dmg);any=true}}
   if(u.player)sfx(any?'hit':'swish')}
-function harvest(n){if(n.coral&&P)P.diveT=.9;if((n.kind=='ore'||n.kind=='gold'||n.kind=='crys')&&!have.pick){if(time-(harvest.t||0)>2){harvest.t=time;msg(`${n.kind=='ore'?'Iron':n.kind=='gold'?'Gold':'Crystal'} ore needs a Stone Pickaxe. Craft one at the table.`,'bad')}sfx('no');return}
-  if(n.kind!='myst'&&n.kind!='bush'){const k=NRES[n.kind],amt=n.kind=='tree'?(curW()==WP.axe?2:1):n.kind=='rock'?(have.pick?2:1):n.kind=='gold'?12:1;gain(k,amt)}
+/* v7.78: you automatically use your pickaxe to mine and your axe to chop, whatever weapon is selected */
+function frontNode(u,max){let bn=null,bd=max;for(const n of nodes)if(n.alive&&n.g>=1){const d=Math.hypot(n.x-u.x,n.z-u.z)-n.r;if(d<bd&&(d<.3||Math.abs(ang(Math.atan2(n.x-u.x,n.z-u.z),u.face))<1.3)){bd=d;bn=n}}return bn}
+const AXES=['axe','battleaxe','vaxe'],myAxe=()=>AXES.find(k=>have[k])||null;
+function useTool(n){if(!P)return;const k=n.kind=='tree'?myAxe():(n.kind=='rock'||n.kind=='ore'||n.kind=='gold'||n.kind=='crys')&&have.pick?'pick':null;if(!k)return;const was=P.toolK;P.toolK=k;P.toolT=time+.6;if(was!==k)equip()}
+function harvest(n){if(n.coral&&P)P.diveT=.9;useTool(n);if((n.kind=='ore'||n.kind=='gold'||n.kind=='crys')&&!have.pick){if(time-(harvest.t||0)>2){harvest.t=time;msg(`${n.kind=='ore'?'Iron':n.kind=='gold'?'Gold':'Crystal'} ore needs a Stone Pickaxe. Craft one at the table.`,'bad')}sfx('no');return}
+  if(n.kind!='myst'&&n.kind!='bush'){const k=NRES[n.kind],amt=n.kind=='tree'?(myAxe()?2:1):n.kind=='rock'?(have.pick?2:1):n.kind=='gold'?12:1;gain(k,amt)}
   n.hp--;n.bump=.12;nodesDirty=true;burst(n.x,.8,n.z,NCOL[n.kind]||0x8d8a84,5);sfx('chop');
   if(n.hp<=0){n.alive=false;n.g=0;n.rt=RT(n);burst(n.x,.8,n.z,n.kind=='tree'?0x6b4a2b:NCOL[n.kind]||0x8d8a84,12);if(isGuest())netAct(['n',nodes.indexOf(n)]);if(n.kind=='myst')mysteryReward(n);else if(n.kind=='bush')bushReward(n)}}
 const MYS_TROOPS=['soldier','bowman','spear','mace','merc','cav','champ','flyk'];
@@ -4700,7 +4705,7 @@ function animU(u,dt,sp){const ph0=u.ph;u.ph+=sp*dt*2.3/Math.max(1,u.s*.8);const 
   if(u.siege&&u.kind!='eleph'){if(u.kind=='ram'||u.kind=='xbow'){u.aR.position.z=u.atkT>0?(u.kind=='xbow'?-.35:.6)*Math.sin(Math.min(1,u.atkT)*PI):0}
     else if(u.kind=='grap'){u.aR.rotation.x+=((u.dep?-1.15:0)-u.aR.rotation.x)*Math.min(1,dt*3)}else u.aR.rotation.x=u.atkT>0?-1.4*Math.sin(Math.min(1,u.atkT)*PI):0;if(u.atkT>0){u.atkT+=dt/.5;if(u.atkT>=1)u.atkT=0}}
   else{u.lL.rotation.x=sw;u.lR.rotation.x=-sw;u.aL.rotation.x=-sw*.8;if(u.kind=='snake'||u.kind=='basilisk')u.body.rotation.y=Math.sin(u.ph*2.5)*.3;
-    if(u.atkT>0){u.atkT+=dt/.24;const t=Math.min(1,u.atkT);const W=u.player?curW():null;u.aR.rotation.x=W&&W.ranged||u.range?-1.5:-2.7+2.5*(1-(1-t)*(1-t));if(u.atkT>=1)u.atkT=0}else u.aR.rotation.x=sw*.8}
+    if(u.atkT>0){u.atkT+=dt/.24;const t=Math.min(1,u.atkT);const W=u.player?curW():null;u.aR.rotation.x=(W&&W.ranged&&!u.toolK)||u.range?-1.5:-2.7+2.5*(1-(1-t)*(1-t));if(u.atkT>=1)u.atkT=0}else u.aR.rotation.x=sw*.8}
   u.g.rotation.y+=ang(u.face,u.g.rotation.y)*Math.min(1,dt*(u.siege?4:14));
   const bump=u.hit>0?1.08:1;if(u.hit>0)u.hit-=dt;u.g.scale.setScalar(u.s*bump);u.g.position.set(u.x,u.y,u.z);
   if(u.aura){const k=u.fx.rage>0||u.fx.str>0?'rage':u.fx.speed>0?'speed':u.fx.shield>0?'shield':null;u.aura.visible=!!k||u.flyT>0;if(k)u.aura.material.color.setHex(PU[k].col);else u.aura.material.color.setHex(0x7ee0ff);
@@ -4822,6 +4827,7 @@ function hud(){const T=myTeam(),MC=castleOf(T),FC=castleOf(foe(T)),pv=MODE=='pvp
   const hb=hotbar();if(sel>=hb.length)sel=0;const pts=Object.keys(POTS).filter(k=>POTN[k]>0);
   const h=hb.map((k,i)=>`<button class="hs${i==sel?' sel':''}" data-i="${i}" aria-label="${WP[k].n}">${ICO[k]}<i>${i+1}</i></button>`).join('')+pts.map(k=>`<button class="hs pot" data-p="${k}" aria-label="Drink ${POTS[k].n} potion">${ICO['pot_'+k]}<i>${POTS[k].key}</i><b>${POTN[k]}</b></button>`).join('');
   if(hc.hot!==h){hc.hot=h;$('hot').innerHTML=h;equip()}
+  if(P.toolK&&time>=P.toolT){P.toolK=null;equip()}
   const an=units.filter(u=>!u.dead&&u.team==T&&!u.hero&&(isGuest()||!u.own)).length,ol=P.order+an;if(hc.ordl!==ol){hc.ordl=ol;$('ordl').firstChild.textContent=P.order.toUpperCase();$('armyn').textContent='ARMY '+an}}
 
 /* ---------- barracks, powers, armory panels ---------- */
@@ -5397,7 +5403,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.68</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.78</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -5436,7 +5442,7 @@ $('ov').addEventListener('click',e=>{const t=e.target;
   const gd=t.closest('[data-gd]');if(gd){PS.gender=gd.dataset.gd=='girl'?'girl':'boy';savePS();renderTitle();msg(PS.gender=='girl'?'You will play as a girl':'You will play as a boy','good');return}
   const mp=t.closest('[data-m]');if(mp){if(TESTER()){PS.camp=Math.max(0,campOf(mp.dataset.m));PS.map=mp.dataset.m;savePS();renderTitle();msg('Test account: map switched','good')}else if(campOf(mp.dataset.m)!=campI())msg('You can only play one map at a time. Beat your map to unlock the next one.','bad');return}
   const s=t.closest('[data-s]');if(s){const k=s.dataset.s;if(!owns(SKINS[k].lock)){openOv('arm');return}PS.skin=k;savePS();renderTitle()}});
-function equip(){if(!P)return;const k=hotbar()[sel]||'fist';for(const m of P.wm)m.visible=m.userData.k==k;P.armorM.visible=!!have.armor;if(P.eshM)P.eshM.visible=k=='lsaber'}
+function equip(){if(!P)return;const k=P.toolK&&time<P.toolT?P.toolK:hotbar()[sel]||'fist';for(const m of P.wm)m.visible=m.userData.k==k;P.armorM.visible=!!have.armor;if(P.eshM)P.eshM.visible=k=='lsaber'}
 function makePlayer(team='p'){legPrep();if(ARCH&&!WG.dbow){WG.dbow=wgShape('bow',0x8a5a2a);ICO.dbow=svgW(0x8a5a2a,'bow')}if(PS.cls=='paladin'){const S=SWT[GEAR().swT];WG.psword=new GB().box(.06,.06,.2,0,-.6,.04,0,0x6b4a2b).box(.32,.06,.07,0,-.6,.16,0,0xf2c230).box(.09,.05,1,0,-.6,.7,0,S.col).box(.03,.03,.9,0,-.55,.7,0,0xffffff).geo()}const c=castleOf(team),u=addUnit('player',c.x+(NET&&NET.role=='guest'&&MODE=='coop'?rnd(-3,3):0),c.z+(team=='p'?(HERO?-3.2:-9):9),{team});u.max=u.hp=120*CLS[PS.cls].hp*(PS.cls=='knight'?1+.04*(GEAR().ar-1):1)*(1+(OWN.h_hp1?.15:0)+(OWN.h_hp2?.15:0)+(OWN.h_hp3?.25:0)+(OWN.h_hp4?.35:0)+(OWN.h_hp5?.5:0));{const L=curLeg();if(L){u.max=u.hp=Math.round(u.max*L.hp);u.spd*=L.spd}}u.wm=[];
   WG.mstaff=mageStaff();
   for(const k in WG){const m=new THREE.Mesh(WG[k],MA);m.userData.k=k;m.visible=false;u.aR.add(m);u.wm.push(m)}if(PS.cls=='knight'&&GEAR().arT!='steel'){const c=ART[GEAR().arT].col,pl=new THREE.Mesh(new GB().box(.56,.5,.34,0,1.08,0,0,c).box(.22,.14,.34,-.33,1.36,0,0,c).box(.22,.14,.34,.33,1.36,0,0,c).geo(),MA);u.g.add(pl)}
