@@ -38,11 +38,9 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
-<<<<<<< Updated upstream
+**v6.88**: The Ent, Yeti and Iron Minotaur have real bodies of their own now (a walking tree, a big white snow beast, a bull-headed warrior with a double axe) instead of looking like recoloured golems. Every word in titles starts with a capital. The Become a Monster category is gone. Legends are down to twelve heroes from old epics and classic books: Beowulf, Gilgamesh, Cú Chulainn, Sigurd, the Green Knight, Roland, Don Quixote, William Tell, Väinämöinen, Morgan le Fay, Frankenstein's Creature and Captain Ahab. Anyone who bought a legend or monster that left the game gets all its XP back.
+
 **v6.78**: A leaderboard and friends. Tap LEADERBOARD on the title screen to see the best players by the highest level they've reached. Tap FRIENDS to get your own friend code, add friends by their code or from the leaderboard, say yes or no to friend requests, see when friends are online, and join their games with one tap. Players who get kicked or banned now see a warning that says what they did, and kicked players are told they can get banned too.
-=======
-**v6.78**: The Ent, Yeti and Iron Minotaur have real bodies of their own now (a walking tree, a big white snow beast, a bull-headed warrior with a double axe) instead of looking like recoloured golems. Every word in titles starts with a capital. The Become a Monster category is gone. Legends are down to twelve heroes from old epics and classic books: Beowulf, Gilgamesh, Cú Chulainn, Sigurd, the Green Knight, Roland, Don Quixote, William Tell, Väinämöinen, Morgan le Fay, Frankenstein's Creature and Captain Ahab. Anyone who bought a legend or monster that left the game gets all its XP back.
->>>>>>> Stashed changes
 
 **v6.68**: Ages are gone: every weapon can be crafted from the start if you have the materials. New **Server Browser** on the title screen lists every public online game for each mode (Co-op, Hero Co-op, PvP, Sandbox Arena) with the map, players and whether it's in battle, so you can join one or host your own. Bushes can be chopped (2 hits): they heal you, and sometimes drop gold, wood or a potion. They grow back.
 
