@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v9.11</title>
+<title>Tower Tantrum v9.12</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4847,7 +4847,7 @@ function march(){const F=$('ffb');F.className='on';setTimeout(()=>{if(state=='pl
 {const _b=startBattle;startBattle=function(){const w=phase,r=_b.apply(this,arguments);if(w=='build'&&phase=='battle'&&on())march();return r}}
 {const _e=spawnEnemy2;spawnEnemy2=function(e){const r=_e.apply(this,arguments);if(e&&e.team=='e'&&on())e.dmg*=.5;return r}}
 /* the first level: a few goblins in front of you, and the army only shows up when they are beaten */
-function prac(){INV.gold=Math.max(INV.gold,260);INV.stone=Math.max(INV.stone,40);INV.iron=Math.max(INV.iron,12);have.pick=true;hc.hot=null;castleP.max=castleP.hp=900;castleE.max=castleE.hp=600;castleE.gateMax=200;wallHP[EG]=200;
+function prac(){INV.gold=Math.max(INV.gold,260);INV.stone=Math.max(INV.stone,40);INV.iron=Math.max(INV.iron,12);have.pick=true;hc.hot=null;castleP.max=castleP.hp=900;castleE.max=castleE.hp=800;castleE.gateMax=240;wallHP[EG]=240;
  G.foes=[];for(const[dx,dz]of[[-3.3,-2.6],[3.3,-2.6],[-2.4,-3.8]]){const e=addUnit('gob',P.x+dx,P.z+dz,{team:'e'});e.max=e.hp=26;e.dmg=2;G.foes.push(e)}}
 function stage(){const L=on()?Math.max(1,Math.min(level,END-1)):0,b=document.body;if(L){if(b.dataset.ff!=L)b.dataset.ff=L}else if(b.dataset.ff!=null){delete b.dataset.ff;b.classList.remove('ffb')}return L}
 let hEl=null;function hl(e){if(hEl===e)return;if(hEl)hEl.classList.remove('ffh');hEl=e;if(e)e.classList.add('ffh')}
@@ -4869,7 +4869,7 @@ addEventListener('keydown',e=>{if(!GO.hidden&&state=='play'&&!e.repeat&&(e.code=
 function enter(){G.L=level;G.i=0;G.cur=G.done=null;G.hire=G.wood=G.can=G.upg=0;G.wait=performance.now()+(level>1&&G.won?3500:level>1?700:150);G.won=true;
  if(level>=END){finish(true);return}
  if((PS.ff|0)<level||PS.ff==null){PS.ff=level;PS.ffn=1;PS.ck=PS.ck||{};if(level>1)PS.ck.meadow=Math.max(PS.ck.meadow|0,level);savePS()}
- if(P&&!P.dead)P.hp=P.max;const EH={2:[1500,400],3:[1700,450],4:[2200,550]}[level];if(EH&&phase=='build'){castleE.max=castleE.hp=EH[0];castleE.gateMax=EH[1];if(wallF[EG])wallHP[EG]=EH[1]}
+ if(P&&!P.dead)P.hp=P.max;const EH={2:[2000,450],3:[2700,600],4:[3600,800]}[level];if(EH&&phase=='build'){castleE.max=castleE.hp=EH[0];castleE.gateMax=EH[1];if(wallF[EG])wallHP[EG]=EH[1]}
  if(level>1){castleP.max=Math.max(castleP.max,2500);castleP.hp=castleP.max;INV.gold=Math.max(INV.gold,240);INV.stone=Math.max(INV.stone,24);INV.iron=Math.max(INV.iron,8);INV.wood=Math.max(INV.wood,level>2?16:0)}}
 /* the red castle grows step by step after the lessons, up to its normal size on level 7 */
 let RL=-1;setInterval(()=>{if(state=='menu'){RL=-1;return}if(level===RL)return;RL=level;const h=PS.ffn&&curMap=='meadow'&&soloR()&&phase=='build'&&{5:[5500,1200],6:[8200,1800]}[level];if(h&&castleE.max>h[0]){castleE.max=castleE.hp=h[0];castleE.gateMax=h[1];if(wallF[EG])wallHP[EG]=h[1]}},400);
@@ -5363,7 +5363,7 @@ $('abar').addEventListener('pointerdown',e=>{const b=e.target.closest('.vb');if(
 $('vbar').addEventListener('pointerdown',e=>{const b=e.target.closest('.vb');if(!b)return;e.preventDefault();e.stopPropagation();useVoid(+b.dataset.v)});
 const HOSTO={get order(){return P?P.order:'follow'},get holdAt(){return P&&P.holdAt},get hero(){return P}};
 function ownerOf(u){return u.own&&NET&&NET.peers.get(u.own)||HOSTO}
-function anchorOf(u){if(u.bg&&u.bgOf&&!u.bgOf.dead&&u.bgOf.team==u.team)return u.bgOf;const o=ownerOf(u),h=o.hero;if(o.order=='hold'&&o.holdAt)return o.holdAt;if(!h||h.dead||h.team!=u.team){const c=castleOf(u.team);return{x:c.x,z:c.z+(u.team=='p'?-4:4)}}return h}
+function anchorOf(u){if(u.bg&&u.bgOf&&!u.bgOf.dead&&u.bgOf.team==u.team)return u.bgOf;const o=ownerOf(u),h=o.hero;if(o.order=='hold'&&o.holdAt)return o.holdAt;if(h&&h.dead&&h.team==u.team&&phase=='battle')return{x:h.x,z:h.z};if(!h||h.dead||h.team!=u.team){const c=castleOf(u.team);return{x:c.x,z:c.z+(u.team=='p'?-4:4)}}return h}
 /* ---------- worker pathfinding: walk around walls, cliffs, buildings and the keep ---------- */
 let walkG=null,walkT=-9;const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 function walkGrid(){if(walkG&&walkG.n==NN&&time-walkT<2)return walkG;walkT=time;const g=walkG&&walkG.n==NN?walkG:Object.assign(new Uint8Array(NN),{n:NN});
@@ -5401,7 +5401,10 @@ function haloAI(u,dt){const o=u.bgOf,sib=units.filter(v=>!v.dead&&v.kind==u.kind
   if(Math.random()<dt*6)burst(u.x,u.y+.2,u.z,0xffe9a0,1,.25);
   if(u.atkCd<=0){let b=null,bd=64;for(const v of units)if(!v.dead&&v.team&&v.team!=u.team&&!v.wander&&!(v.moonT>0)){const d=(v.x-o.x)**2+(v.z-o.z)**2;if(d<bd){bd=d;b=v}}
     if(b){u.atkCd=u.cd;u.atkT=.001;const hl=u.kind=='dguard';bolt(u.x,u.y+1.2,u.z,b.x,b.y+1,b.z,hl?0xff4a1a:0xffe27a);hurt(b,u.dmg,u,hl?{burn:[u.dmg*.1,3]}:{blind:.6});burst(b.x,b.y+1,b.z,hl?0xff7a1a:0xfff3b0,5,.6)}}}
-function allyAI(u,dt){if(u.work){workerAI(u,dt);return}if((u.kind=='gguard'||u.kind=='dguard')&&u.bg&&u.bgOf&&!u.bgOf.dead&&u.bgOf.team==u.team){haloAI(u,dt);return}if(u.halo){u.halo=0;u.fly=0}const k=u.kind,T=u.team,F=foe(T),EK=castleOf(F),ECc=T=='p'?EC:OC,EGt=T=='p'?EG:OG,FL=T=='p'?flowA:flowE,dz=T=='p'?1:-1,own=ownerOf(u),charge=u.siege||own.order=='charge';
+/* v9.12: "Follow" is not "watch". Near the enemy castle the army storms it with you, and it keeps fighting there while you are down or on your way back */
+function siegeIn(u,o,EK){if(phase!='battle'||EK.inv||o.order!='follow'||u.bg){u.stay=0;return false}const h=o.hero;if(!h)return false;
+  if(!h.dead&&dist(h,EK)<(window.TTFIRST&&TTFIRST.on()?22:15)){u.stay=0;return dist(u,EK)<30}if(h.dead&&dist(u,EK)<26)u.stay=1;return!!u.stay}
+function allyAI(u,dt){if(u.work){workerAI(u,dt);return}if((u.kind=='gguard'||u.kind=='dguard')&&u.bg&&u.bgOf&&!u.bgOf.dead&&u.bgOf.team==u.team){haloAI(u,dt);return}if(u.halo){u.halo=0;u.fly=0}const k=u.kind,T=u.team,F=foe(T),EK=castleOf(F),ECc=T=='p'?EC:OC,EGt=T=='p'?EG:OG,FL=T=='p'?flowA:flowE,dz=T=='p'?1:-1,own=ownerOf(u),charge=u.siege||own.order=='charge'||siegeIn(u,own,EK);
   if(k=='stower'){if(u.done){u.vx=u.vz=0;return}const tx=u.x|0,tz=u.z|0;
     for(let ddz=-1;ddz<=1;ddz++)for(let dx=-1;dx<=1;dx++){const i=tileAt(tx+dx,tz+ddz);if(wallF[i]==5&&cheb(i%N,i/N|0,ECc[0],ECc[1])==3&&!EK.inv){u.done=true;u.vx=u.vz=0;
       for(let n=0;n<4;n++){const m=addUnit('merc',ECc[0]+.5+rnd(-2.2,2.2),ECc[1]+.5+2.4*dz,{team:T});m.charge=1;m.own=u.own}bmsg('Siege tower is over the wall! Mercenaries are inside!','good',T);bmsg('Enemy mercenaries are inside your walls!','bad',F);sfx('cap');return}}
@@ -5429,8 +5432,10 @@ function allyAI(u,dt){if(u.work){workerAI(u,dt);return}if((u.kind=='gguard'||u.k
     if(EK.inv){steer(u,{x:ECc[0]+.5+u.off*2,z:ECc[1]+12*dz},.5,false);return}followFlow(u,FL,EK);return}
   if(u.heal){let lo=null,lh=1;for(const v of units)if(!v.dead&&v.team==T&&v!=u&&!v.siege&&dist(u,v)<8){const f=v.hp/v.max;if(f<lh){lh=f;lo=v}}
     if(lo&&lh<.95){steer(u,lo,u.hr*.6,false)}else{const a=anchorOf(u);steer(u,{x:a.x+u.off,z:a.z+u.off2+1.5*-dz},.8,false)}return}
-  const anc=charge?u:anchorOf(u),aggro=charge?(u.range?8:6):u.range?9:7;
-  if((u.think-=dt)<=0){u.think=rnd(.3,.5);let best=null,bd=1e9;for(const v of units)if(!v.dead&&v.team==F&&!(v.moonT>0)){const da=Math.hypot(v.x-anc.x,v.z-anc.z);if(da<aggro){const d=(v.x-u.x)**2+(v.z-u.z)**2;if(d<bd){bd=d;best=v}}}u.tgt=best}
+  const anc=charge?u:anchorOf(u),aggro=charge?(u.range?8:6):u.range?13:11;
+  if((u.think-=dt)<=0){u.think=rnd(.3,.5);let best=null,bd=1e9;for(const v of units)if(!v.dead&&v.team==F&&!(v.moonT>0)){const da=Math.hypot(v.x-anc.x,v.z-anc.z);const d=(v.x-u.x)**2+(v.z-u.z)**2;if((da<aggro||d<25)&&d<bd&&!(v===u.skip&&time<u.skipT)){bd=d;best=v}}
+    /* stuck behind a wall? leave that one alone for a moment and go on */
+    if(best&&!u.range&&best===u.tgt&&bd>(u.reach+1)**2&&Math.hypot(u.x-(u.lx||0),u.z-(u.lz||0))<.12){if((u.stk=(u.stk||0)+1)>3){u.skip=best;u.skipT=time+3;u.stk=0;best=null}}else u.stk=0;u.lx=u.x;u.lz=u.z;u.tgt=best}
   const t=u.tgt;
   if(k=='kami'){const tg=t&&!t.dead?t:charge&&!EK.inv?(gateUp(EK)?{x:EGt%N+.5,z:(EGt/N|0)+.5}:EK):null;
     if(tg){if(dist(u,tg)<1.2+(tg.rad||0)){boom(u.x,u.z,u.aoe,u.dmg,T,0xff7a1a,{burn:[6,2]},u);kill(u,true);return}steer(u,tg,.1,false);return}}
@@ -6386,7 +6391,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v9.11</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v9.12</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held Tantrum together is broken, and its nineteen gems are scattered across nineteen realms. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -6617,7 +6622,7 @@ function btn(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.
   const u=()=>{el.classList.remove('press');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 const ORD=['follow','charge','hold'];
 const toggleOrder=()=>{if(state!='play'||window.TTFIRST&&TTFIRST.quiet(level))return;P.order=ORD[(ORD.indexOf(P.order)+1)%3];if(P.order=='hold'){P.holdAt={x:P.x,z:P.z};msg('Army: holding this spot','good')}else msg(P.order=='charge'?'Army: CHARGE the enemy castle!':'Army: following you','good');
-  for(const u of units)if(u.team=='p'&&!u.player)u.think=0;hc.ordl=null};
+  for(const u of units)if(u.team=='p'&&!u.player){u.think=0;u.stay=0}hc.ordl=null};
 btn('atk',()=>{atkHeld=true;act.atk=1},()=>{atkHeld=false});btn('dash',()=>{act.dash=1});btn('jump',()=>{act.jump=1;jumpHeld=true},()=>{jumpHeld=false});btn('spr',()=>{sprintTog=!sprintTog});btn('ord',toggleOrder);
 for(const b of document.querySelectorAll('[data-b]'))b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pBuild(b.dataset.b)});
 const pick=i=>{const hb=hotbar();if(i<hb.length&&i!=sel){sel=i;equip();hc.hot=null;msg(WP[hb[i]].n)}};
