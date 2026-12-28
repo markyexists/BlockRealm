@@ -11,6 +11,8 @@
   // One Relay object holds every online room, like server.js does.
   "durable_objects": { "bindings": [{ "name": "RELAY", "class_name": "Relay" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Relay"] }],
+  // The website leaderboard (cloudflare/leaderboard.js).
+  "d1_databases": [{ "binding": "DB", "database_name": "tower-tantrum", "database_id": "91384600-8ea3-4264-b64f-d6700717d4ce" }],
   "observability": { "enabled": true },
   // Each pull request gets its own test copy of the game, with its own separate rooms.
   "previews": {

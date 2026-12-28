@@ -5,6 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import comments from './comments.js';
 import { Watch, PAGE } from '../admin.mjs';
+import { d1Board, leaderboard } from './leaderboard.js';
 import { Hub } from '../social.mjs';
 
 const MUSIC = /^\/music\/[A-Za-z0-9_-]+\.mp3$/;
@@ -46,6 +47,7 @@ export default {
     }
     if (MUSIC.test(path)) return music(env, request, path);
     if (path === '/api/comments') return comments(request, env);
+    if (path === '/api/leaderboard') return leaderboard(env);
     if (path === '/health') return new Response('ok');
     return new Response('Not found', { status: 404 });
   },
@@ -72,6 +74,7 @@ export class Relay extends DurableObject {
     this.watch = new Watch();
     this.hub = new Hub({
       watch: this.watch,
+      board: d1Board(env.DB),
       store: { get: (k) => ctx.storage.get(k), put: (k, v) => ctx.storage.put(k, v) },
       send: (c, msg) => { this.send(c.ws, msg); if (msg.t === 'you' || msg.t === 'blocked') this.save(c); },
       close: (c) => { try { c.ws.close(4003, 'blocked'); } catch { /* closed */ } },

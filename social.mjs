@@ -46,10 +46,12 @@ const WHERE = { title: 'On the title screen', solo: 'Playing solo', host: 'Hosti
 
 export class Hub {
   // watch: the control board's Watch. store: { get(key), put(key, value) } (may return promises).
+  // board (optional): { save([scores]), drop(code) }, a second copy of the scores for the website.
   // send(c, msg), close(c), leaveAll(c), find(id) -> client. Each client has an id.
-  constructor({ watch, store, send, close, leaveAll, find, now = Date.now }) {
-    Object.assign(this, { watch, store, send, close, leaveAll, find, now });
+  constructor({ watch, store, board = null, send, close, leaveAll, find, now = Date.now }) {
+    Object.assign(this, { watch, store, board, send, close, leaveAll, find, now });
     this.lb = [];
+    this.unsaved = new Map();     // friend code -> score on its way to the website's board
     this.users = new Map();       // friend code -> { n, f: [codes], i: [asks to me], o: [my asks] }
     this.online = new Map();      // friend code -> Set of clients
     this.ready = this.load();
@@ -64,6 +66,8 @@ export class Hub {
     try {
       this.lb = (await this.store.get('lb')) || [];
       this.watch.loadBans(await this.store.get('bans'));
+      // The first time there is a website board, give it the scores we already have.
+      if (this.board && !(await this.store.get('boardFilled')) && (!this.lb.length || await this.board.save(this.lb))) await this.store.put('boardFilled', true);
     } catch { /* start empty */ }
   }
   saveBans() { try { return this.store.put('bans', this.watch.saveBans()); } catch { return null; } }
@@ -179,6 +183,12 @@ export class Hub {
     if (TESTER.includes(name.toLowerCase()) || red || lv > CAMPMAX) return this.dropScore(fc);
     if (lv < 1) return;
     const old = this.lb.find((e) => e.c === fc);
+    // The website keeps every player, not only the top ones. Sent once per visit, and when something changes.
+    if (this.board && c.sent !== name + lv + '/' + xp) {
+      c.sent = name + lv + '/' + xp;
+      this.unsaved.set(fc, { c: fc, n: name, lv, xp, at: this.now() });
+      this.later('board', 3000, () => { const list = [...this.unsaved.values()]; this.unsaved.clear(); if (list.length) this.board.save(list); });
+    }
     if (old && old.n === name && old.lv === lv && old.xp === xp) return;
     if (old) Object.assign(old, { n: name, lv, xp, at: this.now() });
     else this.lb.push({ c: fc, n: name, lv, xp, at: this.now() });
@@ -189,6 +199,8 @@ export class Hub {
   }
   boardChanged() { if (this.watching.size) this.later('lb', 400, () => { for (const c of this.watching) this.sendBoard(c); }); }
   dropScore(fc) {
+    this.unsaved.delete(fc);
+    if (this.board) this.board.drop(fc);
     const i = this.lb.findIndex((e) => e.c === fc);
     if (i < 0) return;
     this.lb.splice(i, 1);

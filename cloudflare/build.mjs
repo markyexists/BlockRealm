@@ -11,6 +11,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out + 'app', { recursive: true });
 writeFileSync(out + 'index.html', page.addTags(readFileSync(root + 'index.html', 'utf8'), process.env));
 cpSync(root + 'app/install.html', out + 'install.html');
+cpSync(root + 'app/leaderboard.html', out + 'leaderboard.html');
 cpSync(root + 'app/manifest.webmanifest', out + 'manifest.webmanifest');
 cpSync(root + 'app/sw.js', out + 'sw.js');
 for (const f of readdirSync(root + 'app')) if (/\.(png|jpg)$/.test(f)) cpSync(root + 'app/' + f, out + 'app/' + f);
@@ -24,6 +25,8 @@ writeFileSync(out + '_headers', `/
   Cache-Control: no-cache
   X-Agreas: 1
 /install
+  Cache-Control: no-cache
+/leaderboard
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache

@@ -152,6 +152,12 @@ If the itch.io address ends in something else, add a variable named `ITCH_GAME` 
 
 ---
 
+## Website leaderboard
+
+**https://app.towertantrum.com/leaderboard** shows the top 100 players. The scores are in a Cloudflare D1 database named `tower-tantrum`, filled by the game's server after it checks them. Other pages can show the same list from `https://app.towertantrum.com/api/leaderboard`. The code is in `cloudflare/leaderboard.js` and `app/leaderboard.html`. Render doesn't have this page.
+
+---
+
 ## Control board
 
 The control board shows who is playing online right now and points out signs of cheating. Open it at **https://app.towertantrum.com/admin** (on Render: `/admin` on the Render address).
