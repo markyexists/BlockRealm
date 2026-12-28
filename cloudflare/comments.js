@@ -7,7 +7,7 @@
 let REPO, ISSUE, TOKEN = '', API, OWNER, THREAD;
 function setup(env) {
   if (API) return;
-  REPO = env.COMMENTS_REPO || 'markyexists/BlockRealm';
+  REPO = env.COMMENTS_REPO || 'markyexists/Tower-Tantrum';
   ISSUE = +(env.COMMENTS_ISSUE || 1);
   TOKEN = String(env.COMMENTS_TOKEN || '').trim();
   API = (env.COMMENTS_API || 'https://api.github.com') + '/repos/' + REPO + '/issues/' + ISSUE;

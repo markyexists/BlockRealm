@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v8.79**: The GitHub repo is now called Tower-Tantrum (it was BlockRealm), and the comments feature uses the new name. Nothing changes in the game.
+
 **v8.78**: Kingdom Conquest's world is nine times bigger. There are now 9 huge lands (each as big as the whole old world) with 81 named realms, 324 castles, 972 checkpoints and a great keep in the middle of every land. Up to 48 players and more than 20 computer kings share it. Armies ride 60% faster when nobody is fighting, new players start near other kingdoms so there is always someone to fight, and the map has two views: the whole world, or a closer look around you.
 
 **v8.68**: Kingdom Conquest is now a whole world. The map has 9 realms (from The Frostlands to the Ember Wastes) with 144 provinces, 36 castles and 108 checkpoints. Everyone starts with one real castle and a small army that marches behind them. Hire Swordsmen, Archers, Spearmen, Knights and Giants, beat the guards at a checkpoint and hold it to take the land around it, leave guards behind, upgrade your castle through 5 levels, fight other kingdoms army against army, and charge at castles to raid them for gold. Own all 12 checkpoints of a realm to rule it, or take on the Hollow Keep in the middle. Castles can never be taken, kingdoms can't attack anyone less than half their size, a player you just beat is safe from you for a minute, and waiting outside a castle sends you home. Your castle, gold, troops and some land are saved for next time.
@@ -138,7 +140,7 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Found a bug?
 
-Open an [issue](https://github.com/markyexists/BlockRealm/issues) and tell us what happened. If you like the game, hit the ⭐ **Star** button up top!
+Open an [issue](https://github.com/markyexists/Tower-Tantrum/issues) and tell us what happened. If you like the game, hit the ⭐ **Star** button up top!
 
 ## Credits
 
@@ -153,7 +155,7 @@ The repo can run on Cloudflare as well as Render. Render uses `server.js`; Cloud
 
 **Easiest way (deploys by itself on every push):**
 
-1. In the Cloudflare dashboard, open **Workers & Pages**, then **Create**, then **Import a repository**, and pick `markyexists/BlockRealm`.
+1. In the Cloudflare dashboard, open **Workers & Pages**, then **Create**, then **Import a repository**, and pick `markyexists/Tower-Tantrum`.
 2. Leave the settings as they are (deploy command: `npx wrangler deploy`) and press **Deploy**.
 3. For comments: open the new Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `COMMENTS_TOKEN` with the same GitHub token Render uses.
 

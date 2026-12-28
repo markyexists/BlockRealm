@@ -4,7 +4,7 @@
 // To let players post without a GitHub account, set COMMENTS_TOKEN in Render's Environment page:
 // a fine-grained GitHub token for this repo only, with "Issues: Read and write".
 // Never put the token in the code. Without it, the page still shows comments and links to the thread.
-const REPO = process.env.COMMENTS_REPO || 'markyexists/BlockRealm';
+const REPO = process.env.COMMENTS_REPO || 'markyexists/Tower-Tantrum';
 const ISSUE = +(process.env.COMMENTS_ISSUE || 1);
 const TOKEN = (process.env.COMMENTS_TOKEN || '').trim();
 const API = (process.env.COMMENTS_API || 'https://api.github.com') + '/repos/' + REPO + '/issues/' + ISSUE;
