@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v7.48</title>
+<title>Tower Tantrum v7.58</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -3543,7 +3543,8 @@ setInterval(()=>{if(state!='play'&&!$('unl').hidden)$('unl').hidden=true;for(con
   <div class="rtip"><b>Tip:</b> ${tip}</div>
   <p class="stat" style="font-size:13px">XP earned this game: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b> to spend in the Armory.</p>
   <div class="go"><button class="big" id="rtyck">TRY AGAIN${ck>c.a?' FROM LEVEL '+ck:''}${bon?`<span class="rbon">+${Math.round(bon*100)}% comeback supplies</span>`:''}</button>${ck>c.a?`<button class="mid" id="again">LEVEL ${c.a}</button>`:''}<button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`}}
-document.addEventListener('click',e=>{if(e.target.closest('#rtyck')){const c=campC();const ck=ckOf();RTY.L=c&&ck>c.a?ck:0;start()}},true);
+window.TTRETRY=()=>{const c=campC();const ck=ckOf();RTY.L=c&&ck>c.a?ck:0;start()};window.TTCK=()=>ckOf();
+document.addEventListener('click',e=>{if(e.target.closest('#rtyck'))TTRETRY()},true);
 addEventListener('keydown',e=>{if(state=='over'&&!$('ov').hidden&&$('rtyck')&&(e.code=='Enter'||e.code=='KeyR'||e.code=='Space')&&!(e.target&&e.target.tagName=='INPUT')){e.preventDefault();e.stopImmediatePropagation();$('rtyck').click()}},true);
 }
 
@@ -3670,6 +3671,112 @@ setTimeout(()=>{if(coarse())return;
 /* buttons should not keep keyboard focus: Enter must never press Attack Now by accident */
 document.addEventListener('click',e=>{const b=e.target.closest('#go,#tr button,.ab,#hot button,#cpan button,#cpopen');if(b)b.blur()});
 /* show unlocks after the reward card */
+}
+
+/* v7.58: a twist on every level, difficulty that adapts to you, surprises, a journey you can see, and more cheerful animations */
+{
+const soloR=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#twist{margin-top:5px;padding:5px 7px;background:rgba(201,64,58,.22);border:1px solid rgba(255,140,120,.6);font:600 12px/1.3 Rubik,sans-serif;color:#ffd9cf}#twist:empty{display:none}#twist b{color:#fff}#twist i{display:none;font-style:normal;font-weight:500;color:#ffe9e2;font-size:11px;margin-top:2px}
+#t58l{position:fixed;z-index:28;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#fff;text-shadow:0 4px 0 #2b2420,0 0 18px rgba(0,0,0,.5)}#t58l[hidden]{display:none}
+#t58l .lv{font:900 64px/1 Cinzel,serif;letter-spacing:2px;animation:t58z .5s cubic-bezier(.2,1.7,.4,1)}#t58l .tw{display:inline-block;margin-top:8px;padding:6px 14px;background:#c9403a;border:3px solid #2b2420;font:800 18px Rubik,sans-serif;text-shadow:none;animation:t58z .5s .15s both cubic-bezier(.2,1.7,.4,1)}#t58l .hn{margin-top:6px;font:600 15px Rubik,sans-serif;max-width:min(520px,90vw);animation:t58f .4s .35s both}
+#t58l.out{animation:t58o .4s forwards}@keyframes t58z{from{transform:scale(.3);opacity:0}}@keyframes t58f{from{opacity:0;transform:translateY(8px)}}@keyframes t58o{to{opacity:0;transform:translate(-50%,-60%)}}
+@media (max-height:520px){#t58l .lv{font-size:44px}#t58l .tw{font-size:15px}#t58l .hn{font-size:13px}}
+.t58c{position:fixed;z-index:70;top:-14px;width:10px;height:10px;pointer-events:none;animation:t58c var(--d) cubic-bezier(.3,.1,.6,1) forwards}@keyframes t58c{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.t58g{position:fixed;z-index:70;width:12px;height:12px;background:#f2c230;border:2px solid #8a6110;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .2s .65s}
+.t58j{margin:8px 0 10px;padding:8px 10px;background:#efe5d0;border:2px solid #2b2420;color:#2b2420;font:500 13.5px/1.35 Rubik,sans-serif;text-align:left}.t58j .jr{display:flex;gap:3px;margin:6px 0}.t58j .jr i{flex:1;height:14px;background:#d8ccb4;border:2px solid #2b2420;position:relative;overflow:hidden}.t58j .jr i.d{background:#4f9a32}.t58j .jr i.c{background:#d8ccb4}.t58j .jr i.c u{position:absolute;left:0;top:0;bottom:0;background:#f2c230}
+.t58j .jbig{font:900 17px Cinzel,serif;color:#2f8a4a}.t58j small{color:#6b5a48}
+#t48r .jb{margin-top:8px;height:12px;background:#d8ccb4;border:2px solid #2b2420;position:relative;overflow:hidden}#t48r .jb u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#9fe07a,#4f9a32);transition:width 1.2s cubic-bezier(.3,.8,.3,1)}#t48r .jt{margin-top:3px;font:700 12px Rubik,sans-serif;color:#2f8a4a}
+#ov .card,.pcard{animation:t58card .38s cubic-bezier(.2,1.5,.4,1)}@keyframes t58card{from{transform:translateY(24px) scale(.94);opacity:0}}
+.bb:active,.mid:active,.big:active,.ab:active,.chip2:active{transform:scale(.93)!important}@media (hover:hover){.mid:hover,.big:hover{transform:translateY(-2px)}}.mid,.big,.bb{transition:transform .12s}
+</style>`);
+
+/* ---- animations ---- */
+function confetti(n){const C=['#f2c230','#c9403a','#4f9a32','#2f6fd0','#fbf5e8','#b36bff'];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='t58c';d.style.left=Math.random()*100+'vw';d.style.background=C[i%C.length];d.style.setProperty('--dx',(Math.random()*160-80)+'px');d.style.setProperty('--r',(Math.random()*900-450)+'deg');d.style.setProperty('--d',(1.6+Math.random()*1.4)+'s');d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}}
+function coinFly(n,from){const t=$('res');if(!t)return;const r=t.getBoundingClientRect(),tx=r.left+r.width-20,ty=r.top+r.height/2,fx=from?from[0]:innerWidth/2,fy=from?from[1]:innerHeight*.45;
+ for(let i=0;i<n;i++){const c=document.createElement('i');c.className='t58g';c.style.left=fx+(Math.random()*80-40)+'px';c.style.top=fy+(Math.random()*40-20)+'px';document.body.appendChild(c);setTimeout(()=>{c.style.transform=`translate(${tx-parseFloat(c.style.left)}px,${ty-parseFloat(c.style.top)}px) rotate(180deg) scale(.6)`;c.style.opacity='0'},40+i*45);setTimeout(()=>c.remove(),1100+i*45)}
+ setTimeout(()=>{t.style.transition='transform .15s';t.style.transform='scale(1.12)';setTimeout(()=>t.style.transform='',160)},800)}
+window.TTFX={confetti,coinFly};
+
+/* ---- the journey: how far you've come ---- */
+function prog(){const ci=PS.camp|0,tot=CAMPMAX;if(ci>=CAMP.length)return{done:tot,tot,maps:CAMP.length,ci:CAMP.length-1,cur:1};let done=0;for(let i=0;i<ci;i++)done+=CAMP[i].b-CAMP[i].a+1;const c=CAMP[ci],b=Math.min(c.b,((PS.bestMap||{})[c.m]||0));const inMap=Math.max(0,b-c.a+1);done+=inMap;return{done,tot,maps:ci,ci,cur:inMap/(c.b-c.a+1),left:c.b-c.a+1-inMap,c}}
+function journeyHTML(){const p=prog(),pct=Math.round(100*p.done/p.tot);const sq=CAMP.map((c,i)=>i<p.ci||p.done>=p.tot?'<i class="d"></i>':i==p.ci?`<i class="c"><u style="width:${Math.round(p.cur*100)}%"></u></i>`:'<i></i>').join('');
+ const head=p.done?`<span class="jbig">You've beaten ${p.done} level${p.done>1?'s':''}!</span> ${p.maps?`You've conquered ${p.maps} map${p.maps>1?'s':''}. `:''}That's ${pct}% of the whole adventure.`:'<span class="jbig">Your adventure starts here!</span> 19 maps and '+p.tot+' levels are waiting.';
+ const nx=p.done<p.tot&&p.c?`<br><small>Up next: finish ${esc((MAPS[p.c.m]||{}).n||p.c.m)} (${p.left} level${p.left>1?'s':''} to go).</small>`:'';return `<div class="t58j">${head}<div class="jr">${sq}</div>${nx}</div>`}
+{const _rt=renderTitle;renderTitle=function(){_rt.apply(this,arguments);const by=document.querySelector('#card .by');if(by&&!document.querySelector('#card .t58j'))by.insertAdjacentHTML('afterend',journeyHTML())}}
+setInterval(()=>{if(state=='pause'&&!$('pause').hidden){const c=document.querySelector('#pause .pcard');if(c&&!c.querySelector('.t58j')){const h=c.querySelector('h1');h&&h.insertAdjacentHTML('afterend',journeyHTML())}const r=$('restart');if(r&&soloR()&&window.TTCK){const t=`RESTART FROM LEVEL ${TTCK()}`;if(r.textContent!==t)r.textContent=t}}else{const j=document.querySelector('#pause .t58j');j&&j.remove()}},300);
+document.addEventListener('click',e=>{if(e.target.closest('#restart')&&state=='pause'&&soloR()&&window.TTRETRY){e.stopImmediatePropagation();e.preventDefault();$('pause').hidden=true;TTRETRY()}},true);
+
+/* ---- difficulty: a little harder later on, and it adapts to how well you play ---- */
+const sk=()=>Math.max(.85,Math.min(1.25,PS.sk||1));
+const dFac=L=>{if(!soloR())return 1;const m=1+.5*Math.max(0,Math.min(1,(L-20)/160));return m*(L<=10?Math.min(1,sk()):sk())};
+/* ---- twists: every level asks for a different plan ---- */
+const TW={
+ armor:{n:'Armored Foes',h:'Arrows, swords and soldiers do half damage. Cannons, mages, fire, frost and powers hit fully.'},
+ swift:{n:'Swift Raiders',h:'Enemies run 40% faster but have less health. Walls, frost and mage towers slow them down.'},
+ giants:{n:'Giants',h:'Half as many enemies, but each one is huge. Focus them down with cannons and your army.'},
+ swarm:{n:'The Swarm',h:'Twice as many enemies, but each is weak. Splash damage from cannons and mages is king.'},
+ flank:{n:'Flank Attack',h:'Most enemies come around the sides. Spread your towers out, don\'t stack them by the gate.'},
+ rush:{n:'Gold Rush',h:'Enemies drop double gold, but you only get 15 seconds to prepare. Attack fast!'},
+ regen:{n:'Stubborn Castle',h:'The enemy castle heals when nobody hits it. Keep the pressure on, no camping!'}};
+const TK=Object.keys(TW);let TWN=null,lastTw=null;
+const twFor=L=>{if(!soloR()||L<4||L%10==0||campLast(L))return null;return TK[(L*3+(PS.camp|0)*5)%TK.length]};
+document.body.insertAdjacentHTML('beforeend','<div id="t58l" hidden></div>');
+{const g=$('lgoal')||$('ws');g&&g.insertAdjacentHTML('afterend','<div id="twist"></div>')}
+let introT=0;
+function intro(L){const el=$('t58l');if($('t48t')&&!$('t48t').hidden)return;const t=TWN?TW[TWN]:null;const boss=L%10==0;
+ el.innerHTML=`<div class="lv">LEVEL ${L}</div>${t?`<div class="tw">${t.n}</div><div class="hn">${t.h}</div>`:boss?'<div class="tw">Boss Level</div><div class="hn">A king rides out with this wave. Be ready!</div>':''}`;el.className='';el.hidden=false;clearTimeout(introT);introT=setTimeout(()=>{el.className='out';setTimeout(()=>el.hidden=true,420)},t||boss?3800:1800)}
+{const _se=spawnEnemy2;spawnEnemy2=function(e,t){const r=_se.apply(this,arguments);if(!e||!soloR()||e.team!='e')return r;const f=dFac(level);e.max=e.hp=Math.round(e.hp*f);e.dmg*=Math.sqrt(f);
+  if(TWN=='swift'&&!e.boss){e.spd*=1.4;e.max=e.hp=Math.round(e.hp*.72)}else if(TWN=='swarm'&&!e.boss){e.max=e.hp=Math.round(e.hp*.5)}else if(TWN=='giants'&&!e.boss){e.max=e.hp=Math.round(e.hp*2.3);e.dmg*=1.4;if(e.g)e.g.scale.multiplyScalar(1.3);e.s=(e.s||1)*1.3;e.rad=(e.rad||.4)*1.2}
+  if(TWN=='flank'&&!e.boss&&!e.king&&Math.random()<.8&&typeof EC!='undefined'){const ln=[6,N-6],lx=ln[Math.random()*2|0];e.wp=[{x:lx+.5,z:EC[1]+6.5},{x:lx+.5,z:FRONTZ+.5}];e.wpT=0}return r}}
+{const _sb=startBattle;startBattle=function(){const was=phase;const r=_sb.apply(this,arguments);if(was=='build'&&phase=='battle'&&soloR()){if(TWN=='swarm')spawnQ=spawnQ.concat(spawnQ.filter(k=>!EN[k]||!EN[k].boss));else if(TWN=='giants')spawnQ=spawnQ.filter((k,i)=>i%2==0||(EN[k]&&EN[k].boss))}return r}}
+const SPL=new Set(['cannon','mage','flame','frost','tesla','mortar','cata','dragon']);
+{const _h=hurt;hurt=function(v,d,src,o){if(TWN=='armor'&&v&&v.team=='e'&&src&&soloR()){const ty=src.type||src.kind;if(ty&&!SPL.has(ty)&&!(o&&o.burn))d*=.5}return _h.call(this,v,d,src,o)}}
+{const _k=kill;kill=function(v,quiet){const g=!v.dead&&!quiet&&TWN=='rush'&&v.team=='e'&&EN[v.kind]&&soloR();const r=_k.apply(this,arguments);if(g&&v.dead)gain('gold',EN[v.kind].gold);return r}}
+let eHP=0,eHit=0;
+setInterval(()=>{if(state!='play'||!soloR())return;if(TWN=='regen'&&phase=='battle'&&castleE.max){if(castleE.hp<eHP-1)eHit=time;eHP=castleE.hp;if(time-eHit>5&&castleE.hp>0&&castleE.hp<castleE.max){castleE.hp=Math.min(castleE.max,castleE.hp+castleE.max*.006);eHP=castleE.hp}}},500);
+/* each new level: set the twist, scale the castle, show the intro */
+const LV={run:0,L:-1,key:''};
+{const _st=start;start=function(){LV.run++;LV.L=-1;lastTw=null;TWN=null;return _st.apply(this,arguments)}}
+setInterval(()=>{if(state=='menu'||state=='over'){TWN=null;$('twist').innerHTML='';return}if(!P)return;const key=LV.run+':'+level;if(key===LV.key)return;
+ const prev=LV.L;LV.key=key;LV.L=level;if(prev>0&&level==prev+1&&soloR()){const r=castleP.max?castleP.hp/castleP.max:1;PS.sk=Math.max(.85,Math.min(1.25,(PS.sk||1)+(r>.85?.03:r<.4?-.02:0)));savePS()}
+ lastTw=TWN;TWN=twFor(level);if(soloR()&&phase=='build'){const f=dFac(level);if(f!==1){castleE.max=castleE.hp=castleE.max*f;castleE.gateMax*=f;if(wallF[EG])wallHP[EG]=castleE.gateMax}if(TWN=='rush')phaseT=Math.min(phaseT,15)}
+ const tw=TWN?TW[TWN]:null;$('twist').innerHTML=tw?`<b>Twist:</b> ${tw.n}<i>${tw.h}</i>`:'';$('twist').title=tw?tw.h:'';
+ if(level>1||prev>0)setTimeout(()=>{if(state=='play'&&LV.L==level)intro(level)},prev>0?4500:1300)},250);
+{const _eg=endGame;endGame=function(){if(soloR()&&state=='play'){PS.sk=Math.max(.85,(PS.sk||1)-.06);savePS()}return _eg.apply(this,arguments)}}
+
+/* ---- every win: confetti, coins flying to your purse, and your journey bar filling up ---- */
+{const _lw=levelWon;levelWon=function(){const ok=phase=='battle'&&!HERO,p0=ok?prog():null;const r=_lw.apply(this,arguments);if(!ok||phase=='battle')return r;
+ confetti(46);coinFly(14);
+ const today=new Date().toDateString();if(soloR()&&PS.dayW!==today){PS.dayW=today;savePS();addXP(Math.round(20*(level-1)*(TH.xp||1)),'first win today');setTimeout(()=>bmsg('First win today: double XP!','big good'),1200)}
+ const p1=prog(),el=$('t48r');if(el&&!el.hidden&&p1.done>p0.done){const a=Math.round(1000*p0.done/p1.tot)/10,b=Math.round(1000*p1.done/p1.tot)/10;el.insertAdjacentHTML('beforeend',`<div class="jb"><u style="width:${a}%"></u></div><div class="jt">Adventure: ${p1.done} of ${p1.tot} levels beaten</div>`);const u=el.querySelector('.jb u');requestAnimationFrame(()=>requestAnimationFrame(()=>u.style.width=b+'%'))}
+ return r}}
+
+/* ---- surprises: supply crates from the sky and a golden goblin ---- */
+const box=(G,w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);G.add(m);return m};
+const canSurp=()=>state=='play'&&!NET&&!ARCH&&MODE!='pvp'&&P&&!P.dead;
+let crT=60+Math.random()*30,gbT=150+Math.random()*90;
+function crateLoot(x,z){const L=level,r=Math.random();let t;
+ if(r<.4){const g=120+L*30;gain('gold',g);t=`+${g} gold`}else if(r<.6){POTN.heal=(POTN.heal||0)+2;POTN.str=(POTN.str||0)+1;t='2 healing potions and a strength potion'}
+ else if(r<.8){gain('wood',15+L);gain('stone',15+L);gain('iron',4+(L>>2));t='a pile of wood, stone and iron'}else if(!HERO){for(let k=0;k<3;k++){const s2=addUnit(L>=6?'bowman':'soldier',x+rnd(-1,1),z+rnd(-1,1),{team:'p'});burst(s2.x,1,s2.z,BLUE,8)}t='3 troops who join your army'}else{gain('gold',200+L*30);t='a bag of gold'}
+ addXP(8*L,'supply crate');bmsg(`Supply crate: ${t}!`,'big good');sfx('cap');confetti(24);coinFly(8)}
+function dropCrate(){const m=N>>1;const x=Math.max(4,Math.min(N-4,(P.x|0)+rnd(-7,7))),z=Math.max(N/2+3,Math.min(FRONTZ-1,(P.z|0)+rnd(-6,4)));const G=new THREE.Group();
+ box(G,.9,.9,.9,0,.45,0,0xa8743c);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])box(G,.12,.94,.12,a*.42,.45,b*.42,0x6a4420);box(G,.94,.12,.94,0,.9,0,0x6a4420);box(G,.94,.12,.94,0,.02,0,0x6a4420);
+ const ch=new THREE.Group();box(ch,1.8,.08,1.8,0,2.6,0,0xc9403a);box(ch,.9,.1,.9,0,2.66,0,0xfbf5e8);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const s=box(ch,.04,1.7,.04,a*.4,1.75,b*.4,0xeeeeee)}G.add(ch);
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(.5,12,.5),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.28,depthWrite:false}));beam.position.y=6;beam.visible=false;G.add(beam);
+ let y=18,landed=false,life=50;G.position.set(x+.5,y,z+.5);bmsg('A supply crate is floating down from the sky! Grab it before it disappears.','big good');sfx('horn');
+ addFx(G,dt=>{if(state=='menu'||state=='over'){scene.remove(G);return false}if(!landed){y-=dt*2.6;G.rotation.y+=dt*.6;if(y<=0){y=0;landed=true;G.remove(ch);beam.visible=true;dust(x+.5,z+.5,14);sfx('boom')}G.position.y=y;return true}
+  life-=dt;beam.material.opacity=.18+.12*Math.sin(time*5);G.rotation.y+=dt*.4;if(P&&!P.dead&&Math.hypot(P.x-G.position.x,P.z-G.position.z)<1.5){burst(G.position.x,1,G.position.z,0xffcf40,24,1.4);crateLoot(G.position.x,G.position.z);scene.remove(G);return false}
+  if(life<=0){burst(G.position.x,.6,G.position.z,0x8a6a3a,10);scene.remove(G);msg('The supply crate crumbled away.','bad');return false}return true})}
+function goblin(){const dir=Math.random()<.5?1:-1,z=Math.max(N/2+2,Math.min(FRONTZ-2,(P.z|0)+rnd(-5,5)))+.5;let x=dir>0?1:N-1;const G=new THREE.Group(),au=0xffcf40,dk=0xb8860b;
+ box(G,.5,.55,.35,0,.75,0,au);box(G,.42,.4,.4,0,1.25,0,au);box(G,.12,.25,.06,-.27,1.35,0,dk);box(G,.12,.25,.06,.27,1.35,0,dk);box(G,.08,.08,.02,-.1,1.28,.21,0x111111);box(G,.08,.08,.02,.1,1.28,.21,0x111111);
+ const l1=box(G,.16,.45,.16,-.13,.23,0,dk),l2=box(G,.16,.45,.16,.13,.23,0,dk);box(G,.45,.45,.4,0,.85,-.32,0x7a5a2a);G.position.set(x,0,z);G.rotation.y=dir>0?Math.PI/2:-Math.PI/2;
+ bmsg('A golden goblin is running past with a sack of treasure! Catch it!','big good');sfx('horn');let t=0,caught=false;
+ addFx(G,dt=>{if(state=='menu'||state=='over'){scene.remove(G);return false}t+=dt;const near=P&&Math.hypot(P.x-x,P.z-G.position.z)<4;x+=dir*dt*(near?4.4:2.8);G.position.x=x;G.position.y=Math.abs(Math.sin(t*12))*.12;l1.rotation.x=Math.sin(t*14)*.7;l2.rotation.x=-Math.sin(t*14)*.7;if(Math.random()<.3)burst(x,.6,G.position.z,0xffe27a,1,.3);
+  if(P&&!P.dead&&Math.hypot(P.x-x,P.z-G.position.z)<1.4){const g=250+level*40;gain('gold',g);gain('crystal',2);addXP(12*level,'golden goblin');burst(x,1,G.position.z,0xffcf40,30,1.6);bmsg(`You caught the golden goblin! +${g} gold and 2 crystals!`,'big good');sfx('cap');confetti(36);coinFly(12);scene.remove(G);return false}
+  if(x<0||x>N){msg('The golden goblin got away. Maybe next time!','bad');scene.remove(G);return false}return true})}
+window.TTSURP={crate:()=>dropCrate(),goblin:()=>goblin(),tw:()=>TWN};
+setInterval(()=>{if(!canSurp())return;if((crT-=1)<=0){crT=85+Math.random()*70;try{dropCrate()}catch(e){}}if((gbT-=1)<=0){gbT=170+Math.random()*120;if(level>=3&&Math.random()<.65)try{goblin()}catch(e){}}},1000);
 }
 
 /* v6.37: an optional tutorial you can skip at any step */
@@ -5135,7 +5242,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.48</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.58</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
