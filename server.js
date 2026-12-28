@@ -3,6 +3,7 @@
 // Start it with:  npm install  then  node server.js
 const http = require('http');
 const fs = require('fs');
+const zlib = require('zlib');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
@@ -32,6 +33,15 @@ try {
     if (f.endsWith('.mp3')) MUSIC.set('/music/' + f, fs.readFileSync(path.join(__dirname, 'music', f)));
   }
 } catch { /* no music folder: the game just plays without music */ }
+
+// The Blender models (one file per detail level), stored compressed once at startup.
+const MODELS = new Map();
+try {
+  for (const f of ['low', 'med', 'high']) {
+    const raw = fs.readFileSync(path.join(__dirname, 'models', f + '.json'));
+    MODELS.set('/models/' + f + '.json', { raw, gz: zlib.gzipSync(raw, { level: 9 }) });
+  }
+} catch { /* no models folder: the game uses its built-in shapes */ }
 
 // The install page and app files. Only the files listed here can be served.
 const APP = new Map();
@@ -85,6 +95,10 @@ const server = http.createServer((req, res) => {
     const f = APP.get(url.replace(/(.)\/$/, '$1'));
     res.writeHead(200, { 'Content-Type': f.type, 'Cache-Control': f.cache, 'Content-Length': f.body.length });
     res.end(req.method === 'HEAD' ? undefined : f.body);
+  } else if (MODELS.has(url)) {
+    const m = MODELS.get(url), gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600', 'Content-Length': (gz ? m.gz : m.raw).length, ...(gz ? { 'Content-Encoding': 'gzip' } : {}), Vary: 'Accept-Encoding' });
+    res.end(req.method === 'HEAD' ? undefined : gz ? m.gz : m.raw);
   } else if (MUSIC.has(url)) {
     sendMusic(req, res, MUSIC.get(url));
   } else if (url === '/api/comments') {

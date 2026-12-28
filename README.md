@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.48**: New models designed in Blender for castles, gates, all nine defense towers (every upgrade level), trees, rocks, ores, lamps, bushes, the bodies of heroes, soldiers and humanoid enemies, helmets, weapons, shields, capes and the Hollow King's armor. The Graphics setting picks the style: **Low** is blocky like before (fast on phones), **Medium** is smooth low-poly, and **High** is the most detailed. Auto uses Low on phones and Medium on computers. The Blender scripts that make them are in the `blender` folder (`python3 blender/build.py` rebuilds `models/`).
+
 **v6.38**: The Necro King is now the Ash King, a smoldering grey king with glowing orange eyes. His fire bolts burst and set you burning, and fallen fighters near him crumble into ash.
 
 **v6.37**: An optional tutorial. New players are asked if they want it when they first press Play, and you can start it any time from the pause menu or the title screen. It walks you through moving, looking around, gathering, weapons, hiring an army, defenses, powers, army orders and starting the battle, moving on by itself when you do each thing. Skip it at any step. The prepare timer waits while you learn.

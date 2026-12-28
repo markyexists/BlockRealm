@@ -14,6 +14,8 @@ cpSync(root + 'app/install.html', out + 'install.html');
 cpSync(root + 'app/manifest.webmanifest', out + 'manifest.webmanifest');
 cpSync(root + 'app/sw.js', out + 'sw.js');
 for (const f of readdirSync(root + 'app')) if (/\.(png|jpg)$/.test(f)) cpSync(root + 'app/' + f, out + 'app/' + f);
+mkdirSync(out + 'models');
+try { for (const f of readdirSync(root + 'models')) if (/^(low|med|high)\.json$/.test(f)) cpSync(root + 'models/' + f, out + 'models/' + f); } catch { /* no models: the game uses its built-in shapes */ }
 mkdirSync(out + 'music');
 for (const f of readdirSync(root + 'music')) if (f.endsWith('.mp3')) cpSync(root + 'music/' + f, out + 'music/' + f);
 
@@ -30,4 +32,7 @@ writeFileSync(out + '_headers', `/
   Content-Type: application/manifest+json
 /app/*
   Cache-Control: public, max-age=86400
+/models/*
+  Cache-Control: public, max-age=3600
+  Content-Type: application/json
 `);

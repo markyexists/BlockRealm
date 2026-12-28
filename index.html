@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.38</title>
+<title>Tower Tantrum v6.48</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -551,7 +551,7 @@ const NIM={pine:new THREE.InstancedMesh(pineG,MA,120),oak:new THREE.InstancedMes
 const NRES={tree:'wood',rock:'stone',ore:'iron',gold:'gold',crys:'crystal'},NCOL={tree:0x4f8f3a,rock:0x8d8a84,ore:0xe0a060,gold:0xffcf30,crys:0xb070ff,myst:0xffd84a};
 const RT=n=>({tree:40,rock:55,ore:80,gold:90,crys:110,myst:1e9})[n.kind]||60;
 for(const k in NIM){NIM[k].frustumCulled=false;scene.add(NIM[k])}
-const rockGeo=(tile,c)=>new GB().box(.85,.55,.75,0,.27,0,tile,c).box(.5,.42,.5,.15,.6,-.05,tile,c,.6).geo();
+let rockGeo=(tile,c)=>new GB().box(.85,.55,.75,0,.27,0,tile,c).box(.5,.42,.5,.15,.6,-.05,tile,c,.6).geo();
 function treeGeos(T){const t=T.tree;if(t=='coral')return[new GB().box(.2,1.4,.2,0,.7,0,0,0xff6a8a).box(.16,.7,.16,.3,1.2,0,0,0xff6a8a,0,.5).box(.16,.6,.16,-.28,1.05,.1,0,0xff8aa0,0,-.5).box(.22,.22,.22,0,1.45,0,0,0xffb0c0).box(.18,.18,.18,.48,1.5,0,0,0xffb0c0).geo(),new GB().box(.5,.9,.5,0,.45,0,0,0xff8a2a).box(.3,.6,.3,.25,1.1,.1,0,0xffb03a).box(.3,.5,.3,-.2,1,-.15,0,0xffb03a).box(.22,.3,.22,0,1.4,0,0,0xffd36b).geo()];
   if(t=='ice')return[new GB().box(.22,1.2,.22,0,.6,0,7).cone(.75,1.3,0,1.55,0,6,0x9ab8b0).cone(.55,1,0,2.25,0,6,0x9ab8b0).cone(.35,.45,0,2.65,0,0,0xf4f9ff).geo(),new GB().box(.22,1,.22,0,.5,0,7).cone(.9,1.2,0,1.4,0,6,0x8aa8a0).cone(.6,.5,0,2,0,0,0xf4f9ff).geo()];
   if(t=='fire')return[new GB().box(.24,2,.24,0,1,0,7,0x3a2a2a).box(.12,.7,.12,.25,1.5,0,7,0x3a2a2a,0,.6).box(.12,.6,.12,-.2,1.2,.1,7,0x3a2a2a,0,-.5).box(.12,.12,.12,.4,1.85,0,0,0xff6a1a).geo(),new GB().box(.5,.5,.5,0,.25,0,7,0x2a1e1e).box(.2,.2,.2,0,.55,0,0,0xff6a1a).box(.15,.15,.15,.18,.5,.15,0,0xffb347).geo()];
@@ -574,13 +574,13 @@ function buildDeco(T){if(decoM){scene.remove(decoM);decoM.geometry.dispose()}con
     if(T.bc){g.box(.26*sc,1.3*sc,.26*sc,x,.65*sc,z,7);g.box(1.25*sc,.8*sc,1.25*sc,x,1.6*sc,z,6,T.bc,Math.random())}else g.box(.8*sc,.5*sc,.7*sc,x,.2,z,13,T.rock,Math.random())}
   for(let i=0;i<NN;i++){if(!road[i])continue;const x=i%N,z=i/N|0;if((x*3+z*5)%13||nearCastle(x,z,5))continue;
     for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N||road[nz*N+nx])continue;
-      const lx=x+.5+dx*.46,lz=z+.5+dz*.46;g.box(.08,1.7,.08,lx,.85,lz,0,0x2b2b2b);g.box(.24,.26,.24,lx,1.8,lz,0,0xffe9a8);g.box(.3,.05,.3,lx,1.95,lz,0,0x2b2b2b);break}}
+      const lx=x+.5+dx*.46,lz=z+.5+dz*.46;if(!bmAt(g,'lamp',lx,0,lz,0,{metal:0x2b2b2b,glow:0xffe9a8})){g.box(.08,1.7,.08,lx,.85,lz,0,0x2b2b2b);g.box(.24,.26,.24,lx,1.8,lz,0,0xffe9a8);g.box(.3,.05,.3,lx,1.95,lz,0,0x2b2b2b)}break}}
   for(let i=0;i<NN;i++){const t=terr[i];if(!t)continue;const x=i%N,z=i/N|0;
     if(t>=3)continue;if(t==1){const c=T.terrC||T.rock,h=1.1+((x*7+z*13)%5)*.3;g.box(1,h,1,x+.5,h/2,z+.5,13,c,((x+z)%4)*.4);g.box(.7,.5,.7,x+.5+(((x*3)%3)-1)*.1,h+.2,z+.5,13,c,.8);if(T.terrC==0xbfe0f4||T.terrC==0xc8e4f4)g.cone(.3,.9,x+.5,h+.6,z+.5,0,0xe8f8ff)}
     else{g.box(1,.04,1,x+.5,.02,z+.5,0,0x9fd0f4);g.box(.8,.05,.8,x+.5,.025,z+.5,0,0xc8e6fb);if((x*5+z*3)%3==0)g.box(.5,.06,.4,x+.5,.03,z+.5,0,0xe8f4ff);
       for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N||terr[nz*N+nx]==2)continue;g.box(dx?.12:1,.25,dz?.12:1,x+.5+dx*.47,.1,z+.5+dz*.47,13,0x8a7a6a)}}}
   const okD=(x,z)=>x>.5&&z>.5&&x<N-.5&&z<N-.5&&!road[tileAt(x,z)]&&!terr[tileAt(x,z)]&&!ZT[tileAt(x,z)]&&!nearCastle(x|0,z|0,5);
-  for(let k=0;k<Math.round(70*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const c=T.bc||0x3f7a2c,s2=rnd(.7,1.15);g.box(.7*s2,.42*s2,.62*s2,x,.21*s2,z,6,c,Math.random());g.box(.46*s2,.3*s2,.44*s2,x+.12,.5*s2,z-.05,6,c,Math.random());if(Math.random()<.35)for(let j=0;j<3;j++)g.box(.07,.07,.07,x+rnd(-.3,.3),.45*s2,z+rnd(-.3,.3),0,0xe8304a)}
+  for(let k=0;k<Math.round(70*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const c=T.bc||0x3f7a2c,s2=rnd(.7,1.15);if(!bmAt(g,'bush',x,0,z,Math.random()*6.3,{leaf:c},s2)){g.box(.7*s2,.42*s2,.62*s2,x,.21*s2,z,6,c,Math.random());g.box(.46*s2,.3*s2,.44*s2,x+.12,.5*s2,z-.05,6,c,Math.random())}if(Math.random()<.35)for(let j=0;j<3;j++)g.box(.07,.07,.07,x+rnd(-.3,.3),.45*s2,z+rnd(-.3,.3),0,0xe8304a)}
   for(let k=0;k<Math.round(40*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;for(let j=0;j<3;j++)g.box(rnd(.12,.22),rnd(.06,.12),rnd(.12,.2),x+rnd(-.25,.25),.04,z+rnd(-.25,.25),13,T.rock,Math.random())}
   for(let k=0;k<Math.round(26*N/48);k++){const x=rnd(.5,N-.5),z=rnd(.5,N-.5);if(!okD(x,z))continue;const cap=Math.random()<.5?0xd03030:0xc89a5a;g.box(.06,.16,.06,x,.08,z,0,0xf0e6cc);g.box(.2,.08,.2,x,.19,z,0,cap);if(cap==0xd03030)g.box(.04,.02,.04,x+.05,.235,z,0,0xffffff)}
   for(let k=0;k<Math.round(14*N/48);k++){const x=rnd(1,N-1),z=rnd(1,N-1);if(!okD(x,z))continue;const r=Math.random()*PI;g.box(.22,.22,1.1,x,.11,z,7,null,r);g.box(.16,.16,.08,x+Math.sin(r)*.56,.12,z+Math.cos(r)*.56,0,0xc8a070,r)}
@@ -1307,10 +1307,10 @@ function uGeo(key,o){if(UG[key])return UG[key];const b=new GB(),k=o.kind,lea=0x6
     const lg=new GB();for(const sx of[-1,1]){lg.box(.14,.72,.16,sx*.17,-.36,0,0,0x6b4423);lg.box(.16,.1,.18,sx*.17,-.72,0,0,0x2b1d12)}
     return UG[key]={body:b.geo(),leg:lg.geo(),aR:new GB().box(.14,.4,.16,0,-.2,0,tt,tc).box(.06,.06,1.7,0,-.35,.55,0,0xc8b898).box(.1,.1,.22,0,-.35,1.45,0,steel).geo(),
       aL:new GB().box(.14,.4,.16,0,-.2,0,tt,tc).box(.06,.45,.38,-.1,-.3,.05,8,tc).geo(),pv:{lL:[0,.75,.45],lR:[0,.75,-.45],aR:[.3,1.85,-.05],aL:[-.3,1.85,-.05]}}}
-  b.box(.5,.6,.28,0,1.03,0,tt,tc);
-  if(o.ribs){for(const y of[.9,1.05,1.2])b.box(.52,.04,.3,0,y,0,0,0x3a3a3a)}else b.box(.52,.08,.3,0,.77,0,0,lea);
+  const BMh=bmOn('hum_torso');if(BMh)bmPut(b,'hum_torso','torso',{tunic:tc,belt:lea,skin},{tt});else b.box(.5,.6,.28,0,1.03,0,tt,tc);
+  if(o.ribs){for(const y of[.9,1.05,1.2])b.box(.52,.04,.3,0,y,0,0,0x3a3a3a)}else if(!BMh)b.box(.52,.08,.3,0,.77,0,0,lea);
   if(o.robe)b.box(.52,.5,.32,0,.6,0,tt,o.robe);
-  b.box(.38,.38,.38,0,1.54,0,0,skin);{const sd=new THREE.Color(skin).multiplyScalar(.82).getHex();for(const sx of[-1,1]){b.box(.09,.075,.02,sx*.09,1.57,.193,0,0xf6f2ea);b.box(.045,.06,.02,sx*.08,1.565,.199,0,eye);b.box(.1,.025,.02,sx*.09,1.627,.196,0,o.brow||0x3a2a1a)}b.box(.05,.06,.05,0,1.515,.205,0,sd);b.box(.12,.025,.02,0,1.455,.195,0,0x7a3a2a);b.box(.07,.06,.02,0,.77,.162,0,0xffcf40);
+  {const sd=new THREE.Color(skin).multiplyScalar(.82).getHex();if(BMh&&bmPut(b,'hum_head','torso',{skin,eye,brow:o.brow||0x3a2a1a,skind:sd,white:0xf6f2ea,mouth:0x7a3a2a})){}else{b.box(.38,.38,.38,0,1.54,0,0,skin);for(const sx of[-1,1]){b.box(.09,.075,.02,sx*.09,1.57,.193,0,0xf6f2ea);b.box(.045,.06,.02,sx*.08,1.565,.199,0,eye);b.box(.1,.025,.02,sx*.09,1.627,.196,0,o.brow||0x3a2a1a)}b.box(.05,.06,.05,0,1.515,.205,0,sd);b.box(.12,.025,.02,0,1.455,.195,0,0x7a3a2a);b.box(.07,.06,.02,0,.77,.162,0,0xffcf40)}
     if(o.girl){const hc=o.hairC||0x6b3a1a;b.box(.42,.12,.42,0,1.75,-.01,0,hc);b.box(.42,.42,.1,0,1.5,-.2,0,hc);b.box(.18,.36,.12,0,1.17,-.22,0,hc);b.box(.12,.12,.12,0,1.04,-.22,0,0xff7ab8);for(const sx of[-1,1]){b.box(.06,.34,.3,sx*.205,1.5,-.04,0,hc);b.box(.03,.03,.02,sx*.12,1.61,.2,0,0x111111);b.box(.06,.035,.01,sx*.13,1.5,.193,0,0xf0a0a8)}b.box(.14,.03,.02,0,1.455,.196,0,0xc0505a)}}
   if(o.ears)for(const sx of[-1,1])b.box(.24,.09,.06,sx*.28,1.58,0,0,skin);
   if(o.tusks)for(const sx of[-1,1])b.box(.05,.1,.05,sx*.1,1.42,.2,0,0xf2ecd8);
@@ -1326,7 +1326,7 @@ function uGeo(key,o){if(UG[key])return UG[key];const b=new GB(),k=o.kind,lea=0x6
   if(o.horns)for(const sx of[-1,1]){b.box(.09,.14,.09,sx*.15,1.88,.04,0,o.horns);b.box(.07,.1,.07,sx*.19,1.99,.04,0,o.horns);b.box(.05,.08,.05,sx*.22,2.07,.02,0,o.horns)}
   if(o.vein){b.box(.03,.42,.02,-.11,1.03,.15,0,o.vein);b.box(.03,.42,.02,.11,1.03,.15,0,o.vein);b.box(.26,.03,.02,0,1.15,.15,0,o.vein);b.box(.03,.42,.02,-.11,1.03,-.15,0,o.vein);b.box(.03,.42,.02,.11,1.03,-.15,0,o.vein)}
   const h=o.helm;
-  if(h=='crown'){b.box(.4,.1,.4,0,1.76,0,0,0x5a3a22);b.box(.42,.06,.42,0,1.8,0,0,o.crownC||gold);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.08,.13,.08,a*.16,1.88,c*.16,0,o.crownC||gold)}
+  if(BMh&&bmHelm(b,h,o,steel,gold)){}else if(h=='crown'){b.box(.4,.1,.4,0,1.76,0,0,0x5a3a22);b.box(.42,.06,.42,0,1.8,0,0,o.crownC||gold);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.08,.13,.08,a*.16,1.88,c*.16,0,o.crownC||gold)}
   else if(h=='steel'){b.box(.42,.18,.42,0,1.77,0,0,steel);b.box(.46,.04,.46,0,1.69,0,0,steel);b.box(.04,.14,.03,0,1.61,.2,0,steel)}
   else if(h=='hood'){b.box(.42,.2,.42,0,1.76,0,0,o.hoodC||0x4f6b3a);b.box(.44,.1,.1,0,1.66,-.18,0,o.hoodC||0x4f6b3a)}
   else if(h=='dark'){b.box(.44,.44,.44,0,1.56,0,0,0x2a2a32);b.box(.3,.05,.02,0,1.57,.225,0,0xff2020);b.box(.06,.25,.06,0,1.86,0,0,0x7a1d1d)}
@@ -1347,10 +1347,10 @@ function uGeo(key,o){if(UG[key])return UG[key];const b=new GB(),k=o.kind,lea=0x6
   else if(h=='nemes'){b.box(.46,.2,.46,0,1.78,0,0,0xffcf40);for(const sx of[-1,1])b.box(.1,.4,.16,sx*.25,1.45,.04,0,0x3a6ad8);b.box(.47,.06,.47,0,1.72,0,0,0x3a6ad8)}
   else if(h=='snake'){b.box(.46,.46,.5,0,1.56,.03,0,o.skin||0x5a2a6a);b.box(.5,.08,.4,0,1.84,-.05,0,0x3a1a4a);b.box(.05,.12,.04,-.05,1.38,.28,0,0xffffff);b.box(.05,.12,.04,.05,1.38,.28,0,0xffffff)}
   else if(h=='lion'){b.box(.5,.22,.5,0,1.8,-.02,0,0xd8a050);b.box(.5,.5,.12,0,1.5,-.26,0,0xd8a050);b.box(.08,.08,.06,-.14,1.92,.2,0,0xd8a050);b.box(.08,.08,.06,.14,1.92,.2,0,0xd8a050)}
-  if(o.cape)b.box(.48,.86,.04,0,1.0,-.18,8,o.cape,0,.1);
-  const leg=new GB();leg.box(.2,.56,.22,0,-.28,0,0,pants);leg.box(.22,.16,.27,0,-.64,.02,0,boot);
-  const aR=new GB();aR.box(.16,.28,.18,0,-.12,0,tt,tc);aR.box(.14,.32,.16,0,-.42,0,0,skin);const w=o.weapon;
-  if(w=='sword'){aR.box(.05,.05,.16,0,-.6,.04,0,lea);aR.box(.26,.05,.06,0,-.6,.14,0,steel);aR.box(.06,.035,o.blen||.7,0,-.6,.17+(o.blen||.7)/2,0,o.blade||0xe3e9ee)}
+  if(o.cape){if(!(BMh&&bmPut(b,'cape','cape',{cape:o.cape})))b.box(.48,.86,.04,0,1.0,-.18,8,o.cape,0,.1)}
+  const leg=new GB();if(BMh)bmPut(leg,'hum_leg','leg',{pants,boot});else{leg.box(.2,.56,.22,0,-.28,0,0,pants);leg.box(.22,.16,.27,0,-.64,.02,0,boot)}
+  const aR=new GB();if(BMh)bmPut(aR,'hum_arm','arm',{tunic:tc,skin},{tt});else{aR.box(.16,.28,.18,0,-.12,0,tt,tc);aR.box(.14,.32,.16,0,-.42,0,0,skin)}const w=o.weapon;
+  if(BMh&&bmWep(aR,w,o,lea,steel)){}else if(w=='sword'){aR.box(.05,.05,.16,0,-.6,.04,0,lea);aR.box(.26,.05,.06,0,-.6,.14,0,steel);aR.box(.06,.035,o.blen||.7,0,-.6,.17+(o.blen||.7)/2,0,o.blade||0xe3e9ee)}
   else if(w=='bow'){aR.box(.05,.95,.05,0,-.55,.14,0,0x7a5230);aR.box(.012,.9,.012,0,-.55,.06,0,0xeeeeee)}
   else if(w=='club'){aR.box(.1,.1,.5,0,-.58,.28,0,lea);aR.box(.2,.2,.26,0,-.58,.56,0,0x5a3d22)}
   else if(w=='spear'){aR.box(.05,.05,1.5,0,-.6,.45,0,0x8a6a42);aR.box(.09,.09,.22,0,-.6,1.25,0,o.tip||steel)}
@@ -1368,7 +1368,7 @@ function uGeo(key,o){if(UG[key])return UG[key];const b=new GB(),k=o.kind,lea=0x6
   else if(w=='horn'){aR.box(.08,.08,.36,0,-.6,.2,0,gold);aR.box(.2,.2,.12,0,-.6,.42,0,gold)}
   else if(w=='staffw'){aR.box(.05,.05,1.3,0,-.6,.4,0,0x6b4a2b);aR.box(.16,.16,.16,0,-.6,1.1,0,o.orb||0x9fe8ff)}
   else if(w=='fist')aR.box(.26,.26,.28,0,-.62,.02,0,o.c2);
-  const aL=new GB();aL.box(.16,.28,.18,0,-.12,0,tt,tc);aL.box(.14,.32,.16,0,-.42,0,0,skin);if(o.shield){aL.box(.05,.52,.42,-.1,-.42,.06,8,o.sc||tc);aL.box(.06,.12,.12,-.13,-.42,.06,0,steel)}if(o.golem)aL.box(.26,.26,.28,0,-.62,.02,0,o.c2);
+  const aL=new GB();if(BMh)bmPut(aL,'hum_arm','arm',{tunic:tc,skin},{tt});else{aL.box(.16,.28,.18,0,-.12,0,tt,tc);aL.box(.14,.32,.16,0,-.42,0,0,skin)}if(o.shield){if(!(BMh&&bmPut(aL,'shield','s',{shield:o.sc||tc,metal:steel}))){aL.box(.05,.52,.42,-.1,-.42,.06,8,o.sc||tc);aL.box(.06,.12,.12,-.13,-.42,.06,0,steel)}}if(o.golem)aL.box(.26,.26,.28,0,-.62,.02,0,o.c2);
   return UG[key]={body:b.geo(),leg:leg.geo(),aR:aR.geo(),aL:aL.geo()}}
 const CFG={pet_fox:{kind:'quad',col:0xd8742a,ears:1,tail:.5,bulk:.8,snout:.3},pet_wolf:{kind:'quad',col:0x8a8a8a,ears:1,tail:.45,bulk:.9,snout:.3},pet_boar:{kind:'quad',col:0x5a3a22,tusk:1,tail:.15,bulk:1.15,snout:.25},pet_bear:{kind:'quad',col:0x4a2e18,ears:1,tail:.1,bulk:1.4,snout:.22},pet_lion:{kind:'quad',col:0xd8a84a,mane:0x8a5a1a,tail:.55,bulk:1.15,snout:.22},pet_eagle:{kind:'bird',col:0x6b4a2b},pet_dragon:{kind:'dragon'},
   lumber:{tunic:BLUE,helm:'hair',hair:0x5a3a22,weapon:'axe'},miner:{tunic:BLUE,helm:'hard',weapon:'pick'},
@@ -3231,6 +3231,70 @@ renderSpb=function(){$('sbtabs').innerHTML=SBT.map(([k,n])=>`<button class="chip
  $('sbbody').innerHTML=h};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sbx]');if(b)for(const d of document.querySelectorAll('#sbbody details'))d.open=b.dataset.sbx=='1'});
 
+/* v6.48: models designed in Blender. The detail setting picks blocky (Low), smooth low-poly (Medium) or detailed (High) shapes.
+   If the model file can't load (the offline copy), everything keeps the built-in shapes. */
+const BM={ok:false,q:null,M:{},busy:false};
+const BMDEF={wall:0xe2ddd3,trim:0xd8d2c6,stone:0xc4bdb0,roof:0xffffff,dark:0x1a1a22,door:0xffffff,wood:0x8a6a42,metal:0x5a5f66,flag:0xffffff,gold:0xffcf40,moss:0x5a8a3a,
+  glow:0xb36bff,orb:0x9fe8ff,coil:0xc08040,fire:0xff7a1a,ice:0xbfe8ff,leaf:0x4f8f3a,leaf2:0x3f7a2c,bark:0x7a5230,rock:0x9a968f,ore:0xd88a4a,lea:0x6b4a2b,steel:0xb9c2ca,
+  blade:0xe3e9ee,string:0xeeeeee,skull:0xe6e1cf,eye:0x1e1e1e,white:0xf6f2ea,brow:0x3a2a1a,mouth:0x7a3a2a,skin:0xe8b48a,skind:0xbf946f,tunic:0x3d6fd8,pants:0x4a3b2e,
+  boot:0x2a211a,belt:0x6b4a2b,hair:0x5a3a22,crown:0xffcf40,hood:0x4f6b3a,hat:0x3a3aa0,hatb:0x2a2a70,cape:0x8a1a1a,shield:0x3d6fd8,
+  hst:0x5c4d80,hdk:0x352a50,hvoid:0x05020a,v1:0x9a2bff,v2:0xf0d0ff,hgd:0x7a3ad8,g1:0x7be0ff,g2:0xff6b8a,g3:0x8bff7a,g4:0xffd24a,g5:0xc97bff,g6:0xff9a3a};
+const BMID=new THREE.Matrix4(),BMC=new THREE.Color();
+GB.prototype.addAO=function(geo,m,tile,col,noAO){const P=geo.attributes.position,Nn=geo.attributes.normal,U=geo.attributes.uv,A=geo.attributes.color,I=geo.index;NM.getNormalMatrix(m);BMC.setHex(col==null?0xffffff:col);
+  const u0=(tile%4)*.25+PAD,v0=1-((tile/4|0)+1)*.25+PAD;
+  for(let k=0;k<P.count;k++){V.fromBufferAttribute(P,k).applyMatrix4(m);this.p.push(V.x,V.y,V.z);V2.fromBufferAttribute(Nn,k).applyMatrix3(NM).normalize();this.n.push(V2.x,V2.y,V2.z);
+    this.u.push(u0+U.getX(k)*TS,v0+U.getY(k)*TS);const a=noAO||!A?1:A.getX(k);this.c.push(BMC.r*a,BMC.g*a,BMC.b*a)}
+  for(let k=0;k<I.count;k++)this.i.push(I.getX(k)+this.o);this.o+=P.count;return this};
+function bmDecode(g){const B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),n=g.n;
+  const p=new Uint16Array(B(g.p).buffer),q=new Int8Array(B(g.q).buffer),u=B(g.u),a=B(g.a),ib=B(g.i),idx=g.I?new Uint32Array(ib.buffer):new Uint16Array(ib.buffer);
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),UV=new Float32Array(n*2),C=new Float32Array(n);
+  for(let k=0;k<n;k++){for(let j=0;j<3;j++){P[k*3+j]=g.mn[j]+p[k*3+j]*g.sc[j];N[k*3+j]=q[k*3+j]/127}UV[k*2]=u[k*2]/255;UV[k*2+1]=u[k*2+1]/255;C[k]=a[k]/255}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));
+  geo.setAttribute('uv',new THREE.BufferAttribute(UV,2));geo.setAttribute('color',new THREE.BufferAttribute(C,1));geo.setIndex(new THREE.BufferAttribute(idx,1));return{s:g.s,t:g.t,r:g.r,geo}}
+const bmOn=name=>BM.ok&&!!BM.M[name];
+/* add one part of a model to a geometry builder: cols recolours slots, tt fills the unit's tunic tile, rb takes the team-coloured roof pieces */
+function bmPut(b,name,part,cols,o={}){const m=BM.M[name];if(!m||!m[part])return false;
+  for(const e of m[part]){const tile=e.t<0?(o.tt==null?8:o.tt):e.t;let col=cols&&cols[e.s];if(col==null)col=tile>0&&e.t>=0?0xffffff:BMDEF[e.s];if(col==null)col=0xffffff;
+    (e.r&&o.rb?o.rb:b).addAO(e.geo,o.M||BMID,tile,col,o.noAO)}return true}
+function bmGeoOf(name,parts,cols,o={}){const b=new GB();let any=false;for(const p of parts)any=bmPut(b,name,p,cols,o)||any;return any?b.geo():null}
+function bmAt(b,name,x,y,z,ry,cols,s=1){if(!BM.ok||!BM.M[name])return false;M4.compose(V3.set(x,y,z),Q.setFromEuler(E.set(0,ry||0,0)),S3.set(s,s,s));return bmPut(b,name,'t',cols,{M:M4.clone()})}
+function bmQ(){const q=SET.q||'auto';if(q=='low'||q=='med'||q=='high')return q;return matchMedia('(pointer:coarse)').matches?'low':'med'}
+function bmClear(){for(const C of[CG,TG,UG])for(const k in C)delete C[k]}
+function bmLoad(){const q=bmQ();if(BM.busy||q===BM.q)return;BM.busy=true;const v=(document.querySelector('.ver')||{}).textContent||'';
+  fetch('models/'+q+'.json?'+encodeURIComponent(v)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const M={};for(const nm in d){M[nm]={};for(const part in d[nm])M[nm][part]=d[nm][part].map(bmDecode)}
+    BM.M=M;BM.q=q;BM.ok=true;BM.busy=false;bmClear();bmSwap()}).catch(()=>{BM.busy=false;BM.q=q;if(!BM.M||!Object.keys(BM.M).length)BM.ok=false})}
+/* things built once at startup get their new shapes here */
+function bmSwap(){if(!BM.ok)return;
+  const g1=bmGeoOf('goldore',['t'],{rock:0xe8dcc0}),g2=bmGeoOf('crysore',['t'],{rock:0x77707a,glow:0xb070ff});if(g1)NIM.gold.geometry=g1;if(g2)NIM.crys.geometry=g2;
+  if(BM.M.hollow){const H={d:bmGeoOf('hollow',['hd']),g:bmGeoOf('hollow',['hg'],null,{noAO:true}),wd:bmGeoOf('hollow',['hwd']),wg:bmGeoOf('hollow',['hwg'],null,{noAO:true}),sh:bmGeoOf('hollow',['hsh'],null,{noAO:true})};for(const k in H)if(H[k])HOLG[k]=H[k]}
+  if(state=='menu'&&typeof TH!='undefined'&&TH){try{const[a,b]=treeGeos(TH);NIM.pine.geometry=a;NIM.oak.geometry=b;NIM.rock.geometry=rockGeo(13,TH.rock);NIM.ore.geometry=rockGeo(10,TH.rock)}catch(e){}}}
+setTimeout(bmLoad,0);setInterval(()=>{if(bmQ()!==BM.q)bmLoad()},2000);
+/* castles */
+{const _cs=castleGeoS;castleGeoS=function(lv,enemy){const nm=lv>1?'castle2':'castle1';if(!bmOn(nm))return _cs(lv,enemy);const S=cSty(),k='B'+curMap+lv+'_'+enemy+BM.q;if(CG[k])return CG[k];
+  const b=new GB(),r=new GB(),t=enemy?cdk(S.w,.72):S.w,M=new THREE.Matrix4();if(enemy)M.makeRotationY(PI);
+  const cols={wall:t,stone:t,trim:S.tr,roof:enemy?S.re:S.r,flag:enemy?0xc0392b:0x3d6fd8,wood:0x6b4a2b,metal:0x4a4a50},o={M,rb:r};
+  bmPut(b,nm,'base',cols,o);bmPut(b,nm,'roof',cols,o);bmPut(b,nm,S.dome?'roof_dome':S.flat?'roof_flat':'roof_cone',cols,o);if(lv>=3)bmPut(b,nm,'gold3',cols,o);if(enemy)bmPut(b,nm,'skull',cols,o);
+  return CG[k]=[b.geo(),r.geo()]}}
+{const _gg=gateGeoS;gateGeoS=function(){const S=cSty();if(!bmOn('gate')||(S.g&&S.g!='wood'))return _gg();return bmGeoOf('gate',['gate'],{wall:S.w,metal:0x4a4a50})}}
+/* defense towers: Medium and High store levels 1, 3 and 5 and stretch them for 2 and 4 */
+{const _tg=towerGeo,TH0={archer:2.6,cannon:1.1,mage:2.3,ballista:.9,flame:1.5,tesla:1.8,frost:2,mortar:.7,sentry:.7};
+  towerGeo=function(type,lv){let nm='tw_'+type+lv,sy=1;if(!TH0[type]||!BM.ok)return _tg(type,lv);
+    if(!BM.M[nm]){if(lv==2&&BM.M['tw_'+type+1]){nm='tw_'+type+1;sy=1+.6/TH0[type]}else if(lv==4&&BM.M['tw_'+type+3]){nm='tw_'+type+3;sy=1+.4/(TH0[type]+.6)}else return _tg(type,lv)}
+    const k='B'+type+lv+BM.q;if(TG[k])return TG[k];const b=new GB(),r=new GB(),M=new THREE.Matrix4().makeScale(1,sy,1);
+    const cols={trim:0xc9962e,wall:0xe2ddd3,stone:0xc4bdb0,dark:0x22201e,glow:0xb36bff,metal:0x5a5a62};bmPut(b,nm,'base',cols,{M,rb:r});bmPut(b,nm,'roof',cols,{M,rb:r});
+    return TG[k]=[b.geo(),r.geo()]}}
+/* trees and rocks on the normal maps */
+{const _tr=treeGeos;treeGeos=function(T){const a=_tr(T);if(a[0]===pineG&&bmOn('pine')&&bmOn('oak'))return[bmGeoOf('pine',['t']),bmGeoOf('oak',['t'])];return a}}
+{const _rg=rockGeo;rockGeo=function(tile,c){const nm=tile==10?'ore':'rock';if(!bmOn(nm))return _rg(tile,c);const base=new THREE.Color(0x9a968f).multiply(new THREE.Color(c==null?0xffffff:c)).getHex();
+  const b=new GB();for(const e of BM.M[nm].t){const col=e.s=='rock'?(e.t>0?c:base):e.s=='moss'?0x5a8a3a:BMDEF[e.s];b.addAO(e.geo,BMID,e.t,col)}return b.geo()}}
+/* helmets and weapons for people */
+function bmHelm(b,h,o,steel,gold){const m={crown:['h_crown',{hair:0x5a3a22,crown:o.crownC||gold,glow:0xff3a5a}],steel:['h_steel',{steel}],hood:['h_hood',{hood:o.hoodC||0x4f6b3a}],
+  plate:['h_plate',{steel,eye:0x111111,flag:BLUE}],hair:['h_hair',{hair:o.hair||0x5a3a22}],mage:['h_mage',{hat:o.hatC,hatb:new THREE.Color(o.hatC||0x3a3aa0).multiplyScalar(.7).getHex(),gold:0xd4ac0d}]}[h];
+  return !!m&&bmPut(b,m[0],'h',m[1])}
+function bmWep(b,w,o,lea,steel){const m={sword:['w_sword',{lea,steel,blade:o.blade||0xe3e9ee}],bow:['w_bow',{wood:0x7a5230,lea}],spear:['w_spear',{wood:0x8a6a42,steel:o.tip||steel}],axe:['w_axe',{lea,steel}],
+  club:['w_club',{lea,wood:0x5a3d22,steel}],staffw:['w_staffw',{wood:0x6b4a2b,orb:o.orb||0x9fe8ff}],mace:['w_mace',{lea,metal:o.maceC||0x666b72}],hammer:['w_hammer',{lea,metal:0x8a8a8f}],daggers:['w_daggers',{lea,blade:0xc8ccd0}]}[w];
+  if(!m)return false;let M=null;if(w=='sword'&&o.blen&&o.blen!=.7){M=new THREE.Matrix4().makeTranslation(0,-.6,0).multiply(new THREE.Matrix4().makeScale(1,1,o.blen/.7)).multiply(new THREE.Matrix4().makeTranslation(0,.6,0))}
+  return bmPut(b,m[0],'w',m[1],M?{M}:{})}
 /* v6.37: an optional tutorial you can skip at any step */
 {
 const touch=()=>matchMedia('(pointer:coarse)').matches;
@@ -4569,7 +4633,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.38</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.48</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
