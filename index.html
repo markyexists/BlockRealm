@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v8.18</title>
+<title>Tower Tantrum v8.28</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -2205,7 +2205,7 @@ function stepSwarm(dt){const S=swarm;if(!S)return;S.life-=dt;S.fr++;if(S.life<=0
   if(S.fr%8==0){const src={x:S.own.x,z:S.own.z,team:T};for(const[v,dm]of S.acc){if(v.isCastle){if(!v.inv)hitCastle(v,dm*.5)}else if(!v.dead)hurt(v,dm,src)}S.acc.clear()}}
 
 /* ================= v4.22 campaign: one map at a time, each one harder ================= */
-const CAMP=[{m:'meadow',a:1,b:20},{m:'river',a:21,b:27},{m:'poison',a:28,b:34},{m:'ocean',a:35,b:41},{m:'lavaf',a:42,b:50},{m:'skyc',a:51,b:57},{m:'saw',a:58,b:64},{m:'firebl',a:65,b:71},{m:'icef',a:72,b:80},{m:'cloudb',a:81,b:87},{m:'aztec',a:88,b:94},{m:'tree',a:95,b:102},{m:'udcity',a:103,b:110},{m:'web',a:111,b:117},{m:'flower',a:118,b:124},{m:'maze',a:125,b:132},{m:'whirl',a:133,b:140},{m:'solar',a:141,b:145},{m:'cosmic',a:146,b:150}],CAMPMAX=150;
+const CAMP=[{m:'meadow',a:1,b:10},{m:'river',a:11,b:17},{m:'poison',a:18,b:24},{m:'ocean',a:25,b:31},{m:'lavaf',a:32,b:38},{m:'skyc',a:39,b:46},{m:'saw',a:47,b:54},{m:'firebl',a:55,b:62},{m:'icef',a:63,b:70},{m:'cloudb',a:71,b:78},{m:'aztec',a:79,b:86},{m:'tree',a:87,b:94},{m:'udcity',a:95,b:102},{m:'web',a:103,b:110},{m:'flower',a:111,b:118},{m:'maze',a:119,b:126},{m:'whirl',a:127,b:134},{m:'solar',a:135,b:142},{m:'cosmic',a:143,b:150}],CAMPMAX=150;
 const campI=()=>Math.max(0,Math.min(CAMP.length-1,PS.camp|0));
 const campMap=()=>CAMP[campI()].m;
 const campOf=k=>CAMP.findIndex(c=>c.m==k);
@@ -2239,7 +2239,7 @@ function buildZones(){if(window.C3R)window.C3R();const T=MAPS[curMap]||MAPS.mead
   else if(ZON=='lava'){for(const[z0,ph]of[[.37,0],[.62,2]])for(let x=0;x<N;x++){const zc=z0*N+Math.sin(x*.22+ph)*1.8;for(let z=Math.floor(zc-1.2);z<=Math.ceil(zc+1.2);z++){if(z<0||z>=N)continue;const i=z*N+x;if(Math.abs(z+.5-zc)<1.25&&!road[i]&&!nearCastle(x,z,4))ZT[i]=3}}}
   for(let i=0;i<NN;i++)if(ZT[i]==1||ZT[i]==2){road[i]=0;blockT[i]=ZON=='isles'?1:0}}
 const zOpen=i=>ZT[i]==1||ZT[i]==2;
-function zBlocked(u,x,z){if(u.sea){x=x|0;z=z|0;return x<0||z<0||x>=N||z>=N||ZT[z*N+x]!=1}if(!ZON||ZON=='lava')return false;x=x|0;z=z|0;if(x<0||z<0||x>=N||z>=N)return false;const t=ZT[z*N+x];if(t!=1&&t!=2)return false;if(ZON=='isles')return!(u.fly||u.cv||u.wander||u.player);
+function zBlocked(u,x,z){if(window.TTLOW&&!u.sea){const t0=ZT[(z|0)*N+(x|0)];if(t0==1)return false}if(u.sea){x=x|0;z=z|0;return x<0||z<0||x>=N||z>=N||ZT[z*N+x]!=1}if(!ZON||ZON=='lava')return false;x=x|0;z=z|0;if(x<0||z<0||x>=N||z>=N)return false;const t=ZT[z*N+x];if(t!=1&&t!=2)return false;if(ZON=='isles')return!(u.fly||u.cv||u.wander||u.player);
   if(u.fly||u.civ||u.wander||u.cv||u.work||u.team!='p'||u.remote)return false;if(u.player)return u.flyT>0||u.hover||Math.abs(u.y)>.08?false:t==1?!have.boat:false;if(u.pet)return false;
   return t==1?!have.tboat:!(have.tjet&&(u.fuel==null||u.fuel>0))}
 const BOATG=new GB().box(.9,.22,1.5,0,-.18,0,0,0x7a5230).box(.95,.12,.14,0,-.02,.7,0,0x5a3a22).box(.95,.12,.14,0,-.02,-.7,0,0x5a3a22).box(.12,.12,1.5,-.45,-.02,0,0,0x5a3a22).box(.12,.12,1.5,.45,-.02,0,0,0x5a3a22).box(.05,1.1,.05,0,.5,-.3,0,0x6b4a2b).box(.03,.6,.5,0,.65,-.32,0,0xf2ecd8).geo();
@@ -3448,9 +3448,9 @@ html body .card .chips>*,html body .card [id$="tabs"]>*{flex:none}
 /* v7.28: Green Meadow teaches the game one step at a time, checkpoints and quick retries */
 {
 const UNL=[[1,{b:['wall','archer'],h:['soldier','bowman']}],[2,{b:['barr'],h:['lumber']}],[3,{b:['cannon'],h:['miner']}],[4,{h:['spear','medic']}],
- [6,{b:['mage'],p:['heal'],f:['xf1','xf2','xf3']}],[7,{b:['spike','mine'],h:['mace','merc']}],[8,{h:['ram','cata']}],[9,{p:['frost','storm']}],
- [11,{b:['ballista'],h:['halberd','shieldb','xbowman']}],[12,{h:['kami','cav'],p:['poison','tsunami']}],[13,{b:['flame','frost'],h:['stower','grap']}]];
-const ALL=15;
+ [5,{b:['mage'],p:['heal'],f:['xf1','xf2','xf3']}],[6,{b:['spike','mine'],h:['mace','merc']}],[7,{h:['ram','cata']}],[8,{p:['frost','storm'],b:['ballista'],h:['halberd','shieldb','xbowman']}],
+ [9,{h:['kami','cav','stower','grap'],p:['poison','tsunami'],b:['flame','frost']}]];
+const ALL=10;
 const ulv=(ns,k)=>{for(const[L,o]of UNL)if(o[ns]&&o[ns].includes(k))return L;return ALL};
 const lrnOn=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET&&!window.TTCUST&&curMap=='meadow'&&(PS.camp|0)==0&&!(typeof TESTER=='function'&&TESTER());
 const reached=()=>Math.max(level,((PS.bestMap||{}).meadow||0)+1);
@@ -3474,16 +3474,15 @@ const mark=(sel,ns)=>{for(const b of document.querySelectorAll(sel)){const k=b.d
 /* lessons: one thing to learn on each early level, with a reward */
 const LES={1:['Press Attack Now when you are ready',()=>phase=='battle'?1:0,1],
  2:['Hit trees to gather 8 wood',()=>CNT.wood,8],3:['Build a cannon tower',()=>CNT.t_cannon||0,1],4:['Upgrade a tower: walk up to it and press Upgrade',()=>CNT.upg,1],
- 5:['Craft something at the crafting table',()=>stats.crafted,1],6:['Build a mage tower',()=>CNT.t_mage||0,1],7:['Place a trap on the enemy path',()=>CNT.trap,1],
- 8:['Hire a siege engine to smash their gate',()=>CNT.siege,1],9:['Use a power from the Powers menu',()=>CNT.pow,1],10:['Defeat the king',()=>stats.bosses,1],
- 11:['Change your army orders with the flag button',()=>P&&P.order!=LS.ord0?1:0,1],12:['Mine 6 stone from rocks',()=>CNT.stone,6]};
+ 5:['Build a mage tower',()=>CNT.t_mage||0,1],6:['Place a trap on the enemy path',()=>CNT.trap,1],7:['Hire a siege engine to smash their gate',()=>CNT.siege,1],
+ 8:['Use a power from the Powers menu',()=>CNT.pow,1],9:['Change your army orders with the flag button',()=>P&&P.order!=LS.ord0?1:0,1],10:['Defeat the king',()=>stats.bosses,1]};
 const TIPS={1:'A practice level: your towers and army are ready and your castle can\'t fall. Look around, try the menus, then press Attack Now.',2:'Walk up to a tree and hit it. Wood builds walls and barricades.',3:'Cannons hurt groups of enemies. Rocks give stone: hit them, or hire a Miner.',
- 4:'Upgraded towers hit harder. Spearmen keep enemies away, medics heal.',5:'Stand by the crafting table and press Craft (C). Better weapons make you stronger.',6:'Mage towers slow enemies. Healing Rain heals you, your army and your gate.',
- 7:'Spikes and mines hurt enemies that walk over them.',8:'Rams and catapults break the enemy gate fast.',9:'Powers cost gold and need time to recharge.',10:'Every 10 levels a king rides out. Beat him for a big reward.',
- 11:'Follow keeps your army with you, Charge sends it at the enemy, Hold keeps it at your gate.',12:'Kamikazes, cavalry and new powers are ready.',13:'Flame and frost towers, and more siege engines.',15:'Everything is unlocked. Good luck, commander!'};
+ 4:'Upgraded towers hit harder. Spearmen keep enemies away, medics heal.',5:'Mage towers slow enemies. Healing Rain heals you, your army and your gate. Craft better weapons at the table (C).',6:'Spikes and mines hurt enemies that walk over them.',
+ 7:'Rams and catapults break the enemy gate fast.',8:'Powers cost gold and need time to recharge. Ballistas, halberdiers and crossbowmen are ready too.',9:'Follow keeps your army with you, Charge sends it at the enemy, Hold keeps it at your gate. Kamikazes, cavalry, flame and frost towers are ready.',
+ 10:'Everything is unlocked! Every 10 levels a king rides out. Beat him and the next map opens.'};
 const LS={lv:-1,base:{},done:false,ord0:null,best0:0,beat:false};
 const snap=()=>({wood:CNT.wood,stone:CNT.stone,upg:CNT.upg,trap:CNT.trap,pow:CNT.pow,siege:CNT.siege,crafted:stats.crafted,bosses:stats.bosses,t_cannon:CNT.t_cannon||0,t_mage:CNT.t_mage||0});
-function goalNow(){const g=LES[level];if(!g||!lrnOn())return null;const b=LS.base,raw=g[1]();const key={2:'wood',3:'t_cannon',4:'upg',5:'crafted',6:'t_mage',7:'trap',8:'siege',9:'pow',10:'bosses',12:'stone'}[level];return[g[0],Math.min(g[2],raw-(key?b[key]||0:0)),g[2]]}
+function goalNow(){const g=LES[level];if(!g||!lrnOn())return null;const b=LS.base,raw=g[1]();const key={2:'wood',3:'t_cannon',4:'upg',5:'t_mage',6:'trap',7:'siege',8:'pow',10:'bosses'}[level];return[g[0],Math.min(g[2],raw-(key?b[key]||0:0)),g[2]]}
 const ico=(ns,k)=>ns=='b'?(BICO[k]||''):ns=='h'?(HICO[k]||''):ns=='p'?(PICO[k]||''):'';
 document.body.insertAdjacentHTML('beforeend','<div id="unl" hidden></div>');
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -3613,7 +3612,7 @@ const TOUR=[
  {w:1,t:'The forest sign',d:()=>`This sign points to the forest. Chop trees there for wood: walk up to one and ${coarse()?'tap HIT':'press '+kn('atk')+' or click'}.`},
  {s:'#pb',t:'Pause',d:()=>'Settings, music, your keys, and a hands-on tutorial if you want one.'},
  {k:1,t:'Keyboard shortcuts',d:()=>keysHTML()+'<p style="margin-top:6px;font-size:13px">You can change any key in Settings.</p>',pc:1},
- {t:'Now explore!',d:()=>'Try every button and menu. Over the next 20 levels you\'ll unlock all of the standard troops, towers and powers, a few at a time. Win a level, collect your reward, and go again!',last:1}];
+ {t:'Now explore!',d:()=>'Try every button and menu. Over the next 10 levels you\'ll unlock all of the standard troops, towers and powers, a few at a time. Win a level, collect your reward, and go again!',last:1}];
 let TI=-1;
 function visEl(sel){const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();if(r.width<4||r.height<4||getComputedStyle(e).visibility=='hidden'||e.closest('[hidden]'))return null;return r}
 function steps(){return TOUR.filter(s=>(!s.pc||!coarse())&&(!s.s||visEl(s.s))&&(!s.w||(sign&&sign.visible)))}
@@ -3711,7 +3710,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#restart')&&state=='p
 
 /* ---- difficulty: a little harder later on, and it adapts to how well you play ---- */
 const sk=()=>Math.max(.85,Math.min(1.25,PS.sk||1));
-const dFac=L=>{if(!soloR())return 1;const m=1+.5*Math.max(0,Math.min(1,(L-20)/160));return m*(L<=10?Math.min(1,sk()):sk())};
+const dFac=L=>{if(!soloR())return 1;const m=1+.5*Math.max(0,Math.min(1,(L-10)/140));return m*(L<=10?Math.min(1,sk()):sk())};
 /* ---- twists: every level asks for a different plan ---- */
 const TW={
  armor:{n:'Armored Foes',h:'Arrows, swords and soldiers do half damage. Cannons, mages, fire, frost and powers hit fully.'},
@@ -4036,6 +4035,95 @@ document.addEventListener('click',e=>{const h=e.target.closest('[data-hub]');if(
  const u=e.target.closest('[data-hu]');if(u&&$('card').contains(u)){e.stopImmediatePropagation();const id=u.dataset.hu,t=$(id)||document.querySelector('#card .'+id);if(t)t.click();setTimeout(()=>{const b=document.querySelector('[data-hu=must]');if(b)b.textContent=SET.mus?'Music on':'Music off'},50)}},true);
 addEventListener('keydown',e=>{if(e.code=='Escape'&&state=='menu'&&!$('ov').hidden&&$('card').dataset.v&&$('card').dataset.v!='hub'&&document.querySelector('#card .hubv')&&!document.querySelector('.ov:not(#ov):not([hidden])')){e.preventDefault();HUBV='hub';applyView()}});
 setTimeout(()=>{try{applyView()}catch(e){}},0);
+}
+
+/* v8.28: every map gets its own signature event, and an intro card the first time you reach it */
+{
+const evOK=()=>state=='play'&&phase=='battle'&&!NET&&!ARCH&&MODE!='pvp'&&P;
+const D=b=>(b+level*1.1)*(TH.diff||1)*.55;
+const LV=()=>level;
+function hitAll(x,z,r,dmg,o,src){for(const u of units){if(u.dead||u.civ||!u.team||u.cv||u.wander)continue;if(Math.hypot(u.x-x,u.z-z)>r+(u.rad||.4))continue;if(u.player&&(u.inv>0))continue;hurt(u,u.player?Math.min(dmg,u.max*.14):dmg,src||{x,z},o||{})}}
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+const mbas=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o==null?.5:o,depthWrite:false});
+const BX=(G,w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);G.add(m);return m};
+const okT=(x,z)=>x>=2&&z>=2&&x<N-2&&z<N-2&&(ZT.length!=NN||ZT[(z|0)*N+(x|0)]!=2);
+function spot(half){for(let k=0;k<40;k++){const x=rnd(6,N-6),z=half=='p'?rnd(N/2+2,FRONTZ+3):half=='e'?rnd(EC[1]+8,N/2-2):rnd(EC[1]+8,FRONTZ+3);if(!okT(x,z))continue;if(cheb(x,z,OC[0],OC[1])<6||cheb(x,z,EC[0],EC[1])<6)continue;return[x,z]}return[N/2,N/2]}
+function nearP(r){const a=P;return[Math.max(4,Math.min(N-4,a.x+rnd(-r,r))),Math.max(EC[1]+8,Math.min(FRONTZ+3,a.z+rnd(-r,r)))]}
+/* a warning square on the ground, then something falls and hits everyone there */
+function strike(x,z,o){o=o||{};const r=o.r||1.6,del=o.del||1.4,col=o.col||0xff7a1a;const mk=new THREE.Mesh(new THREE.BoxGeometry(r*2,.05,r*2),mbas(o.mk||0xff3a2a,.35));mk.position.set(x,.06,z);
+ const rock=new THREE.Group();BX(rock,o.s||.9,o.s||.9,o.s||.9,0,0,0,col);if(o.s2)BX(rock,o.s2,o.s2,o.s2,.2,.3,.1,o.c2||col);rock.position.set(x,16,z);scene.add(rock);let t=0;
+ addFx(mk,dt=>{if(state!='play'){scene.remove(rock);return false}t+=dt;mk.material.opacity=.2+.25*Math.abs(Math.sin(t*10));const f=Math.min(1,t/del);rock.position.y=16*(1-f*f)+.4;rock.rotation.x+=dt*4;rock.rotation.z+=dt*3;
+  if(t>=del){scene.remove(rock);burst(x,.6,z,col,16,1.3);dust(x,z,12);hitAll(x,z,r,o.dmg||D(16),o.o);if(o.pool)pool(x,z,r*.9,o.pool[1],o.pool[0],o.pool[2],'all');if(o.after)o.after(x,z);if(Math.hypot(P.x-x,P.z-z)<10)sfx('boom');return false}return true})}
+function bolt3(x,z,col){const m=new THREE.Mesh(new THREE.BoxGeometry(.25,24,.25),mbas(col||0xfff27a,.9));m.position.set(x,12,z);let t=0;addFx(m,dt=>{t+=dt;m.material.opacity=.9*(1-t/.35);return t<.35})}
+function pickup(G,x,z,life,on,bob){let t=0;G.position.set(x,0,z);addFx(G,dt=>{if(state!='play'){scene.remove(G);return false}t+=dt;if(bob)G.position.y=.15+Math.sin(t*3)*.12;G.rotation.y+=dt*1.2;if(P&&!P.dead&&Math.hypot(P.x-G.position.x,P.z-G.position.z)<1.4){on(G.position.x,G.position.z);scene.remove(G);return false}if(t>life){burst(G.position.x,.5,G.position.z,0xaaaaaa,6);scene.remove(G);return false}return true});return G}
+const fx=window.TTFX||{confetti(){},coinFly(){}};
+const once={};let fires=0;
+/* ---- the 18 map events ---- */
+const EVT={
+ river:{n:'River Loot',d:'Loot crates and enemy rafts float down the river. Grab the crates before they drift away!',ev:[16,24],fire(){const L=window.RIVL||[];const pts=L.filter(p=>p[1]>N/2);const p=pts.length?pts[Math.random()*pts.length|0]:spot('p');
+  if(fires%2==0){const G=new THREE.Group();BX(G,.9,.6,.9,0,.3,0,0xa8743c);BX(G,1.3,.12,1.3,0,.02,0,0x6a4420);let i=L.indexOf(p);pickup(G,p[0],p[1],30,(x,z)=>{const g=100+LV()*25;gain('gold',g);gain('wood',8+LV());bmsg(`River crate: +${g} gold and wood!`,'good');sfx('cap');fx.coinFly(8)},true);
+    if(i>=0){let k=i;const st=setInterval(()=>{if(!G.parent){clearInterval(st);return}k=(k+3)%L.length;G.position.x=L[k][0];G.position.z=L[k][1]},700)}msg('A loot crate is floating down the river!','good')}
+  else{const n=2+Math.min(4,LV()/30|0);for(let k=0;k<n;k++){const e=spawnEnemy(LV()>40?'orc':'skel',p[0]+rnd(-1,1),p[1]+rnd(-1,1));if(e){e.wp=null}burst(p[0],.3,p[1],0x7ac8ff,10)}msg('An enemy raft lands on your side!','bad')}}},
+ poison:{n:'Gas Bubbles',d:'Swamp gas bubbles up and bursts into poison. Every so often a toxic fog rolls in.',ev:[9,13],fire(){for(let k=0;k<3;k++){const[x,z]=k==0?nearP(6):spot();const G=new THREE.Group();const b=BX(G,1,1,1,0,.5,0,0x6ad83a);b.material.transparent=true;b.material.opacity=.75;G.position.set(x,0,z);let t=0;
+   addFx(G,dt=>{if(state!='play')return false;t+=dt;const s=.3+t*.6;b.scale.set(s,s,s);b.position.y=s/2;if(t>=2.2){burst(x,.8,z,0x6ad83a,18,1.2);hitAll(x,z,2,D(10),{pois:[3+LV()*.08,4]});pool(x,z,1.5,3+LV()*.05,'pois',5,'all');return false}return true})}
+  if(fires%3==2){const f=scene.fog,c=f.color.getHex(),n0=f.near,f0=f.far;f.color.setHex(0x6a9a3a);f.near=8;f.far=38;msg('A toxic fog rolls in!','bad');setTimeout(()=>{f.color.setHex(c);f.near=n0;f.far=f0},11000)}}},
+ ocean:{n:'Sharks and Storms',d:'Sharks circle in the water and bite anyone swimming near them. Storms whip up the sea.',ev:[14,20],fire(){if(fires%2==0){let p=null;for(let k=0;k<50&&!p;k++){const x=rnd(6,N-6),z=rnd(EC[1]+6,FRONTZ+6);if(ZT[(z|0)*N+(x|0)]==1)p=[x,z]}if(!p)return;
+   const G=new THREE.Group();BX(G,.15,.7,.5,0,.35,0,0x4a5560);BX(G,.15,.4,.3,0,.75,-.1,0x4a5560);let a=0,t=0;const[cx,cz]=p;addFx(G,dt=>{if(state!='play')return false;t+=dt;a+=dt*.9;const x=cx+Math.cos(a)*3,z=cz+Math.sin(a)*3;G.position.set(x,0,z);G.rotation.y=-a;if(Math.random()<.3)burst(x,.1,z,0xd8f0ff,1,.3);
+    for(const u of units)if(!u.dead&&!u.fly&&u.team&&Math.hypot(u.x-x,u.z-z)<1.3&&ZT[(u.z|0)*N+(u.x|0)]==1&&(u._shk||0)<time){u._shk=time+1;hurt(u,u.player?Math.min(D(14),u.max*.1):D(14),{x,z});burst(u.x,.4,u.z,0xc0392b,6)}return t<22});msg('A shark fin is circling in the water!','bad')}
+  else{flashUI('#c8d8ff');msg('A storm hits the sea!','bad');for(let k=0;k<5;k++)setTimeout(()=>{const[x,z]=spot();bolt3(x,z);hitAll(x,z,1.6,D(14),{shock:1})},k*500)}}},
+ lavaf:{n:'Eruptions',d:'The volcano erupts and rains lava rocks across the battlefield. Watch for the red squares!',ev:[18,26],fire(){bmsg('The volcano erupts!','bad');flashUI('#ff9a5a');for(let k=0;k<8;k++)setTimeout(()=>{const[x,z]=k%3==0?nearP(5):spot();strike(x,z,{col:0x4a2a1a,s2:.5,c2:0xff5a1a,dmg:D(18),pool:['lava',6+LV()*.1,4],o:{burn:[4+LV()*.1,3]}})},k*380)}},
+ skyc:{n:'Wind Gusts',d:'Strong winds blow across the islands and push everyone sideways. Don\'t get blown off!',ev:[18,26],fire(){const dir=Math.random()<.5?1:-1;msg(`A wind gust blows from the ${dir>0?'left':'right'}!`,'bad');let t=0;const g=new THREE.Group();scene.add(g);
+  addFx(null,dt=>{if(state!='play'){scene.remove(g);return false}t+=dt;for(const u of units){if(u.dead||u.fly||!u.team||u.siege)continue;const nx=u.x+dir*1.5*dt;if(okT(nx,u.z)&&okT(nx+dir*.6,u.z))u.x=nx}
+   if(Math.random()<.6){const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.06),mbas(0xffffff,.6));m.position.set(P.x-dir*12,rnd(.5,3),P.z+rnd(-8,8));g.add(m)}for(const m of [...g.children]){m.position.x+=dir*dt*18;if(Math.abs(m.position.x-P.x)>14)g.remove(m)}if(t>6){scene.remove(g);return false}return true})}},
+ saw:{n:'Faster Saws and the Lever',d:'The saws speed up every time. Hit the lever by your castle to stop them for a while.',ev:[20,28],fire(){for(const S of SAWS){S.sp0=S.sp0||S.sp;if(Math.abs(S.sp)<Math.abs(S.sp0)*2.4)S.sp*=1.15}msg('The saws speed up! The lever by your castle stops them.','bad')},start(){const G=new THREE.Group();BX(G,.6,.5,.6,0,.25,0,0x5a5a62);const h=BX(G,.12,.9,.12,0,.8,0,0xc0392b);BX(G,.25,.25,.25,0,1.25,0,0xffd84a);const x=N/2+5.5,z=FRONTZ+3;G.position.set(x,0,z);let cd=0;
+  addFx(G,dt=>{if(state=='menu'||state=='over'){scene.remove(G);return false}cd-=dt;h.rotation.z=cd>30?.6:-.4;if(cd<=0&&P&&Math.hypot(P.x-x,P.z-z)<1.4){cd=45;const keep=SAWS.map(S=>S.sp);for(const S of SAWS)S.sp=0;bmsg('Lever pulled! The saws stop for 12 seconds.','good');sfx('cap');setTimeout(()=>{SAWS.forEach((S,i)=>S.sp=keep[i]||S.sp0||1)},12000)}return true})}},
+ firebl:{n:'Capture a Cannon',d:'Stand next to a glowing fire cannon to take it over. For a while it shoots at the enemy instead of at everyone.',ev:[22,30],fire(){if(!FBL.length)return;const c=FBL[Math.random()*FBL.length|0];if(c.mine)return;const beam=new THREE.Mesh(new THREE.BoxGeometry(.6,10,.6),mbas(0x7ad8ff,.35));beam.position.set(c.x,5,c.z);let t=0,hold=0;msg('A fire cannon is glowing: stand next to it to capture it!','good');
+  addFx(beam,dt=>{if(state!='play')return false;t+=dt;if(P&&Math.hypot(P.x-c.x,P.z-c.z)<2.6){hold+=dt;if(hold>1.5){capture(c);return false}}else hold=Math.max(0,hold-dt);return t<20})
+  function capture(c){c.mine=1;const t0=c.t;c.t=999;bmsg('Cannon captured! It fires at the enemy for 25 seconds.','good');sfx('cap');let t=0,cd=0;addFx(null,dt=>{if(state!='play'){c.mine=0;c.t=t0;return false}t+=dt;cd-=dt;c.t=999;if(cd<=0){cd=1.4;let best=null,bd=40;for(const v of units)if(!v.dead&&v.team=='e'&&!v.fly){const d=Math.hypot(v.x-c.x,v.z-c.z);if(d<bd){bd=d;best=v}}
+    if(best){const tx=best.x,tz=best.z;const m=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),new THREE.MeshBasicMaterial({color:0x7ad8ff}));m.position.set(c.x,1.2,c.z);let k=0;addFx(m,d2=>{k+=d2*2.2;m.position.set(c.x+(tx-c.x)*k,1.2+Math.sin(k*Math.PI)*3,c.z+(tz-c.z)*k);if(k>=1){boom(tx,tz,1.8,D(30),'p',0x7ad8ff,{burn:[4,2]});burst(tx,.6,tz,0x7ad8ff,14);return false}return true})}}
+    if(t>25){c.mine=0;c.t=2;msg('The captured cannon went back to normal.','bad');return false}return true})}}},
+ icef:{n:'Blizzards',d:'Blizzards roll over the frozen isles. You can barely see, and everyone slows down in the snow.',ev:[24,32],fire(){const f=scene.fog,c=f.color.getHex(),n0=f.near,f0=f.far;f.color.setHex(0xeef6ff);f.near=4;f.far=24;msg('A blizzard rolls in!','bad');let t=0;
+  addFx(null,dt=>{if(state!='play'){f.color.setHex(c);f.near=n0;f.far=f0;return false}t+=dt;for(let k=0;k<3;k++)parts.length<PMAXQ()&&parts.push({x:P.x+rnd(-10,10),y:rnd(3,8),z:P.z+rnd(-10,10),vx:rnd(1,3),vy:-2,vz:rnd(-.5,.5),life:1.4,s:.1,col:0xffffff});for(const u of units)if(!u.dead&&u.team&&!u.fly)u.slowT=Math.max(u.slowT||0,.3);if(t>12){f.color.setHex(c);f.near=n0;f.far=f0;msg('The blizzard passes.','good');return false}return true})}},
+ cloudb:{n:'Lightning and Launch Pads',d:'Lightning storms strike the clouds, and golden launch pads appear that fling you toward the enemy.',ev:[16,22],fire(){if(fires%2==0){msg('Lightning storm!','bad');for(let k=0;k<6;k++){const[x,z]=k%2?nearP(6):spot();strike(x,z,{del:1.3,s:.01,mk:0xfff27a,col:0xfff27a,dmg:D(18),o:{shock:1},after:(x,z)=>bolt3(x,z)})}}
+  else{const[x,z]=nearP(4);const G=new THREE.Group();BX(G,1.4,.2,1.4,0,.1,0,0xffd84a);BX(G,.8,.25,.8,0,.2,0,0xfff27a);G.position.set(x,0,z);let t=0;msg('A golden launch pad appeared near you!','good');addFx(G,dt=>{if(state!='play')return false;t+=dt;G.rotation.y+=dt;if(P&&!P.dead&&Math.hypot(P.x-x,P.z-z)<.9&&P.y<.3){P.vy=14;P.dx=0;P.dz=-1;P.vz=-9;sfx('jump');burst(x,.3,z,0xffd84a,14)}return t<18})}}},
+ aztec:{n:'The Golden Idol',d:'A golden idol sits in front of the pyramid. Grab it for a fortune, but its guardians wake up!',ev:[30,40],fire(){if(once.idol===level)return;once.idol=level;const x=N/2+.5,z=(EC[1]+FRONTZ)/2+9;const G=new THREE.Group();BX(G,1.2,.6,1.2,0,.3,0,0x8a8a7a);BX(G,.5,.7,.4,0,.95,0,0xffcf40);BX(G,.4,.3,.35,0,1.45,0,0xffcf40);BX(G,.1,.1,.05,-.1,1.5,.2,0x2a8a3a);BX(G,.1,.1,.05,.1,1.5,.2,0x2a8a3a);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(.5,9,.5),mbas(0xffe27a,.3));beam.position.y=5;G.add(beam);bmsg('A golden idol glows in front of the pyramid!','good');
+  pickup(G,x,z,60,(x,z)=>{const g=300+LV()*40;gain('gold',g);gain('crystal',2);addXP(15*LV(),'golden idol');bmsg(`You took the golden idol: +${g} gold! Its guardians wake up!`,'big good');fx.confetti(30);fx.coinFly(12);for(let k=0;k<6;k++)setTimeout(()=>{const a=k/6*6.28;strike(x+Math.cos(a)*3,z+Math.sin(a)*3,{r:1.2,del:.9,col:0x6a8a3a,dmg:D(12),o:{pois:[3,3]}})},k*120);for(let k=0;k<4;k++)spawnEnemy(LV()>60?'dk':'skel',x+rnd(-3,3),z-3+rnd(-1,1))})}},
+ tree:{n:'Squirrels and Falling Branches',d:'Sneaky squirrels run in to steal your wood. Catch them! Branches crash down from above too.',ev:[16,22],fire(){if(fires%2==0){const sx=Math.random()<.5?3:N-3,z=FRONTZ+rnd(-6,2);const G=new THREE.Group();BX(G,.35,.3,.6,0,.25,0,0x8a5a2a);BX(G,.25,.25,.25,0,.45,.3,0x9a6a3a);BX(G,.2,.5,.2,0,.5,-.35,0xb07a4a);G.position.set(sx,0,z);let st=0,t=0,stole=0;msg('A squirrel is sneaking in to steal your wood!','bad');
+   addFx(G,dt=>{if(state!='play')return false;t+=dt;const tx=st?sx:OC[0]+.5,tz=st?z:OC[1]-6;const dx=tx-G.position.x,dz=tz-G.position.z,d=Math.hypot(dx,dz);if(d>.3){G.position.x+=dx/d*dt*4.2;G.position.z+=dz/d*dt*4.2;G.rotation.y=Math.atan2(dx,dz)}G.position.y=Math.abs(Math.sin(t*14))*.15;
+    if(P&&!P.dead&&Math.hypot(P.x-G.position.x,P.z-G.position.z)<1.3){gain('wood',stole+10);gain('gold',60+LV()*10);bmsg(stole?`You caught the squirrel and got your ${stole} wood back, plus a bonus!`:'You caught the squirrel! It dropped a bonus.','good');sfx('cap');scene.remove(G);return false}
+    if(!st&&d<=.4){st=1;stole=Math.min(INV.wood|0,12+LV());INV.wood-=stole;msg(`A squirrel stole ${stole} wood! Catch it before it escapes!`,'bad')}if(st&&d<=.4||t>40){scene.remove(G);if(stole)msg('The squirrel got away with your wood.','bad');return false}return true})}
+  else{msg('Branches are falling!','bad');for(let k=0;k<4;k++)setTimeout(()=>{const[x,z]=k==0?nearP(4):spot();strike(x,z,{r:1.3,s:.5,s2:.4,col:0x6a4420,c2:0x3a7a2a,dmg:D(14)})},k*450)}}},
+ udcity:{n:'Gravity Flips',d:'Every so often gravity flips for a moment. Enemies are thrown off their feet, and you get launched into the air.',ev:[24,32],fire(){bmsg('Gravity flips!','big good');flashUI('#c8a0ff');P.vy=12;for(const u of units)if(!u.dead&&u.team=='e'&&!u.boss&&!u.king){u.stunT=Math.max(u.stunT||0,2.4);burst(u.x,1,u.z,0xb48cff,3,.6)}}},
+ web:{n:'Webs and the Spider Queen',d:'Webs trap your troops: walk up to them to cut them free. Later in each level, the Spider Queen crawls out.',ev:[18,24],fire(){if(fires==3&&once.q!==level){once.q=level;const e=spawnEnemy(EN.spider?'spider':'dk');if(e){e.max=e.hp=Math.round(e.hp*14);e.dmg*=2.2;if(e.g)e.g.scale.multiplyScalar(2.3);e.rad=(e.rad||.4)*1.8;e.queen=1}bmsg('The Spider Queen crawls out of her nest!','big bad');return}
+  const mine=units.filter(u=>!u.dead&&u.team=='p'&&!u.player&&!u.siege&&!u.fly&&!u.work&&!u.webbed);for(let k=0;k<3&&mine.length;k++){const u=mine.splice(Math.random()*mine.length|0,1)[0];u.webbed=1;const w=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.8,1.1),mbas(0xffffff,.45));let t=0;addFx(w,dt=>{if(state!='play'||u.dead){u.webbed=0;return false}t+=dt;u.stunT=Math.max(u.stunT||0,.3);w.position.set(u.x,.9,u.z);if(P&&Math.hypot(P.x-u.x,P.z-u.z)<1.5||t>14){u.webbed=0;u.stunT=0;burst(u.x,1,u.z,0xffffff,10);if(t<=14){msg('You cut a troop free!','good');addXP(3,'cut free')}return false}return true})}msg('Webs trap some of your troops! Walk up to them to cut them free.','bad')}},
+ flower:{n:'Healing Bloom',d:'Between its poison clouds, the giant flower blooms and drops healing nectar. Grab it to heal and earn gold.',ev:[20,26],fire(){bmsg('The giant flower blooms!','good');const cx=N/2,cz=(EC[1]+FRONTZ)/2;for(let k=0;k<4;k++){const a=rnd(.3,2.8),r=rnd(6,10),x=cx+Math.cos(a)*r,z=cz+Math.abs(Math.sin(a))*r;const G=new THREE.Group();BX(G,.5,.5,.5,0,.4,0,0xffe27a);BX(G,.3,.3,.3,0,.8,0,0xfff6b0);
+   pickup(G,x,z,18,(x,z)=>{P.hp=Math.min(P.max,P.hp+P.max*.35);for(const u of units)if(!u.dead&&u.team=='p'&&Math.hypot(u.x-x,u.z-z)<5)u.hp=Math.min(u.max,u.hp+u.max*.3);gain('gold',50+LV()*8);burst(x,1,z,0xffe27a,16);msg('Healing nectar! You and your troops nearby are healed.','good');sfx('cap')},true)}}},
+ maze:{n:'Shifting Maze',d:'The maze shifts: walls crumble and new passages open up. Watch for new shortcuts, for you and the enemy.',ev:[26,34],fire(){if(typeof terr=='undefined')return;let opened=0;for(let k=0;k<200&&opened<2;k++){const x=6+(Math.random()*(N-12)|0),z=(EC[1]+10)+(Math.random()*(FRONTZ-EC[1]-16)|0);const i=z*N+x;if(terr[i]!=3)continue;const hor=terr[i-1]==3&&terr[i+1]==3;let n=0;for(let s=-2;s<=2;s++){const j=hor?i+s:i+s*N;if(terr[j]==3){terr[j]=0;n++;burst((j%N)+.5,1,(j/N|0)+.5,0x7a7e6e,6)}}if(n)opened++}
+  if(opened){try{buildZoneFx();if(zGrp)buildMapFx()}catch(e){}flowDirty=true;bmsg('The maze shifts! New passages open up.','good')}}},
+ whirl:{n:'Low Tide',d:'The tide goes out for a while: the whirlpools calm down and troops can wade through the shallows without boats.',ev:[28,36],fire(){if(window.TTLOW)return;const W=WHIRLS;WHIRLS=[];window.TTLOW=1;const y0=water.position.y;water.position.y=y0-.25;bmsg('Low tide! The whirlpools calm down and the shallows can be crossed.','good');
+  setTimeout(()=>{WHIRLS=W;window.TTLOW=0;water.position.y=y0;msg('The tide is coming back in!','bad')},15000)}},
+ solar:{n:'Solar Flares',d:'The sun throws out solar flares that scorch a whole strip of the battlefield. Get out of the glowing strip!',ev:[20,28],fire(){const w=N/3,x0=(Math.random()*3|0)*w,cx=x0+w/2,z0=EC[1]+6,z1=FRONTZ+4;const m=new THREE.Mesh(new THREE.BoxGeometry(w,.06,z1-z0),mbas(0xffa02a,.25));m.position.set(cx,.07,(z0+z1)/2);let t=0;msg('A solar flare is coming! Get out of the glowing strip!','bad');
+  addFx(m,dt=>{if(state!='play')return false;t+=dt;m.material.opacity=.15+.25*Math.abs(Math.sin(t*8));if(t>=2.4){flashUI('#ffb05a');for(const u of units){if(u.dead||!u.team||u.civ)continue;if(u.x>=x0&&u.x<=x0+w&&u.z>=z0&&u.z<=z1&&!(u.player&&u.inv>0))hurt(u,u.player?Math.min(D(16),u.max*.12):D(16),null,{burn:[4+LV()*.1,3]})}for(let k=0;k<20;k++)burst(rnd(x0,x0+w),.5,rnd(z0,z1),0xffa02a,2,1.2);return false}return true})}},
+ cosmic:{n:'Growing Black Hole and Meteors',d:'The black hole grows stronger every time, and meteor showers crash down. Keep moving!',ev:[18,24],fire(){if(BH){BH.gr=Math.min(2,(BH.gr||1)+.15);BH.m.scale.setScalar(BH.gr)}msg('The black hole grows, and meteors are falling!','bad');for(let k=0;k<6;k++)setTimeout(()=>{const[x,z]=k%3==0?nearP(5):spot();strike(x,z,{col:0x8a5ad8,s2:.5,c2:0xd8a0ff,dmg:D(16)})},k*350)}}
+};
+window.TTEVT=EVT;
+let evT=8,lastPh='',lastKey='';
+setInterval(()=>{if(state!='play'||!P){return}const key=curMap+':'+level;if(phase!==lastPh||key!==lastKey){if(phase=='battle'&&(lastPh!='battle'||key!==lastKey)){evT=rnd(6,10);fires=0}lastPh=phase;lastKey=key}
+ if(!evOK())return;const e=EVT[curMap];if(!e)return;if((evT-=.5)<=0){evT=rnd(e.ev[0],e.ev[1]);try{e.fire();fires++}catch(err){console.warn('map event',err)}}},500);
+/* the black hole pulls harder as it grows */
+addEventListener('tt-frame',()=>{});
+setInterval(()=>{if(state=='play'&&BH&&BH.gr>1&&!NET)try{pullIn(BH.x,BH.z,15*BH.gr,1.4*(BH.gr-1),.1,!isGuest())}catch(e){}},100);
+/* map starts: lever for the saw map, intro card the first time */
+document.body.insertAdjacentHTML('beforeend','<div id="t82m" hidden></div>');
+document.head.insertAdjacentHTML('beforeend',`<style>#t82m{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;background:rgba(8,12,18,.55)}#t82m[hidden]{display:none}#t82m .c{width:min(520px,92vw);background:#fbf5e8;border:4px solid #2b2420;border-bottom-width:8px;padding:16px 18px 14px;color:#2b2420;font:500 15px/1.4 Rubik,sans-serif;animation:t58card .38s cubic-bezier(.2,1.5,.4,1)}#t82m .k{font:800 12px Rubik,sans-serif;letter-spacing:1.4px;color:#8a6d3b}#t82m h2{margin:2px 0 8px;font:900 28px Cinzel,serif;color:#c9403a;text-transform:none}#t82m .ev{margin:10px 0;padding:9px 11px;background:#fff3c4;border:2px solid #e0b830}#t82m .ev b{display:block;font:800 15px Rubik,sans-serif;margin-bottom:2px}#t82m button{margin-top:6px;width:100%;font:800 17px Rubik,sans-serif;padding:10px;border:3px solid #2b2420;background:#c9403a;color:#fff;cursor:pointer}@media (max-height:520px){#t82m .c{padding:10px 12px;font-size:13px}#t82m h2{font-size:20px;margin:0 0 4px}#t82m .ev{margin:6px 0;padding:6px 8px}}</style>`);
+function intro(){const e=EVT[curMap],T=MAPS[curMap]||{};PS.mseen=PS.mseen||{};if(!e||PS.mseen[curMap]||NET||ARCH||window.TTCUST)return;PS.mseen[curMap]=1;savePS();const ci=CAMP.findIndex(c=>c.m==curMap);
+ $('t82m').innerHTML=`<div class="c"><div class="k">${ci>=0?'MAP '+(ci+1)+' OF '+CAMP.length:'NEW MAP'}</div><h2>${esc(T.n||curMap)}</h2><div>${esc(T.d||'')}</div><div class="ev"><b>New here: ${e.n}</b>${e.d}</div><button id="t82go">LET'S GO</button></div>`;$('t82m').hidden=false;for(const k in K)K[k]=0}
+$('t82m').addEventListener('click',e=>{if(e.target.closest('#t82go')||e.target.id=='t82m')$('t82m').hidden=true});
+addEventListener('keydown',e=>{if(!$('t82m').hidden&&(e.code=='Enter'||e.code=='Space'||e.code=='Escape')){e.preventDefault();e.stopImmediatePropagation();$('t82m').hidden=true}},true);
+let lastMap='',lastRun=0;
+{const _st=start;start=function(){const r=_st.apply(this,arguments);lastRun++;once.idol=once.q=-1;setTimeout(()=>{if(state!='play')return;const e=EVT[curMap];if(e&&e.start&&!NET)try{e.start()}catch(err){}setTimeout(intro,900)},600);return r}}
+setInterval(()=>{if(state=='play'&&curMap!==lastMap){const was=lastMap;lastMap=curMap;if(was){const e=EVT[curMap];if(e&&e.start&&!NET)try{e.start()}catch(err){}setTimeout(intro,1500)}}if(state=='menu')lastMap=''},700);
 }
 
 /* v6.37: an optional tutorial you can skip at any step */
@@ -4590,7 +4678,7 @@ function civStep(c,dt){if(!c.goal||Math.hypot(c.goal.x-c.x,c.goal.z-c.z)<.2){con
 /* ---------- levels ---------- */
 function compose(L,pulse){const out=[],n=Math.min(4+Math.floor(L*1.4)+Math.floor(pulse*1.5),40),M=TH.mix||{};
   for(let k=0;k<n;k++){let t='gob';const r=Math.random();if(L>=2&&r<.22+(M.snake||0))t='snake';if(L>=3&&r>.55-(M.skel||0))t='skel';if(L>=4&&r>.75-(M.orc||0))t='orc';
-    if(L>=6&&r>.88-(M.dk||0))t='dk';if(L>=12&&r>.97-Math.min(.06,L*.0006))t='ogre';for(const[k,ml,c]of TH.spec||[])if(L>=ml&&Math.random()<c){t=k;break}out.push(t)}return out}
+    if(L>=6&&r>.88-(M.dk||0))t='dk';if(L>=12&&r>.97-Math.min(.06,L*.0006))t='ogre';for(const[k,ml,c]of TH.spec||[])if(L>=(curMap=='meadow'?ml:Math.min(ml,((CAMP.find(q=>q.m==curMap)||{a:ml}).a)+1))&&Math.random()<c){t=k;break}out.push(t)}return out}
 function spawnEnemy(t,x,z){const e=addUnit(t,x==null?EC[0]+.5+rnd(-1.4,1.4):x,z==null?EC[1]+2.4:z);flank(e);creInit(e);return spawnEnemy2(e,t)}
 function flank(e){e.lane=rnd(-1,1);if(MODE=='pvp'||e.king||ZON=='isles')return;const fl=HERO?Math.min(.75,.4+level*.02):Math.min(.65,.4+level*.01);if(Math.random()>=fl)return;const m=N>>1,ln=[6,N-6];if(N>48)ln.push(m-12,m+12);const lx=ln[Math.random()*ln.length|0];
   e.wp=[{x:lx+.5,z:EC[1]+6.5},{x:lx+.5,z:FRONTZ+.5}];e.wpT=0;if(flank.lv!=level){flank.lv=level;bmsg(`Enemies are coming around the ${lx<m?'left':'right'} side!`,'bad','all')}}
@@ -5507,7 +5595,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.18</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.28</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
