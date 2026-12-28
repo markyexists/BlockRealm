@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v7.18</title>
+<title>Tower Tantrum v7.28</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -3406,10 +3406,10 @@ function pracSetup(){if(state!='play'||level!=1||MODE!='solo'||HERO||ARCH||NET)r
   INV.gold=Math.max(INV.gold,1500);INV.wood=Math.max(INV.wood,40);INV.stone=Math.max(INV.stone,40);INV.iron=Math.max(INV.iron,12);INV.crystal=Math.max(INV.crystal,3);INV.bone=Math.max(INV.bone,6);
   POTN.heal=(POTN.heal||0)+2;have.pick=true;hc.hot=null;
   castleE.max=castleE.hp=900;castleE.gateMax=300;wallHP[EG]=300;
-  const m=N>>1,want=[['archer',-3],['cannon',0],['archer',3]];
+  const m=N>>1,want=[['archer',-3],['archer',3]];
   for(const[t,dx]of want){let done=false;for(const dz of[6,7,8,5,9])for(const ox of[0,1,-1,2,-2]){if(done)break;const tx=m+dx+ox,tz=OC[1]-dz;try{if(spotOK(tx,tz,false,'p')===''){addTower(t,tx,tz,'p');done=true}}catch(e){}}}
   for(const k of['soldier','soldier','bowman','bowman'])if(HIRE[k]){INV.gold+=HIRE[k].g;try{hire(k)}catch(e){}}
-  setTimeout(()=>msg('Practice level: your towers and army are ready and your castle can\'t fall. Try everything, then press Attack Now.','good'),900)}
+  0}
 setInterval(()=>{if(!PRAC)return;if(level>1||MODE!='solo'||state=='menu'||HERO||ARCH){PRAC=false;castleP.inv=false;return}
   castleP.inv=true;if(castleP.hp<castleP.max*.5)castleP.hp=castleP.max*.5;if(wallF[OG])wallHP[OG]=Math.max(wallHP[OG],castleP.gateMax*.5);if(phase=='build')phaseT=Math.max(phaseT,60)},400);
 {const _st=start;start=function(){_st.apply(this,arguments);PRAC=false;setTimeout(pracSetup,80)}}
@@ -3443,6 +3443,110 @@ html body .card .chips,html body .card [id$="tabs"]{flex-wrap:nowrap!important;o
 html body .card .chips>*,html body .card [id$="tabs"]>*{flex:none}
 }
 </style>`);
+/* v7.28: Green Meadow teaches the game one step at a time, checkpoints and quick retries */
+{
+const UNL=[[1,{b:['wall','archer'],h:['soldier','bowman']}],[2,{b:['barr'],h:['lumber']}],[3,{b:['cannon'],h:['miner']}],[4,{h:['spear','medic']}],
+ [6,{b:['mage'],p:['heal'],f:['xf1','xf2','xf3']}],[7,{b:['spike','mine'],h:['mace','merc']}],[8,{h:['ram','cata']}],[9,{p:['frost','storm']}],
+ [11,{b:['ballista'],h:['halberd','shieldb','xbowman']}],[12,{h:['kami','cav'],p:['poison','tsunami']}],[13,{b:['flame','frost'],h:['stower','grap']}]];
+const ALL=15;
+const ulv=(ns,k)=>{for(const[L,o]of UNL)if(o[ns]&&o[ns].includes(k))return L;return ALL};
+const lrnOn=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET&&curMap=='meadow'&&(PS.camp|0)==0&&!(typeof TESTER=='function'&&TESTER());
+const reached=()=>Math.max(level,((PS.bestMap||{}).meadow||0)+1);
+const lockL=(ns,k)=>{if(!lrnOn())return 0;const L=ulv(ns,k);return reached()<L?L:0};
+window.TTLOCK=lockL;
+const nameOf=(ns,k)=>ns=='b'?(BLD[k]&&BLD[k].n):ns=='h'?(HIRE[k]&&HIRE[k].n):ns=='p'?(POW[k]&&POW[k].n):'XP Forge';
+const no=(ns,k,L)=>{msg(`${nameOf(ns,k)||'That'} unlocks at Level ${L}`,'bad');sfx('no')};
+{const _pb=pBuild;pBuild=function(t){const L=lockL(BLD[t]&&isBk(t)?'k':'b',t);if(L){no('b',t,L);return}return _pb.apply(this,arguments)}}
+{const _h=hire;hire=function(k){const L=lockL(MYTH[k]?'m':'h',k);if(L){no('h',k,L);return}const n0=units.length;const r=_h.apply(this,arguments);if(units.length>n0&&HIRE[k]){CNT.hire++;if(HIRE[k].siege)CNT.siege++;if(HIRE[k].work)CNT.work++}return r}}
+{const _c=castPow;castPow=function(k){const L=lockL('p',k);if(L){no('p',k,L);return}const g=INV.gold;const r=_c.apply(this,arguments);if(INV.gold<g)CNT.pow++;return r}}
+{const _a=addTower;addTower=function(type,tx,tz,team){const t=_a.apply(this,arguments);if((team||'p')=='p'&&!(typeof isGuest=='function'&&isGuest())){CNT['t_'+type]=(CNT['t_'+type]||0)+1;if(t&&t.trap)CNT.trap++}return t}}
+{const _s=setTowerLv;setTowerLv=function(t,lv){const r=_s.apply(this,arguments);if(t&&t.team=='p'&&lv>1&&state=='play')CNT.upg++;return r}}
+{const _hv=harvest;harvest=function(n){const k=n&&n.kind,w=INV.wood,s=INV.stone;const r=_hv.apply(this,arguments);if(INV.wood>w)CNT.wood+=INV.wood-w;if(INV.stone>s)CNT.stone+=INV.stone-s;return r}}
+const CNT={wood:0,stone:0,upg:0,trap:0,pow:0,hire:0,siege:0,work:0};
+/* lock badges in the menus */
+const mark=(sel,ns)=>{for(const b of document.querySelectorAll(sel)){const k=b.dataset.db||b.dataset.k||b.dataset.f;if(!k)continue;const n=b.dataset.f?'f':ns=='b'&&isBk(k)?'k':ns=='h'&&MYTH[k]?'m':ns;const L=lockL(n,k);if(!L)continue;b.classList.add('lock','lrnl');const sm=b.querySelector('small');if(sm)sm.innerHTML=`Unlocks at Level ${L}`}};
+{const _r=renderDefs;renderDefs=function(){_r.apply(this,arguments);mark('#dgrid [data-db]','b')}}
+{const _r=renderHire;renderHire=function(){_r.apply(this,arguments);mark('#hgrid .hc[data-k]','h')}}
+{const _r=renderPow;renderPow=function(){_r.apply(this,arguments);mark('#pgrid .hc[data-k],#pgrid .hc[data-f]','p')}}
+{const pg=$('pgrid');pg&&pg.addEventListener('click',e=>{const b=e.target.closest('.hc[data-f]');if(b&&lockL('f',b.dataset.f)){e.stopImmediatePropagation();no('f',b.dataset.f,lockL('f',b.dataset.f))}},true)}
+/* lessons: one thing to learn on each early level, with a reward */
+const LES={1:['Press Attack Now when you are ready',()=>phase=='battle'?1:0,1],
+ 2:['Hit trees to gather 8 wood',()=>CNT.wood,8],3:['Build a cannon tower',()=>CNT.t_cannon||0,1],4:['Upgrade a tower: walk up to it and press Upgrade',()=>CNT.upg,1],
+ 5:['Craft something at the crafting table',()=>stats.crafted,1],6:['Build a mage tower',()=>CNT.t_mage||0,1],7:['Place a trap on the enemy path',()=>CNT.trap,1],
+ 8:['Hire a siege engine to smash their gate',()=>CNT.siege,1],9:['Use a power from the Powers menu',()=>CNT.pow,1],10:['Defeat the king',()=>stats.bosses,1],
+ 11:['Change your army orders with the flag button',()=>P&&P.order!=LS.ord0?1:0,1],12:['Mine 6 stone from rocks',()=>CNT.stone,6]};
+const TIPS={1:'A practice level: your towers and army are ready and your castle can\'t fall. Look around, try the menus, then press Attack Now.',2:'Walk up to a tree and hit it. Wood builds walls and barricades.',3:'Cannons hurt groups of enemies. Rocks give stone: hit them, or hire a Miner.',
+ 4:'Upgraded towers hit harder. Spearmen keep enemies away, medics heal.',5:'Stand by the crafting table and press Craft (C). Better weapons make you stronger.',6:'Mage towers slow enemies. Healing Rain heals you, your army and your gate.',
+ 7:'Spikes and mines hurt enemies that walk over them.',8:'Rams and catapults break the enemy gate fast.',9:'Powers cost gold and need time to recharge.',10:'Every 10 levels a king rides out. Beat him for a big reward.',
+ 11:'Follow keeps your army with you, Charge sends it at the enemy, Hold keeps it at your gate.',12:'Kamikazes, cavalry and new powers are ready.',13:'Flame and frost towers, and more siege engines.',15:'Everything is unlocked. Good luck, commander!'};
+const LS={lv:-1,base:{},done:false,ord0:null,best0:0,beat:false};
+const snap=()=>({wood:CNT.wood,stone:CNT.stone,upg:CNT.upg,trap:CNT.trap,pow:CNT.pow,siege:CNT.siege,crafted:stats.crafted,bosses:stats.bosses,t_cannon:CNT.t_cannon||0,t_mage:CNT.t_mage||0});
+function goalNow(){const g=LES[level];if(!g||!lrnOn())return null;const b=LS.base,raw=g[1]();const key={2:'wood',3:'t_cannon',4:'upg',5:'crafted',6:'t_mage',7:'trap',8:'siege',9:'pow',10:'bosses',12:'stone'}[level];return[g[0],Math.min(g[2],raw-(key?b[key]||0:0)),g[2]]}
+const ico=(ns,k)=>ns=='b'?(BICO[k]||''):ns=='h'?(HICO[k]||''):ns=='p'?(PICO[k]||''):'';
+document.body.insertAdjacentHTML('beforeend','<div id="unl" hidden></div>');
+document.head.insertAdjacentHTML('beforeend',`<style>
+@media (pointer:coarse){html body #chatb,html body #voxb{flex-direction:column;justify-content:center;align-items:center;gap:2px;height:54px}html body #chatb>svg,html body #voxb>svg{width:22px;height:22px}html body #chatb .lbl,html body #voxb .lbl{display:block!important;font:700 10.5px/1 Rubik,sans-serif;color:#fff;text-transform:none}}
+@media (pointer:coarse){#vlist{order:2;justify-content:center}#chatw .vpp{font-size:11.5px;padding:4px 8px;min-height:26px}#chatlog .tcm:nth-last-child(n+5){display:none}}
+#lgoal{margin-top:5px;padding:5px 7px;border-radius:8px;background:rgba(255,215,90,.16);border:1px solid rgba(255,215,90,.45);font:600 12px/1.3 Rubik,sans-serif;color:#ffe9a8}#lgoal:empty{display:none}#lgoal b{color:#fff}#lgoal.ok{background:rgba(80,200,120,.22);border-color:#7fe0a0;color:#c9ffd9}
+#lgoal .gb{height:5px;margin-top:4px;background:rgba(0,0,0,.35);border-radius:3px;overflow:hidden}#lgoal .gb i{display:block;height:100%;background:#f2c230}
+#unl{position:fixed;z-index:30;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);width:min(430px,92vw);padding:12px 14px;border-radius:14px;background:#fbf5e8;border:3px solid #2b2420;border-bottom-width:6px;color:#2b2420;font:500 14px/1.35 Rubik,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:unlin .35s;cursor:pointer}
+@keyframes unlin{from{transform:translate(-50%,-30px);opacity:0}}#unl h3{margin:0 0 6px;font:700 13px Rubik,sans-serif;letter-spacing:.8px;color:#b0412e}#unl .ui{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}#unl .ui span{display:flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:8px;background:#efe5d0;font-weight:700;font-size:13px}#unl .ui svg{width:22px;height:22px}#unl p{margin:0}
+.lrnl{opacity:.5;filter:grayscale(.8)}[data-b].lrnl{opacity:.3}
+#ov .lrnc{display:block;margin:8px 0 2px;font:600 13px Rubik,sans-serif;color:#5a4a3a}#ov .pbar{height:12px;border-radius:6px;background:#e3d8c2;border:2px solid #2b2420;overflow:hidden;margin:4px 0 8px}#ov .pbar i{display:block;height:100%;background:linear-gradient(#ff9b6b,#d2452f)}#ov .pbar.g i{background:linear-gradient(#9fe07a,#4f9a32)}
+#ov .rtip{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff3c4;border:2px solid #e0b830;font:500 14px/1.35 Rubik,sans-serif}#ov #rtyck{background:#d2452f;color:#fff;animation:rpulse 1.4s infinite}@keyframes rpulse{50%{transform:scale(1.035)}}#ov .rbon{display:block;font:600 12px Rubik,sans-serif;color:#ffe9a8;margin-top:3px}
+</style>`);
+{const ws=$('ws');ws&&ws.insertAdjacentHTML('afterend','<div id="lgoal"></div>')}
+let unlT=0;
+function showUnl(L){const items=[];for(const[l,o]of UNL)if(l==L)for(const ns in o)if(ns!='f')for(const k of o[ns])items.push([ns,k]);
+ const tip=TIPS[L];if(!items.length&&!tip)return;const u=$('unl');
+ u.innerHTML=`<h3>${items.length?'NEW AT LEVEL '+L:'LEVEL '+L}</h3>${items.length?`<div class="ui">${items.map(([ns,k])=>`<span>${ico(ns,k)}${esc(nameOf(ns,k)||k)}</span>`).join('')}</div>`:''}${tip?`<p>${tip}</p>`:''}`;u.hidden=false;sfx('cap');clearTimeout(unlT);unlT=setTimeout(()=>u.hidden=true,8000)}
+$('unl').addEventListener('pointerdown',()=>$('unl').hidden=true);
+function nextUnl(){let n=0;for(const[L]of UNL)if(L>reached()){n=L;break}if(!n&&reached()<ALL)n=ALL;return n}
+/* checkpoints and quick retries */
+const RTY={L:0,fl:{}};
+const campC=()=>CAMP[campOf(curMap)];
+const ckOf=()=>{const c=campC();if(!c)return 1;PS.ck=PS.ck||{};const v=PS.ck[curMap]|0;return v>c.a&&v<=c.b?v:c.a};
+const bonusOf=k=>Math.min(.6,.2*(RTY.fl[k]||0));
+const soloRun=()=>MODE=='solo'&&!HERO&&!ARCH&&!NET;
+{const _cs=campStart;campStart=function(o){if(o&&!o.carry&&soloRun()){const c=campC(),L=RTY.L||(c?c.a:1),key=curMap+':'+L,bon=bonusOf(key);RTY.L=0;
+  if(c&&L>c.a&&L<=c.b&&!(typeof TESTER=='function'&&TESTER()&&testLvl>1)){level=L;INV.gold+=Math.round((150+L*55)*(1+bon));for(const[k,n]of[['wood',7],['stone',7],['iron',2.5],['crystal',.2],['bone',1]])if(k in INV)INV[k]+=Math.round(L*n*(1+bon));
+   castleP.max=castleP.hp=2500+L*40;setCastleLv(castleP,L>=40?3:L>=15?2:1);setECastle(L);setTimeout(()=>state=='play'&&msg(`Back at the checkpoint: Level ${L}.${bon?` Comeback bonus: +${Math.round(bon*100)}% supplies.`:''}`,'big good'),500);return}
+  const r=_cs.apply(this,arguments);if(bon){const g=Math.round((150+level*55)*bon);INV.gold+=g;setTimeout(()=>state=='play'&&msg(`Comeback bonus: +${g} gold`,'good'),1600)}return r}
+ return _cs.apply(this,arguments)}}
+{const _st=start;start=function(){LS.lv=-1;LS.best0=(PS.bestMap||{})[curMap]||0;_st.apply(this,arguments);LS.best0=(PS.bestMap||{})[curMap]||0;LS.beat=false;LS.ord0=P&&P.order}}
+/* the level loop: new unlocks, lessons, checkpoints, new bests */
+setInterval(()=>{if(state!='play'&&state!='hire'&&state!='defs'&&state!='pow'&&state!='craft'&&state!='map')return;const run=soloRun();
+ if(level!==LS.lv){const prev=LS.lv;LS.lv=level;LS.base=snap();LS.done=false;LS.ord0=P&&P.order;
+  if(run&&prev>0&&level>prev)RTY.fl={};
+  if(lrnOn()){PS.lrn=PS.lrn|0;if(level>PS.lrn){PS.lrn=level;savePS();setTimeout(()=>showUnl(level),prev<0?1800:700)}}
+  const c=campC();if(run&&c&&level>c.a&&(level-c.a)%5==0&&level<=c.b){PS.ck=PS.ck||{};if(level>(PS.ck[curMap]|0)){PS.ck[curMap]=level;savePS();setTimeout(()=>bmsg(`Checkpoint! If your castle falls, you can start again from Level ${level}.`,'big good'),2600)}}
+  if(run&&prev>0&&level-1>LS.best0&&!LS.beat&&LS.best0>0){LS.beat=true;setTimeout(()=>bmsg(`New best on ${TH.n}: Level ${level-1}!`,'big good'),1300)}}
+ const el=$('lgoal');if(!el)return;let h='',ok=false;
+ const g=goalNow();if(g){const[t,c,n]=g;ok=c>=n;if(ok&&!LS.done){LS.done=true;if(level>1){const gd=60+level*40;gain('gold',gd);addXP(10*level,'lesson done');msg(`Goal done! +${gd} gold`,'big good')}else msg('Goal done!','good');sfx('cap')}
+  h=`<b>${ok?'Done':'Goal'}:</b> ${t}${n>1?` (${c}/${n})`:''}${n>1&&!ok?`<div class="gb"><i style="width:${100*c/n}%"></i></div>`:''}`}
+ else if(lrnOn()){const n=nextUnl();if(n)h=`<b>Next unlock:</b> Level ${n}`}
+ else if(run){const c=campC();if(c&&level<=c.b){const nk=Math.min(c.b,c.a+5*Math.ceil((level-c.a+1)/5));if(nk>level)h=`<b>Next checkpoint:</b> Level ${nk}`}}
+ if(el._h!==h){el._h=h;el.innerHTML=h}el.classList.toggle('ok',ok)},300);
+/* the hotbar build buttons show what is still locked */
+setInterval(()=>{if(state!='play'&&!$('unl').hidden)$('unl').hidden=true;for(const b of document.querySelectorAll('[data-b]'))b.classList.toggle('lrnl',!!lockL('b',b.dataset.b))},700);
+/* losing: how close you got, a tip, and one tap to try again */
+{const _eg=endGame;endGame=function(){const solo=soloRun()&&state!='over';const L=level,er=phase=='battle'&&castleE.max?Math.max(0,castleE.hp/castleE.max):1,gold=Math.floor(INV.gold),
+  nT=towers.filter(t=>t.team=='p'&&!t.trap).length,nA=units.filter(u=>u.team=='p'&&!u.dead&&!u.hero&&!u.work&&u!==P).length,best=Math.max(LS.best0,0);
+ _eg.apply(this,arguments);if(!solo||state!='over')return;
+ const c=campC()||{a:1,b:L},ck=ckOf(),key=curMap+':'+ck;RTY.fl[key]=(RTY.fl[key]||0)+1;const bon=bonusOf(key),close=er<.4||L>best;
+ const tip=gold>=200?`You still had <b>${gold} gold</b>. Spend it on towers and troops before you press Attack Now.`:nT<3?'Build more towers near your gate. They keep fighting while you are busy.':nA<5?'Hire a bigger army in the Barracks before the battle.':'Upgrade your towers (walk up to one and press Upgrade), and use a power when a big wave comes.';
+ const nu=lrnOn()?nextUnl():0,pct=Math.round(100*(L-c.a)/(c.b-c.a+1));
+ $('card').innerHTML=`<h1>${close?'SO <em>CLOSE!</em>':'YOUR CASTLE <em>FELL</em>'}</h1>
+  <p class="stat">You reached <b>Level ${L}</b>${L>best&&best>0?' — a new best!':best?` (best: Level ${best})`:''}.${nu?` Next unlock at Level ${nu}.`:''}</p>
+  ${er<1?`<span class="lrnc">Enemy castle: ${Math.max(1,Math.round(er*100))}% left</span><div class="pbar"><i style="width:${Math.round(er*100)}%"></i></div>`:''}
+  <span class="lrnc">${esc(TH.n)}: Level ${L} of ${c.b}</span><div class="pbar g"><i style="width:${Math.max(2,pct)}%"></i></div>
+  <div class="rtip"><b>Tip:</b> ${tip}</div>
+  <p class="stat" style="font-size:13px">XP earned this game: <b>${runXP}</b>. You now have <b>${PS.xp} XP</b> to spend in the Armory.</p>
+  <div class="go"><button class="big" id="rtyck">TRY AGAIN${ck>c.a?' FROM LEVEL '+ck:''}${bon?`<span class="rbon">+${Math.round(bon*100)}% comeback supplies</span>`:''}</button>${ck>c.a?`<button class="mid" id="again">LEVEL ${c.a}</button>`:''}<button class="mid" id="armt">ARMORY</button><button class="mid" id="totitle">TITLE</button></div>`}}
+document.addEventListener('click',e=>{if(e.target.closest('#rtyck')){const c=campC();const ck=ckOf();RTY.L=c&&ck>c.a?ck:0;start()}},true);
+addEventListener('keydown',e=>{if(state=='over'&&!$('ov').hidden&&$('rtyck')&&(e.code=='Enter'||e.code=='KeyR'||e.code=='Space')&&!(e.target&&e.target.tagName=='INPUT')){e.preventDefault();e.stopImmediatePropagation();$('rtyck').click()}},true);
+}
+
 /* v6.37: an optional tutorial you can skip at any step */
 {
 const touch=()=>matchMedia('(pointer:coarse)').matches;
@@ -3566,7 +3670,7 @@ const PRIV=/[^\s@]+@[^\s@]+\.[a-z]{2,}|(\d[\s().-]*){9,}/i;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mic='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="#fff" stroke-width="2" fill="none"/></svg>';
 $('tr').insertAdjacentHTML('beforeend',`<button class="bb" id="chatb" aria-label="Chat" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="#fff"/></svg><span class="lbl">Chat</span></button><button class="bb" id="voxb" aria-label="Voice chat" hidden>${mic}<span class="lbl">Voice</span></button>`);
-document.body.insertAdjacentHTML('beforeend',`<div id="chatw"><div id="vlist"></div><div id="chatlog"></div></div><input id="chatin" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something, then press Enter" hidden>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="chatw"><div id="vlist"></div><div id="chatlog"></div></div><div id="chatbar" hidden><div class="cbrow"><input id="chatin" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something…" hidden><button id="chsend">Send</button><button id="chx" aria-label="Close chat">X</button></div><div class="cbq">${["Hi!","Help me!","Attack now!","Defend the castle!","Follow me","Ready","Wait for me","Nice one!","Thanks!"].map(t=>`<button data-q="${t}">${t}</button>`).join("")}</div></div>`);
 document.head.insertAdjacentHTML('beforeend',`<style>
 .kbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px;margin:6px 0}.kbr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #e3d8c2;font-size:14px}
 .kbb{min-width:96px;min-height:34px;padding:4px 10px;font:700 13px Rubik,sans-serif;background:#efe5d0;color:#2b2420;border:2px solid #2b2420;border-bottom-width:4px;border-radius:8px}.kbb.on{background:#f2c230;animation:kbp 1s infinite}@keyframes kbp{50%{background:#fff3c4}}
@@ -3577,7 +3681,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #chatlog{display:flex;flex-direction:column;gap:3px}
 .tcm{align-self:flex-start;max-width:100%;padding:4px 9px;border-radius:9px;background:rgba(12,20,28,.72);color:#fff;font:500 13px/1.3 Rubik,sans-serif;text-shadow:0 1px 1px #000;overflow-wrap:anywhere;transition:opacity .6s}.tcm b{color:#f2c230;font-weight:700}.tcm.me b{color:#8fd3ff}.tcm.sys{color:#cfe3ef;font-style:italic}.tcm.old{opacity:0}
 body.chatting .tcm.old{opacity:1}
-#chatin{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sb));width:min(440px,92vw);font:600 16px Rubik,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #f2c230;background:rgba(12,20,28,.92);color:#fff;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#chatbar{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sb));width:min(520px,94vw);display:flex;flex-direction:column;gap:6px}#chatbar[hidden]{display:none}.cbrow{display:flex;gap:6px}#chsend,#chx{min-width:58px;min-height:44px;border-radius:12px;border:2px solid #f2c230;background:#f2c230;color:#2b2420;font:700 15px Rubik,sans-serif}#chx{min-width:44px;background:rgba(12,20,28,.92);color:#fff}.cbq{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cbq button{flex:none;min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(12,20,28,.85);color:#fff;font:600 14px Rubik,sans-serif}
+@media (pointer:coarse){#chatbar{top:calc(8px + var(--st));bottom:auto}}body.netlobby #chatw{z-index:40;left:calc(12px + var(--sl));transform:none;bottom:calc(12px + var(--sb))}
+#voxb.pulse,#chatb.pulse{animation:vpulse 1s 6}@keyframes vpulse{50%{box-shadow:0 0 0 6px rgba(242,194,48,.75)}}.vpp.vbtn{background:rgba(242,194,48,.9);color:#2b2420;border-color:#2b2420}
+#chatin{flex:1;min-width:0;font:600 16px Rubik,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #f2c230;background:rgba(12,20,28,.92);color:#fff;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #vlist{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto}#vlist:empty{display:none}
 .vpp{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(12,20,28,.72);color:#fff;font:600 12px Rubik,sans-serif;border:1px solid rgba(255,255,255,.2);cursor:pointer}.vpp i{width:8px;height:8px;border-radius:50%;background:#556}.vpp.talk i{background:#4cff8f;box-shadow:0 0 6px #4cff8f}.vpp.muted{opacity:.55;text-decoration:line-through}
 </style>`);
@@ -3591,7 +3698,9 @@ function syncCommUI(){const t=$('chtog');if(t){t.textContent=COMM.chat?'On':'Off
 syncCommUI();
 document.addEventListener('click',e=>{if(e.target.closest('#chtog')){COMM.chat=!COMM.chat;saveC();syncCommUI();$('chatw').style.display=COMM.chat?'':'none';return}
  const v=e.target.closest('#vseg [data-v]');if(v){setMode(v.dataset.v);return}
- const p=e.target.closest('.vpp[data-p]');if(p){const x=VC.peers.get(p.dataset.p);if(x){x.muted=!x.muted;if(x.audio)x.audio.muted=x.muted;drawV()}}});
+ const p=e.target.closest('.vpp[data-p]');if(p){const x=VC.peers.get(p.dataset.p);if(x){x.muted=!x.muted;if(x.audio)x.audio.muted=x.muted||!!x.relay;drawV()}}
+ const vx=e.target.closest('[data-vx]');if(vx){setMode('off');return}
+ const vm=e.target.closest('[data-vm]');if(vm){setMode(COMM.vmode=='open'?'ptt':'open');VC.muted=false;micOn();drawV();return}});
 document.addEventListener('input',e=>{if(e.target.id=='vvol'){COMM.vvol=+e.target.value;saveC();for(const x of VC.peers.values())if(x.audio)x.audio.volume=COMM.vvol/100}});
 if(!COMM.chat)$('chatw').style.display='none';
 
@@ -3604,8 +3713,11 @@ function say(t){t=String(t||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a
  if(bad(t)){line('',KIND,'sys');return}if(PRIV.test(t)){line('','Please don\'t share emails or phone numbers.','sys');return}
  const now=performance.now();if(now-lastSay<1200){line('','Slow down a little.','sys');return}lastSay=now;
  RM.send({k:'chat',n:nick,t});line(nick,t,'me')}
-function openChat(){if(!RM||!COMM.chat)return;const i=$('chatin');i.hidden=false;document.body.classList.add('chatting');for(const k in K)K[k]=0;try{resetJoy()}catch(e){}setTimeout(()=>i.focus(),0)}
-function closeChat(){const i=$('chatin');i.value='';i.hidden=true;i.blur();document.body.classList.remove('chatting')}
+function openChat(){if(!RM||!COMM.chat)return;const i=$('chatin');i.hidden=false;$('chatbar').hidden=false;document.body.classList.add('chatting');for(const k in K)K[k]=0;try{resetJoy()}catch(e){}try{i.focus({preventScroll:true})}catch(e){i.focus()}setTimeout(()=>{if(document.activeElement!==i)i.focus()},50)}
+function closeChat(){const i=$('chatin');i.value='';i.hidden=true;i.blur();$('chatbar').hidden=true;document.body.classList.remove('chatting')}
+$('chatbar').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('button'))e.preventDefault()});
+$('chatbar').addEventListener('click',e=>{e.stopPropagation();const q=e.target.closest('[data-q]');if(q){say(q.dataset.q);closeChat();return}if(e.target.closest('#chsend')){say($('chatin').value);closeChat();return}if(e.target.closest('#chx'))closeChat()});
+for(const ev of['touchstart','touchend','touchmove'])$('chatbar').addEventListener(ev,e=>e.stopPropagation(),{passive:true});
 $('chatb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if($('chatin').hidden)openChat();else closeChat()});
 
 /* voice: players talk to each other directly; the server only passes the setup notes */
@@ -3613,36 +3725,53 @@ const VC={on:false,stream:null,peers:new Map(),ptt:false,muted:false};
 const ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
 let AC=null;const actx=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume().catch(()=>{});return AC};
 function micOn(){const tr=VC.stream&&VC.stream.getAudioTracks()[0];if(tr)tr.enabled=VC.on&&!VC.muted&&(COMM.vmode=='open'||VC.ptt);btnV()}
-function btnV(){const b=$('voxb');if(!b)return;const talk=VC.on&&VC.stream&&!VC.muted&&(COMM.vmode=='open'||VC.ptt);b.classList.toggle('on',VC.on);b.classList.toggle('talk',!!talk);b.classList.toggle('mute',VC.on&&VC.muted)}
+function btnV(){const b=$('voxb');if(!b)return;const talk=VC.on&&VC.stream&&!VC.muted&&(COMM.vmode=='open'||VC.ptt);b.classList.toggle('on',VC.on);b.classList.toggle('talk',!!talk);b.classList.toggle('mute',VC.on&&VC.muted);const l=b.querySelector('.lbl');if(l){const t=!VC.on?'Voice':!VC.stream?'Listen':COMM.vmode=='ptt'?(VC.ptt?'Talking':'Hold'):VC.muted?'Muted':'Mic on';if(l.textContent!==t)l.textContent=t}}
 function peerObj(id){let x=VC.peers.get(id);if(x)return x;
- const pc=new RTCPeerConnection({iceServers:ICE});x={pc,audio:null,an:null,buf:null,muted:false,talk:false};VC.peers.set(id,x);
+ if(!window.RTCPeerConnection){x={pc:null,relay:true,muted:false,talk:false,t0:performance.now()};VC.peers.set(id,x);drawV();return x}
+ const pc=new RTCPeerConnection({iceServers:ICE});x={pc,audio:null,an:null,buf:null,muted:false,talk:false,t0:performance.now()};VC.peers.set(id,x);
  if(VC.stream)for(const t of VC.stream.getTracks())pc.addTrack(t,VC.stream);else pc.addTransceiver('audio',{direction:'recvonly'});
  pc.onicecandidate=ev=>{if(ev.candidate&&RM)RM.send({k:'ice',c:ev.candidate.toJSON()},id)};
- pc.ontrack=ev=>{const st=ev.streams[0]||new MediaStream([ev.track]);if(!x.audio){x.audio=new Audio();x.audio.autoplay=true;x.audio.playsInline=true}x.audio.srcObject=st;x.audio.volume=COMM.vvol/100;x.audio.muted=x.muted;x.audio.play().catch(()=>{});
+ pc.ontrack=ev=>{const st=ev.streams[0]||new MediaStream([ev.track]);if(!x.audio){x.audio=new Audio();x.audio.autoplay=true;x.audio.playsInline=true}x.audio.srcObject=st;x.audio.volume=COMM.vvol/100;x.audio.muted=x.muted||!!x.relay;x.audio.play().catch(()=>{});
   const a=actx();if(a){try{const src=a.createMediaStreamSource(st);x.an=a.createAnalyser();x.an.fftSize=256;x.buf=new Uint8Array(x.an.fftSize);src.connect(x.an)}catch(e){}}drawV()};
- pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))dropPeer(id);drawV()};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed')goRelay(id,x);else if(pc.connectionState=='closed'&&!x.relay)dropPeer(id);drawV()};
  return x}
-function dropPeer(id){const x=VC.peers.get(id);if(!x)return;try{x.pc.close()}catch(e){}if(x.audio){x.audio.srcObject=null}VC.peers.delete(id);drawV()}
-async function call(id){const x=peerObj(id);try{const o=await x.pc.createOffer();await x.pc.setLocalDescription(o);RM.send({k:'sdp',s:x.pc.localDescription.toJSON()},id)}catch(e){}}
-async function voiceOn(){if(VC.on||!RM||!window.RTCPeerConnection)return;VC.on=true;VC.wait=true;actx();
+function dropPeer(id){const x=VC.peers.get(id);if(!x)return;try{x.pc&&x.pc.close()}catch(e){}try{x.gn&&x.gn.disconnect()}catch(e){}if(x.audio){x.audio.srcObject=null}VC.peers.delete(id);drawV()}
+/* v7.28: voice through the game server when a direct link can't be made (school, work and phone networks often block it) */
+const RL={sr:16000,proc:null,src:null,buf:[],seq:0};
+const mu=v=>{const sg=v<0?128:0;v=Math.min(1,Math.abs(v));return sg|Math.round(Math.log(1+255*v)/Math.log(256)*127)},unmu=b=>(b&128?-1:1)*(Math.pow(256,(b&127)/127)-1)/255;
+function goRelay(id,x){x=x||VC.peers.get(id);if(!x||x.relay)return;x.relay=true;if(x.audio)x.audio.muted=true;if(RM)RM.send({k:'vrel'},id);startCap();drawV()}
+function relayTo(){const a=[];for(const[id,x]of VC.peers)if(x.relay&&!x.muted)a.push(id);return a}
+function startCap(){if(RL.proc||!VC.stream)return;const a=actx();if(!a)return;try{RL.src=a.createMediaStreamSource(VC.stream);RL.proc=a.createScriptProcessor(2048,1,1);RL.sink=a.createGain();RL.sink.gain.value=0;
+  RL.proc.onaudioprocess=ev=>{const inp=ev.inputBuffer.getChannelData(0);const tr=VC.stream&&VC.stream.getAudioTracks()[0];if(!tr||!tr.enabled||!RM){RL.buf.length=0;return}const st=a.sampleRate/RL.sr;let e=0;for(let p=0;p<inp.length;p+=st){const v=inp[p|0];RL.buf.push(mu(v));e+=v*v}RL.e=(RL.e||0)+e;
+   if(RL.buf.length>=2400){const to=relayTo(),loud=RL.e/RL.buf.length>2e-6;if(to.length&&loud){let s='';for(const b of RL.buf)s+=String.fromCharCode(b);RM.send({k:'va',a:btoa(s),v:to,q:RL.seq++})}RL.buf.length=0;RL.e=0}};
+  RL.src.connect(RL.proc);RL.proc.connect(RL.sink);RL.sink.connect(a.destination)}catch(e){RL.proc=null}}
+function stopCap(){try{RL.src&&RL.src.disconnect();RL.proc&&RL.proc.disconnect();RL.sink&&RL.sink.disconnect()}catch(e){}RL.proc=RL.src=RL.sink=null;RL.buf.length=0}
+function playRelay(x,b64){const a=actx();if(!a||x.muted)return;let bin;try{bin=atob(b64)}catch(e){return}const n=bin.length;if(!n||n>6000)return;const bf=a.createBuffer(1,n,RL.sr),ch=bf.getChannelData(0);let m=0;for(let i=0;i<n;i++){const v=unmu(bin.charCodeAt(i));ch[i]=v;if(v>m)m=v}
+ x.lvl=m;x.lastA=performance.now();const src=a.createBufferSource();src.buffer=bf;if(!x.gn){x.gn=a.createGain();x.gn.connect(a.destination)}x.gn.gain.value=COMM.vvol/100;src.connect(x.gn);const now=a.currentTime;if(!x.nt||x.nt<now+.03||x.nt>now+1.2)x.nt=now+.18;src.start(x.nt);x.nt+=bf.duration}
+setInterval(()=>{if(!VC.on)return;const t=performance.now();for(const[id,x]of VC.peers)if(!x.relay&&x.pc&&x.pc.connectionState!='connected'&&t-x.t0>6000)goRelay(id,x)},1000);
+async function call(id){const x=peerObj(id);if(!x.pc)return;try{const o=await x.pc.createOffer();await x.pc.setLocalDescription(o);RM.send({k:'sdp',s:x.pc.localDescription.toJSON()},id)}catch(e){}}
+async function voiceOn(){if(VC.on||!RM)return;VC.on=true;VC.wait=true;actx();
  if(!VC.stream&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{VC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){line('','No microphone allowed, so you can listen but not talk.','sys')}}
  VC.wait=false;if(!VC.on||!RM){voiceOff();return}
- micOn();RM.send({k:'vhi'});line('',COMM.vmode=='ptt'?`Voice chat on. Hold ${keyName(KB.ptt)} or the mic button to talk.`:'Voice chat on. Your mic is open.','sys');drawV()}
-function voiceOff(){if(RM&&VC.on)RM.send({k:'vbye'});VC.on=false;VC.wait=false;for(const id of [...VC.peers.keys()])dropPeer(id);if(VC.stream){for(const t of VC.stream.getTracks())t.stop();VC.stream=null}VC.ptt=false;btnV();drawV()}
+ micOn();startCap();RM.send({k:'vhi'});line('',COMM.vmode=='ptt'?(matchMedia('(pointer:coarse)').matches?'Voice chat on. Hold the Talk button to talk.':`Voice chat on. Hold ${keyName(KB.ptt)} or the Talk button to talk.`):'Voice chat on. Your mic is open: tap the mic button to mute.','sys');drawV()}
+function voiceOff(){if(RM&&VC.on)RM.send({k:'vbye'});stopCap();VC.on=false;VC.wait=false;for(const id of [...VC.peers.keys()])dropPeer(id);if(VC.stream){for(const t of VC.stream.getTracks())t.stop();VC.stream=null}VC.ptt=false;btnV();drawV()}
 function setMode(m){const was=COMM.vmode;COMM.vmode=m;saveC();syncCommUI();if(m=='off')voiceOff();else if(RM&&!VC.on)voiceOn();else micOn();if(was!=m&&m=='open'&&VC.on)line('','Open mic: everyone in voice can hear you.','sys')}
 async function onMsg(from,d){if(!d||typeof d!='object'||from===myId())return;
  if(d.k=='chat'){if(!COMM.chat)return;const t=String(d.t||'').slice(0,120),n=String(d.n||'Player').slice(0,20);if(!t||bad(t)||bad(n)||PRIV.test(t))return;line(n,t);return}
  if(d.k=='bye'||d.k=='vbye'){dropPeer(from);return}
+ if(d.k=='vhi'&&!VC.on&&!VC.wait){line('',`${nameOf(from)} turned on voice chat. Tap Voice to talk with them.`,'sys');const b=$('voxb');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}return}
  if(!VC.on||VC.wait)return;
+ if(d.k=='va'&&typeof d.a=='string'){if(Array.isArray(d.v)&&!d.v.includes(myId()))return;const x=VC.peers.get(from)||peerObj(from);if(!x.relay){x.relay=true;if(x.audio)x.audio.muted=true;startCap()}playRelay(x,d.a);return}
+ if(d.k=='vrel'){const x=peerObj(from);if(!x.relay){x.relay=true;if(x.audio)x.audio.muted=true;startCap();drawV()}return}
  if(d.k=='vhi'){dropPeer(from);RM.send({k:'vhi2'},from);if(String(myId())<String(from))call(from);return}
  if(d.k=='vhi2'){if(String(myId())<String(from)&&!VC.peers.has(from))call(from);return}
- if(d.k=='sdp'&&d.s){const x=peerObj(from);try{await x.pc.setRemoteDescription(d.s);if(d.s.type=='offer'){const a=await x.pc.createAnswer();await x.pc.setLocalDescription(a);RM.send({k:'sdp',s:x.pc.localDescription.toJSON()},from)}}catch(e){}return}
- if(d.k=='ice'&&d.c){const x=VC.peers.get(from);if(x)try{await x.pc.addIceCandidate(d.c)}catch(e){}}}
+ if(d.k=='sdp'&&d.s){const x=peerObj(from);if(!x.pc)return;try{await x.pc.setRemoteDescription(d.s);if(d.s.type=='offer'){const a=await x.pc.createAnswer();await x.pc.setLocalDescription(a);RM.send({k:'sdp',s:x.pc.localDescription.toJSON()},from)}}catch(e){}return}
+ if(d.k=='ice'&&d.c){const x=VC.peers.get(from);if(x&&x.pc)try{await x.pc.addIceCandidate(d.c)}catch(e){}}}
 function drawV(){const L=$('vlist');if(!VC.on){L.innerHTML='';return}let h=`<span class="vpp${(VC.stream&&!VC.muted&&(COMM.vmode=='open'||VC.ptt))?' talk':''}"><i></i>You${VC.stream?'':' (listening)'}</span>`;
- for(const[id,x]of VC.peers)h+=`<span class="vpp${x.talk?' talk':''}${x.muted?' muted':''}" data-p="${esc(id)}" title="Click to mute"><i></i>${esc(nameOf(id))}</span>`;if(L._h!==h){L._h=h;L.innerHTML=h}}
-setInterval(()=>{for(const x of VC.peers.values()){if(!x.an)continue;x.an.getByteTimeDomainData(x.buf);let m=0;for(const v of x.buf)m=Math.max(m,Math.abs(v-128));x.talk=m>10&&!x.muted}if(VC.on)drawV()},150);
+ for(const[id,x]of VC.peers)h+=`<span class="vpp${x.talk?' talk':''}${x.muted?' muted':''}" data-p="${esc(id)}" title="Click to mute"><i></i>${esc(nameOf(id))}</span>`;if(!VC.peers.size)h+='<span class="vpp">Waiting for others to join voice</span>';h+=`<span class="vpp vbtn" data-vm="1">${COMM.vmode=='open'?'Use push to talk':'Use open mic'}</span><span class="vpp vbtn" data-vx="1">Leave voice</span>`;if(L._h!==h){L._h=h;L.innerHTML=h}}
+setInterval(()=>{for(const x of VC.peers.values()){if(x.relay){x.talk=!x.muted&&performance.now()-(x.lastA||0)<350&&x.lvl>.04;continue}if(!x.an)continue;x.an.getByteTimeDomainData(x.buf);let m=0;for(const v of x.buf)m=Math.max(m,Math.abs(v-128));x.talk=m>10&&!x.muted}if(VC.on)drawV()},150);
 const vb=$('voxb');
-vb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!VC.on){if(COMM.vmode=='off')COMM.vmode='ptt',saveC(),syncCommUI();voiceOn();return}if(COMM.vmode=='ptt'){VC.ptt=true;micOn();try{vb.setPointerCapture(e.pointerId)}catch(_){}}else{VC.muted=!VC.muted;micOn();drawV()}});
+vb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();vb.classList.remove('pulse');actx();if(!VC.on){if(COMM.vmode=='off')COMM.vmode=matchMedia('(pointer:coarse)').matches?'open':'ptt',saveC(),syncCommUI();voiceOn();return}if(COMM.vmode=='ptt'){VC.ptt=true;micOn();try{vb.setPointerCapture(e.pointerId)}catch(_){}}else{VC.muted=!VC.muted;micOn();drawV()}});
 const pttUp=()=>{if(VC.ptt){VC.ptt=false;micOn();drawV()}};vb.addEventListener('pointerup',pttUp);vb.addEventListener('pointercancel',pttUp);
 /* the keys for chat and push to talk, and closing the Controls page */
 addEventListener('keydown',e=>{
@@ -3655,8 +3784,9 @@ addEventListener('keyup',e=>{if(e.code===KB.ptt&&VC.ptt){VC.ptt=false;micOn();dr
 addEventListener('blur',pttUp);
 /* join and leave rooms as online games start and end */
 setInterval(()=>{const r=NET&&NET.nr&&typeof NET.nr.send=='function'?NET.nr:null;
- if(r!==RM){if(RM){voiceOff();closeChat()}RM=r;if(r){r.onMsg(onMsg);line('',`Online: press ${keyName(KB.chat)} to chat.`,'sys');if(COMM.vmode!='off')setTimeout(voiceOn,500)}}
- const show=!!RM;$('chatb').hidden=!show||!COMM.chat;$('voxb').hidden=!show;btnV()},500);
+ if(r!==RM){if(RM){voiceOff();closeChat()}RM=r;if(r){r.onMsg(onMsg);line('',matchMedia('(pointer:coarse)').matches?'Online: tap Chat to send a message, or Voice to talk.':`Online: press ${keyName(KB.chat)} to chat, or click Voice to talk.`,'sys');if(COMM.vmode!='off')setTimeout(voiceOn,500)}}
+ const show=!!RM;$('chatb').hidden=!show||!COMM.chat;$('voxb').hidden=!show;document.body.classList.toggle('netlobby',show&&state!='play');btnV()},500);
+addEventListener('pointerdown',()=>{if(AC&&AC.state=='suspended')AC.resume().catch(()=>{})},true);
 }
 /* v6.06: more keyboard shortcuts. Esc or Backspace closes any menu, moving leaves battle menus, menu keys switch straight to another menu */
 {const BATTLE=['hire','defs','pow','rack','craft','map','wand'];
@@ -4880,7 +5010,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.18</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.28</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
