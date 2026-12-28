@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v6.88</title>
+<title>Tower Tantrum v6.98</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -3514,7 +3514,11 @@ const COMM={chat:true,vmode:'off',vvol:80};try{Object.assign(COMM,JSON.parse(loc
 const saveC=()=>{try{localStorage.setItem('tt-comm',JSON.stringify(COMM))}catch(e){}};
 const BAD=/(^|[^a-z])(f+u+c+k+|s+h+i+t+|b+i+t+c+h+|c+u+n+t+|d+i+c+k+s?([^a-z]|$)|c+o+c+k+s?([^a-z]|$)|p+u+s+s+y+|p+o+r+n+|n+i+g+g+|f+a+g+(s|g|o)?|r+e+t+a+r+d+|w+h+o+r+e+|s+l+u+t+|r+a+p+e+([^a-z]|$)|k+y+s+([^a-z]|$)|a+s+s+h+o+l+e+)|fuck|asshole|nigg(er|a)|kill (yo)?ur ?self/;
 const plain=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[013457@$!]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t','@':'a',$:'s','!':'i'}[c]));
-const bad=s=>BAD.test(plain(s))||BAD.test(plain(s).replace(/[._*\-\s]/g,''));
+/* v6.98: mean words aimed at other players, and swears hidden with symbols (the server checks the same, social.mjs) */
+const MEAN=/(^|[^a-z])(idiot|moron|loser|dumbass|shut ?up|stfu|hate (you|u)|go die|(you|u|ur|youre|your|ure)( are| r| a| an| so| such a| really)* (trash|garbage|ugly|fat|bad|noob|suck|sucks|annoying|worst|useless|stupid|dumb|idiot|loser))([^a-z]|$)/,MASKED=/(^|[^a-z])(f[^a-z\s]{1,3}c?k|sh[^a-z\s]{1,2}t|b[^a-z\s]{1,2}tch|a[^a-z\s]{1,2}hole)/;
+const bad=s=>BAD.test(plain(s))||BAD.test(plain(s).replace(/[._*\-\s]/g,''))||MASKED.test(String(s).toLowerCase())||MEAN.test(plain(s).replace(/[^a-z' ]+/g,' ').replace(/'/g,''));
+const KIND="Let's keep the chat friendly! That message wasn't sent.";
+addEventListener('tt-chatwarn',()=>line('',KIND,'sys'));
 const PRIV=/[^\s@]+@[^\s@]+\.[a-z]{2,}|(\d[\s().-]*){9,}/i;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mic='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="#fff" stroke-width="2" fill="none"/></svg>';
@@ -3554,7 +3558,7 @@ function line(n,t,cls){const d=document.createElement('div');d.className='tcm'+(
 let lastSay=0;
 function say(t){t=String(t||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,120);if(!t)return;
  if(!RM){line('','Chat works in online games.','sys');return}
- if(bad(t)){line('','Please take out the bad language.','sys');return}if(PRIV.test(t)){line('','Please don\'t share emails or phone numbers.','sys');return}
+ if(bad(t)){line('',KIND,'sys');return}if(PRIV.test(t)){line('','Please don\'t share emails or phone numbers.','sys');return}
  const now=performance.now();if(now-lastSay<1200){line('','Slow down a little.','sys');return}lastSay=now;
  RM.send({k:'chat',n:nick,t});line(nick,t,'me')}
 function openChat(){if(!RM||!COMM.chat)return;const i=$('chatin');i.hidden=false;document.body.classList.add('chatting');for(const k in K)K[k]=0;try{resetJoy()}catch(e){}setTimeout(()=>i.focus(),0)}
@@ -4553,6 +4557,7 @@ function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}ca
       /* leaderboard, friends, and the warning for kicked or banned players */
       if(m.t=='blocked'){const w=ws;ctl.until=Date.now()+(+m.left||0);if(m.kick)setTimeout(()=>{try{w.close()}catch(_){}},(+m.left||0)+1500);SOC.got(m);return}
       if(m.t=='you'||m.t=='lb'||m.t=='fr'){SOC.got(m);return}
+      if(m.t=='chatwarn'){dispatchEvent(new Event('tt-chatwarn'));return}
       const r=rooms.get(m.r);if(!r)return;if(m.t=='peers'){r._o.clear();for(const x of m.list||[])r._o.set(x.peer,Object.freeze(x.d||{}))}
       else if(m.t=='p')r._o.set(m.peer,Object.freeze(m.d||{}));else if(m.t=='bye'){r._o.delete(m.peer);for(const f of r._h)try{f(m.peer,{k:'bye'})}catch(_){}}else if(m.t=='m'&&m.d){for(const f of r._h)try{f(m.peer,m.d)}catch(_){}}};
     ws.onclose=()=>{SOC.open(null);if(!ctl.stopped)setTimeout(open,Math.max(2000,Math.min(600000,(ctl.until||0)-Date.now())))};ws.onerror=()=>{}}
@@ -4819,7 +4824,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.88</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v6.98</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>

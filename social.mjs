@@ -19,6 +19,11 @@ const BAD = /(^|[^a-z])(f+u+c+k+|s+h+i+t+|b+i+t+c+h+|c+u+n+t+|d+i+c+k+s?([^a-z]|
 const plain = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[013457@$!]/g, (c) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' }[c]));
 const isBad = (s) => BAD.test(plain(s)) || BAD.test(plain(s).replace(/[._*\-\s]/g, ''));
+// Mean words aimed at other players. The game blocks the same words before sending (index.html, MEAN).
+const MEAN = /(^|[^a-z])(idiot|moron|loser|dumbass|shut ?up|stfu|hate (you|u)|go die|(you|u|ur|youre|your|ure)( are| r| a| an| so| such a| really)* (trash|garbage|ugly|fat|bad|noob|suck|sucks|annoying|worst|useless|stupid|dumb|idiot|loser))([^a-z]|$)/;
+const MASKED = /(^|[^a-z])(f[^a-z\s]{1,3}c?k|sh[^a-z\s]{1,2}t|b[^a-z\s]{1,2}tch|a[^a-z\s]{1,2}hole)/;
+// True for a chat message that shouldn't be sent: swearing, slurs or mean words.
+export const offensive = (s) => isBad(String(s || '')) || MASKED.test(String(s || '').toLowerCase()) || MEAN.test(plain(String(s || '')).replace(/[^a-z' ]+/g, ' ').replace(/'/g, ''));
 function cleanName(s) {
   const n = String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff<>]/g, '').trim().slice(0, 14);
   return !n || isBad(n) ? 'Player' : n;
@@ -108,6 +113,12 @@ export class Hub {
     if (c.jail) {
       // Time's up: the game reconnects and gets back in.
       if (m.t === 'again' && this.watch.left(c.jail) <= 0) this.close(c);
+      return true;
+    }
+    // A rude chat message: nobody gets it, and the sender's game shows a friendly reminder.
+    if (m.t === 'm' && m.d && m.d.k === 'chat' && offensive(m.d.t)) {
+      this.watch.chatBlocked(c.id, m.d.t);
+      this.send(c, { t: 'chatwarn' });
       return true;
     }
     if (m.t === 'me') { this.ready.then(() => this.me(c, m)); return true; }

@@ -134,6 +134,14 @@ export class Watch {
     }
   }
 
+  // social.mjs stopped a rude chat message before anyone saw it.
+  chatBlocked(id, text) {
+    const p = this.players.get(id);
+    if (!p) return;
+    p.blocked = (p.blocked || 0) + 1;
+    this.add('chat', `${this.label(p)} tried to say something rude, so it was blocked: ${String(text).slice(0, 160)}`, p);
+  }
+
   // What a player shares with a room: their name, level, map and the online game they are in.
   state(p, room, d) {
     const g = d.g && typeof d.g === 'object' ? d.g : null;
@@ -270,7 +278,7 @@ export class Watch {
     const t = this.now();
     const players = [...this.players.values()].map((p) => ({
       id: p.id, fc: p.fc, name: p.name, names: p.names, level: p.level, map: p.map, where: p.where, game: p.game.toUpperCase(),
-      mode: p.mode, for: t - p.since, idle: t - p.last, msgs: p.msgs, chats: p.chats, resumed: p.resumed,
+      mode: p.mode, for: t - p.since, idle: t - p.last, msgs: p.msgs, chats: p.chats, blocked: p.blocked || 0, resumed: p.resumed,
       flags: Object.entries(p.flags).map(([k, f]) => ({ key: k, color: FLAGS[k][0], text: FLAGS[k][1], more: f.more, n: f.n, at: f.at })),
     }));
     const games = new Map();
@@ -411,7 +419,7 @@ function call(path,body){return fetch(path,{method:body?'POST':'GET',headers:Obj
 var WHERE={title:'On the title screen',solo:'Playing solo',host:'Hosting an online game',game:'In an online game'};
 function where(p){var w=WHERE[p.where]||'Online';if(p.game)w+=' '+p.game;if(p.mode)w+=' ('+p.mode+')';return w}
 function playerRow(p){var n=p.name?esc(p.name):'<i>No name yet</i>';
-  var bits=[where(p)];if(p.level)bits.push('level '+p.level);if(p.map)bits.push(esc(p.map));bits.push('online '+ago(p.for)+(p.resumed?'+':''));if(p.fc)bits.push('friend code '+esc(p.fc));
+  var bits=[where(p)];if(p.level)bits.push('level '+p.level);if(p.map)bits.push(esc(p.map));bits.push('online '+ago(p.for)+(p.resumed?'+':''));if(p.fc)bits.push('friend code '+esc(p.fc));if(p.blocked)bits.push(p.blocked+' rude chat message'+(p.blocked>1?'s':'')+' blocked');
   if(p.names.length>1)bits.push('also called '+esc(p.names.filter(function(x){return x!==p.name}).join(', ')));
   var f=p.flags.map(function(x){return '<span class="flag '+x.color+'">'+esc(x.text)+(x.more?' ('+esc(x.more)+')':'')+'</span>'}).join('');
   return '<div class="row"><div><div class="nm"><span class="dot'+(p.idle>60000?' off':'')+'"></span>'+n+'</div><div class="sub">'+bits.join(' · ')+'</div>'+f+'</div>'+

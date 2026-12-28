@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v6.98**: Friendlier chat. Mean messages aimed at other players (like "you're trash" or "shut up") and swears hidden with symbols are now blocked too, along with bad words. Nobody else sees a blocked message, and the player who typed it gets a gentle reminder: "Let's keep the chat friendly!" The server checks every chat message as well, so a changed game can't get around it, and the control board lists blocked messages.
+
 **v6.88**: The Ent, Yeti and Iron Minotaur have real bodies of their own now (a walking tree, a big white snow beast, a bull-headed warrior with a double axe) instead of looking like recoloured golems. Every word in titles starts with a capital. The Become a Monster category is gone. Legends are down to twelve heroes from old epics and classic books: Beowulf, Gilgamesh, Cú Chulainn, Sigurd, the Green Knight, Roland, Don Quixote, William Tell, Väinämöinen, Morgan le Fay, Frankenstein's Creature and Captain Ahab. Anyone who bought a legend or monster that left the game gets all its XP back.
 
 **v6.78**: A leaderboard and friends. Tap LEADERBOARD on the title screen to see the best players by the highest level they've reached. Tap FRIENDS to get your own friend code, add friends by their code or from the leaderboard, say yes or no to friend requests, see when friends are online, and join their games with one tap. Players who get kicked or banned now see a warning that says what they did, and kicked players are told they can get banned too.
