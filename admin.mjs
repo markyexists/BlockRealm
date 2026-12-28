@@ -57,6 +57,7 @@ export class Watch {
     this.kicks = [];            // connection ids the server should stop
     this.turned = new Map();    // block key -> when a blocked player was last turned away
     this.onFlag = null;         // social.mjs listens, to keep cheaters off the leaderboard
+    this.onChange = null;       // social.mjs listens, to tell friends right away what a player is doing
   }
 
   add(type, text, p) {
@@ -120,6 +121,11 @@ export class Watch {
   seen(id, m) {
     const p = this.players.get(id);
     if (!p) return;
+    const was = doing(p);
+    this.note(p, m);
+    if (this.onChange && doing(p) !== was) try { this.onChange(p); } catch { /* keep going */ }
+  }
+  note(p, m) {
     p.msgs++;
     p.last = this.now();
     if (m.t === 'join' && m.r.startsWith('nr:br-')) {
@@ -320,6 +326,8 @@ export class Watch {
   }
 }
 
+// What friends see a player doing.
+function doing(p) { return [p.where, p.game, p.mode, p.where === 'solo' ? p.level : 0].join('|'); }
 function same(a, b) {
   let d = a.length ^ b.length;
   for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);

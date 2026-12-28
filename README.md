@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v7.18**: Friends are live. What your friends are doing now updates right away instead of every few seconds, and so does the leaderboard while it is open. You get a message when a friend comes online, and when you are in an online game you can press **Invite** next to a friend to ask them to join with one tap.
+
 **v7.08**: Friendlier for beginners and phones. Level 1 is now a practice level: three towers are already built, four soldiers are already hired, you start with 1,500 gold, materials, a pickaxe and two healing potions, the timer waits until you press Attack Now, your castle can't fall, and the enemy castle is weak. On phones the Army, Defenses and Powers buttons are much bigger with labels, the pause and Attack Now buttons and the hotbar are bigger, menu buttons are easier to tap, and tab rows scroll sideways instead of taking up the screen.
 
 **v6.98**: Friendlier chat. Mean messages aimed at other players (like "you're trash" or "shut up") and swears hidden with symbols are now blocked too, along with bad words. Nobody else sees a blocked message, and the player who typed it gets a gentle reminder: "Let's keep the chat friendly!" The server checks every chat message as well, so a changed game can't get around it, and the control board lists blocked messages.

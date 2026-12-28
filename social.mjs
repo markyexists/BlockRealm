@@ -53,6 +53,10 @@ export class Hub {
     this.users = new Map();       // friend code -> { n, f: [codes], i: [asks to me], o: [my asks] }
     this.online = new Map();      // friend code -> Set of clients
     this.ready = this.load();
+    this.watching = new Set();    // clients with the leaderboard open
+    this.soon = new Map();        // things to send in a moment, so quick changes go out together
+    this.invites = new Map();     // 'from>to' -> when, so nobody can spam invites
+    watch.onChange = (p) => { if (p.fc) this.later('f:' + p.fc, 150, () => { this.tellFriends(p.fc); this.pushFriends(p.fc); }); };
     watch.onFlag = (p, key, color) => { if (color === 'red' && p.fc) this.dropScore(p.fc); };
   }
 
@@ -76,6 +80,12 @@ export class Hub {
     return u;
   }
   saveUser(code) { const u = this.users.get(code); if (u) try { return this.store.put('u:' + code, u); } catch { /* skip */ } return null; }
+
+  // Runs something once, shortly, however many times it is asked for in between.
+  later(key, ms, fn) {
+    if (this.soon.has(key)) return;
+    this.soon.set(key, setTimeout(() => { this.soon.delete(key); try { fn(); } catch { /* keep going */ } }, ms));
+  }
 
   // ---- connections ----
   connect(c, ip) {
@@ -122,7 +132,11 @@ export class Hub {
       return true;
     }
     if (m.t === 'me') { this.ready.then(() => this.me(c, m)); return true; }
-    if (m.t === 'lb') { this.ready.then(() => this.sendBoard(c)); return true; }
+    // The leaderboard: 'off' means the player closed it. While it is open, changes arrive by themselves.
+    if (m.t === 'lb') {
+      if (m.off) this.watching.delete(c); else { this.watching.add(c); this.ready.then(() => this.sendBoard(c)); }
+      return true;
+    }
     if (m.t === 'fr') { this.ready.then(() => this.friends(c, m)); return true; }
     return false;
   }
@@ -133,6 +147,7 @@ export class Hub {
   }
 
   goOffline(c) {
+    this.watching.delete(c);
     if (!c.fc) return;
     const set = this.online.get(c.fc);
     if (set) { set.delete(c); if (!set.size) { this.online.delete(c.fc); this.tellFriends(c.fc); } }
@@ -169,12 +184,15 @@ export class Hub {
     else this.lb.push({ c: fc, n: name, lv, xp, at: this.now() });
     this.lb.sort((a, b) => b.lv - a.lv || b.xp - a.xp || a.at - b.at);
     if (this.lb.length > LB_KEEP) this.lb.length = LB_KEEP;
+    this.boardChanged();
     try { this.store.put('lb', this.lb); } catch { /* skip */ }
   }
+  boardChanged() { if (this.watching.size) this.later('lb', 400, () => { for (const c of this.watching) this.sendBoard(c); }); }
   dropScore(fc) {
     const i = this.lb.findIndex((e) => e.c === fc);
     if (i < 0) return;
     this.lb.splice(i, 1);
+    this.boardChanged();
     try { this.store.put('lb', this.lb); } catch { /* skip */ }
   }
 
@@ -225,6 +243,7 @@ export class Hub {
     if (!me) return;
     const them = String(m.c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (m.a === 'get') return this.pushFriends(me);
+    if (m.a === 'inv') return this.invite(c, me, them);
     if (!CODE.test(them)) return this.pushFriends(me, 'A friend code has 6 letters and numbers.');
     if (them === me) return this.pushFriends(me, "That's your own friend code!");
     const u = await this.user(me, true), o = await this.user(them);
@@ -249,6 +268,20 @@ export class Hub {
     this.saveUser(me); this.saveUser(them);
     this.pushFriends(me, note);
     this.pushFriends(them, tell);
+  }
+  // Asks a friend to join the online game this player is in. Only friends can, and only for a game they're really in.
+  async invite(c, me, them) {
+    const u = await this.user(me, true), p = this.watch.players.get(c.id), to = this.online.get(them);
+    if (!u.f.includes(them) || !p || !p.game) return;
+    const o = await this.user(them), name = o ? o.n : 'Your friend';
+    if (!to || !to.size) return this.pushFriends(me, `${name} is offline now.`);
+    const key = me + '>' + them, t = this.now();
+    if (t - (this.invites.get(key) || 0) < 15e3) return this.pushFriends(me, `You just invited ${name}. Give them a moment.`);
+    if (this.invites.size > 2000) this.invites.clear();
+    this.invites.set(key, t);
+    const st = this.status(me);
+    for (const x of to) this.send(x, { t: 'inv', c: me, n: u.n, g: st.g, m: st.m });
+    this.pushFriends(me, `Invite sent to ${name}!`);
   }
   befriend(u, o, me, them) {
     u.i = u.i.filter((x) => x !== them); u.o = u.o.filter((x) => x !== them); if (!u.f.includes(them)) u.f.push(them);

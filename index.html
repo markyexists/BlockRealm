@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v7.08</title>
+<title>Tower Tantrum v7.18</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4509,10 +4509,10 @@ function drawOnline(){const el=$('onl');if(NET&&NET.live){const rows=[[nick+' (y
 function updOst(){const el=$('ost');if(!el)return;if(!room){el.textContent=location.protocol=='file:'?'Offline file: single player.':'';return}
   const n=room.peers().filter(p=>!p.sameTab&&p.kind=='viewer'&&!p.isMe).length;el.textContent=SET.online?`Online is on: ${n} other player${n==1?'':'s'} here now. Your name is shown to them.`:'Online is off (turn it on in the menu).'}
 let roomState='wait';
-/* ---------- v6.78: leaderboard, friends, and the warning for kicked or banned players ----------
+/* ---------- v7.18: live friend updates and game invites. v6.78: leaderboard, friends, and the warning for kicked or banned players ----------
    The server (social.mjs) keeps the leaderboard and friends. Each player has a friend code made from a secret key
    kept on this device (one per account). Leaderboard and friends only work through the game's own online server. */
-const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,block=null,lastMe='',note='',noteBad=false,frT=null,blkT=null;
+const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,block=null,lastMe='',note='',noteBad=false,frT=null,lbT=null,blkT=null,was=null,popT=null;
   const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const key=()=>{const k='tt-friend-key'+(ACC?':'+String(ACC).toLowerCase():'');let v='';try{v=localStorage.getItem(k)||''}catch(e){}
     if(v.length<16){v=Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');try{localStorage.setItem(k,v)}catch(e){}}return v};
@@ -4531,6 +4531,7 @@ const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,b
 .fcode b{font:900 26px ui-monospace,Menlo,monospace;letter-spacing:3px}
 .fadd{display:flex;gap:8px;margin:6px 0}.fadd input{flex:1;min-width:0;font:700 18px ui-monospace,Menlo,monospace;letter-spacing:2px;text-transform:uppercase;padding:8px 10px;border:2px solid #2b2420;border-radius:8px}
 .socsec{font:700 14px Cinzel,serif;margin:14px 0 4px;color:#2b2420}
+.socpop{position:fixed;z-index:39;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));background:#fbf6ea;color:#1f2a30;border:3px solid #2b2420;border-radius:12px;box-shadow:0 5px 0 #2b2420;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 15px/1.35 Rubik,sans-serif}.socpop[hidden]{display:none}.socpop span{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}.socpop .acts{display:flex;gap:8px}.socpop button{min-height:40px}
 .why{list-style:none;margin:10px 0;padding:0}.why li{background:#fbe3df;border-left:5px solid #c0322f;border-radius:6px;padding:8px 10px;margin:6px 0;font-weight:600}
 .blkt{font:900 30px Rubik,sans-serif;font-variant-numeric:tabular-nums;color:#c0322f;margin:4px 0}
 .banw{background:#fff3c4;border:2px solid #b07a00;border-radius:8px;padding:8px 10px;font-weight:600}
@@ -4539,6 +4540,7 @@ const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,b
   <p class="lnote" id="lbmy"></p><div id="lbl"></div><div class="go"><button class="big" id="lbx">DONE</button></div></div></div>
 <div id="frov" class="ov" hidden style="z-index:33"><div class="card pcard"><h1>FRIENDS</h1><p class="tag">Friend the people you want to play with. You can see when they are online and join their games.</p>
   <div id="frbody"></div><div class="go"><button class="big" id="frx">DONE</button></div></div></div>
+<div id="socpop" class="socpop" role="status" hidden></div>
 <div id="blkov" class="ov" hidden style="z-index:40"><div class="card pcard"><h1 id="blkh"></h1><div id="blkbody"></div><div class="go"><button class="big" id="blkx">OK</button></div></div></div>`);
   const offline=()=>!SET.online?'<p class="lnote">Online is turned off. Turn it on in the menu to use friends and the leaderboard.</p>':blocked()?'<p class="lnote bad">You can\'t use friends or the leaderboard while you are '+(block.kick?'kicked':'banned')+'.</p>':'<p class="lnote">Connecting to the online server…</p>';
   function renderLB(){if($('lbov').hidden)return;if(!up()||!lb){$('lbmy').innerHTML='';$('lbl').innerHTML=offline();return}
@@ -4546,13 +4548,17 @@ const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,b
     $('lbmy').textContent=TESTER()?'Test accounts are not on the leaderboard.':lb.rank?`You are number ${lb.rank}!`:(PS.best|0)>0?'Play more levels to get on the board.':'Beat a level to get on the board.';
     $('lbl').innerHTML=lb.list.length?lb.list.map((e,i)=>`<div class="socr${e.c==code?' me':''}"><span class="rk">${i+1}</span><div><b><span class="sdot${e.on?' on':''}"></span>${E(e.n)}${e.c==code?' (you)':''}</b><small>Level ${e.lv}${e.xp?' · '+e.xp.toLocaleString()+' XP':''}</small></div><div class="acts">${e.c==code||fs.has(e.c)?(fs.has(e.c)?'<small>Friend</small>':''):os.has(e.c)?'<small>Asked</small>':`<button class="chip2" data-fadd="${E(e.c)}">Add friend</button>`}</div></div>`).join(''):'<p class="lnote">Nobody is on the board yet. Beat a level to be first!</p>'}
   function canJoin(f){return f.on&&f.g&&(f.w=='host'||f.w=='game')&&!NET&&state=='menu'}
-  function renderFR(){if($('frov').hidden)return;const b=$('frbody');if(!up()){b.innerHTML=offline();return}
+  const mode=m=>m=='PvP'?'pvp':'coop',canInvite=f=>f.on&&NET&&NET.code&&String(f.g||'').toLowerCase()!=NET.code;
+  /* a small message at the top of the screen, with buttons for an invite */
+  function pop(html,ms){const d=$('socpop');d.innerHTML=html;d.hidden=false;clearTimeout(popT);popT=setTimeout(()=>{d.hidden=true},ms)}
+  function renderFR(){if($('frov').hidden)return;const i=$('frin'),typed=i?i.value:'',focus=i&&document.activeElement==i;drawFR();const n=$('frin');if(n&&typed)n.value=typed;if(n&&focus)n.focus()}
+  function drawFR(){const b=$('frbody');if(!up()){b.innerHTML=offline();return}
     const row=(x,acts,sub)=>`<div class="socr"><span class="sdot${x.on?' on':''}"></span><div><b>${E(x.n)}</b><small>${sub}</small></div><div class="acts">${acts}</div></div>`;
     b.innerHTML=`<div class="fcode"><span>Your friend code</span><b>${code?E(code):'······'}</b><button class="chip2" id="frcp">Copy</button></div>
       <div class="socsec">ADD A FRIEND</div><div class="fadd"><input id="frin" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false" aria-label="Friend code"><button class="mid" id="frgo" style="flex:none">ADD</button></div>
       <p class="lnote${noteBad?' bad':''}" id="frnote" role="status">${E(note)||'Ask your friend for their friend code, or add them from the leaderboard.'}</p>
       ${fr.i.length?`<div class="socsec">FRIEND REQUESTS</div>${fr.i.map(x=>row(x,`<button class="chip2" data-fok="${E(x.c)}">Yes</button><button class="chip2" data-fno="${E(x.c)}">No</button>`,'Wants to be your friend')).join('')}`:''}
-      <div class="socsec">YOUR FRIENDS</div>${fr.f.length?fr.f.slice().sort((a,c)=>(c.on|0)-(a.on|0)||a.n.localeCompare(c.n)).map(x=>row(x,`${canJoin(x)?`<button class="chip2" data-fjoin="${E(x.g)}" data-fm="${E(x.m)}">Join</button>`:''}<button class="chip2" data-frm="${E(x.c)}" data-fn="${E(x.n)}">Remove</button>`,
+      <div class="socsec">YOUR FRIENDS</div>${fr.f.length?fr.f.slice().sort((a,c)=>(c.on|0)-(a.on|0)||a.n.localeCompare(c.n)).map(x=>row(x,`${canJoin(x)?`<button class="chip2" data-fjoin="${E(x.g)}" data-fm="${E(x.m)}">Join</button>`:''}${canInvite(x)?`<button class="chip2" data-finv="${E(x.c)}">Invite</button>`:''}<button class="chip2" data-frm="${E(x.c)}" data-fn="${E(x.n)}">Remove</button>`,
         x.on?E(x.s||'Online')+(x.g?' '+E(x.g)+(x.m?' ('+E(x.m)+')':''):'')+(x.lv?' · level '+x.lv:''):'Offline')).join(''):'<p class="lnote">No friends yet.</p>'}
       ${fr.o.length?`<div class="socsec">WAITING FOR A YES</div>${fr.o.map(x=>row(x,`<button class="chip2" data-fundo="${E(x.c)}">Cancel</button>`,'You asked to be friends')).join('')}`:''}`}
   function badge(){const n=fr.i.length,b=$('frt');if(b)b.textContent=n?`FRIENDS (${n} new)`:'FRIENDS'}
@@ -4564,7 +4570,7 @@ const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,b
     $('blkov').hidden=false;clearInterval(blkT);blkT=setInterval(()=>{const t=$('blkt');if(t)t.textContent=left();if(!blocked()){clearInterval(blkT);$('blkov').hidden=true;block=null;msg('Online play is back. Play fair!','good')}},1000)}
   function say(t,bad){note=t;noteBad=!!bad;renderFR()}
   function act(a,c){if(!up())return;send({t:'fr',a,c})}
-  $('lbx').onclick=()=>{$('lbov').hidden=true};
+  $('lbx').onclick=()=>{$('lbov').hidden=true;clearInterval(lbT);if(send)send({t:'lb',off:1})};
   $('frx').onclick=()=>{$('frov').hidden=true;clearInterval(frT);note=''};
   $('blkx').onclick=()=>{$('blkov').hidden=true};
   document.addEventListener('click',e=>{const t=e.target;let b;
@@ -4572,8 +4578,10 @@ const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,b
     if(b=t.closest('[data-fok]')){act('ok',b.dataset.fok);return}if(b=t.closest('[data-fno]')){act('no',b.dataset.fno);return}
     if(b=t.closest('[data-fundo]')){act('undo',b.dataset.fundo);return}
     if(b=t.closest('[data-frm]')){if(confirm(`Remove ${b.dataset.fn} from your friends?`))act('rm',b.dataset.frm);return}
-    if(b=t.closest('[data-fjoin]')){const m=b.dataset.fm=='PvP'?'pvp':'coop';$('frov').hidden=true;clearInterval(frT);selMode=m;lobNote='';renderTitle();joinGame(b.dataset.fjoin.toLowerCase(),m);return}
-    if(t.closest('#frgo')){const v=($('frin').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!=6)return say('A friend code has 6 letters and numbers.',true);act('add',v);$('frin').value='';return}
+    if(b=t.closest('[data-finv]')){act('inv',b.dataset.finv);return}
+    if(t.closest('[data-popx]')){$('socpop').hidden=true;return}
+    if(b=t.closest('[data-fjoin]')){const m=mode(b.dataset.fm);$('socpop').hidden=true;if(NET||state!='menu'){pop('<span>Go back to the title screen first, then join from FRIENDS.</span>',6000);return}$('frov').hidden=true;$('lbov').hidden=true;clearInterval(frT);clearInterval(lbT);if(send)send({t:'lb',off:1});selMode=m;lobNote='';renderTitle();joinGame(b.dataset.fjoin.toLowerCase(),m);return}
+    if(t.closest('#frgo')){const v=($('frin').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!=6)return say('A friend code has 6 letters and numbers.',true);$('frin').value='';act('add',v);return}
     if(t.closest('#frcp')){if(code&&navigator.clipboard)navigator.clipboard.writeText(code).then(()=>say('Copied your friend code!'),()=>{});return}});
   document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&e.target.id=='frin'){e.preventDefault();$('frgo').click()}});
   return{
@@ -4581,10 +4589,15 @@ const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,b
     got(m){if(m.t=='you'){code=m.c;renderFR();renderLB()}
       else if(m.t=='lb'){lb=m;renderLB()}
       else if(m.t=='fr'){fr={f:m.f||[],i:m.i||[],o:m.o||[]};if(m.note)note=m.note,noteBad=false;
-        const asks=fr.i.map(x=>x.c);if(seenAsk)for(const x of fr.i)if(!seenAsk.includes(x.c))msg(`${x.n} wants to be your friend! Open FRIENDS on the title screen.`,'good');seenAsk=asks;badge();renderFR();renderLB()}
+        const asks=fr.i.map(x=>x.c);if(seenAsk)for(const x of fr.i)if(!seenAsk.includes(x.c))msg(`${x.n} wants to be your friend! Open FRIENDS on the title screen.`,'good');seenAsk=asks;
+        /* a friend just came online */
+        const on=fr.f.filter(x=>x.on).map(x=>x.c);if(was)for(const x of fr.f)if(x.on&&!was.on.includes(x.c)&&was.all.includes(x.c)&&$('frov').hidden)pop(`<span>${E(x.n)} is online!</span>`,5000);was={on,all:fr.f.map(x=>x.c)};
+        badge();renderFR();renderLB()}
+      else if(m.t=='inv'){if(NET&&String(m.g).toLowerCase()==NET.code)return;
+        pop(`<span><b>${E(m.n)}</b> invited you to ${m.m=='PvP'?'a PvP':'a co-op'} game!</span><div class="acts"><button class="chip2" data-fjoin="${E(m.g)}" data-fm="${E(m.m)}">Join</button><button class="chip2" data-popx>No thanks</button></div>`,30000);sfx('horn')}
       else if(m.t=='blocked'){block={kick:!!m.kick,until:Date.now()+(+m.left||0),why:m.why||[]};$('lbov').hidden=$('frov').hidden=true;showBlock()}},
-    openLB(){$('lbov').hidden=false;lb=null;renderLB();if(up())send({t:'lb'});else if(blocked())showBlock()},
-    openFR(){$('frov').hidden=false;renderFR();if(up()){send({t:'fr',a:'get'});clearInterval(frT);frT=setInterval(()=>{if(up())send({t:'fr',a:'get'})},5000)}else if(blocked())showBlock()},
+    openLB(){$('lbov').hidden=false;lb=null;renderLB();if(up()){send({t:'lb'});clearInterval(lbT);lbT=setInterval(()=>{if(up())send({t:'lb'})},30000)}else if(blocked())showBlock()},
+    openFR(){$('frov').hidden=false;renderFR();if(up()){send({t:'fr',a:'get'});clearInterval(frT);frT=setInterval(()=>{if(up())send({t:'fr',a:'get'})},30000)}else if(blocked())showBlock()},
     badge};
 })();
 function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}catch(e){}};let ws=null;return new Promise(res=>{let me=null,done=false;const rooms=new Map();
@@ -4599,7 +4612,7 @@ function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}ca
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t=='hello'){me=m.peer;if(!done){done=true;res(get('lobby'))}return}
       /* leaderboard, friends, and the warning for kicked or banned players */
       if(m.t=='blocked'){const w=ws;ctl.until=Date.now()+(+m.left||0);if(m.kick)setTimeout(()=>{try{w.close()}catch(_){}},(+m.left||0)+1500);SOC.got(m);return}
-      if(m.t=='you'||m.t=='lb'||m.t=='fr'){SOC.got(m);return}
+      if(m.t=='you'||m.t=='lb'||m.t=='fr'||m.t=='inv'){SOC.got(m);return}
       if(m.t=='chatwarn'){dispatchEvent(new Event('tt-chatwarn'));return}
       const r=rooms.get(m.r);if(!r)return;if(m.t=='peers'){r._o.clear();for(const x of m.list||[])r._o.set(x.peer,Object.freeze(x.d||{}))}
       else if(m.t=='p')r._o.set(m.peer,Object.freeze(m.d||{}));else if(m.t=='bye'){r._o.delete(m.peer);for(const f of r._h)try{f(m.peer,{k:'bye'})}catch(_){}}else if(m.t=='m'&&m.d){for(const f of r._h)try{f(m.peer,m.d)}catch(_){}}};
@@ -4867,7 +4880,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.08</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v7.18</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
