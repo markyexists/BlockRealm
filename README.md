@@ -208,7 +208,14 @@ The control board shows who is playing online right now and points out signs of 
 
 It shows the players online (name, level, map, and whether they are on the title screen, playing solo or in an online game), the online games, chat, and a list of what happened. Players who look like they might be cheating show up under **Need a look**, for example when someone uses the tester name, says they are on a level higher than 600, jumps up many levels at once, moves impossibly fast, or sends messages the real game never sends. You can **Kick** a player out of online play for 10 minutes or **Ban** them for one day, and type why. The player sees a warning in the game with your reason and the warning signs, and a kicked player is told they can get banned too. A kick's 10 minutes only count down while the kicked player has the game open, so they can't wait it out by closing the game.
 
-**Turn it on with a password:**
+**Sign in with an email link (Cloudflare):**
+
+1. In Cloudflare, open **Email Sending**, choose **Onboard Domain** and pick towertantrum.com.
+2. Open the Worker (`bastion`), go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `ADMIN_EMAIL` with the owner's email address.
+
+The board then shows an "Email me a sign-in link" button instead of a password box, and `ADMIN_KEY` stops working there. A link works once, for 15 minutes, and the browser stays signed in for 30 days. Remove `ADMIN_EMAIL` to go back to the password. The code is in `cloudflare/maillink.js`.
+
+**Or turn it on with a password:**
 
 1. Cloudflare: open the Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `ADMIN_KEY`. Make the password long and don't share it.
 2. Render (optional): add `ADMIN_KEY` in the **Environment** page too.

@@ -309,6 +309,7 @@ export class Watch {
 
   // Answers the board's requests. Returns { status, body }. The server closes the players in takeKicks().
   api(path, method, body, key, given, ip) {
+    if (path === '/api/admin/how') return { status: 200, body: { mail: false } };
     const ok = this.check(key, given, ip);
     if (ok === 'off') return { status: 503, body: { error: 'The control board is off. Set ADMIN_KEY on the server to turn it on.' } };
     if (ok === 'locked') return { status: 429, body: { error: 'Too many wrong passwords. Wait 15 minutes, then try again.' } };
@@ -390,10 +391,12 @@ input{font:500 16px Rubik,sans-serif;padding:9px 10px;border:2px solid var(--ink
 
   <section class="card" id="login">
     <h2>Sign in</h2>
-    <form id="lf"><label for="key">Password</label><input id="key" type="password" autocomplete="current-password" required>
+    <div id="ml" hidden><button class="red" id="ml-go" type="button">EMAIL ME A SIGN-IN LINK</button>
+    <p class="note" id="ml-note">The link goes to the owner's email. It works once, for 15 minutes.</p></div>
+    <form id="lf" hidden><label for="key">Password</label><input id="key" type="password" autocomplete="current-password" required>
     <button class="red" type="submit">OPEN THE BOARD</button></form>
     <p id="err" role="alert"></p>
-    <p class="note">This is the password saved as ADMIN_KEY on the server. Only the game's owner should know it.</p>
+    <p class="note" id="lf-note" hidden>This is the password saved as ADMIN_KEY on the server. Only the game's owner should know it.</p>
   </section>
 
   <div id="board" hidden style="display:grid;gap:16px">
@@ -417,7 +420,8 @@ input{font:500 16px Rubik,sans-serif;padding:9px 10px;border:2px solid var(--ink
   </div>
 </main>
 <script>
-var KEY='';try{KEY=sessionStorage.getItem('tt-admin')||''}catch(e){}
+var KEY='',LINK=(/^#link=([0-9a-f]{64})$/.exec(location.hash)||[])[1]||'';try{KEY=localStorage.getItem('tt-admin-in')||sessionStorage.getItem('tt-admin')||''}catch(e){}
+if(LINK)history.replaceState(null,'','/admin');
 var $=function(id){return document.getElementById(id)},filter='all',last=null,timer=null,busy=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ago(ms){var s=Math.round(ms/1000);if(s<60)return s+' s';var m=Math.round(s/60);if(m<60)return m+' min';var h=Math.floor(m/60);return h+' h '+(m%60)+' min'}
@@ -448,17 +452,24 @@ function load(){if(busy)return;busy=true;call('/api/admin/report').then(function
   .catch(function(e){if(e&&(e.status==401||e.status==429||e.status==503)){signOut(e.msg)}else $('status').textContent='Can\\'t reach the server. Trying again…'})
   .then(function(){busy=false})}
 function start(){clearInterval(timer);load();timer=setInterval(load,3000)}
-function signOut(msg){clearInterval(timer);KEY='';try{sessionStorage.removeItem('tt-admin')}catch(e){}$('board').hidden=true;$('login').hidden=false;$('out').hidden=true;$('status').textContent='Not signed in';$('err').textContent=msg||''}
+function signOut(msg){clearInterval(timer);KEY='';try{sessionStorage.removeItem('tt-admin');localStorage.removeItem('tt-admin-in')}catch(e){}$('board').hidden=true;$('login').hidden=false;$('out').hidden=true;$('status').textContent='Not signed in';$('err').textContent=msg||''}
 $('lf').onsubmit=function(e){e.preventDefault();KEY=$('key').value;try{sessionStorage.setItem('tt-admin',KEY)}catch(_){}$('err').textContent='';start()};
-$('out').onclick=function(){signOut('')};
+$('out').onclick=function(){if(MAIL)call('/api/admin/leave',{}).catch(function(){});signOut('')};
+var MAIL=false;
+function ask(){$('ml-go').textContent=LINK?'OPEN THE BOARD':'EMAIL ME A SIGN-IN LINK'}
+fetch('/api/admin/how',{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return{}}).then(function(d){MAIL=!!d.mail;$('ml').hidden=!MAIL;$('lf').hidden=$('lf-note').hidden=MAIL;ask()});
+$('ml-go').onclick=function(){var b=this;b.disabled=true;$('err').textContent='';
+  (LINK?call('/api/admin/enter',{code:LINK}).then(function(d){KEY=d.key;try{localStorage.setItem('tt-admin-in',KEY)}catch(_){}start()})
+    :call('/api/admin/link',{}).then(function(){$('ml-note').textContent='Sent! Open the email on this device and click the link. If it is not there in a minute, look in spam.'}))
+  .catch(function(e){$('err').textContent=e.msg||'The server did not answer. Try again.'}).then(function(){LINK='';b.disabled=false;ask()})};
 $('filters').onclick=function(e){var b=e.target.closest('button');if(!b)return;filter=b.dataset.f;[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});if(last)draw(last)};
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-kick],button[data-ban],button[data-unban]');if(!b)return;
   var act=b.dataset.kick?'kick':b.dataset.ban?'ban':'unban',id=b.dataset.kick||b.dataset.ban||b.dataset.unban;
   var p=last&&last.players.filter(function(x){return x.id==id})[0],nm=p&&p.name||'this player';
   var reason='';
-  if(act!='unban'){reason=prompt((act=='ban'?'Ban '+nm+' from online play for one day? Anyone on the same Wi-Fi is blocked too.':'Kick '+nm+' out of online play for 10 minutes? The time only counts down while their game is open.')+'\n\nWhy? They will see this in their warning, along with any warning signs. You can leave it empty.','');if(reason===null)return}
+  if(act!='unban'){reason=prompt((act=='ban'?'Ban '+nm+' from online play for one day? Anyone on the same Wi-Fi is blocked too.':'Kick '+nm+' out of online play for 10 minutes? The time only counts down while their game is open.')+'\\n\\nWhy? They will see this in their warning, along with any warning signs. You can leave it empty.','');if(reason===null)return}
   b.disabled=true;call('/api/admin/'+act,{id:id,reason:reason}).then(load).catch(function(err){alert(err.msg||'That didn\\'t work.');b.disabled=false})});
-if(KEY)start();
+if(KEY&&!LINK)start();
 </script>
 </body>
 </html>`;

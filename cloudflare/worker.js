@@ -7,6 +7,7 @@ import comments from './comments.js';
 import { Watch, PAGE } from '../admin.mjs';
 import { d1Board, leaderboard } from './leaderboard.js';
 import { Hub } from '../social.mjs';
+import { MailLink } from './maillink.js';
 
 const MUSIC = /^\/music\/[A-Za-z0-9_-]+\.mp3$/;
 
@@ -72,6 +73,7 @@ export class Relay extends DurableObject {
     // The control board's watcher (admin.mjs), and the leaderboard, friends and kick warnings (social.mjs).
     // Kicks, bans, the leaderboard and friends are kept in storage. Everything else is in memory.
     this.watch = new Watch();
+    this.mail = new MailLink(env, { get: (k) => ctx.storage.get(k), put: (k, v) => ctx.storage.put(k, v) });
     this.hub = new Hub({
       watch: this.watch,
       board: d1Board(env.DB),
@@ -162,10 +164,21 @@ export class Relay extends DurableObject {
     let body = null;
     if (request.method === 'POST') { try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch { body = null; } }
     const given = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
-    const out = this.watch.api(path, request.method, body, (this.env.ADMIN_KEY || '').trim(), given, request.headers.get('CF-Connecting-IP') || '');
+    const out = await this.answer(path, request.method, body, given, request.headers.get('CF-Connecting-IP') || '');
     this.hub.applyKicks();
     if (request.method === 'POST' && out.status === 200) await this.hub.saveBans();
     return new Response(JSON.stringify(out.body), { status: out.status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+
+  async answer(path, method, body, given, ip) {
+    if (!this.mail.on) return this.watch.api(path, method, body, (this.env.ADMIN_KEY || '').trim(), given, ip);
+    // Signing in by email is set up, so the old password no longer works.
+    if (path === '/api/admin/how') return { status: 200, body: { mail: true } };
+    if (path === '/api/admin/link' && method === 'POST') return this.mail.send();
+    if (path === '/api/admin/enter' && method === 'POST') return this.mail.enter(body && body.code);
+    if (!(await this.mail.known(given))) return { status: 401, body: { error: 'Please sign in again.' } };
+    if (path === '/api/admin/leave' && method === 'POST') { await this.mail.leave(given); return { status: 200, body: { ok: true } }; }
+    return this.watch.api(path, method, body, given, given, ip);
   }
 
   send(ws, msg) {
