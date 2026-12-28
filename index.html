@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v8.08</title>
+<title>Tower Tantrum v8.18</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4000,6 +4000,44 @@ document.addEventListener('click',e=>{if(e.target.closest('#lvbtn')){e.stopImmed
 addEventListener('keydown',e=>{if(e.code=='Escape'){if(!$('lved').hidden){e.stopImmediatePropagation();closeEditor()}else if(!$('lvov').hidden){e.stopImmediatePropagation();closeLevels()}}},true);
 }
 
+/* v8.18: three clear ways to play: Solo Tower Defense, Multiplayer, and Create & Play Levels */
+{
+let HUBV='hub';
+document.head.insertAdjacentHTML('beforeend',`<style>
+#card[data-v=hub]>:not(h1):not(.by):not(.hubv):not(.hubu):not(.nkrow):not(.ost):not(.lnote):not(#mvgo){display:none!important}
+#card[data-v=solo] .hubv,#card[data-v=multi] .hubv,#card[data-v=solo] .hubu,#card[data-v=multi] .hubu{display:none}
+#card[data-v=solo] [data-md=coop],#card[data-v=solo] [data-md=pvp],#card[data-v=solo] [data-md=arch],#card[data-v=solo] .lrow,#card[data-v=multi] [data-md=solo],#card[data-v=multi] [data-md=hero],#card[data-v=multi] .tag,#card[data-v=multi] .t58j,#card[data-v=multi] .sec-map,#card[data-v=multi] #mapr{display:none!important}
+#card[data-v=solo]>.fsrow,#card[data-v=solo]>#must,#card[data-v=solo]>#lbt,#card[data-v=solo]>#frt,#card[data-v=solo]>#sgt,#card[data-v=solo]>#cmt,#card[data-v=multi]>.fsrow,#card[data-v=multi]>#must,#card[data-v=multi]>#lbt,#card[data-v=multi]>#sgt,#card[data-v=multi]>#cmt,#card[data-v=solo] .nkrow,#card[data-v=multi] .nkrow{display:none!important}
+#card #lvbtn{display:none!important}
+.hubv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 12px}.hubc span{background:none;border:0;padding:0;width:auto;height:auto;border-radius:0;box-shadow:none}.hubc .h8d{display:block;white-space:normal}.hubc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 16px 14px;border:3px solid #2b2420;border-bottom-width:8px;cursor:pointer;color:#2b2420;font:500 14px/1.35 Rubik,sans-serif;transition:transform .12s;min-height:190px}
+.hubc:hover{transform:translateY(-3px)}.hubc:active{transform:translateY(2px);border-bottom-width:4px}.hubc .h8n{font:900 13px Rubik,sans-serif;letter-spacing:1.2px;opacity:.75}.hubc .h8b{font:900 24px/1.05 Cinzel,serif;text-transform:none}.hubc .h8d{flex:1}.hubc .h8g{font:800 15px Rubik,sans-serif;padding:8px 14px;background:#2b2420;color:#fff;align-self:stretch;text-align:center}
+.hubc.s{background:#cfe6b8}.hubc.m{background:#bcd3f0}.hubc.c{background:#f5d9a8}.hubc .h8x{font:700 12.5px Rubik,sans-serif;color:#2f5a2a}
+.hubu{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.hubu button{font:700 13px Rubik,sans-serif;padding:7px 12px;border:2px solid #2b2420;background:#efe5d0;color:#2b2420;cursor:pointer;box-shadow:0 3px 0 #2b2420}
+.hubbar{display:flex;align-items:center;gap:10px;margin:8px 0 6px;padding:8px 10px;border:3px solid #2b2420}.hubbar.s{background:#cfe6b8}.hubbar.m{background:#bcd3f0}.hubbar b{font:900 20px Cinzel,serif;flex:1;text-transform:none}.hubbar button{font:800 13px Rubik,sans-serif;padding:7px 12px;border:2px solid #2b2420;background:#fbf5e8;cursor:pointer}
+#card[data-v=hub] .hubbar{display:none}
+@media (max-width:700px),(max-height:520px){.hubv{grid-template-columns:1fr;gap:8px}.hubc{min-height:0;padding:10px 12px}.hubc .h8b{font-size:19px}.hubc .h8d{font-size:13px}}
+</style>`);
+function prog(){let d=0;const ci=PS.camp|0;for(let i=0;i<Math.min(ci,CAMP.length);i++)d+=CAMP[i].b-CAMP[i].a+1;if(ci<CAMP.length){const c=CAMP[ci];d+=Math.max(0,Math.min(c.b,(PS.bestMap||{})[c.m]||0)-c.a+1)}return d}
+function nMine(){try{return JSON.parse(localStorage.getItem('tt-mylv')||'[]').length}catch(e){return 0}}
+function applyView(){const c=$('card');if(!c||state!='menu'||!$('play'))return;c.dataset.v=HUBV;
+ for(const s2 of c.querySelectorAll('.sec')){const t=s2.textContent.trim();if(t.startsWith('MODE'))s2.classList.add('sec-mode');else if(t.startsWith('MAP'))s2.classList.add('sec-map')}
+ if(!c.querySelector('.hubv')){const by=c.querySelector('.by');const d=prog();
+  by.insertAdjacentHTML('afterend',`<div class="hubv"><button class="hubc s" data-hub="solo"><span class="h8n">MODE 1</span><span class="h8b">Solo Tower Defense</span><span class="h8d">The campaign: ${CAMP.length} maps and ${CAMPMAX} levels. Build, hire an army, break the enemy gate. Plus endless Hero Mode.</span>${d?`<span class="h8x">You've beaten ${d} level${d>1?'s':''}</span>`:''}<span class="h8g">PLAY SOLO</span></button>
+   <button class="hubc m" data-hub="multi"><span class="h8n">MODE 2</span><span class="h8b">Multiplayer</span><span class="h8d">Defend together in Co-op, fight castle against castle in PvP, or brawl in the Sandbox Arena. Join any public game or invite friends, with voice chat.</span><span class="h8g">PLAY ONLINE</span></button>
+   <button class="hubc c" data-hub="create"><span class="h8n">MODE 3</span><span class="h8b">Create &amp; Play Levels</span><span class="h8d">Build your own map, towers, waves and rules in the level editor, share it with a code, and play levels made by other players.</span>${nMine()?`<span class="h8x">You've made ${nMine()} level${nMine()>1?'s':''}</span>`:''}<span class="h8g">OPEN THE EDITOR</span></button></div>
+   <div class="hubu"><button data-hu="armt">Armory</button><button data-hu="qlo">Quests</button><button data-hu="spbo">Spellbook</button><button data-hu="lbt">Leaderboard</button><button data-hu="frt">Friends</button><button data-hu="must">${SET.mus?'Music on':'Music off'}</button><button data-hu="fst">Full screen</button><button data-hu="sgt">My songs</button><button data-hu="crd">Credits</button><button data-hu="cmt">Comments</button></div>
+   <div class="hubbar ${HUBV=='multi'?'m':'s'}"><b>${HUBV=='multi'?'Multiplayer':'Solo Tower Defense'}</b><button data-hub="hub">BACK TO MODES</button></div>`)}
+ const bar=c.querySelector('.hubbar');if(bar){bar.className='hubbar '+(HUBV=='multi'?'m':'s');bar.querySelector('b').textContent=HUBV=='multi'?'Multiplayer':'Solo Tower Defense'}
+ if(HUBV=='solo'&&!['solo','hero'].includes(selMode)&&!NET){selMode='solo';try{renderLobby()}catch(e){}}
+ if(HUBV=='multi'&&['solo','hero'].includes(selMode)&&!NET){selMode='coop';try{renderLobby()}catch(e){}}
+ const ms=c.querySelector('.sec-mode');if(ms)ms.textContent=HUBV=='multi'?'GAME TYPE':'MODE';}
+{const _rt=renderTitle;renderTitle=function(){const r=_rt.apply(this,arguments);try{if(NET&&HUBV=='hub')HUBV='multi';applyView()}catch(e){}return r}}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hub]');if(h&&$('card').contains(h)){e.stopImmediatePropagation();const v=h.dataset.hub;if(v=='create'){window.TTLEVELS&&TTLEVELS();return}HUBV=v;applyView();$('card').scrollTop=0;$('ov').scrollTop=0;sfx&&sfx('cap');return}
+ const u=e.target.closest('[data-hu]');if(u&&$('card').contains(u)){e.stopImmediatePropagation();const id=u.dataset.hu,t=$(id)||document.querySelector('#card .'+id);if(t)t.click();setTimeout(()=>{const b=document.querySelector('[data-hu=must]');if(b)b.textContent=SET.mus?'Music on':'Music off'},50)}},true);
+addEventListener('keydown',e=>{if(e.code=='Escape'&&state=='menu'&&!$('ov').hidden&&$('card').dataset.v&&$('card').dataset.v!='hub'&&document.querySelector('#card .hubv')&&!document.querySelector('.ov:not(#ov):not([hidden])')){e.preventDefault();HUBV='hub';applyView()}});
+setTimeout(()=>{try{applyView()}catch(e){}},0);
+}
+
 /* v6.37: an optional tutorial you can skip at any step */
 {
 const touch=()=>matchMedia('(pointer:coarse)').matches;
@@ -5469,7 +5507,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.08</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=2" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v8.18</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">Two castles, one island. Monsters pour out of the enemy fortress until you break its gate and bring it down. Gather and craft like Minecraft, build defences, hire an army and siege engines, and unleash powers. Every 10 levels a king rides out, and every 50 levels comes the biggest boss of all: the Hollow King. Conquer ${CAMP.length} maps and ${CAMPMAX} levels, one map at a time, each harder than the last.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
