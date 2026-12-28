@@ -72,6 +72,7 @@ for (const [url, file, type] of [
   ['/app/castle-wide.jpg', 'castle-wide.jpg', 'image/jpeg'],
   ['/app/castle-tall.jpg', 'castle-tall.jpg', 'image/jpeg'],
   ['/app/screen-wide.jpg', 'screen-wide.jpg', 'image/jpeg'],
+  ['/app/social.jpg', 'social.jpg', 'image/jpeg'],
 ]) {
   try {
     const cache = /^image/.test(type) ? 'public, max-age=86400' : 'no-cache';
