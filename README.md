@@ -213,7 +213,7 @@ It shows the players online (name, level, map, and whether they are on the title
 1. In Cloudflare, open **Email Sending**, choose **Onboard Domain** and pick towertantrum.com.
 2. Open the Worker (`bastion`), go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `ADMIN_EMAIL` with the owner's email address.
 
-The board then shows an "Email me a sign-in link" button instead of a password box, and `ADMIN_KEY` stops working there. A link works once, for 15 minutes, and the browser stays signed in for 30 days. Remove `ADMIN_EMAIL` to go back to the password. The code is in `cloudflare/maillink.js`.
+The board then shows an "Email me a sign-in link" button instead of a password box, and `ADMIN_KEY` stops working there. The email has a link for the device it is opened on, and a short code to type if you are signing in on another device. They work once, for 15 minutes, and the browser stays signed in for 30 days. Remove `ADMIN_EMAIL` to go back to the password. The code is in `cloudflare/maillink.js`.
 
 **Or turn it on with a password:**
 

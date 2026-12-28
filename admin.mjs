@@ -393,7 +393,9 @@ input{font:500 16px Rubik,sans-serif;padding:9px 10px;border:2px solid var(--ink
   <section class="card" id="login">
     <h2>Sign in</h2>
     <div id="ml" hidden><button class="red" id="ml-go" type="button">EMAIL ME A SIGN-IN LINK</button>
-    <p class="note" id="ml-note">The link goes to the owner's email. It works once, for 15 minutes.</p></div>
+    <p class="note" id="ml-note">The email goes to the game's owner. You can open it on any device.</p>
+    <form id="pf" hidden><label for="pin">Code from the email</label><input id="pin" maxlength="9" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC-234" required>
+    <button class="red" type="submit">SIGN IN</button></form></div>
     <form id="lf" hidden><label for="key">Password</label><input id="key" type="password" autocomplete="current-password" required>
     <button class="red" type="submit">OPEN THE BOARD</button></form>
     <p id="err" role="alert"></p>
@@ -475,11 +477,17 @@ function signOut(msg){clearInterval(timer);KEY='';try{sessionStorage.removeItem(
 $('lf').onsubmit=function(e){e.preventDefault();KEY=$('key').value;try{sessionStorage.setItem('tt-admin',KEY)}catch(_){}$('err').textContent='';start()};
 $('out').onclick=function(){if(MAIL)call('/api/admin/leave',{}).catch(function(){});signOut('')};
 var MAIL=false;
-function ask(){$('ml-go').textContent=LINK?'OPEN THE BOARD':'EMAIL ME A SIGN-IN LINK'}
+var ASK=null;try{ASK=JSON.parse(sessionStorage.getItem('tt-ask')||'null')}catch(e){}
+function setAsk(a){ASK=a;try{a?sessionStorage.setItem('tt-ask',JSON.stringify(a)):sessionStorage.removeItem('tt-ask')}catch(e){}}
+function ask(){if(ASK&&Date.now()-ASK.at>15*60000)setAsk(null);var w=ASK&&!LINK;$('pf').hidden=!w;$('ml-go').className=w?'':'red';$('ml-go').textContent=LINK?'OPEN THE BOARD':w?'SEND A NEW EMAIL':'EMAIL ME A SIGN-IN LINK';
+  $('ml-note').textContent=LINK?'Press the button to finish signing in on this device.':w?'Sent! Type the code from the email here. If the email is on this device, you can click its link instead. Look in spam if it is not there in a minute.':"The email goes to the game's owner. You can open it on any device."}
+function letIn(d){setAsk(null);KEY=d.key;try{localStorage.setItem('tt-admin-in',KEY)}catch(_){}$('pin').value='';start()}
+$('pf').onsubmit=function(e){e.preventDefault();var b=this.querySelector('button');if(b.disabled||!ASK)return;b.disabled=true;$('err').textContent='';
+  call('/api/admin/enter',{id:ASK.id,pin:$('pin').value}).then(letIn).catch(function(x){$('err').textContent=x.msg||'The server did not answer. Try again.';$('pin').select()}).then(function(){b.disabled=false;ask()})};
 fetch('/api/admin/how',{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return{}}).then(function(d){MAIL=!!d.mail;$('ml').hidden=!MAIL;$('lf').hidden=$('lf-note').hidden=MAIL;ask()});
 $('ml-go').onclick=function(){var b=this;b.disabled=true;$('err').textContent='';
-  (LINK?call('/api/admin/enter',{code:LINK}).then(function(d){KEY=d.key;try{localStorage.setItem('tt-admin-in',KEY)}catch(_){}start()})
-    :call('/api/admin/link',{}).then(function(){$('ml-note').textContent='Sent! Open the email on this device and click the link. If it is not there in a minute, look in spam.'}))
+  (LINK?call('/api/admin/enter',{code:LINK}).then(letIn)
+    :call('/api/admin/link',{}).then(function(d){setAsk({id:d.id,at:Date.now()});ask();$('pin').focus()}))
   .catch(function(e){$('err').textContent=e.msg||'The server did not answer. Try again.'}).then(function(){LINK='';b.disabled=false;ask()})};
 $('filters').onclick=function(e){var b=e.target.closest('button');if(!b)return;filter=b.dataset.f;[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});if(last)draw(last)};
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-kick],button[data-ban],button[data-unban]');if(!b)return;

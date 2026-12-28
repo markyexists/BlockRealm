@@ -186,7 +186,7 @@ export class Relay extends DurableObject {
     // Signing in by email is set up, so the old password no longer works.
     if (path === '/api/admin/how') return { status: 200, body: { mail: true } };
     if (path === '/api/admin/link' && method === 'POST') return this.mail.send();
-    if (path === '/api/admin/enter' && method === 'POST') return this.mail.enter(body && body.code);
+    if (path === '/api/admin/enter' && method === 'POST') return body && body.id ? this.mail.enterPin(body.id, body.pin) : this.mail.enter(body && body.code);
     if (!(await this.mail.known(given))) return { status: 401, body: { error: 'Please sign in again.' } };
     if (path === '/api/admin/leave' && method === 'POST') { await this.mail.leave(given); return { status: 200, body: { ok: true } }; }
     return this.watch.api(path, method, body, given, given, ip);
