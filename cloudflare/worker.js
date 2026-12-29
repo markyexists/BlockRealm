@@ -1,4 +1,4 @@
-// Tower Tantrum on Cloudflare. Does the same job as server.js:
+// Tower Tantrum's server, on Cloudflare:
 // serves the music, the comments and the online rooms.
 // Cloudflare serves the game page, the install page and the app files by itself, from the dist folder
 // that build.mjs makes. Those visits never run this code, so they are free and unlimited.
@@ -55,7 +55,7 @@ export default {
 };
 
 // ---- Online rooms ----
-// Relays each player's live state to the other players in the same room, exactly like server.js.
+// Relays each player's live state to the other players in the same room.
 const MAX_STATE = 8192;      // bytes of state one player may share
 const MAX_ROOMS = 16;        // rooms one player may be in at once
 const MAX_PEERS = 64;        // players per room

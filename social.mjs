@@ -1,6 +1,6 @@
 // Tower Tantrum online extras: the leaderboard, friends, and the warning kicked or banned players see.
-// Both servers use this file: server.js (Render) and cloudflare/worker.js. They pass in how to send
-// messages, close connections and save things, and call connect(), message() and closed().
+// The server (cloudflare/worker.js) uses this file. It passes in how to send
+// messages, close connections and save things, and calls connect(), message() and closed().
 //
 // Each player has a friend code, like K7Q2MX, made from a secret key the game keeps on the player's device.
 // The server never sees the code being typed in by anyone but its owner's game, so nobody can pretend to be someone else.
@@ -412,13 +412,6 @@ export class Hub {
     u.i = u.i.filter((x) => x !== them); u.o = u.o.filter((x) => x !== them); if (!u.f.includes(them)) u.f.push(them);
     o.i = o.i.filter((x) => x !== me); o.o = o.o.filter((x) => x !== me); if (!o.f.includes(me)) o.f.push(me);
   }
-}
-
-// A store that keeps everything in memory (Render, whose files are wiped when it sleeps).
-export function memoryStore() {
-  const m = new Map();
-  return { get: (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: (k, v) => { m.set(k, JSON.stringify(v)); },
-    list: (prefix) => [...m].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k, JSON.parse(v)]) };
 }
 
 export { ipCode };

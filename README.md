@@ -40,6 +40,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v9.66**: Everything runs on Cloudflare now. The old Render server and its code are gone, and the game's messages point to app.towertantrum.com.
+
 **v9.65**: Dodge. E hops to the right of the screen and Q hops to the left. Hits miss you during the hop, and a dodge that makes a hit miss gives its stamina back. It costs 25 stamina and is ready again after 1.2 seconds. Dash moved from E to tapping forward (W) twice, and needs a full stamina bar like before. Army orders are on 0 (Q did that too until now). All of them can be changed under CONTROLS, and keys you saved before move over by themselves. In online games the host knows about your dodge and dash, so its enemies miss too.
 
 **v9.63**: You command the army. **In front of you:** on Follow the army marches ahead of the hero, turns with you and hurries to keep up (it used to walk behind). The camera looks a little further ahead so you see the front row. **Army Lines:** the LINES button (or -) opens a panel with four rows from the enemy side to you. Drag a troop type to another row, or tap it and then tap a row: spearmen in front, swordsmen at the back, anything you like. It also has the four shapes (line, column, wedge, box), the three orders (follow, charge, hold) and "Play as this" for the troop you tapped. Colored squares on the grass show each row, the game keeps running, and in a solo battle time slows down while the panel is open. Rows are saved with your progress (`PS.rows`). **Rows matter:** the front row goes for the enemy first and the rows behind join in one after another; spearmen in the front row hold their ground; medics keep their place in the lines. Every player in co-op and PvP has their own lines. **Gates:** every soldier near a gate hits it now, and archers shoot at it, instead of only the first two or three. The fourth lesson teaches the panel. The code is `TTFORM` and `TTLINES`.
@@ -181,15 +183,15 @@ Open an [issue](https://github.com/markyexists/Tower-Tantrum/issues) and tell us
 
 ---
 
-## Running the server on Cloudflare
+## Running the game on Cloudflare
 
-The repo can run on Cloudflare as well as Render. Render uses `server.js`; Cloudflare uses `wrangler.jsonc` and the `cloudflare` folder. Both can run at the same time.
+The game and its server run on Cloudflare, set up by `wrangler.jsonc` and the `cloudflare` folder. Nothing runs on Render any more.
 
 **Easiest way (deploys by itself on every push):**
 
 1. In the Cloudflare dashboard, open **Workers & Pages**, then **Create**, then **Import a repository**, and pick `markyexists/Tower-Tantrum`.
 2. Leave the settings as they are (deploy command: `npx wrangler deploy`) and press **Deploy**.
-3. For comments: open the new Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `COMMENTS_TOKEN` with the same GitHub token Render uses.
+3. For comments: open the new Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `COMMENTS_TOKEN` with a GitHub token for this repo only (Issues: read and write).
 
 **From your own computer instead:** install Node.js, then in the repo folder run `npx wrangler login` and `npx wrangler deploy`. Add the comments token with `npx wrangler secret put COMMENTS_TOKEN`.
 
@@ -197,10 +199,7 @@ The game appears at `https://app.towertantrum.com`. Online rooms run in one Dura
 
 Before each deploy, `cloudflare/build.mjs` copies the game files into a `dist` folder, and only that folder goes online. To try it on your own computer, run `npx wrangler dev`.
 
-**Moving players from Render to Cloudflare:** saves belong to a web address, so players have to bring theirs along. Once the Cloudflare address works, add these in Render's **Environment** page. Delete them to go back.
-
-- `ROOMS_URL` = `wss://app.towertantrum.com/ws` lets players on both sites meet online.
-- `MOVE_TO` = `https://app.towertantrum.com/` shows a **Move my progress** button on the Render title screen. Songs that players added themselves don't move.
+**Old addresses:** saves belong to a web address. Players who open the game at one of its old Cloudflare addresses see a **Move my progress** button that takes their save to `app.towertantrum.com`.
 
 ---
 
@@ -221,13 +220,13 @@ If the itch.io address ends in something else, add a variable named `ITCH_GAME` 
 
 ## Website leaderboard
 
-**https://app.towertantrum.com/leaderboard** shows the top 100 players. The scores are in a Cloudflare D1 database named `tower-tantrum`, filled by the game's server after it checks them. Other pages can show the same list from `https://app.towertantrum.com/api/leaderboard`. The code is in `cloudflare/leaderboard.js` and `app/leaderboard.html`. Render doesn't have this page.
+**https://app.towertantrum.com/leaderboard** shows the top 100 players. The scores are in a Cloudflare D1 database named `tower-tantrum`, filled by the game's server after it checks them. Other pages can show the same list from `https://app.towertantrum.com/api/leaderboard`. The code is in `cloudflare/leaderboard.js` and `app/leaderboard.html`.
 
 ---
 
 ## Control board
 
-The control board shows who is playing online right now and points out signs of cheating. Open it at **https://app.towertantrum.com/admin** (on Render: `/admin` on the Render address).
+The control board shows who is playing online right now and points out signs of cheating. Open it at **https://app.towertantrum.com/admin**.
 
 It shows the players online (name, level, map, and whether they are on the title screen, playing solo or in an online game), the online games, chat, and a list of what happened. Players who look like they might be cheating show up under **Need a look**, for example when someone uses the tester name, says they are on a level higher than 600, jumps up many levels at once, moves impossibly fast, or sends messages the real game never sends. You can **Kick** a player out of online play for 10 minutes or **Ban** them for one day, and type why. The player sees a warning in the game with your reason and the warning signs, and a kicked player is told they can get banned too. A kick's 10 minutes only count down while the kicked player has the game open, so they can't wait it out by closing the game.
 
@@ -240,9 +239,8 @@ The board then shows an "Email me a sign-in link" button instead of a password b
 
 **Or turn it on with a password:**
 
-1. Cloudflare: open the Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `ADMIN_KEY`. Make the password long and don't share it.
-2. Render (optional): add `ADMIN_KEY` in the **Environment** page too.
+1. Open the Worker, go to **Settings**, then **Variables and Secrets**, and add a **Secret** named `ADMIN_KEY`. Make the password long and don't share it.
 
-**All players** lists everyone the server remembers, online or not, with their level, XP, when they were last seen and their friend code. You can search it and sort it. On Render that list starts fresh when the server sleeps.
+**All players** lists everyone the server remembers, online or not, with their level, XP, when they were last seen and their friend code. You can search it and sort it.
 
-The board only sees what players send to the online rooms, so it can't catch every cheat. The list starts fresh when the server sleeps. Kicks and bans are kept. The board lives in `admin.mjs`; the leaderboard, friends and the kick warning live in `social.mjs`. On Cloudflare the leaderboard and friends are saved; on Render they start fresh whenever Render sleeps.
+The board only sees what players send to the online rooms, so it can't catch every cheat. The list starts fresh when the server sleeps. Kicks and bans are kept. The board lives in `admin.mjs`; the leaderboard, friends and the kick warning live in `social.mjs`. The leaderboard and friends are saved.

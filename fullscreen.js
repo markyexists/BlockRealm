@@ -1,7 +1,7 @@
 // Tower Tantrum fullscreen helper
 // Google Sites puts embeds inside an iframe that does not allow fullscreen,
 // so requestFullscreen() silently fails there. This script:
-//   1. Tries real fullscreen normally (works on the Render site directly).
+//   1. Tries real fullscreen normally (works on the game's own site).
 //   2. If the game is inside an iframe (Google Sites) and fullscreen is blocked,
 //      it opens the game in its own tab, where fullscreen works.
 //   3. In that new tab it shows a "Tap to go fullscreen" screen, because

@@ -1,4 +1,4 @@
-// Player comments for the Cloudflare version (same as comments.js, which Render uses).
+// Player comments.
 // They are saved in one GitHub thread. Delete a comment on GitHub and it leaves the page too.
 //
 // To let players post without a GitHub account, run:  npx wrangler secret put COMMENTS_TOKEN
@@ -82,7 +82,7 @@ function list() {
 }
 
 // Slows down spam: one comment every 20 seconds and 6 an hour per player, 60 an hour in total.
-// (Counted per Cloudflare location, so it is a little looser than on Render.)
+// (Counted per Cloudflare location, so the limits are a little loose.)
 const seen = new Map();
 let total = [];
 function tooFast(ip) {

@@ -1,8 +1,8 @@
 // Tower Tantrum control board: watches the online rooms so the game's owner can see who is playing
-// and spot signs of cheating. Both servers use this file: server.js (Render) and cloudflare/worker.js.
+// and spot signs of cheating. The server (cloudflare/worker.js) uses this file.
 //
-// The board is at /admin. It is locked with a password: set ADMIN_KEY in Render's Environment page,
-// and as a secret in Cloudflare (Worker > Settings > Variables and Secrets). Without it, the board stays off.
+// The board is at /admin. It is locked with a password: set ADMIN_KEY as a secret in Cloudflare
+// (Worker > Settings > Variables and Secrets). Without it, the board stays off.
 //
 // What it can see: only what players send to the online rooms (names, levels, maps, online games and chat).
 // The game itself runs in each player's browser, so this can't catch every cheat. It points out the signs.

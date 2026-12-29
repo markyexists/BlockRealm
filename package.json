@@ -1,15 +1,6 @@
 {
-  "name": "tower-tantrum-server",
+  "name": "tower-tantrum",
   "version": "1.0.0",
-  "description": "Multiplayer server for Tower Tantrum",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "ws": "^8.18.0"
-  }
+  "private": true,
+  "description": "Tower Tantrum. It runs on Cloudflare: npx wrangler deploy"
 }

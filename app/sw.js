@@ -18,7 +18,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname !== '/' && url.pathname !== '/index.html') return;
 
-  // Only pages really sent by the game server are saved (not Render's "waking up" page).
+  // Only pages really sent by the game server are saved (not an error page from somewhere else).
   const fresh = fetch(e.request).then(async (res) => {
     if (!res.ok || !res.headers.get('X-Agreas')) return { res, real: false };
     const copy = res.clone();
