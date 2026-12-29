@@ -2,7 +2,9 @@
 
 # Tower Tantrum
 
-**An all-inclusive, epic tower defense by Mark Yanko and Noah Blake.** Free, no download, no ads.
+**Build Towers. Lead an Army. Destroy the Enemy**
+
+An all-inclusive, epic tower defense by Mark Yanko and Noah Blake. Free, no download, no ads.
 
 ## ▶ [PLAY NOW](https://app.towertantrum.com/)
 
