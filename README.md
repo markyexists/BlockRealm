@@ -209,7 +209,7 @@ Each new version on `main` is sent to itch.io by itself (`.github/workflows/itch
 3. Here on GitHub, open **Settings**, then **Secrets and variables**, then **Actions**. Add a **secret** named `BUTLER_API_KEY` with the key, and a **variable** named `ITCH_USER` with your itch.io username.
 4. Open **Actions**, then **Upload to itch.io**, and press **Run workflow**.
 5. On the itch.io edit page, tick **This file will be played in the browser** on the new `html5` upload and save.
-6. Still on the edit page, under **Embed options**, set **Viewport dimensions** to **1280 × 720**, and tick **Mobile friendly** (Landscape), **Automatically start on page load** and **Fullscreen button**. Then open **Edit theme** and set the page width so the game fits, and save. Without this, itch.io shows the game in a small 640 × 360 box.
+6. Still on the edit page, find **Embed options** and pick **Click to launch in fullscreen**, then save. The game then fills the whole screen. If you would rather keep it inside the page, pick **Embed in page** and type a bigger size, such as 1280 × 720. itch.io's own **Fullscreen Button** sits in the bottom right corner, where the HIT button is.
 
 If the itch.io address ends in something else, add a variable named `ITCH_GAME` with that ending. To pause uploads, open the workflow under **Actions** and pick **Disable workflow**.
 
