@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v9.87</title>
+<title>Tower Tantrum v9.88</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -1039,9 +1039,10 @@ Object.assign(HICO,{halberd:fig('#3d8bfd',HELM,'<path d="M20 2v20" stroke="#6b44
   xbowman:fig('#3d8bfd',HOOD,'<path d="M16 9h8M20 5v8" stroke="#6b4423" stroke-width="2"/>'),berserk:fig('#8a3a2a','<rect x="7" y="1" width="10" height="3" fill="#c8601a"/>','<path d="M20 4v17" stroke="#6b4423" stroke-width="2"/><path d="M20 4q5 3 0 7z" fill="#b9c2ca"/>'),
   monk:fig('#e8a030','<rect x="7" y="1" width="10" height="3" fill="#2a1a0a"/>','<path d="M19 2l4 20" stroke="#8a5a32" stroke-width="2"/>'),skyrang:fig('#3d8bfd',HOOD,'<path d="M1 11l6 3M23 11l-6 3" stroke="#fff" stroke-width="3"/><path d="M19 3q5 9 0 18" stroke="#8a5a32" stroke-width="2" fill="none"/>')});
 const BLD={wall:{n:'Walls',c:{stone:2}},barr:{n:'Barricade',c:{wood:3}},archer:{n:'Archer tower',c:{wood:6,stone:4,gold:15}},cannon:{n:'Cannon',c:{stone:8,iron:3,gold:40}},mage:{n:'Mage tower',c:{crystal:2,stone:6,gold:60}},
+  obelisk:{n:'Arcane Obelisk',c:{stone:8,crystal:3,gold:110},d:'A mage stands on top of a tall stone and hurls arcane bolts at up to 3 enemies at once.',cat:'tw'},
   ballista:{n:'Ballista',c:{wood:10,iron:4,gold:70},d:'Giant bolts with huge range that pierce through a line of enemies.',cat:'tw'},
   flame:{n:'Flame tower',c:{stone:6,iron:6,crystal:1,gold:90},d:'Short range, but sprays fire that burns everything close by.',cat:'tw'},
-  tesla:{n:'Lightning tower',c:{iron:8,crystal:4,gold:140},d:'Lightning that jumps between up to 5 enemies.',cat:'tw'},
+  tesla:{n:'Lightning Brazier',c:{iron:8,crystal:4,gold:140},d:'Lightning that jumps between up to 5 enemies.',cat:'tw'},
   frost:{n:'Frost tower',c:{stone:6,crystal:3,gold:100},d:'Freezing blasts that slow enemies a lot and sometimes freeze them solid.',cat:'tw'},
   mortar:{n:'Mortar',c:{stone:12,iron:6,gold:120},d:'Lobs explosive shells very far. Can\'t hit enemies right next to it.',cat:'tw'},
   sentry:{n:'Swivel gun',c:{iron:10,gold:110},d:'Fires lead shot super fast. Shreds swarms of small enemies.',cat:'tw'},
@@ -1069,6 +1070,7 @@ const BICO={wall:'<svg viewBox="0 0 24 24"><path d="M2 9h4V6h3v3h6V6h3v3h4v12H2z
   mage:'<svg viewBox="0 0 24 24"><rect x="8" y="10" width="8" height="12" fill="#8d8a84"/><path d="M12 1l4 5-4 5-4-5z" fill="#b36bff"/></svg>',
   ballista:'<svg viewBox="0 0 24 24"><rect x="5" y="14" width="14" height="8" fill="#8d8a84"/><path d="M3 9q9-6 18 0" stroke="#6b4423" stroke-width="2.4" fill="none"/><path d="M4 10h17" stroke="#444" stroke-width="2"/><path d="M21 10l-3-2v4z" fill="#ccc"/></svg>',
   flame:'<svg viewBox="0 0 24 24"><rect x="7" y="12" width="10" height="10" fill="#8d8a84"/><path d="M12 2c4 4 5 7 2 10 1-3-1-4-2-6-1 2-3 3-2 6-3-3-1-7 2-10z" fill="#ff7a1a"/></svg>',
+  obelisk:'<svg viewBox="0 0 24 24"><path d="M8 22l1.5-12h5L16 22z" fill="#8d8a84"/><rect x="6" y="21" width="12" height="2" fill="#6f6c66"/><rect x="10.5" y="6" width="3" height="4" fill="#6a3fb5"/><path d="M12 1l2.5 5h-5z" fill="#4a2a8a"/><circle cx="17" cy="4" r="2" fill="#c77dff"/><path d="M11 14h2M11 17h2" stroke="#c77dff" stroke-width="1.2"/></svg>',
   tesla:'<svg viewBox="0 0 24 24"><rect x="9" y="12" width="6" height="10" fill="#555"/><circle cx="12" cy="8" r="5" fill="#7fd4ff"/><path d="M5 4l4 4-2 1 3 4" stroke="#fff" stroke-width="1.5" fill="none"/></svg>',
   frost:'<svg viewBox="0 0 24 24"><rect x="8" y="12" width="8" height="10" fill="#8d8a84"/><path d="M12 1v11M7 4l10 5M17 4L7 9" stroke="#9fe6ff" stroke-width="2"/></svg>',
   mortar:'<svg viewBox="0 0 24 24"><rect x="4" y="15" width="16" height="7" fill="#8d8a84"/><path d="M8 15l5-10h4l-3 10z" fill="#3a3a40"/><circle cx="18" cy="4" r="2" fill="#333"/></svg>',
@@ -1200,6 +1202,12 @@ function towerGeo(type,lv){const k=type+lv;if(TG[k])return TG[k];const b=new GB(
   else if(type=='ballista'){PL(1.1);b.box(1.1,.9+h,1.1,0,.45+h/2,0,1);b.box(1.25,.18,1.25,0,.95+h,0,1);TR(1.25,.95+h);BAN(1.1,.55,.42);BUT(1.1,.95+h)}
   else if(type=='flame'){PL(1);BUT(1,1.4+h);b.box(1,1.5+h,1,0,.75+h/2,0,1);b.box(1.2,.2,1.2,0,1.55+h,0,1);TR(1.2,1.55+h);BAN(1,.85,.5);r.box(.5,.5,.5,0,1.9+h,0,0,0x5a3a2a);b.box(.3,.3,.3,0,2.25+h,0,0,0xff7a1a);
     for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]]){b.box(.12,.22,.12,a*.5,1.78+h,c*.5,0,0x3a2a22);b.box(.1,.14,.1,a*.5,1.95+h,c*.5,0,0xffa030)}}
+  else if(type=='obelisk'){const H=2.2+h,AR=0xc77dff;PL(.8);b.box(.8,.5,.8,0,.25,0,1);TR(.8,.5);b.box(.62,H*.45,.62,0,.5+H*.225,0,1);b.box(.5,H*.35,.5,0,.5+H*.45+H*.175,0,1);b.box(.4,H*.2,.4,0,.5+H*.8+H*.1,0,1);
+    for(const sg of[-1,1])for(let i=0;i<3;i++){b.box(.03,.12,.14,sg*.32,.8+i*.32,0,0,AR);b.box(.14,.12,.03,0,.8+i*.32,sg*.32,0,AR)}
+    const Y=.5+H;b.box(.66,.1,.66,0,Y+.05,0,1);TR(.66,Y+.1);BAN(.8,.25,.3);
+    /* the mage: robe, belt, head, pointed hat, and a staff with a glowing tip */
+    b.box(.3,.46,.26,0,Y+.36,0,0,0x6a3fb5);b.box(.32,.05,.28,0,Y+.36,0,0,0xffcf40);b.box(.22,.22,.22,0,Y+.7,0,0,0xe8c39e);b.box(.34,.04,.34,0,Y+.82,0,0,0x4a2a8a);b.cone(.15,.36,0,Y+1.02,0,0,0x4a2a8a);
+    b.box(.09,.3,.09,.2,Y+.42,.06,0,0x6a3fb5);b.box(.04,.95,.04,.26,Y+.55,.12,0,0x6b4a2b);b.box(.13,.13,.13,.26,Y+1.08,.12,0,AR);if(lv>=3)b.box(.2,.05,.2,.26,Y+1.0,.12,0,0xffcf40)}
   else if(type=='tesla'){PL(.9);b.box(.9,.6,.9,0,.3,0,1);TR(.9,.45);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.box(.1,1.1+h,.1,a*.36,.6+(1.1+h)/2,c*.36,0,0x5a5a62);b.box(.5,1.8+h,.5,0,1.5+h/2,0,0,0x5a5a62);for(let i=0;i<4;i++)b.box(.8-i*.1,.08,.8-i*.1,0,1+i*.4+h/2,0,0,0xc08040);BAN(.9,.3,.36)}
   else if(type=='frost'){PL(.85);b.box(.85,2+h,.85,0,1+h/2,0,1,0xdfeff7);b.box(1.05,.2,1.05,0,2.05+h,0,1,0xdfeff7);TR(1.05,2.05+h);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])b.cone(.11,.6+h*.3,a*.5,.3+(.6+h*.3)/2,c*.5,0,0xbfe8ff);
     r.cone(.6,.7,0,2.55+h,0,0,0x9fe6ff);b.box(.12,.22,.12,0,3.0+h,0,0,0xe8fbff);BAN(.85,1.2,.5)}
@@ -1221,6 +1229,7 @@ function tStats(t){const L=t.lv-1;
   if(t.type=='cannon')return{rng:6.5+L*.9,dmg:[28,40,55,75,100][L]*(perk(t.team,'t_heavy')?1.4:1),cd:[2.2,1.9,1.6,1.4,1.2][L],aoe:1.6+L*.3};
   if(t.type=='ballista')return{rng:11+L*1.2,dmg:[60,85,115,150,200][L],cd:[2.2,2,1.8,1.6,1.4][L],pierce:3+L};
   if(t.type=='flame')return{rng:4.2+L*.3,dmg:[16,22,30,40,52][L],cd:.3};
+  if(t.type=='obelisk')return{rng:8+L*.8,dmg:[22,30,40,54,70][L],cd:[1.3,1.15,1,.9,.8][L],multi:L>=3?4:3};
   if(t.type=='tesla')return{rng:6.5+L*.6,dmg:[30,42,58,78,100][L],cd:[1.5,1.35,1.2,1.05,.9][L],chain:3+Math.min(2,L)};
   if(t.type=='frost')return{rng:6.5+L*.6,dmg:[10,14,20,26,34][L],cd:[1.3,1.15,1,.9,.8][L],aoe:1.6+L*.2};
   if(t.type=='mortar')return{rng:13+L*1.2,min:3,dmg:[70,95,130,170,220][L],cd:[3.6,3.2,2.9,2.6,2.3][L],aoe:2.3+L*.25};
@@ -1229,7 +1238,7 @@ function tStats(t){const L=t.lv-1;
   if(t.type=='mine')return{rng:.9,dmg:220,cd:.1};
   if(isBk(t.type))return{rng:0,cd:1};
   return{rng:7+L*.9,dmg:[14,20,28,38,50][L],cd:[1.1,.95,.8,.7,.6][L],aoe:1.2+L*.1}}
-const UPC={archer:[60,110,180,260],cannon:[90,160,250,350],mage:[120,200,300,420],castle:[200,350,500,700],ballista:[100,170,260,360],flame:[110,190,280,380],tesla:[150,240,340,460],frost:[110,190,280,380],mortar:[130,210,310,420],sentry:[120,200,290,400],spike:[40,70,110,160]};
+const UPC={archer:[60,110,180,260],cannon:[90,160,250,350],mage:[120,200,300,420],castle:[200,350,500,700],ballista:[100,170,260,360],flame:[110,190,280,380],tesla:[150,240,340,460],obelisk:[130,210,310,430],frost:[110,190,280,380],mortar:[130,210,310,420],sentry:[120,200,290,400],spike:[40,70,110,160]};
 function addTower(type,tx,tz,team='p'){const t={type,tx,tz,team,x:tx+.5,z:tz+.5,r:type=='cannon'?.72:.6,lv:1,cd:.5,g:new THREE.Group()};const[bg,rg]=towerGeo(type,1);
   t.base=new THREE.Mesh(bg,MA);t.roof=new THREE.Mesh(rg,team=='e'?ROOFE:ROOF);t.g.add(t.base,t.roof);
   if(type=='cannon'){t.head=new THREE.Mesh(window.TTCANG||headG,MA);t.head.position.y=1.72;t.g.add(t.head)}if(type=='mage'){t.head=new THREE.Mesh(crysG,crysMat);t.head.position.y=3;t.g.add(t.head)}
@@ -3500,7 +3509,7 @@ html body .card .chips>*,html body .card [id$="tabs"]>*{flex:none}
 /* v7.28: Green Meadow teaches the game one step at a time, checkpoints and quick retries */
 {
 const UNL=[[1,{b:['wall','archer','barr'],h:['soldier','bowman','lumber']}],[2,{b:['cannon'],h:['miner','spear']}],
- [3,{b:['mage','spike','mine'],h:['medic','mace'],p:['heal'],f:['xf1','xf2','xf3']}],[4,{b:['ballista'],h:['merc','ram','cata'],p:['frost']}],
+ [3,{b:['mage','spike','mine'],h:['medic','mace'],p:['heal'],f:['xf1','xf2','xf3']}],[4,{b:['ballista','obelisk'],h:['merc','ram','cata'],p:['frost']}],
  [5,{b:['flame','frost'],h:['halberd','shieldb','xbowman'],p:['storm','poison']}],[6,{b:['tesla','mortar'],h:['kami','cav','stower','grap'],p:['tsunami']}]];
 const ALL=7;
 const ulv=(ns,k)=>{for(const[L,o]of UNL)if(o[ns]&&o[ns].includes(k))return L;return ALL};
@@ -3529,8 +3538,8 @@ const LES={1:['Press Attack Now when you are ready',()=>phase=='battle'?1:0,1],
  5:['Build a mage tower',()=>CNT.t_mage||0,1],6:['Stand on a road spot and set a trap',()=>CNT.trap,1],7:['Hire a siege engine to smash their gate',()=>CNT.siege,1],
  8:['Use a power from the Powers menu',()=>CNT.pow,1],9:['Change your army orders with the flag button',()=>P&&P.order!=LS.ord0?1:0,1],10:['Defeat the king',()=>stats.bosses,1]};
 const TIPS={1:'A practice level: your towers and army are ready and your castle can\'t fall. Look around, try the menus, then press Attack Now.',2:'Walk up to a tree and hit it. Wood builds walls and barricades. Cannons hurt groups of enemies, miners bring stone, and spearmen keep enemies away.',
- 3:'Mage towers slow enemies. Spikes and buried powder kegs hurt enemies that walk over them. Healing Rain heals you, your army and your gate.',4:'Upgraded towers hit harder. Ballistas, rams, catapults and the Frost Nova power are ready.',
- 5:'Flame and frost towers, halberdiers, shieldbearers and crossbowmen are ready. Craft better weapons at the table (C).',6:'Lightning towers, mortars, cavalry, powder runners and siege towers are ready.',
+ 3:'Mage towers slow enemies. Spikes and buried powder kegs hurt enemies that walk over them. Healing Rain heals you, your army and your gate.',4:'Upgraded towers hit harder. Arcane Obelisks, ballistas, rams, catapults and the Frost Nova power are ready.',
+ 5:'Flame and frost towers, halberdiers, shieldbearers and crossbowmen are ready. Craft better weapons at the table (C).',6:'Lightning braziers, mortars, cavalry, powder runners and siege towers are ready.',
  7:'Everything is unlocked! Rams and catapults break the enemy gate fast.',8:'Powers cost gold and need time to recharge.',9:'Follow keeps your army with you, Charge sends it at the enemy, Hold keeps it at your gate.',
  10:'Every 10 levels a king rides out. Beat him and the next map opens.'};
 const LS={lv:-1,base:{},done:false,ord0:null,best0:0,beat:false};
@@ -3786,7 +3795,7 @@ function intro(L){const el=$('t58l');if(window.TTFIRST&&TTFIRST.quiet(L)||$('t48
   if(TWN=='swift'&&!e.boss){e.spd*=1.4;e.max=e.hp=Math.round(e.hp*.72)}else if(TWN=='swarm'&&!e.boss){e.max=e.hp=Math.round(e.hp*.5)}else if(TWN=='giants'&&!e.boss){e.max=e.hp=Math.round(e.hp*2.3);e.dmg*=1.4;if(e.g)e.g.scale.multiplyScalar(1.3);e.s=(e.s||1)*1.3;e.rad=(e.rad||.4)*1.2}
   if(TWN=='flank'&&!e.boss&&!e.king&&Math.random()<.8&&typeof EC!='undefined'){const ln=[6,N-6],lx=ln[Math.random()*2|0];e.wp=[{x:lx+.5,z:EC[1]+6.5},{x:lx+.5,z:FRONTZ+.5}];e.wpT=0}return r}}
 {const _sb=startBattle;startBattle=function(){const was=phase;const r=_sb.apply(this,arguments);if(was=='build'&&phase=='battle'&&soloR()){if(TWN=='swarm')spawnQ=spawnQ.concat(spawnQ.filter(k=>!EN[k]||!EN[k].boss));else if(TWN=='giants')spawnQ=spawnQ.filter((k,i)=>i%2==0||(EN[k]&&EN[k].boss))}return r}}
-const SPL=new Set(['cannon','mage','flame','frost','tesla','mortar','cata','dragon']);
+const SPL=new Set(['cannon','mage','obelisk','flame','frost','tesla','mortar','cata','dragon']);
 {const _h=hurt;hurt=function(v,d,src,o){if(TWN=='armor'&&v&&v.team=='e'&&src&&twOK()){const ty=src.type||src.kind;if(ty&&!SPL.has(ty)&&!(o&&o.burn))d*=.5}return _h.call(this,v,d,src,o)}}
 {const _k=kill;kill=function(v,quiet){const g=!v.dead&&!quiet&&TWN=='rush'&&v.team=='e'&&EN[v.kind]&&twOK();const r=_k.apply(this,arguments);if(g&&v.dead)gain('gold',EN[v.kind].gold);return r}}
 let eHP=0,eHit=0;
@@ -3838,7 +3847,7 @@ setInterval(()=>{if(!canSurp())return;if((crT-=1)<=0){crT=85+Math.random()*70;tr
 /* v7.68: the level editor and online levels. Make a level, test it, share it, and play levels other people made */
 {
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
-const TT=['archer','cannon','mage','ballista','flame','frost','tesla','mortar','sentry'].filter(k=>BLD[k]);
+const TT=['archer','cannon','mage','ballista','flame','frost','tesla','mortar','sentry','obelisk'].filter(k=>BLD[k]);
 const ENL=()=>Object.keys(EN).filter(k=>!['wagon','cguard','hollow'].includes(k)&&!EN[k].king&&EN[k].n).sort((a,b)=>(EN[a].hp||0)-(EN[b].hp||0));
 const TWL={'':'None',armor:'Armored Foes',swift:'Swift Raiders',giants:'Giants',swarm:'The Swarm',flank:'Flank Attack',rush:'Gold Rush',regen:'Stubborn Castle'};
 const mapN=k=>(MAPS[k]||{}).n||k;
@@ -5379,6 +5388,8 @@ function fireDef(t,tg,st,T,h){const FT=foe(T);
     for(const o of hit){hurt(o.v,st.dmg,t,{kb:4});burst(o.v.x,1,o.v.z,0xffffff,4,.6)}bolt(t.x,1.3+h,t.z,t.x+Math.sin(a)*L,1,t.z+Math.cos(a)*L,0xd8c8a0);sfx('arrow');return true}
   if(t.type=='flame'){const a=Math.atan2(tg.x-t.x,tg.z-t.z);for(const v of units)if(!v.dead&&v.team==FT&&dist(t,v)<st.rng+v.rad&&Math.abs(ang(Math.atan2(v.x-t.x,v.z-t.z),a))<.7)hurt(v,st.dmg,t,{burn:[8,3]});
     for(let k=0;k<4;k++){const q=Math.random()*st.rng;parts.length<PMAXQ()&&parts.push({x:t.x+Math.sin(a)*q,y:2+h-q*.25,z:t.z+Math.cos(a)*q,vx:Math.sin(a)*3,vy:rnd(.5,2),vz:Math.cos(a)*3,life:.35,s:.16,col:Math.random()<.5?0xff7a1a:0xffd84a,g:-2})}return true}
+  if(t.type=='obelisk'){const hit=[tg,...units.filter(v=>v!==tg&&!v.dead&&v.team==FT&&dist(t,v)<st.rng+v.rad).sort((p,q)=>dist(t,p)-dist(t,q))].slice(0,st.multi);
+    for(const v of hit){hurt(v,st.dmg,t,{});bolt(t.x+.26,3.75+h,t.z+.12,v.x,1,v.z,0xc77dff);burst(v.x,1,v.z,0xc77dff,6,.7)}burst(t.x+.26,3.8+h,t.z+.12,0xe9c8ff,4,.4);sfx('spell');return true}
   if(t.type=='tesla'){let cur=tg,px=t.x,py=2.5+h,pz=t.z;const done=new Set();for(let k=0;k<st.chain&&cur;k++){done.add(cur);hurt(cur,st.dmg*(1-k*.12),t,{stun:.25});bolt(px,py,pz,cur.x,1,cur.z,0x9fe6ff);px=cur.x;py=1;pz=cur.z;let nb=null,nd=9;for(const v of units)if(!v.dead&&v.team==FT&&!done.has(v)){const d=dist(cur,v);if(d<3.2&&d<nd){nd=d;nb=v}}cur=nb}sfx('zap');return true}
   if(t.type=='frost'){for(const v of units)if(!v.dead&&v.team==FT&&dist(tg,v)<st.aoe+v.rad)hurt(v,st.dmg,t,Math.random()<.18&&!v.boss?{stun:1.4,slow:4}:{slow:3});bolt(t.x,2.6+h,t.z,tg.x,1,tg.z,0xbff0ff);burst(tg.x,.8,tg.z,0xbff0ff,12,1);ringFx(tg.x,tg.z,0xbff0ff);return true}
   if(t.type=='mortar'){const tx=tg.x+(tg.vx||0)*.8,tz=tg.z+(tg.vz||0)*.8,d=st.dmg,a=st.aoe;lob({x:t.x,y:1.4+h,z:t.z},tx,tz,.8,0x333333,.16,()=>boom(tx,tz,a,d,T,0xffa040,{kb:4},t),6);burst(t.x,1.6+h,t.z,0xdddddd,6,.8);sfx('boom');return true}
@@ -5928,7 +5939,7 @@ function drawWorld(ctx,s,big){const d=img.data;
   if(big)for(const n of nodes)if(n.alive){ctx.fillStyle=n.kind=='tree'?'rgba(20,60,20,.6)':n.kind=='rock'?'#8d8a84':'#'+(NCOL[n.kind]||0x8d8a84).toString(16).padStart(6,'0');ctx.beginPath();ctx.arc(n.x*s,n.z*s,s*.45,0,TAU);ctx.fill()}
   for(const[c,col]of[[castleP,'#3d8bfd'],[castleE,'#c0392b']]){ctx.fillStyle='#1b2630';ctx.fillRect((c.x-1.7)*s,(c.z-1.7)*s,3.4*s,3.4*s);ctx.fillStyle=c.inv&&c.team=='e'?'#777':col;ctx.fillRect((c.x-1.4)*s,(c.z-1.4)*s,2.8*s,2.8*s)}
   ctx.fillStyle='#c79a62';ctx.fillRect(TABLE[0]*s,TABLE[1]*s,s,s);if(MODE=='pvp')ctx.fillRect(TABLE2[0]*s,TABLE2[1]*s,s,s);
-  for(const t of towers){ctx.fillStyle='#1b2630';ctx.fillRect(t.x*s-s-1,t.z*s-s-1,2*s+2,2*s+2);ctx.fillStyle=t.trap?'#7a5a3a':t.bk?'#3c6fd1':t.type=='archer'?'#c9c4bb':t.type=='cannon'||t.type=='mortar'||t.type=='sentry'?'#555':t.type=='mage'?'#b36bff':t.type=='frost'||t.type=='tesla'?'#9fe6ff':t.type=='flame'?'#ff7a1a':'#c8a070';ctx.fillRect(t.x*s-s,t.z*s-s,2*s,2*s)}
+  for(const t of towers){ctx.fillStyle='#1b2630';ctx.fillRect(t.x*s-s-1,t.z*s-s-1,2*s+2,2*s+2);ctx.fillStyle=t.trap?'#7a5a3a':t.bk?'#3c6fd1':t.type=='archer'?'#c9c4bb':t.type=='cannon'||t.type=='mortar'||t.type=='sentry'?'#555':t.type=='mage'||t.type=='obelisk'?'#b36bff':t.type=='frost'||t.type=='tesla'?'#9fe6ff':t.type=='flame'?'#ff7a1a':'#c8a070';ctx.fillRect(t.x*s-s,t.z*s-s,2*s,2*s)}
   for(const p of pus){const r=s*1.1,x=p.x*s,z=p.z*s;ctx.beginPath();ctx.moveTo(x,z-r);ctx.lineTo(x+r,z);ctx.lineTo(x,z+r);ctx.lineTo(x-r,z);ctx.closePath();ctx.fillStyle=PUC[p.type];ctx.fill()}
   for(const u of units)if(!u.dead&&u.hero&&!u.player){ctx.beginPath();ctx.arc(u.x*s,u.z*s,s*1.2,0,TAU);ctx.fillStyle=u.team=='e'?'#ff6b6b':'#6fb0ff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
   for(const u of units){if(u.dead||u.hero)continue;ctx.fillStyle=u.team=='e'?(u.king?'#b03ad0':u.boss?'#ff2020':'#e5484d'):u.siege?'#c79a62':'#9cc6ff';const r=u.king?s*2:u.boss?s*1.6:u.siege?s:s*.7;ctx.beginPath();ctx.arc(u.x*s,u.z*s,r,0,TAU);ctx.fill();if(u.boss||big){ctx.strokeStyle='#1b2630';ctx.lineWidth=1;ctx.stroke()}}
@@ -6057,7 +6068,7 @@ $('rgrid').addEventListener('click',e=>{const sm=e.target.closest('[data-sm]');i
     if(arm){TOWN.ae=k;TOWN.aeL=on?L+1:1}else{TOWN.ench=k;TOWN.enL=on?L+1:1}msg(`${E.n} ${['','I','II','III'][arm?TOWN.aeL:TOWN.enL]} on your ${arm?'armor':'weapons'}!`,'good');sfx('spell');renderRack();return}
   const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk,W=WP[k];if(have[k])return;if(INV.gold<W.g){msg(`Need ${W.g} gold`,'bad');sfx('no');return}INV.gold-=W.g;if(isGuest())netAct(['X',W.g]);have[k]=true;equip();const hb=hotbar(),i=hb.indexOf(k);if(i>=0&&i<4){sel=i;equip()}msg(`${W.n} equipped!`,'good');sfx('craft');renderRack()});
 $('defb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openOv('defs')});$('dclose').onclick=()=>closeOv('defs');
-const DCAT=[['wl','Walls',['wall','barr']],['tw','Towers',['archer','cannon','mage','ballista','flame','tesla','frost','mortar','sentry']],['trap','Traps',['spike','mine']],['bk','Barracks (XP)',Object.keys(BLD).filter(isBk)]];TAB.defs='tw';
+const DCAT=[['wl','Walls',['wall','barr']],['tw','Towers',['archer','cannon','mage','obelisk','ballista','flame','tesla','frost','mortar','sentry']],['trap','Traps',['spike','mine']],['bk','Barracks (XP)',Object.keys(BLD).filter(isBk)]];TAB.defs='tw';
 function renderDefs(){tabBar('dtabs','defs',DCAT.map(c=>[c[0],c[1]]));const c=DCAT.find(q=>q[0]==TAB.defs)||DCAT[0];
   $('dnote').textContent=TAB.defs=='bk'?(NET?'Barracks only work in Solo and Hero Mode.':`Barracks cost XP (you have ${PS.xp}${TESTER()?', test account: free':''}). Each one keeps training troops for you, up to its limit.`):'Towers and traps cost resources and gold. Walk up to one to upgrade it.';
   $('dgrid').innerHTML='<div class="gridc">'+c[2].map(k=>{const B=BLD[k],bk=isBk(k),ok=bk?(PS.xp>=B.xp||TESTER())&&!NET:canPay(B.c);
@@ -6296,7 +6307,7 @@ const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',B64
 const enc=(n,w)=>{n=Math.max(0,Math.min(64**w-1,Math.round(n)||0));let s='';for(let k=0;k<w;k++){s=B64[n&63]+s;n=Math.floor(n/64)}return s};
 const dec=(s,i,w)=>{let n=0;for(let k=0;k<w;k++){const v=B64I[s[i+k]];if(v==null)return 0;n=n*64+v}return n};
 const KT=[...Object.keys(EN),...Object.keys(HIRE),...Object.keys(SUMM),...Object.keys(WAND),...Object.keys(CARA),'hero'],KTI={};KT.forEach((k,i)=>KTI[k]=i);
-const CLSK=Object.keys(CLS),SKK=Object.keys(SKINS),BTK=['archer','cannon','mage','ballista','flame','tesla','frost','mortar','sentry','spike','mine'],HK=Object.keys(HIRE),PWK=Object.keys(POW),PERKS=['t_fire','t_lava','t_heavy','t_eng','a_fire','a_poison','a_ice','a_light','t_drill1','t_drill2','t_drill3'],SHK={arrow:0,spear:1,ball:2,magic:3,bomb:4};
+const CLSK=Object.keys(CLS),SKK=Object.keys(SKINS),BTK=['archer','cannon','mage','ballista','flame','tesla','frost','mortar','sentry','spike','mine','obelisk'],HK=Object.keys(HIRE),PWK=Object.keys(POW),PERKS=['t_fire','t_lava','t_heavy','t_eng','a_fire','a_poison','a_ice','a_light','t_drill1','t_drill2','t_drill3'],SHK={arrow:0,spear:1,ball:2,magic:3,bomb:4};
 function isGuest(){return!!NET&&NET.role=='guest'&&NET.live}
 function isHost(){return!!NET&&NET.role=='host'&&NET.live}
 function myTeam(){return P&&P.team||'p'}
@@ -6537,7 +6548,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v9.87</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v9.88</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held Tantrum together is broken, and its nineteen gems are scattered across nineteen realms. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
