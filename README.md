@@ -38,6 +38,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v9.23**: Tab no longer opens the Quest Log, which was easy to press by accident and covered the screen. The Quest Log is on ] now (it can be changed in Controls), and is still in the pause menu. Tab still closes it. The Quest Log, Spellbook and Armory keys do nothing in the level editor and Kingdom Conquest, where those windows used to open behind or on top of the screen. Saved keys that used Tab move over once.
+
 **v9.22**: The big arrow shrinks when you stand next to what it points at, so it doesn't cover your hero in a fight.
 
 **v9.21**: The story comes first. New players see the opening the moment the page loads, then go straight into the first fight (SKIP is always there). The five opening scenes are painted again at four times the pixels, with dithered skies, light and movement: the kingdom, the breaking crown, the Hollow King and his army, the last castle at night, and the morning at the gate. Story text sits in a gold-framed box with much bigger letters, bigger portraits and bigger buttons. The arrow that shows new players where to go is a bold golden arrow with a dark edge, bigger than before, and it always faces you. iPads and other tablets get their own sizes: the stick, HIT, RUN, DASH, JUMP, army orders, Army, Defenses, Powers, the hotbar, the map and the health bars are all about 1.6 times bigger.
