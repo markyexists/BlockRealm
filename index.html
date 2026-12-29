@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v9.99</title>
+<title>Tower Tantrum v10.00</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -2543,7 +2543,7 @@ function creInit(e){const k=e.kind;if((e.boss||e.king)&&CFG[k]&&!CFG[k].kind&&!C
   if(k=='crow')creMsg('crow','Thief crows! They steal your gold. Hit them before they fly away.');
   if(k=='bat'&&!creInit.no){creInit.no=1;for(let i=0;i<3;i++)spawnEnemy('bat',e.x+rnd(-1,1),e.z+rnd(-1,1));creInit.no=0}}
 function creAI(u,dt){const k=u.cre;
-  if(k=='crow'){if(u.loot||u.flee){const ex=u.ex||(u.ex=u.x<N/2?-3:N+3);u.spd=7;steer(u,{x:ex,z:u.z},.1,false);if(u.x<-1.5||u.x>N+1.5){if(u.loot)msg(`A crow got away with ${u.loot} gold`,'bad');u.loot=0;u.dead=true}return}
+  if(k=='crow'){if(u.loot||u.flee){const ex=u.ex||(u.ex=u.x<N/2?-3:N+3);u.spd=7;steer(u,{x:ex,z:u.z},.1,false);if(u.x<1.5||u.x>N-1.5){if(u.loot)msg(`A crow got away with ${u.loot} gold`,'bad');u.loot=0;u.dead=true}return}
     const t=P&&!P.dead?P:castleP;if(!u.said&&dist(u,t)<7+(t.r||0)){u.said=1;speech(u,'Shiny!')}steer(u,t,.5,false);if(dist(u,t)<1.6+(t.r||0)&&!isGuest()){const g=Math.min(INV.gold|0,Math.round(8+level*1.5));u.flee=1;if(g>0){INV.gold-=g;u.loot=g;{const bar=new THREE.Mesh(new GB().box(.34,.14,.2,0,.06,.05,0,0xffcf40).box(.26,.04,.14,0,.15,.05,0,0xfff0a0).geo(),MA);u.g.add(bar);u.barM=bar}speech(u,'Mine!');msg(`A crow stole ${g} gold! Hit it before it gets away!`,'bad');burst(u.x,u.y+.5,u.z,0xffcf40,8,.6)}}return}
   if(u.sea){let best=null,bd=(k=='kraken'?17:10)**2;for(const v of units)if(!v.dead&&v.team=='p'&&!v.fly&&!(v.player&&(v.flyT>0||v.hover))){const d=(v.x-u.x)**2+(v.z-u.z)**2;if(d<bd){bd=d;best=v}}
     if(k=='kraken'){krakenAI(u,dt,best);return}
@@ -4989,7 +4989,7 @@ const ST={
 /* after a win the next lesson is at home, so save the long walk back */
 function home(){if(!P||P.dead||P.z>N/2)return;burst(P.x,1,P.z,0xfff2b0,16);P.x=castleP.x;P.z=castleP.z-9;yaw=0;lookT.set(P.x,lookT.y,P.z);burst(P.x,1,P.z,0xfff2b0,16);for(const u of units)if(u.team=='p'&&!u.dead&&u!==P&&u.z<N/2&&!u.work){u.x=P.x+rnd(-3,3);u.z=P.z+rnd(-2,2)}}
 /* early battles: small waves that dry up, and you march straight to their castle */
-{const _c=compose;compose=function(L,pulse){const o=_c.apply(this,arguments);if(!on()||L>4)return o;if(L==4)return o.slice(0,pulse<4?6:3);if(L==1)return Array(pulse<3?4:1).fill('gob');return o.slice(0,pulse<4?3+L:2)}}
+{const _c=compose;compose=function(L,pulse){const o=_c.apply(this,arguments);if(curMap=='meadow'&&soloR()&&L>4&&L<=10)return o.slice(0,pulse<4?L+2:L);if(!on()||L>4)return o;if(L==4)return o.slice(0,pulse<4?6:3);if(L==1)return Array(pulse<3?4:1).fill('gob');return o.slice(0,pulse<4?3+L:2)}}
 function march(){const F=$('ffb');F.className='on';setTimeout(()=>{if(state=='play'&&phase=='battle'&&P&&!P.dead){P.x=EC[0]+.5;P.z=EC[1]+21;yaw=0;lookT.set(P.x,lookT.y,P.z);let i=0;for(const u of units)if(u.team=='p'&&!u.dead&&u!==P&&!u.work){u.x=P.x+(i%5-2)*1.2;u.z=P.z-3-(i/5|0)*1.2;i++}burst(P.x,1,P.z,BLUE,14)}F.className=''},420)}
 {const _b=startBattle;startBattle=function(){const w=phase,r=_b.apply(this,arguments);if(w=='build'&&phase=='battle'&&on())march();return r}}
 {const _e=spawnEnemy2;spawnEnemy2=function(e){const r=_e.apply(this,arguments);if(e&&e.team=='e'&&on())e.dmg*=.5;return r}}
@@ -5622,7 +5622,7 @@ function civStep(c,dt){if(!c.goal||Math.hypot(c.goal.x-c.x,c.goal.z-c.z)<.2){con
   steer(c,c.goal,.1,false);phys(c,.016<dt?dt:dt)}
 
 /* ---------- levels ---------- */
-function compose(L,pulse){const out=[],n=Math.min(4+Math.floor(L*1.4)+Math.floor(pulse*1.5),40),M=TH.mix||{};
+function compose(L,pulse){const out=[],n=Math.min(4+Math.floor(L*1.4)+Math.floor(Math.min(pulse,4)*1.5),40),M=TH.mix||{};
   for(let k=0;k<n;k++){let t='gob';const r=Math.random();if(L>=2&&r<.22+(M.snake||0))t='snake';if(L>=3&&r>.55-(M.skel||0))t='skel';if(L>=4&&r>.75-(M.orc||0))t='orc';
     if(L>=6&&r>.88-(M.dk||0))t='dk';if(L>=12&&r>.97-Math.min(.06,L*.0006))t='ogre';for(const[k,ml,c]of TH.spec||[])if(L>=(curMap=='meadow'?ml:Math.min(ml,((CAMP.find(q=>q.m==curMap)||{a:ml}).a)+1))&&Math.random()<c){t=k;break}out.push(t)}return out}
 function spawnEnemy(t,x,z){const e=addUnit(t,x==null?EC[0]+.5+rnd(-1.4,1.4):x,z==null?EC[1]+2.4:z);flank(e);creInit(e);return spawnEnemy2(e,t)}
@@ -5654,7 +5654,7 @@ function levelStep(dt){if(ARCH){archStep(dt);return}
   if((wandT-=dt)<=0){wandT=rnd(110,150);if(!HERO)spawnWander()}if((caraT-=dt)<=0){caraT=rnd(150,210);spawnCaravan()}
   if(HERO){const al=units.filter(u=>u.team=='e'&&!u.dead).length;if(heroWave&&!spawnQ.length&&!al){heroWaveDone();return}if(spawnQ.length&&(spawnT-=dt)<=0&&al<50+15*(nPlayers()-1)){spawnEnemy(spawnQ.shift());spawnT=Math.max(.25,.6-level*.005)}return}
   if(hollowFinal())castleE.inv=spawnQ.includes('hollow')||units.some(u=>u.kind=='hollow'&&!u.dead);
-  const np=nPlayers();if((pulseT-=dt)<=0){pulseT=Math.max(6,14-level*.1);pulseN++;const c=compose(level,pulseN),ex=Math.round(c.length*.45*(np-1));for(let k=0;k<ex;k++)c.push(c[k%c.length]);spawnQ.push(...c)}
+  const np=nPlayers();if((pulseT-=dt)<=0){pulseT=Math.max(6,14-level*.1);pulseN++;if(pulseN%4==0){pulseT+=14;msg('The enemy is regrouping. Push now!','good')}const c=compose(level,pulseN),ex=Math.round(c.length*.45*(np-1));for(let k=0;k<ex;k++)c.push(c[k%c.length]);spawnQ.push(...c)}
   const alive=units.filter(u=>u.team=='e'&&!u.dead).length;
   if(spawnQ.length&&(spawnT-=dt)<=0&&alive<45+12*(np-1)){spawnEnemy(spawnQ.shift());spawnT=.4/Math.sqrt(np)}}
 function heroWaveDone(){heroWave=false;const L=level;stats.levels++;const g=Math.round(90+40*L);gain('gold',g);addXP(Math.round(14*L*TH.xp),'wave cleared');
@@ -6554,7 +6554,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v9.99</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v10.00</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
