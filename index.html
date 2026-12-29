@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v9.63</title>
+<title>Tower Tantrum v9.64</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4393,7 +4393,8 @@ addEventListener('keyup',e=>{if(held.delete(e.code))steer()},true);addEventListe
 el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.kov,#kqm')||e.button)return;pt={id:e.pointerId,x:e.clientX,y:e.clientY,m:e.pointerType=='mouse',a:null};if(pt.m)point(e);else{const j=$('kjo');j.hidden=false;j.style.left=pt.x+'px';j.style.top=pt.y+'px';j.firstChild.style.transform=''}try{el.setPointerCapture(e.pointerId)}catch(_){}});
 function point(e){if(pt.m){const p=K.ps.get(K.id);if(!p||!cm)return;V3.set(p.rx,1,p.rz).project(cm);const dx=e.clientX-(V3.x+1)/2*innerWidth,dy=e.clientY-(1-V3.y)/2*innerHeight;pt.a=Math.hypot(dx,dy)<14?null:Math.atan2(dy*1.25,dx)}else{const dx=e.clientX-pt.x,dy=e.clientY-pt.y,l=Math.hypot(dx,dy);pt.a=l<12?null:Math.atan2(dy,dx);const k=Math.min(1,42/(l||1));$('kjo').firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}steer()}
 el.addEventListener('pointermove',e=>{if(pt&&e.pointerId==pt.id)point(e)});for(const n of['pointerup','pointercancel'])el.addEventListener(n,e=>{if(pt&&e.pointerId==pt.id){pt=null;$('kjo').hidden=true;steer()}});
-el.addEventListener('wheel',e=>{if(e.target.closest('.kov'))return;K.zoom=Math.max(.7,Math.min(1.5,K.zoom*(e.deltaY>0?1.08:.926)))},{passive:true});
+el.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault();if(e.target.closest('.kov'))return;K.zoom=Math.max(.7,Math.min(1.5,K.zoom*(e.deltaY>0?1.08:.926)))},{passive:false});
+addEventListener('keydown',e=>{if(!K.on||!(e.ctrlKey||e.metaKey))return;const z={Equal:.926,NumpadAdd:.926,Minus:1.08,NumpadSubtract:1.08,Digit0:0,Numpad0:0}[e.code];if(z===undefined)return;e.preventDefault();e.stopImmediatePropagation();K.zoom=z?Math.max(.7,Math.min(1.5,K.zoom*z)):1},true);
 
 /* ---- numbers, names and maps ---- */
 const css=(c,f=1)=>`rgb(${c.map(v=>Math.round(Math.min(1,v*f)*255)).join()})`,txt=(e,t)=>{if(e._t!=t){e._t=t;e.textContent=t}};
@@ -6530,7 +6531,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v9.63</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v9.64</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held Tantrum together is broken, and its nineteen gems are scattered across nineteen realms. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -6756,7 +6757,11 @@ let tap0=null;function pEnd(e){if(state=='play'&&tap0&&e.type=='pointerup'&&Math
   if(e.pointerId===cp.id){if(cp.mouse&&Math.hypot(e.clientX-cp.sx,e.clientY-cp.sy)<6)act.atk=1;cp.id=null}}
 layer.addEventListener('pointerup',pEnd);layer.addEventListener('pointercancel',pEnd);
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('wheel',e=>{if(state=='play')camD=Math.max(6,Math.min(17,camD+e.deltaY*.01))},{passive:true});
+addEventListener('wheel',e=>{if(state!='play')return;if(e.ctrlKey||e.metaKey)e.preventDefault();const d=e.deltaY*(e.deltaMode==1?16:1)*(e.ctrlKey?.05:.01);camD=Math.max(6,Math.min(17,camD+Math.max(-1.5,Math.min(1.5,d))))},{passive:false});
+/* Ctrl/Cmd with + - 0 zooms the camera on your character instead of the whole page */
+const ZK={Equal:-1,NumpadAdd:-1,Minus:1,NumpadSubtract:1,Digit0:0,Numpad0:0};
+addEventListener('keydown',e=>{if(state!='play'||!(e.ctrlKey||e.metaKey)||!(e.code in ZK))return;e.preventDefault();e.stopImmediatePropagation();const z=ZK[e.code];camD=z?Math.max(6,Math.min(17,camD+z*1.5)):10},true);
+for(const g of['gesturestart','gesturechange'])addEventListener(g,e=>{if(state=='play')e.preventDefault()},{passive:false});
 function btn(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('press');down()});
   const u=()=>{el.classList.remove('press');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 const ORD=['follow','charge','hold'];
@@ -6947,7 +6952,7 @@ function drive(u,dt){const W=curW(),T=u.team,F=foe(T),EK=castleOf(F),rg=!!W.rang
 function setAuto(on){if(on&&(MODE=='pvp'||ARCH)){msg('Auto fight is off in PvP: this one is up to you!','bad');return}AUTO.on=on;AUTO.man=-9;AUTO.ph=null;const b=$('auto');if(b){b.classList.toggle('on',on);b.querySelector('span').textContent=on?'AUTO ON':'AUTO'}if(state=='play')msg(on?'Auto fight on: your hero fights by himself. Move to take over any time.':'Auto fight off','good')}
 AUTO.set=setAuto;
 {const _n=newGame;newGame=function(){const r=_n.apply(this,arguments);if(AUTO.on){AUTO.on=false;const b=$('auto');if(b){b.classList.remove('on');b.querySelector('span').textContent='AUTO'}}return r}}
-addEventListener('keydown',e=>{if(e.repeat||state!='play'||e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code=='Equal'){e.preventDefault();setAuto(!AUTO.on)}});
+addEventListener('keydown',e=>{if(e.repeat||state!='play'||e.ctrlKey||e.metaKey||e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code=='Equal'){e.preventDefault();setAuto(!AUTO.on)}});
 /* ---------- the action buttons: square, chunky, and they show what they will do ---------- */
 document.body.insertAdjacentHTML('beforeend','<button class="ab" id="auto" aria-label="Auto fight"><svg viewBox="0 0 24 24"><path d="M3 10h3V6h12v4h3v6h-3v4H6v-4H3z" fill="#fff"/><path d="M8 10h3v3H8zM13 10h3v3h-3zM9 16h6v2H9z" fill="#1c2a36"/></svg><span>AUTO</span></button>');
 document.head.insertAdjacentHTML('beforeend',`<style id="act933">
@@ -7153,7 +7158,7 @@ const dt4=(L)=>L.map(([x,y,c])=>`<rect x="${x}" y="${y}" width="4" height="4" fi
 document.body.insertAdjacentHTML('beforeend','<button class="ab" id="form" aria-label="Army formation"><svg viewBox="0 0 24 24"></svg><span></span></button>');
 {const b=$('form');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('press');TTLINES.toggle()});for(const q of['pointerup','pointercancel','pointerleave'])b.addEventListener(q,()=>b.classList.remove('press'))}
 setForm(FM.k,1);
-addEventListener('keydown',e=>{if(e.repeat||state!='play'||e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code=='Minus'){e.preventDefault();TTLINES.toggle()}});
+addEventListener('keydown',e=>{if(e.repeat||state!='play'||e.ctrlKey||e.metaKey||e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code=='Minus'){e.preventDefault();TTLINES.toggle()}});
 {let lo='';const _h=hud;hud=function(){if(P&&P.order=='hold'&&lo!='hold')P.holdF=FM.face;lo=P&&P.order;if(P&&P.order!='charge')FM.A=null;return _h.apply(this,arguments)}}
 /* ---------- the Army Lines panel: drag a troop to another row. In a solo battle time runs slowly while it is open ---------- */
 {const RN=['FRONT','2ND','3RD','BACK'],RC=[0xffc21f,0x4aa8ff,0x6ad86a,0xc58aff],OR=['follow','charge','hold'],OD={follow:'FOLLOW',charge:'CHARGE',hold:'HOLD'};let open=false,sel=null,drag=null,sig='',moved=0;
@@ -7367,7 +7372,7 @@ html body #wbk{background:#8fdcff;display:flex;align-items:center;gap:7px}html b
 const gl=()=>{$('wgd').querySelector('span').innerHTML=({half:'HALF',all:'ALL',off:'OFF'})[GM]+'<b>WALL GUARD</b>'};gl();
 function nextG(){GM=GM=='half'?'all':GM=='all'?'off':'half';gl();gT=0;sfx('cap');msg(GM=='half'?'Half of your soldiers guard the wall':GM=='all'?'All of your soldiers guard the wall':'Your soldiers stay with you','good')}
 $('wgd').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();nextG()});
-addEventListener('keydown',e=>{if(e.code=='Minus'&&!e.repeat&&state=='play'&&HERO&&!isGuest()&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))){e.preventDefault();nextG()}});
+addEventListener('keydown',e=>{if(e.code=='Minus'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&state=='play'&&HERO&&!isGuest()&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))){e.preventDefault();nextG()}});
 let mk=null,bt=0,bh='',sT=0;
 function wallStep(dt){for(const u of units)if(u.scT>0&&!u.dead){u.scT-=dt;if(!isGuest()&&!u.pup&&!u.remote)u.hp-=(u.scD||0)*dt;if(Math.random()<dt*7&&room(8))parts.push({x:u.x+rnd(-.25,.25),y:u.y+rnd(.8,1.6)*u.s,z:u.z+rnd(-.25,.25),vx:0,vy:rnd(.8,1.5),vz:0,life:.7,s:.14,col:0xf2fbff,g:-.3,grow:1})}
  if(KEEP.on&&P&&(sT-=dt)<=0){sT=.16;for(const[x,z]of KEEP.cauld||[])if(Math.abs(x-lookT.x)<13&&Math.abs(z-lookT.z)<13&&Math.random()<.6&&room(24))parts.push({x:x+rnd(-.25,.25),y:KH+.95,z:z+rnd(-.25,.25),vx:rnd(-.15,.15),vy:rnd(.6,1.2),vz:rnd(-.15,.15),life:rnd(.7,1.2),s:rnd(.1,.18),col:0xf2fbff,g:-.2,grow:1})}
