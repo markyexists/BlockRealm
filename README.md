@@ -40,6 +40,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v9.76**: A medieval armory and a faster start. Nothing in the weapon and tower lists is newer than the 1700s now. The Laser Sword is the golden **Sunfire Sword**, the Plasma Gun is the **Stormbolt Wand**, the Minigun is the **Organ Gun**, the Bazooka is the **Hand Mortar**, the Rocket Launcher is the **Fire Arrow Launcher**, Gas Grenades are **Stink Pots**, Molotovs are **Fire Pots**, the Shotgun is the **Blunderbuss**, the Rifle is the **Long Rifle**, the Tesla coil is the **Storm spire**, the Sentry gun is the **Swivel gun**, the Land mine is the **Buried powder keg**, the Kamikaze is the **Powder Runner**, and jetpacks are **enchanted wings**. They work the same, and you keep everything you own. **Green Meadow unlocks faster:** something new to build on every level, and everything is open at Level 7 (it used to be Level 10).
+
 **v9.66**: Everything runs on Cloudflare now. The old Render server and its code are gone, and the game's messages point to app.towertantrum.com.
 
 **v9.65**: Dodge. E hops to the right of the screen and Q hops to the left. Hits miss you during the hop, and a dodge that makes a hit miss gives its stamina back. It costs 25 stamina and is ready again after 1.2 seconds. Dash moved from E to tapping forward (W) twice, and needs a full stamina bar like before. Army orders are on 0 (Q did that too until now). All of them can be changed under CONTROLS, and keys you saved before move over by themselves. In online games the host knows about your dodge and dash, so its enemies miss too.
