@@ -1,4 +1,4 @@
-"""People: the body parts every hero, soldier and humanoid enemy is made of, plus helmets, weapons and the Hollow King's gear.
+"""People: the body parts every hero, soldier and humanoid enemy is made of, plus helmets, weapons and Tantrum's gear.
 
 Parts line up with the game's animation pivots:
   torso + head : in body space (feet at y=0), head centred at y=1.54
@@ -317,7 +317,7 @@ def cape():
     box(P, 'gold', .08, .08, .05, .2, 1.32, -.15)
 
 
-# ------------------------------------------------------------------ the Hollow King's gear (fixed colours)
+# ------------------------------------------------------------------ Tantrum's gear (fixed colours)
 def hollow():
     D, G = 'hd', 'hg'
     for s in (-1, 1):

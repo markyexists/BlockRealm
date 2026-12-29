@@ -39,20 +39,20 @@ const BOT_CAP = 14;
 const GRACE = 20e3, IDLE = 5 * 60e3;
 const BACK_MAX = 13;                     // the most provinces a returning kingdom starts with
 const BOTS = ['Frost King', 'Storm King', 'Sand King', 'Plague King', 'Inferno King', 'Goblin King', 'Lich King', 'Ash King', 'War King', 'Bandit King', 'River King', 'Mountain King', 'Bone King', 'Copper King', 'Wolf King', 'Thunder King', 'Moss King', 'Salt King', 'Iron Queen', 'Thorn Queen', 'Moon Queen', 'Raven Queen', 'Coral Queen', 'Amber Queen', 'Winter Queen', 'Shadow Queen', 'Tiger Queen', 'Marsh Queen', 'Silver Queen', 'Rose Queen', 'Ember Queen', 'Sky Queen', 'Stone Queen', 'Dune Queen'];
-export const LANDS = ['The Frostlands', 'Thunder Peaks', 'Crystal Reach', 'Mossy Swamp', 'Heart of Tantrum', 'Golden Desert', 'Flower Fields', 'The Old Jungle', 'Ember Wastes'];
+export const LANDS = ['The Frostlands', 'Thunder Peaks', 'Crystal Reach', 'Mossy Swamp', 'Heart of the Realms', 'Golden Desert', 'Flower Fields', 'The Old Jungle', 'Ember Wastes'];
 // The nine realms of each land.
 export const REALMS = [
   ['Icefang', 'Snowmere', 'Whitepine', 'Frostholm', 'Glacier Bay', 'Coldwater', 'Winter Row', 'Sleetmoor', 'Polar Rise'],
   ['Boltcrag', 'Greystone', 'Eagle Heights', 'Rumble Ridge', 'Stormhold', 'Cliffwatch', 'Slate Hills', 'Highpass', 'Echo Canyon'],
   ['Amethyst', 'Glimmerdeep', 'Prism Vale', 'Shardlands', 'Geode Hollow', 'Opal Coast', 'Quartz Hills', 'Sparkfield', 'Mirror Lake'],
   ['Bogwater', 'Toadstool', 'Reedmarsh', 'Murkwood', 'Lilypad Fen', 'Rotroot', 'Foggy Mire', 'Mudbank', 'Willow Sink'],
-  ['Green Meadow', 'Oakshire', 'Kingsfield', 'Riverbend', 'Old Tantrum', 'Applewood', 'Millbrook', 'Fairhaven', 'Shepherd Hills'],
+  ['Green Meadow', 'Oakshire', 'Kingsfield', 'Riverbend', 'Old Kingdom', 'Applewood', 'Millbrook', 'Fairhaven', 'Shepherd Hills'],
   ['Sunscar', 'Dune Sea', 'Cactus Flats', 'Mirage', 'Oasis', 'Scorpion Pass', 'Red Mesa', 'Dry Gulch', 'Pyramid Plain'],
   ['Rosewood', 'Tulip Downs', 'Honeyfield', 'Petal Coast', 'Blossom Heath', 'Daisy Hill', 'Lavender Row', 'Butterfly Glen', 'Sunflower Rise'],
   ['Vinewood', 'Tiger Creek', 'Parrot Bay', 'Lost Temple', 'Canopy', 'Fern Gully', 'Monkey Ridge', 'Mango Coast', 'Deeproot'],
   ['Cinderfall', 'Magma Flats', 'Ashmoor', 'Smokestack', 'Burnt Hollow', 'Obsidian', 'Charwood', 'Lavaside', 'Furnace Hills'],
 ].flat();
-const KEEPS = ['The Ice Keep', 'The Thunder Keep', 'The Crystal Keep', 'The Bog Keep', 'The Hollow Keep', 'The Sun Keep', 'The Rose Keep', 'The Vine Keep', 'The Ember Keep'];
+const KEEPS = ['The Ice Keep', 'The Thunder Keep', 'The Crystal Keep', 'The Bog Keep', "Tantrum's Keep", 'The Sun Keep', 'The Rose Keep', 'The Vine Keep', 'The Ember Keep'];
 const NAME_A = ['Oak', 'Iron', 'Raven', 'Stone', 'Wolf', 'Silver', 'Black', 'Red', 'High', 'Old', 'Storm', 'Bright', 'Hawk', 'Lost', 'Bear', 'Twin', 'Dusk', "King's", 'Queen\'s', 'Copper', 'Fox', 'Long', 'Broken', 'White', 'Green', 'Golden', 'Hidden', 'Windy', 'Quiet', 'Giant\'s', 'Rusty', 'Misty', 'Pine', 'Elm', 'Cold', 'North', 'South', 'Far', 'Deer', 'Badger', 'Lion', 'Star', 'Moon', 'Sun', 'Flint', 'Amber', 'Crow', 'Boar'];
 const NAME_B = ['Gate', 'Watch', 'Ford', 'Hill', 'Cross', 'Hollow', 'Post', 'Bridge', 'Rest', 'Point', 'Field', 'Tower', 'Camp', 'Mill', 'Crossing', 'Wall', 'Rock', 'Corner', 'Lookout', 'Fort', 'Den', 'Market', 'Well', 'Pass', 'Landing', 'Bend', 'Yard', 'Farm', 'Arch', 'Steps'];
 

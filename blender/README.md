@@ -20,6 +20,6 @@ Files:
 - `m_castle.py`: castles and the gate
 - `m_towers.py`: the nine defense towers, every upgrade level
 - `m_scenery.py`: trees, rocks, ores, lamps, bushes
-- `m_people.py`: body parts, helmets, weapons, shield, cape, and the Hollow King's gear
+- `m_people.py`: body parts, helmets, weapons, shield, cape, and Tantrum's gear
 
 Each piece has a colour slot (wall, roof, tunic, skin...) so the game can recolour it per map and per team.
