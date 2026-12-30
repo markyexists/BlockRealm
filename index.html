@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v10.01</title>
+<title>Tower Tantrum v10.02</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -3544,7 +3544,7 @@ const TIPS={1:'A practice level: your towers and army are ready and your castle 
  10:'Every 10 levels a king rides out. Beat him and the next map opens.'};
 const LS={lv:-1,base:{},done:false,ord0:null,best0:0,beat:false};
 const snap=()=>({wood:CNT.wood,stone:CNT.stone,upg:CNT.upg,trap:CNT.trap,pow:CNT.pow,siege:CNT.siege,crafted:stats.crafted,bosses:stats.bosses,t_cannon:CNT.t_cannon||0,t_mage:CNT.t_mage||0});
-function goalNow(){const g=LES[level];if(!g||!lrnOn())return null;const b=LS.base,raw=g[1]();const key={2:'wood',3:'t_cannon',4:'upg',5:'t_mage',6:'trap',7:'siege',8:'pow',10:'bosses'}[level];return[g[0],Math.min(g[2],raw-(key?b[key]||0:0)),g[2]]}
+function goalNow(){const g=LES[level];if(!g||!lrnOn())return null;const b=LS.base,raw=g[1]();const key={2:'wood',3:'t_cannon',4:'upg',5:'t_mage',6:'trap',7:'siege',8:'pow',10:'bosses'}[level];const c=Math.min(g[2],raw-(key?b[key]||0:0));let t=g[0];/* never ask for a building there is no room for without saying how to make room */const SPT=window.TTSPOT;if(c<g[2]&&SPT&&P&&SPT.list().length){if((level==3||level==5)&&!SPT.next())t+=NET?'. Your spots are full: upgrade your castle to open more':'. No free spot? Walk up to a tower and tap Take down (twice), or upgrade your castle for 3 more';else if(level==6&&!SPT.road())t+='. Road spot full? Upgrade your castle to open another'}return[t,c,g[2]]}
 const ico=(ns,k)=>ns=='b'?(BICO[k]||''):ns=='h'?(HICO[k]||''):ns=='p'?(PICO[k]||''):'';
 document.body.insertAdjacentHTML('beforeend','<div id="unl" hidden></div>');
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -6561,7 +6561,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v10.01</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v10.02</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -7131,16 +7131,16 @@ let spT=0,hcB='',hcR='';function spotStep(dt){if(!glow){const g=new THREE.Group(
  const uk=upTgt&&upTgt.t&&!upTgt.t.trap?1:0}
 const RK=k=>k=='wall'||k=='barr'||isTrap(k);
 {const _r=renderDefs;renderDefs=function(){const s=CURS&&opn(CURS)&&!occ(CURS)?CURS:null;if(s&&!ARCH){if(s.k=='r'&&TAB.defs!='wl'&&TAB.defs!='trap')TAB.defs='trap';if(s.k=='t'&&(TAB.defs=='wl'||TAB.defs=='trap'))TAB.defs='tw'}_r.apply(this,arguments);if(ARCH||!SP.length)return;const me=SP.filter(q=>q.team==myTeam()),n=me.filter(q=>q.k=='t'&&opn(q)&&!occ(q)).length;
- $('dnote').textContent=s?(s.k=='t'?'Pick what to build on this spot. Choose well: spots are limited, and castle upgrades open more.':'This is a road spot. Set a trap, or block the road.'):n?`You have ${n} free building spot${n>1?'s':''}. Walk up to a glowing square to build on it.`:'All your building spots are full. Upgrade your castle to open more, or upgrade the towers you have.';
+ $('dnote').textContent=s?(s.k=='t'?'Pick what to build on this spot. Choose well: spots are limited, and castle upgrades open more.':'This is a road spot. Set a trap, or block the road.'):n?`You have ${n} free building spot${n>1?'s':''}. Walk up to a glowing square to build on it.`:'All your building spots are full. Walk up to a tower and tap Take down to make room, upgrade your castle to open more, or upgrade the towers you have.';
  for(const b of document.querySelectorAll('#dtabs button')){const k=b.dataset.t||b.dataset.k||'';}
  for(const b of document.querySelectorAll('#dgrid [data-db]'))if(s?RK(b.dataset.db)!=(s.k=='r'):true)b.classList.toggle('no',true)}}
 const near=(r,rng)=>{let b=null,bd=rng;for(const s of SP)if(s.team==myTeam()&&opn(s)&&!occ(s)&&(s.k=='r')==r){const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<bd){bd=d;b=s}}return b};
 const _pb=pBuild;pBuild=function(type){if(state!='play'||!P||P.dead)return;if(ARCH||!SP.length)return _pb(type);const r=RK(type),B=BLD[type];let s=CURS&&(CURS.k=='r')==r&&opn(CURS)&&!occ(CURS)?CURS:near(r,5);
- if(!s){const any=near(r,1e9);msg(any?`Walk up to a ${r?'road spot (the brown strip on the road)':'building spot (the glowing square)'} first`:r?'All road spots are full':'All building spots are full. Upgrade your castle to open more.','bad');sfx('no');if(any)hint=[any,time+4];return}
+ if(!s){const any=near(r,1e9);msg(any?`Walk up to a ${r?'road spot (the brown strip on the road)':'building spot (the glowing square)'} first`:r?'All road spots are full':'All building spots are full. Take a tower down, or upgrade your castle to open more.','bad');sfx('no');if(any)hint=[any,time+4];return}
  if(type=='wall'||type=='barr'){const m=type=='wall'?1:2,c={};for(const k in B.c)c[k]=B.c[k]*3;if(!canPay(c)){msg('Need '+missing(c),'bad');sfx('no');return}const L=[-1,0,1].map(d=>s.tz*N+s.tx+d).filter(i=>wallOK(i));if(!L.length){msg('No room here','bad');return}pay(c);for(const i of L){placeWall(i,m)}wallMode=0;msg(`${B.n} built across the road`,'good');sfx('build');return}
  const f=findBuildSpot;try{findBuildSpot=()=>{SPOT_TRAP=isTrap(type);const w=spotOK(s.tx,s.tz,false);return w||[s.tx,s.tz]};_pb(type)}finally{findBuildSpot=f}drawSpots()};
 let hint=null;
-window.TTSPOT={cur:()=>CURS&&!occ(CURS)&&opn(CURS)&&CURS.k=='t'?CURS:null,next:()=>{const s=P&&near(false,1e9);return s?{x:s.x,z:s.z,y:2}:null},list:()=>SP,open:()=>open('p'),make:mkSpots,
+window.TTSPOT={road:()=>!!near(true,1e9),cur:()=>CURS&&!occ(CURS)&&opn(CURS)&&CURS.k=='t'?CURS:null,next:()=>{const s=P&&near(false,1e9);return s?{x:s.x,z:s.z,y:2}:null},list:()=>SP,open:()=>open('p'),make:mkSpots,
  starter(){for(const s of SP.filter(q=>q.team=='p'&&q.k=='t').slice(0,2))if(!occ(s))try{addTower('archer',s.tx,s.tz,'p')}catch(e){}drawSpots()}};
 {const _n=newGame;newGame=function(){castleP.stg=castleE.stg=0;const r=_n.apply(this,arguments);try{mkSpots()}catch(e){console.warn('spots',e)}return r}}
 /* ---------- a proper cannon, and towers that turn to face their target ---------- */

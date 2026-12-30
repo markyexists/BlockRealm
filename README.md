@@ -40,6 +40,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v10.02**: Goals that ask you to build now tell you how to make room when your building spots are full (take a tower down, or upgrade your castle).
+
 **v10.01**: A proper **Unban** button on the control board. Kicked and banned players now have their own list right under Players online, and a big green Unban button there, in Players online and in All players, with a red tag showing how long is left. Unbanning now really lets the player back in: a kicked player's game is told right away, and a banned player's game checks once a minute, so nobody has to reload or wait out the clock. The ban warning no longer opens again over a solo game each time the game checks.
 
 **v10.00**: A fairer fight. Enemy waves stop getting bigger after the fourth one in a level, and after every fourth wave the enemy regroups for a bit so you can push ("Push now!"). Green Meadow levels 5 to 10 start with smaller waves instead of jumping straight from 3 enemies to 17. Fixed: crows that stole gold got stuck at the edge of the map forever.
