@@ -40,6 +40,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v10.24**: The Army tab says when your army is full (16 of 16), and also when siege machines or workers are full. Full troops are dimmed and say Full. A message also appears once when the last place is taken. Players who joined an online game see their own count, and no longer get told a soldier was hired when there was no room.
+
 **v10.23**: The respawn time no longer grows. You are always back 4 seconds after a knockout, no matter how often it happens in a level.
 
 **v10.22**: The opening story names Tantrum when he appears, instead of "something hollow", which was left over from his old name.
