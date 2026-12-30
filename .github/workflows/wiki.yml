@@ -1,0 +1,36 @@
+# Copies the wiki/ folder to the GitHub wiki. Edit the pages in wiki/, not on the wiki itself.
+# The wiki has to be started once by hand: Wiki tab > Create the first page > Save.
+name: Update the wiki
+
+on:
+  push:
+    branches: [main]
+    paths: ['wiki/**', .github/workflows/wiki.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send the pages
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if ! git clone -q "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.wiki.git" /tmp/w; then
+            echo "::warning::The wiki is not started yet. Open the Wiki tab, press Create the first page, save it, then run this again."
+            exit 0
+          fi
+          cp wiki/*.md /tmp/w/
+          cd /tmp/w
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Update from the wiki folder"
+          git push -q

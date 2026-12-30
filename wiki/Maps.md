@@ -1,0 +1,25 @@
+# Maps
+
+The solo game has 150 levels on 19 maps.
+
+| Map | Levels | About |
+|---|---|---|
+| Green Meadow | 1 to 10 | The classic island. Learn to gather, build and fight. |
+| Lazy River | 11 to 17 | A slow river loops all the way around the middle of the island. Anyone who steps in floats on an inner tube and drifts with the current. Use the bridges to cross fast. |
+| Poison Swamp | 18 to 24 | Puddles of poison everywhere hurt anyone who steps in, and enemy hits poison you. |
+| Endless Ocean | 25 to 31 | Only two islands, yours and theirs. Sail your boat, dive down to sea coral for wood, and build boats for your troops. |
+| Lava Falls | 32 to 38 | Giant volcanoes bubble around the edge, lava rivers cut across the land and lava bombs rain from the sky. Only the road bridges are safe. |
+| Chained Sky | 39 to 46 | Floating islands linked by chains you cannot walk on. Fly with your jetpack, but watch the fuel. Buy jetpacks for your troops. |
+| Sawblade Fields | 47 to 54 | Nine giant saw blades slide back and forth across the battlefield. Time your moves! |
+| Fireball Gauntlet | 55 to 62 | Fire cannons on both sides shoot fireballs across the field. Dodge them! |
+| Frozen Isles | 63 to 70 | Icy islands high on a jagged frozen mountain, joined by narrow ice bridges. Everything slides, and giant icicles fall from the sky. Watch for their shadows! |
+| Bouncy Clouds | 71 to 78 | Puffy cloud islands tied together with rope bridges. The clouds are bouncy: everyone bounces, and the higher you fall the higher you bounce! |
+| Aztec Ruins | 79 to 86 | Crumbling ruins of a forgotten empire, swallowed by the jungle. A moss-covered pyramid still guards the middle, and its stone heads still shoot poison darts. |
+| Giant Treehouse | 87 to 94 | The whole battlefield is one gigantic tree. Platforms sit on its branches around the trunk, and you swing between them on vines. Do not fall! |
+| Upside-Down City | 95 to 102 | The whole battlefield is a giant floating cube covered in city buildings. Walk off any edge and you walk onto the next side: gravity always pulls you toward the side you are on. The enemy castle is around the corner! |
+| Spider Web | 103 to 110 | A giant spider web stretched over a bottomless pit, with a red spider nest in the middle. The sticky threads slow everyone down, and giant spiders crawl out to attack. |
+| Giant Flower | 111 to 118 | A gigantic flower grows in the middle of the field. Its long leaves wall off the battlefield, and its glowing green pod puffs out clouds of poison pollen. |
+| The Labyrinth | 119 to 126 | A huge stone maze fills the battlefield. Enemies have to find their way through it, and so do you. Lead your army well! |
+| Whirlpool Bay | 127 to 134 | A stormy bay with a huge whirlpool in the middle and two more on the sides, ringed with sharp rocks. Whirlpools pull you in and spin you around. Buy boats to cross! |
+| Solar System | 135 to 142 | Planets floating in deep space around a blazing sun, joined by golden light bridges. The sun fires burning beams at the battlefield, and getting too close to it burns. |
+| Cosmic Star | 143 to 150 | A star-shaped island floating in space. The enemy castle hides behind three star-shaped walls you have to smash through, while a black hole pulls at everyone and blade planets circle around it. |

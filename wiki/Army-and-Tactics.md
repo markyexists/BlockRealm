@@ -1,0 +1,53 @@
+# Army and Tactics
+
+You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlocked in the Armory with XP.
+
+## Orders
+
+- **Follow:** the army walks with you in formation.
+- **Charge:** hits 40% harder for 6 seconds, then tires.
+- **Hold:** soldiers who stand still take about half the damage.
+- **Flank:** half the army holds, the other half follows you. Hits from behind do 50% more.
+
+## Bow shots
+
+With a bow in your hand, press its number again (or tap it) to change how high you shoot.
+
+- **Low:** fast and straight.
+- **Normal:** a gentle arc.
+- **High:** flies over walls and soldiers, reaches 25% further and hits 15% harder, but takes longer to land.
+
+## Troops
+
+| Name | Gold | What they do |
+|---|---|---|
+| Lumberjack | 30 | Chops trees on your side of the island and brings you wood. Runs home from danger. |
+| Miner | 40 | Mines rocks for stone on your side of the island. Buy Worker upgrades to mine iron, gold and crystal ore. Runs home from danger. |
+| Swordsman | 25 | Cheap, reliable foot soldier. |
+| Archer | 35 | Shoots from range. Armory upgrades add fire and poison. |
+| Spearman | 40 | Throws spears and backs off to keep enemies at a distance. |
+| Maceman | 60 | Slow, but every blow hits very hard. |
+| Mercenary | 55 | A tough sell-sword who hits harder. |
+| Powder Runner | 30 | Sprints at the enemy with a powder keg and blows up, hurting gates and walls too. |
+| Medic | 45 | Heals nearby troops and you. |
+| Halberdier | 70 | A long polearm that sweeps through several enemies at once. |
+| Shieldbearer | 65 | A wall of steel: takes half damage and holds the line. |
+| Crossbowman | 55 | Slow to reload, but every bolt hits hard and from far away. |
+| Berserker | 85 | A wild axe fighter who attacks extremely fast. |
+| War Monk | 75 | A quick staff fighter who strikes again and again. |
+| Sky Ranger | 170 | A winged archer who flies over walls and shoots from above. |
+| Cavalry | 90 | Fast lancers on horseback. |
+| Champion | 120 | An elite fighter in full plate. |
+| Mage Medic | 80 | Strong healing magic for everyone nearby. |
+| Flying Knight | 150 | Flies over walls straight at the enemy. |
+| Giant | 600 | A towering ally that flattens whole groups. Max 1. |
+| Catapult | 100 | Lobs boulders at the enemy gate, castle and troops from far away. |
+| Battering Ram | 120 | Rolls to the enemy gate and smashes it open. |
+| Siege Tower | 180 | Rolls up to the enemy wall and drops 4 mercenaries inside. |
+| Seepers | 90 | Pour water into the dirt beside the enemy walls to soften the foundation: their castle takes 50% more damage, their gate protects it less, and the gate slowly crumbles. |
+| Necromancer | 140 | Casts poison bolts and raises fallen soldiers and monsters near it as skeletons that fight for you. |
+| War King | 300 | A mighty king who calls 2 minions to his side every few seconds (up to 6). |
+| Herald | 110 | Blows his horn in battle: nearby troops get double damage and double health for 5 seconds. |
+| Grapplers & Ladders | 150 | Hooks ladders onto the enemy castle wall, pulls it down bit by bit and sends soldiers climbing inside. |
+| Giant Crossbow | 160 | Fires huge bolts from very far away that pierce through a whole line of enemies. |
+| War Elephant | 500 | Huge health and huge stomps, with an archer and a spearman riding on top. |

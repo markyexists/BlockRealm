@@ -1,0 +1,24 @@
+# Controls
+
+You can change every key in Pause > Controls.
+
+| Key | What it does |
+|---|---|
+| W A S D or arrows | Move |
+| Click, F, J or Enter | Attack |
+| Shift or R | Run |
+| Space | Jump |
+| Q and E | Dodge |
+| W twice | Dash |
+| 1 to 4 | Pick a weapon. The same key again makes a bow shoot lower or higher |
+| 5 to 9 | Build walls, barricades and towers |
+| H, G, P | Army, Defenses, Powers |
+| C | Crafting table |
+| M | Map |
+| 0 | Army orders |
+| N | Attack now |
+| U | Upgrade what you stand next to |
+| T | Talk to a passing hero |
+| Esc | Close a menu, or pause |
+
+On a phone, slide your left thumb to walk, drag on the right to look, and use the buttons for the rest.
