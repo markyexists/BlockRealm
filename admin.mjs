@@ -55,6 +55,7 @@ export class Watch {
     this.visits = 0;
     this.fails = new Map();     // ip code -> wrong password times
     this.kicks = [];            // connection ids the server should stop
+    this.freed = [];            // connection ids whose kick or ban was just lifted
     this.turned = new Map();    // block key -> when a blocked player was last turned away
     this.onFlag = null;         // social.mjs listens, to keep cheaters off the leaderboard
     this.onChange = null;       // social.mjs listens, to tell friends right away what a player is doing
@@ -248,12 +249,16 @@ export class Watch {
   unban(key) {
     const b = this.bans.get(key);
     if (!b) return false;
-    for (const [k, v] of [...this.bans]) if (v === b) this.bans.delete(k);
+    const keys = [];
+    for (const [k, v] of [...this.bans]) if (v === b) { this.bans.delete(k); this.turned.delete(k); keys.push(k); }
+    // Their game may still be open and waiting: it is told right away (social.mjs).
+    for (const p of this.players.values()) if (keys.includes('id:' + p.fc) || keys.includes('ip:' + p.code)) this.freed.push(p.id);
     this.add('ban', `${b.name} was ${b.kick ? 'let back in' : 'unbanned'}`);
     return true;
   }
   kick(id, reason) { return this.ban(id, true, reason); }
   takeKicks() { const k = this.kicks; this.kicks = []; return k; }
+  takeFreed() { const k = this.freed; this.freed = []; return k; }
   // Kicks and bans as they are saved, and read back.
   saveBans() { return [...this.bans].map(([k, b]) => [k, { ...b, left: b.kick ? this.left(b) : undefined, since: null, jailed: 0 }]); }
   loadBans(list) {
@@ -279,12 +284,21 @@ export class Watch {
     return 'wrong';
   }
 
+  // The kick or ban a player is under right now, for the board's Unban button.
+  under(p) {
+    for (const k of [p.fc && 'id:' + p.fc, 'ip:' + p.code]) {
+      const b = k && this.block(k);
+      if (b) return { code: k, kick: b.kick, left: this.left(b) };
+    }
+    return null;
+  }
+
   // Everything the board shows.
   report() {
     const t = this.now();
     const players = [...this.players.values()].map((p) => ({
       id: p.id, fc: p.fc, name: p.name, names: p.names, level: p.level, map: p.map, where: p.where, game: p.game.toUpperCase(),
-      mode: p.mode, for: t - p.since, idle: t - p.last, msgs: p.msgs, chats: p.chats, blocked: p.blocked || 0, resumed: p.resumed,
+      mode: p.mode, for: t - p.since, idle: t - p.last, msgs: p.msgs, chats: p.chats, blocked: p.blocked || 0, resumed: p.resumed, ban: this.under(p),
       flags: Object.entries(p.flags).map(([k, f]) => ({ key: k, color: FLAGS[k][0], text: FLAGS[k][1], more: f.more, n: f.n, at: f.at })),
     }));
     const games = new Map();
@@ -299,7 +313,8 @@ export class Watch {
       const b = this.block(k);
       if (!b || seen.has(b)) continue;
       seen.add(b);
-      bans.push({ code: k, name: b.name, kick: b.kick, left: this.left(b), waiting: !!(b.kick && b.since), why: b.why });
+      const fcs = [...this.bans].filter(([x, v]) => v === b && x.startsWith('id:')).map(([x]) => x.slice(3));
+      bans.push({ code: k, fcs, name: b.name, kick: b.kick, left: this.left(b), waiting: !!(b.kick && b.since), why: b.why });
     }
     return {
       now: t, up: t - this.started, visits: this.visits, peak: this.peak, players, games: [...games.values()],
@@ -324,7 +339,7 @@ export class Watch {
     else if (path === '/api/admin/ban') done = this.ban(id, false, reason);
     else if (path === '/api/admin/unban') done = this.unban(id);
     else return { status: 404, body: { error: 'Not found.' } };
-    return done ? { status: 200, body: { ok: true } } : { status: 404, body: { error: 'That player is not online any more.' } };
+    return done ? { status: 200, body: { ok: true } } : { status: 404, body: { error: path === '/api/admin/unban' ? 'That player is not kicked or banned any more.' : 'That player is not online any more.' } };
   }
 }
 
@@ -364,7 +379,8 @@ h2{margin:0 0 10px;font:700 17px Cinzel,Georgia,serif}
 .tile b{display:block;font:700 28px/1.1 Rubik,sans-serif;font-variant-numeric:tabular-nums}.tile span{font-size:13px;color:var(--soft)}
 .tile.warn b{color:var(--red)}
 button{font:700 13px Rubik,sans-serif;border:2px solid var(--ink);border-radius:8px;background:var(--tan);color:var(--ink);padding:6px 10px;cursor:pointer;min-height:34px}
-button.red{background:var(--red);color:#fff}button:disabled{opacity:.5}
+button.red{background:var(--red);color:#fff}button.free{background:var(--ok);color:#fff;font-size:15px;padding:8px 18px;min-height:40px}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;background:var(--red);color:#fff;font:700 12px Rubik,sans-serif;vertical-align:2px}button:disabled{opacity:.5}
 input{font:500 16px Rubik,sans-serif;padding:9px 10px;border:2px solid var(--ink);border-radius:8px;width:100%;margin:6px 0 10px}
 .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
@@ -412,6 +428,8 @@ input{font:500 16px Rubik,sans-serif;padding:9px 10px;border:2px solid var(--ink
     <section class="card" id="flagged-card" hidden><h2>Need a look</h2><div id="flagged"></div>
       <p class="note">These are signs, not proof. A player with a red sign is the most likely to be cheating.</p></section>
     <section class="card"><h2>Players online</h2><div id="players"></div></section>
+    <section class="card"><h2>Kicked and banned players <span id="b-n"></span></h2><div id="bans"></div>
+      <p class="note">Press Unban to let a player back in early. If their game is open, it lets them back online by itself within about a minute. A kick stops that player playing online for 10 minutes, and the time only counts down while their game is open. A ban blocks their internet connection for one day. Both show the player a warning that says what they did. Everyone on the same Wi-Fi is blocked too, so ban only when you are sure.</p></section>
     <section class="card"><h2>All players <span id="a-n"></span></h2>
       <div class="afind"><input id="a-q" type="search" placeholder="Search a name or friend code" aria-label="Search all players">
       <div class="filters" id="a-s"><button data-s="seen" aria-pressed="true">Last seen</button><button data-s="lv" aria-pressed="false">Highest level</button><button data-s="n" aria-pressed="false">Name</button></div></div>
@@ -422,8 +440,6 @@ input{font:500 16px Rubik,sans-serif;padding:9px 10px;border:2px solid var(--ink
       <div class="filters" id="filters"><button data-f="all" aria-pressed="true">Everything</button><button data-f="flag" aria-pressed="false">Warnings</button><button data-f="chat" aria-pressed="false">Chat</button><button data-f="game" aria-pressed="false">Games</button><button data-f="join" aria-pressed="false">Coming and going</button></div>
       <ul class="log" id="log"></ul>
       <p class="note">The list starts fresh when the server goes to sleep.</p></section>
-    <section class="card"><h2>Kicked and banned players</h2><div id="bans"></div>
-      <p class="note">A kick stops that player playing online for 10 minutes, and the time only counts down while their game is open. A ban blocks their internet connection for one day. Both show the player a warning that says what they did. Everyone on the same Wi-Fi is blocked too, so ban only when you are sure.</p></section>
     <p class="note" style="color:#c9d4db">The board can only see what players send to the online rooms. The game runs on each player's own device, so it can't catch every cheat.</p>
   </div>
 </main>
@@ -438,12 +454,15 @@ function call(path,body){return fetch(path,{method:body?'POST':'GET',headers:Obj
   .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw{status:r.status,msg:d.error||'The server did not answer.'};return d})})}
 var WHERE={title:'On the title screen',solo:'Playing solo',host:'Hosting an online game',game:'In an online game'};
 function where(p){var w=WHERE[p.where]||'Online';if(p.game)w+=' '+p.game;if(p.mode)w+=' ('+p.mode+')';return w}
+function tag(b){return '<span class="tag">'+(b.kick?'KICKED':'BANNED')+' · '+ago(b.left)+' left</span>'}
+function free(b,n){return '<button class="free" data-unban="'+esc(b.code)+'" aria-label="Unban '+esc(n||'this player')+'">Unban</button>'}
+function banOf(fc){return last&&last.bans.filter(function(b){return(b.fcs||[]).indexOf(fc)>=0})[0]}
 function playerRow(p){var n=p.name?esc(p.name):'<i>No name yet</i>';
   var bits=[where(p)];if(p.level)bits.push('level '+p.level);if(p.map)bits.push(esc(p.map));bits.push('online '+ago(p.for)+(p.resumed?'+':''));if(p.fc)bits.push('friend code '+esc(p.fc));if(p.blocked)bits.push(p.blocked+' rude chat message'+(p.blocked>1?'s':'')+' blocked');
   if(p.names.length>1)bits.push('also called '+esc(p.names.filter(function(x){return x!==p.name}).join(', ')));
   var f=p.flags.map(function(x){return '<span class="flag '+x.color+'">'+esc(x.text)+(x.more?' ('+esc(x.more)+')':'')+'</span>'}).join('');
-  return '<div class="row"><div><div class="nm"><span class="dot'+(p.idle>60000?' off':'')+'"></span>'+n+'</div><div class="sub">'+bits.join(' · ')+'</div>'+f+'</div>'+
-    '<div class="acts"><button data-kick="'+esc(p.id)+'">Kick 10 min</button><button class="red" data-ban="'+esc(p.id)+'">Ban 1 day</button></div></div>'}
+  return '<div class="row"><div><div class="nm"><span class="dot'+(p.idle>60000?' off':'')+'"></span>'+n+(p.ban?tag(p.ban):'')+'</div><div class="sub">'+bits.join(' · ')+'</div>'+f+'</div>'+
+    '<div class="acts">'+(p.ban?free(p.ban,p.name):'')+(p.ban?'':'<button data-kick="'+esc(p.id)+'">Kick 10 min</button>')+(p.ban&&!p.ban.kick?'</div></div>':'<button class="red" data-ban="'+esc(p.id)+'">Ban 1 day</button></div></div>')}
 function draw(d){last=d;
   $('t-on').textContent=d.players.length;$('t-games').textContent=d.games.length;$('t-visits').textContent=d.visits;
   var fl=d.players.filter(function(p){return p.flags.length}).sort(function(a,b){return b.flags.filter(function(x){return x.color=='red'}).length-a.flags.filter(function(x){return x.color=='red'}).length});
@@ -454,7 +473,8 @@ function draw(d){last=d;
   $('games').innerHTML=d.games.length?d.games.map(function(g){return '<div class="row"><div><div class="nm">Game '+esc(g.code)+(g.mode?' · '+esc(g.mode):'')+'</div><div class="sub">'+(g.map?esc(g.map)+' · ':'')+esc(g.players.join(', '))+(g.host?' · host: '+esc(g.host):'')+'</div></div></div>'}).join(''):'<p class="empty">No online games right now.</p>';
   var lg=d.log.filter(function(e){return filter=='all'||e.type==filter||(filter=='flag'&&(e.type=='ban'||e.type=='kick'))||(filter=='join'&&e.type=='leave')||(filter=='game'&&e.type=='name')});
   $('log').innerHTML=lg.length?lg.map(function(e){return '<li><time>'+clock(e.at)+'</time><span class="'+e.type+'-t">'+esc(e.text)+'</span></li>'}).join(''):'<li><span class="empty">Nothing yet.</span></li>';
-  $('bans').innerHTML=d.bans.length?d.bans.map(function(b){return '<div class="row"><div><div class="nm">'+esc(b.name)+'</div><div class="sub">'+(b.kick?'Kicked · '+ago(b.left)+' left'+(b.waiting?' (counting down, their game is open)':' (paused until they open the game)'):'Banned · '+ago(b.left)+' left')+'</div><div class="sub">'+esc((b.why||[]).join(' '))+'</div></div><div class="acts"><button data-unban="'+esc(b.code)+'">Unban</button></div></div>'}).join(''):'<p class="empty">Nobody is banned.</p>';
+  $('bans').innerHTML=d.bans.length?d.bans.map(function(b){return '<div class="row"><div><div class="nm">'+esc(b.name)+'</div><div class="sub">'+(b.kick?'Kicked · '+ago(b.left)+' left'+(b.waiting?' (counting down, their game is open)':' (paused until they open the game)'):'Banned · '+ago(b.left)+' left')+'</div><div class="sub">'+esc((b.why||[]).join(' '))+'</div></div><div class="acts">'+free(b,b.name)+'</div></div>'}).join(''):'<p class="empty">Nobody is kicked or banned right now. When someone is, their Unban button shows up here.</p>';
+  $('b-n').textContent=d.bans.length?'('+d.bans.length+')':'';drawAll();
   $('status').textContent='Live · updated '+clock(d.now)+' · server awake for '+ago(d.up)+' · most online at once: '+d.peak}
 function load(){if(busy)return;busy=true;call('/api/admin/report').then(function(d){$('login').hidden=true;$('board').hidden=false;$('out').hidden=false;draw(d);loadAll(d)})
   .catch(function(e){if(e&&(e.status==401||e.status==429||e.status==503)){signOut(e.msg)}else $('status').textContent='Can\\'t reach the server. Trying again…'})
@@ -466,8 +486,8 @@ function drawAll(){if(!ALL)return;var q=$('a-q').value.trim().toLowerCase();
   var L=ALL.list.filter(function(p){return !q||String(p.n).toLowerCase().indexOf(q)>=0||p.c.toLowerCase()===q});
   if(sortBy=='lv')L.sort(function(a,b){return b.lv-a.lv||b.xp-a.xp});else if(sortBy=='n')L.sort(function(a,b){return String(a.n).localeCompare(String(b.n))});else L.sort(function(a,b){return(b.on||0)-(a.on||0)||b.s-a.s||b.lv-a.lv});
   $('a-n').textContent='('+ALL.total+')';$('a-more').hidden=L.length<=shown;
-  $('all').innerHTML=L.length?L.slice(0,shown).map(function(p){var bits=[seen(p)];if(p.lv)bits.push('level '+p.lv);if(p.xp)bits.push(Number(p.xp).toLocaleString()+' XP');if(p.a)bits.push('first played '+new Date(p.a).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}));bits.push('friend code '+esc(p.c));
-    return '<div class="row"><div><div class="nm"><span class="dot'+(p.on?'':' off')+'"></span>'+esc(p.n||'Player')+'</div><div class="sub">'+bits.join(' · ')+'</div></div></div>'}).join(''):'<p class="empty">'+(q?'No player matches that.':'No players yet.')+'</p>'}
+  $('all').innerHTML=L.length?L.slice(0,shown).map(function(p){var b=banOf(p.c),bits=[seen(p)];if(p.lv)bits.push('level '+p.lv);if(p.xp)bits.push(Number(p.xp).toLocaleString()+' XP');if(p.a)bits.push('first played '+new Date(p.a).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}));bits.push('friend code '+esc(p.c));
+    return '<div class="row"><div><div class="nm"><span class="dot'+(p.on?'':' off')+'"></span>'+esc(p.n||'Player')+(b?tag(b):'')+'</div><div class="sub">'+bits.join(' · ')+'</div></div>'+(b?'<div class="acts">'+free(b,p.n)+'</div>':'')+'</div>'}).join(''):'<p class="empty">'+(q?'No player matches that.':'No players yet.')+'</p>'}
 function loadAll(d){var k=d.players.map(function(p){return p.fc}).sort().join();if(k===onKey&&Date.now()-allAt<60000)return;onKey=k;allAt=Date.now();
   call('/api/admin/players').then(function(x){ALL=x;drawAll()}).catch(function(){if(!ALL)$('all').innerHTML='<p class="empty">The list did not load. Trying again soon.</p>'})}
 $('a-q').oninput=function(){shown=50;drawAll()};$('a-more').onclick=function(){shown+=100;drawAll()};

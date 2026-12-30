@@ -130,6 +130,16 @@ export class Hub {
     return any;
   }
 
+  // Tells the players the board just let back in, and restarts their connection. Call after each board request.
+  applyFreed() {
+    for (const id of this.watch.takeFreed()) {
+      const c = this.find(id);
+      if (!c || !c.jail || (this.watch.keyOf(c.jail) && this.watch.left(c.jail) > 0)) continue;
+      this.send(c, { t: 'blocked', kick: !!c.jail.kick, left: 0, why: [] });
+      this.close(c);
+    }
+  }
+
   // Returns true if the message was for this file (the relay should not handle it).
   message(c, m) {
     if (c.jail) {
