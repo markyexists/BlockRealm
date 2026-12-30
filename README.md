@@ -40,6 +40,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v10.25**: A yellow **Talk to the Druid** button (or Monk, Barbarian, Bard, Warlock, Oathbreaker, Dragon) shows up whenever one of them passes by, from anywhere on the map. It opens a window with their portrait, what they have to say (TALK shows the next line, often a tip), what they cost, and HIRE. T opens it when they are close. They stop and turn to you when you walk up to them, and U no longer buys them by accident. Also in Spanish and French.
+
 **v10.24**: The Army tab says when your army is full (16 of 16), and also when siege machines or workers are full. Full troops are dimmed and say Full. A message also appears once when the last place is taken. Players who joined an online game see their own count, and no longer get told a soldier was hired when there was no room.
 
 **v10.23**: The respawn time no longer grows. You are always back 4 seconds after a knockout, no matter how often it happens in a level.
