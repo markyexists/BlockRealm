@@ -40,6 +40,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v10.23**: The respawn time no longer grows. You are always back 4 seconds after a knockout, no matter how often it happens in a level.
+
 **v10.22**: The opening story names Tantrum when he appears, instead of "something hollow", which was left over from his old name.
 
 **v10.21**: Real battle tactics, and lessons that teach them. **Orders** (tap the flag, or 0): FOLLOW; CHARGE hits 40% harder for 6 seconds and then tires; HOLD is a defensive position, soldiers who stand still take about half the damage; FLANK is new, half the army holds here and the other half follows you. Hits from behind do 50% more (25% more against you, except in the BOX shape). **The enemy uses tactics too:** great charges from level 8 on (stop them with HOLD and Spearmen in front, or with 8 tower hits), and a new guard, Pikes, that can't be broken from the front: pin them with FLANK and hit their side. **Towers:** two kinds of towers on the same enemy do 30% more (crossfire), and towers do 50% more to enemies that stepped in a trap (kill zone). **War lessons:** four guided levels after the first tutorial, one per level from level 5 on, also for players who finished the tutorial long ago: defend, shapes, flank, kill zone. Each can be skipped. `TTWAR` (lessons), `TTCH` (charges) and `TTORD` (orders) are near the end of index.html; `PS.wl` remembers finished lessons. Also in Spanish and French.

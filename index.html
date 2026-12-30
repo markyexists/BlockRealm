@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v10.22</title>
+<title>Tower Tantrum v10.23</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -6577,7 +6577,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v10.22</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v10.23</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -7318,12 +7318,11 @@ let zT=0,zN=0,zM=-99;function campStep(dt){if(!P||P.dead||phase!='battle'||MODE=
 /* ---------- potions need a moment before the next one works ---------- */
 const PCD={heal:12,tele:10,str:6,fly:14,stam:4,swift:6,stone:14,brew:12,chill:12,vamp:10,luck:6},pt={};{const _d=drink;drink=function(k){if(state!='play'||P.dead||!(POTN[k]>0))return;const l=(pt[k]||-99)+(PCD[k]||0)-time;if(l>0){msg(`${POTS[k].n} potion ready in ${Math.ceil(l)}s`,'bad');sfx('no');return}const n=POTN[k];const r=_d.apply(this,arguments);if(POTN[k]<n)pt[k]=time;return r}}
 /* ---------- XP and rewards have to be earned ---------- */
-const RUN=window.TTRUN={L:1,g:{},ko:0};
+const RUN=window.TTRUN={L:1,g:{}};
 const purse=()=>Math.floor(INV.gold/10+(INV.wood+INV.stone)/10+INV.iron/3+INV.crystal+INV.bone/3);
-{const _n=newGame;newGame=function(){const r=_n.apply(this,arguments);PW.v=100;PW.out=false;PW.t=PW.tell=PW.no=PW.g=-9;PW.tell=-99;zN=0;zM=-99;for(const k in pt)delete pt[k];RUN.L=level;RUN.p=purse();RUN.ko=0;return r}}
+{const _n=newGame;newGame=function(){const r=_n.apply(this,arguments);PW.v=100;PW.out=false;PW.t=PW.tell=PW.no=PW.g=-9;PW.tell=-99;zN=0;zM=-99;for(const k in pt)delete pt[k];RUN.L=level;RUN.p=purse();return r}}
 finishRun=function(){if(RUN.done===P)return 0;RUN.done=P;const won=Math.max(0,level-RUN.L)+(HERO?0:0),lo=won>0?Math.max(0,purse()-(RUN.p||0)):0;if(lo>0)addXP(lo,'leftover gold and resources');const xp=((won>0?40*won:0)+Math.floor(stats.kills/2)+stats.bosses*30)*TH.xp;if(xp>0)addXP(xp,'game over');return xp};
-/* knocked out: no XP for it any more, and each time in the same level takes longer to come back */
-{const _k=kill;kill=function(v,q){const me=v&&v===P&&!v.dead;_k.apply(this,arguments);if(me&&P.dead&&!ARCH){if(RUN.lv!==level){RUN.lv=level;RUN.ko=0}RUN.ko++;const t=lesson()||MODE=='pvp'?4:Math.min(14,2+RUN.ko*2);P.respawn=t;if(t>4)msg(`Back in ${t}s. Every knockout in the same level takes longer.`,'bad')}}}
+/* knocked out: no XP for it, and always back after the same 4 seconds (kill sets it) */
 /* prizes that can only be won once per level */
 PS.once=PS.once||{};window.TTONCE=k=>{const o=PS.once=PS.once||{},id=(HERO?'h':'')+k;if(o[id])return false;o[id]=1;savePS();return true};
 {const _a=addXP;addXP=function(n,why){if(why=='knocked out')return;if((why=='all goals done'||why=='lesson done')&&!TTONCE(why[0]+level))n*=.1;if(why=='match played'&&time<90)return;return _a.call(this,n,why)}}
