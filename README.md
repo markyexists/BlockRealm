@@ -40,6 +40,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v10.37**: The low, normal and high bow shots and the aim dots are gone again. Arrows still fly in a real curve.
+
 **v10.36**: Everything left on the goals list. **Your progress is kept:** before every battle the game saves your gold, materials, gear, towers, walls and army. If your castle falls you try the same level again with all of it, and the solo screen has Continue and Start Over (`TTSV` near the end of index.html, saved in `PS.sv`). Hero Mode still starts over. **Real arcs:** arrows and spears fly in a true curve (`shoot`, `balStep`), cannonballs too, and dots show the path of your own shot. Press your bow's number again, or tap it, to shoot low, normal or high; high shots clear walls and soldiers. **Building grid:** on maps without fixed spots a grid shows while you build, with a see-through tower on the square you picked; click, tap or press F to place it (`TTGRID`). **Tower upgrades cost materials** as well as gold, from solo level 6 on (`UPB`). **New character icons:** the Barracks, the Armory, the Army Lines and the hero cards show pictures of the real characters, made by the game when it loads. The Multiplayer title is centered. The GitHub wiki is written from the `wiki/` folder.
 
 **v10.26**: No more folding menus. Pause, home, solo and multiplayer show everything at once under headings; the pause menu is wider, with two columns on big screens. Your name and account are always at the top of the title screens, and the pause menu says who you are. The hotbar shrinks (or takes two rows) so that it never runs under the buttons on the right.

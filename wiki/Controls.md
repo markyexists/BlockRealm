@@ -10,7 +10,7 @@ You can change every key in Pause > Controls.
 | Space | Jump |
 | Q and E | Dodge |
 | W twice | Dash |
-| 1 to 4 | Pick a weapon. The same key again makes a bow shoot lower or higher |
+| 1 to 4 | Pick a weapon |
 | 5 to 9 | Build walls, barricades and towers |
 | H, G, P | Army, Defenses, Powers |
 | C | Crafting table |

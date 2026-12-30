@@ -9,14 +9,6 @@ You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlo
 - **Hold:** soldiers who stand still take about half the damage.
 - **Flank:** half the army holds, the other half follows you. Hits from behind do 50% more.
 
-## Bow shots
-
-With a bow in your hand, press its number again (or tap it) to change how high you shoot.
-
-- **Low:** fast and straight.
-- **Normal:** a gentle arc.
-- **High:** flies over walls and soldiers, reaches 25% further and hits 15% harder, but takes longer to land.
-
 ## Troops
 
 | Name | Gold | What they do |
