@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v10.25</title>
+<title>Tower Tantrum v10.26</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4075,7 +4075,7 @@ addEventListener('keydown',e=>{if(e.code=='Escape'){if(!$('lved').hidden){e.stop
 {
 let HUBV='hub';
 document.head.insertAdjacentHTML('beforeend',`<style>
-#card[data-v=hub]>:not(#ffmo):not(h1):not(.by):not(.hubv):not(.hubu):not(.nkrow):not(.ost):not(.lnote):not(#mvgo){display:none!important}
+#card[data-v=hub]>:not(#ffmo):not(h1):not(.by):not(.hubv):not(.hubu):not(.acbox):not(.nkrow):not(.ost):not(.lnote):not(#mvgo){display:none!important}
 #card[data-v=solo] .hubv,#card[data-v=multi] .hubv,#card[data-v=solo] .hubu,#card[data-v=multi] .hubu{display:none}
 #card[data-v=solo] [data-md=coop],#card[data-v=solo] [data-md=pvp],#card[data-v=solo] [data-md=arch],#card[data-v=solo] .lrow,#card[data-v=multi] [data-md=solo],#card[data-v=multi] [data-md=hero],#card[data-v=multi] .tag,#card[data-v=multi] .t58j,#card[data-v=multi] .sec-map,#card[data-v=multi] #mapr{display:none!important}
 #card[data-v=solo]>.fsrow,#card[data-v=solo]>#must,#card[data-v=solo]>#lbt,#card[data-v=solo]>#frt,#card[data-v=solo]>#sgt,#card[data-v=solo]>#cmt,#card[data-v=multi]>.fsrow,#card[data-v=multi]>#must,#card[data-v=multi]>#lbt,#card[data-v=multi]>#sgt,#card[data-v=multi]>#cmt,#card[data-v=solo] .nkrow,#card[data-v=multi] .nkrow{display:none!important}
@@ -4097,7 +4097,7 @@ function applyView(){const c=$('card');if(!c||state!='menu'||!$('play'))return;c
   by.insertAdjacentHTML('afterend',`<div class="hubv"><button class="hubc s" data-hub="solo"><span class="h8b">Solo Tower Defense</span><span class="h8d">${CAMPMAX} levels and a story</span>${d?`<span class="h8x">You've beaten ${d} level${d>1?'s':''}</span>`:''}<span class="h8g">PLAY SOLO</span></button>
    <button class="hubc mp" data-hub="multi"><span class="h8b">Multiplayer</span><span class="h8d">Play online with friends</span><span class="h8g">PLAY ONLINE</span></button>
    <button class="hubc c" data-hub="create"><span class="h8b">Create &amp; Play Levels</span><span class="h8d">Make your own maps</span>${nMine()?`<span class="h8x">You've made ${nMine()} level${nMine()>1?'s':''}</span>`:''}<span class="h8g">OPEN THE EDITOR</span></button></div>
-   <div class="hubu hbmain"><button data-hu="armt">Armory</button><button data-hu="qlo">Quests</button><button data-hu="frt">Friends</button><button id="hmore">More</button></div><div class="hubu hbextra"><button data-hu="spbo">Spellbook</button><button data-hu="lbt">Leaderboard</button><button data-hu="must">${SET.mus?'Music on':'Music off'}</button><button data-hu="fst">Full screen</button><button data-hu="sgt">My songs</button><button data-hu="crd">Credits</button><button data-hu="cmt">Comments</button><span class="hubl"><b>Language</b>${Object.keys(LANGS).map(l=>`<button data-lg="${l}"${SET.lang==l?' class="on"':''}>${LANGS[l]}</button>`).join('')}</span></div>
+   <div class="hubu hbmain"><button data-hu="armt">Armory</button><button data-hu="qlo">Quests</button><button data-hu="frt">Friends</button><button data-hu="spbo">Spellbook</button></div><div class="hubu hbextra"><button data-hu="lbt">Leaderboard</button><button data-hu="must">${SET.mus?'Music on':'Music off'}</button><button data-hu="fst">Full screen</button><button data-hu="sgt">My songs</button><button data-hu="crd">Credits</button><button data-hu="cmt">Comments</button><span class="hubl"><b>Language</b>${Object.keys(LANGS).map(l=>`<button data-lg="${l}"${SET.lang==l?' class="on"':''}>${LANGS[l]}</button>`).join('')}</span></div>
    <div class="hubbar ${HUBV=='multi'?'mp':'s'}"><b>${HUBV=='multi'?'Multiplayer':'Solo Tower Defense'}</b><button data-hub="hub">BACK</button></div>`)}
  const bar=c.querySelector('.hubbar');if(bar){bar.className='hubbar '+(HUBV=='multi'?'mp':'s');bar.querySelector('b').textContent=HUBV=='multi'?'Multiplayer':'Solo Tower Defense'}
  if(HUBV=='solo'&&!['solo','hero'].includes(selMode)&&!NET){selMode='solo';try{renderLobby()}catch(e){}}
@@ -6557,8 +6557,8 @@ function renderLobby(){const w=$('lobw'),pb=$('play');if(!w)return;
       ${selMode=='coop'?`<div class="lrow"><button class="chip2${coopHero?' on':''}" id="lhero">Hero Mode co-op: ${coopHero?'ON':'OFF'}</button></div>`:''}${selMode=='pvp'?`<div class="lrow"><button class="chip2${arenaOn?' on':''}" id="larena">Sandbox Arena: ${arenaOn?'ON':'OFF'}</button></div>`:''}<button class="big" id="lquick" style="width:100%">QUICK PLAY</button>
       <p class="lnote">Joins an open ${what(selMode)}, or starts a new one.</p>
       <div class="lrow"><button class="mid sbo">SEE ALL GAMES</button><button class="mid" data-hu="frt">FRIENDS</button></div>
-      <details class="tfold" data-f="code"${TFO.code?' open':''}><summary>Play with a code</summary><div class="lrow"><input id="lcode" maxlength="5" placeholder="GAME CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="mid" id="ljoin">JOIN</button></div>
-      <div class="lrow"><button class="mid" id="lhost">HOST GAME</button><button class="mid" id="lpriv">PRIVATE GAME</button></div></details>`}
+      <div class="tfold" data-f="code"><h2>Play with a code</h2><div class="lrow"><input id="lcode" maxlength="5" placeholder="GAME CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="mid" id="ljoin">JOIN</button></div>
+      <div class="lrow"><button class="mid" id="lhost">HOST GAME</button><button class="mid" id="lpriv">PRIVATE GAME</button></div></div>`}
   else if(!NET.nr)h+=`<p class="lnote">Connecting…</p><div class="lrow"><button class="mid" id="lleave">CANCEL</button></div>`;
   else if(NET.role=='host'){const n=1+NET.peers.size,need=NET.mode=='pvp'&&n<2;
     h+=`<div class="lcode">GAME CODE <b>${esc(NET.code.toUpperCase())}</b></div><p class="lnote">${NET.priv?'Private game: only players who type this code can join.':'Friends can tap Quick Play, pick your game from the list, or type this code.'}</p>
@@ -6577,7 +6577,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v10.25</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v10.26</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -7844,17 +7844,20 @@ setInterval(()=>{const e=$('ord');if(!e)return;const n=state=='play'&&!W.L&&(CH.
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---- the title screen: three big choices, and everything else folded away ---- */
 document.head.insertAdjacentHTML('beforeend',`<style>
+html body #hot.fit{max-width:none;width:var(--hw);box-sizing:border-box;gap:5px;padding:6px 8px;justify-content:center;flex-wrap:nowrap;overflow:visible}html body #hot.fit.two{flex-wrap:wrap}html body #hot.fit .hs{width:var(--hs)!important;height:var(--hs)!important;flex:none}html body #hot.fit .hs svg{width:64%;height:64%}
+body:has(#pause:not([hidden])) :is(#cpan,#cpopen){visibility:hidden!important}
+.pcard.wide{width:min(980px,100%)}.pcols{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:start}.pacc{margin:0 0 10px;font:600 15px/1.4 Rubik,sans-serif;color:#3d4a50}@media (max-width:820px){.pcols{grid-template-columns:1fr}}
 body.athome :is(.hud,#ctx,#form,#hot,#joy,#atk,#dash,#jump,#spr,#ord,#autob,#alin){visibility:hidden!important}
-#card[data-v=hub] .nkrow,#card[data-v=hub] .ost,#card[data-v=hub] .hubu.hbextra{display:none!important}
-#card[data-v=hub][data-more="1"] .hubu.hbextra{display:flex!important}#card[data-v=hub][data-more="1"] .nkrow,#card[data-v=hub][data-ff="1"] .nkrow{display:flex!important}#card[data-v=hub][data-more="1"] .ost{display:block!important}
+html body #card:is([data-v=hub],[data-v=solo],[data-v=multi]) .nkrow{display:flex!important}
+#card .acbox{display:flex!important;flex-wrap:wrap;gap:4px 26px;align-items:center;margin:10px 0 4px;padding-top:8px;border-top:2px solid #d9ccb4}#card .acbox .nkrow{margin-top:0}#card .acbox.top{margin:8px 0 10px;padding:6px 0;border-bottom:2px solid #d9ccb4}@media (max-width:900px){#card .acbox{gap:4px 14px}#card .acbox #nick{width:130px;min-width:0;padding:5px 9px;font-size:15px}#card .acbox .chip2,#card .acbox .mid{min-height:34px;padding:4px 11px}}
+.hubu.hbextra{justify-content:center}
 .hubc{min-height:150px;align-items:center;text-align:center;justify-content:space-between}.hubc .h8b{font-size:23px}.hubc .h8d{flex:none;font-size:15px}.hubc .h8g{font-size:16px;padding:11px 8px}.hubc.mp .h8g{background:#1d4f9c}.hubc.s .h8g{background:#c9403a}
 .hubu.hbmain{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 6px}.hubu.hbmain button{padding:12px 4px;font-size:15px}
 #card[data-v=solo] .hubu,#card[data-v=multi] .hubu{display:none!important}
 .kqn{margin:2px 0 6px;text-align:center;font:600 13px/1.4 Rubik,sans-serif;color:#6b5f52}
 #card[data-v=solo] .tag,#card[data-v=solo] #crd,#card[data-v=solo] .go .spbo,#card[data-v=solo] .go .qlo,#card[data-v=multi] #crd,#card[data-v=multi] .go .spbo,#card[data-v=multi] .go .qlo,#card[data-v=solo] .rot,#card[data-v=multi] .rot,#card[data-v=multi]>.lrow,#card[data-v=multi]>#frt,#card[data-v=solo] .ost,#card[data-v=multi] .ost{display:none!important}
 #card[data-v=multi] .lrow:has(>.sbo):not(#lobw .lrow){display:none!important}
-#card[data-v=multi] .nkrow.nm{display:flex!important}
-.tfold{margin:8px 0;border:2px solid #2b2420;background:#fffaf0}.tfold>summary{list-style:none;cursor:pointer;padding:11px 14px;font:800 15px Rubik,sans-serif;display:flex;align-items:center;gap:8px}.tfold>summary::-webkit-details-marker{display:none}.tfold>summary::after{content:'+';margin-left:auto;font:900 22px/1 Rubik,sans-serif}.tfold[open]>summary::after{content:'-'}.tfold>summary i{font-style:normal;font-weight:500;color:#6b5f52}.tfold>:not(summary){margin-left:12px;margin-right:12px}.tfold>:last-child{margin-bottom:12px}
+.tfold{margin:14px 0 6px}.tfold>h2{margin:0 0 6px;font:900 21px/1.2 Cinzel,serif;color:#2b2420;border-bottom:3px solid #c9403a;padding-bottom:3px}.tfold>h2 i{font:500 15px Rubik,sans-serif;color:#6b5f52}
 #lobw .lrow .mid{flex:1}.chip2.lkm{opacity:.6}
 #card[data-v=multi] .tfold.fmap,#card[data-v=multi] .go,#card[data-v=multi]>.sec:not(.sec-mode),#card[data-v=hub] .tfold{display:none!important}#card[data-v=solo] .go #play{flex:3}#card[data-v=solo] .go #armt{flex:1}.pbtns.three #restart{font-size:14px;padding-left:4px;padding-right:4px}
 @media (max-height:520px){#card[data-v=solo] .by,#card[data-v=multi] .by,#card[data-v=solo] .t58j{display:none}}
@@ -7862,24 +7865,33 @@ body.athome :is(.hud,#ctx,#form,#hot,#joy,#atk,#dash,#jump,#spr,#ord,#autob,#ali
 @media (max-width:700px),(max-height:520px){.hubc{min-height:0;padding:9px 12px;gap:3px}.hubc .h8b{font-size:19px}.hubc .h8d{font-size:13.5px}.hubc .h8g{padding:8px}.hubu.hbmain{gap:6px}.hubu.hbmain button{padding:10px 2px;font-size:14px}}
 @media (max-height:520px){#card[data-v=hub] .hubv{grid-template-columns:repeat(3,1fr)}#card[data-v=hub][data-ff="1"] .hubv{grid-template-columns:1fr}#card[data-v=hub] .by{display:none}.hubc .h8b{font-size:16px}}
 </style>`);
-let more=false;const F=window.TTFO;
 const foldT=()=>{const c=$('card'),v=c&&c.dataset.v;if(!c||!$('play')||v!='solo'&&v!='multi'||c.querySelector('.tfold.fhero'))return;
  const secs=[...c.children],grab=(from,to)=>{const o=[];let on=false;for(const e of secs){if(e.classList.contains('sec')){const t=e.textContent.trim();if(from(t))on=true;else if(on&&!to(t))on=false}if(on&&(e.classList.contains('tfold')||e.id=='lobw'||e.classList.contains('nkrow')||e.classList.contains('how2')||e.classList.contains('go')||e.classList.contains('rot')||e.classList.contains('ost')||e.classList.contains('lnote')))on=false;if(on)o.push(e)}return o};
- const mk=(k,t,L)=>{if(!L.length)return;const d=document.createElement('details');d.className='tfold f'+k;d.dataset.f=k;d.open=!!F[k];d.innerHTML=`<summary>${t}</summary>`;L[0].before(d);for(const e of L)d.append(e);return d};
+ const mk=(k,t,L)=>{if(!L.length)return;const d=document.createElement('div');d.className='tfold f'+k;d.dataset.f=k;d.innerHTML=`<h2>${t}</h2>`;L[0].before(d);for(const e of L)d.append(e);return d};
  const map=secs.filter(e=>e.id=='mapr'||e.classList.contains('sec')&&e.textContent.trim().startsWith('MAP'));
  const hero=secs.filter(e=>['clsr','elw','skr'].includes(e.id)||e.classList.contains('sec')&&/^(CHOOSE YOUR HERO|SKIN|BOY OR GIRL)/.test(e.textContent.trim())||e.querySelector&&e.querySelector('[data-gd]')&&e.classList.contains('chips'));
  mk('hero',`Your hero <i>${CLS[PS.cls]?CLS[PS.cls].n:''}</i>`,hero);mk('map',`Map <i>${(MAPS[campMap()]||{}).n||''}</i>`,map);
- const nk=c.querySelector('#nick');if(nk)nk.closest('.nkrow').classList.add('nm')};
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('tfold'))F[d.dataset.f]=d.open},true);
-{const _r=renderTitle;renderTitle=function(){const r=_r.apply(this,arguments);try{const c=$('card');if(c){c.dataset.more=more?'1':'';foldT();const k=$('kqin');if(k&&k.classList.contains('lk')){k.remove();const v=c.querySelector('.hubv');v&&v.insertAdjacentHTML('afterend',`<p class="kqn">Kingdom Conquest opens when you beat all ${CAMPMAX} levels.</p>`)}TTMPL.paint()}}catch(e){console.warn(e)}return r}}
+ };
+const acct=()=>{const c=$('card');if(!c||c.querySelector('.acbox'))return;const L=[...c.querySelectorAll('.nkrow')];if(!L.length)return;const d=document.createElement('div');d.className='acbox';const t=c.dataset.ff?null:c.querySelector('.by')||c.querySelector('h1');if(t){d.classList.add('top');t.after(d)}else L[0].before(d);d.append(...L)};
+{const _r=renderTitle;renderTitle=function(){const r=_r.apply(this,arguments);try{const c=$('card');if(c){foldT();acct();const k=$('kqin');if(k&&k.classList.contains('lk')){k.remove();const v=c.querySelector('.hubv');v&&v.insertAdjacentHTML('afterend',`<p class="kqn">Kingdom Conquest opens when you beat all ${CAMPMAX} levels.</p>`)}TTMPL.paint()}}catch(e){console.warn(e)}return r}}
 {const st=document.createElement('style');st.textContent='#card:not([data-v=hub]) .kqn,#card[data-ff="1"] .kqn{display:none}#card[data-v=hub] .kqn{display:block!important}';document.head.append(st)}
-document.addEventListener('click',e=>{if(e.target.closest('#hmore')){more=!more;$('card').dataset.more=more?'1':'';$('hmore').textContent=more?'Less':'More';return}});
 setInterval(()=>{const h=state=='menu'&&!$('ov').hidden;document.body.classList.toggle('athome',h);if(h)try{foldT()}catch(e){}},120);
-/* ---- the pause menu: three buttons, and three folded parts ---- */
-setTimeout(()=>{const pc=document.querySelector('#pause .pcard'),pb=pc&&pc.querySelector('.pbtns');if(!pb||pc.querySelector('.tfold'))return;pb.classList.add('three');const fold=(k,t)=>{const d=document.createElement('details');d.className='tfold';d.dataset.f='p'+k;d.innerHTML=`<summary>${t}</summary>`;return d};
+/* ---- the pause menu: three buttons, and everything else in plain sight ---- */
+setTimeout(()=>{const pc=document.querySelector('#pause .pcard'),pb=pc&&pc.querySelector('.pbtns');if(!pb||pc.querySelector('.tfold'))return;pb.classList.add('three');const fold=(k,t)=>{const d=document.createElement('div');d.className='tfold p'+k;d.dataset.f='p'+k;d.innerHTML=`<h2>${t}</h2>`;return d};pc.classList.add('wide');
  const S=fold('set','Settings'),C=fold('chat','Chat and voice'),H=fold('help','Help and quests'),g=document.createElement('div');g.className='helpg';H.append(g);for(const b of[...pb.querySelectorAll('button')])if(!['resume','restart','quit'].includes(b.id))g.append(b);
- let to=null;for(const e of[...pc.children]){if(e===pb||e.tagName=='H1')continue;if(e.classList.contains('sec')){const t=e.textContent.trim();to=t.startsWith('ONLINE CHAT')?C:S;e.remove();continue}if(e.tagName=='DETAILS'||e.querySelector&&e.querySelector('.kl')||e.classList.contains('kl')){H.append(e);continue}if(to)to.append(e)}
- pb.after(S,C,H)},60);
+ let to=null,K=null;for(const e of[...pc.children]){if(e===pb||e.tagName=='H1')continue;if(e.classList.contains('sec')){const t=e.textContent.trim();to=t.startsWith('ONLINE CHAT')?C:S;e.remove();continue}if(e.tagName=='DETAILS'||e.querySelector&&e.querySelector('.kl')||e.classList.contains('kl')){const q=e.querySelector&&e.querySelector('.kl')||e,b=fold('keys','Keyboard shortcuts');b.append(q);e.remove();K=b;continue}if(to)to.append(e)}
+ const co=document.createElement('div');co.className='pcols';const a=document.createElement('div'),b2=document.createElement('div');a.append(S);b2.append(H,C);if(K)b2.append(K);co.append(a,b2);pb.after(co);
+ pb.insertAdjacentHTML('beforebegin','<p class="pacc" id="pacc"></p>');const _p=pauseGame;pauseGame=function(){const r=_p.apply(this,arguments);acLine();return r};acLine()},60);
+const acLine=()=>{const e=$('pacc');if(e)e.innerHTML=ACC?`Signed in as <b>${esc(ACC)}</b>`:`Playing as <b>${esc(PNAME())}</b>. <span>Sign in on the title screen to save your progress.</span>`};
+const PNAME=()=>{try{return localStorage.getItem('blockrealm-nick')||nick||'Knight'}catch(e){return'Knight'}};
+/* ---- the hotbar never runs under the buttons on the right ---- */
+const fitHot=()=>{const h=$('hot');if(!h||!P||state=='menu')return;const L=h.querySelectorAll('.hs');if(!L.length)return;const cs=getComputedStyle(h);if(cs.overflowX=='auto'||cs.overflowX=='scroll'||innerWidth<900){if(h.classList.contains('fit')){h.classList.remove('fit','two');h.style.left='';h.style.removeProperty('--hs');const c=$('ctx');if(c)c.style.bottom=''}return}
+ const y0=innerHeight-150;let R=innerWidth-8,l0=8;for(const id of['ord','dash','spr','atk','jump','auto','autob','linb']){const b=$(id);if(!b)continue;const r=b.getBoundingClientRect();if(r.width&&r.bottom>y0+60&&r.left>innerWidth*.4)R=Math.min(R,r.left-10)}
+ for(const b of document.querySelectorAll('button.ab'))if(b.offsetWidth){const r=b.getBoundingClientRect();if(r.bottom>y0+60&&r.left>innerWidth*.4)R=Math.min(R,r.left-10)}
+ const j=$('joy');if(j&&j.offsetWidth&&getComputedStyle(j).visibility!='hidden')l0=Math.max(l0,j.getBoundingClientRect().right+8);const cp=$('cpan');if(cp&&cp.offsetWidth){const r=cp.getBoundingClientRect();if(r.bottom>y0+60)l0=Math.max(l0,r.right+8)}
+ const n=L.length,w=R-l0,g=5,pad=20;let k=n,two=false,z=Math.floor((w-pad)/n-g);if(z<44&&n>8){two=true;k=Math.ceil(n/2);z=Math.floor((w-pad)/k-g)}z=Math.max(34,Math.min(two?52:64,z));const W=k*(z+g)+pad,x=Math.min(innerWidth/2,R-W/2);
+ h.classList.add('fit');h.classList.toggle('two',two);h.style.setProperty('--hs',z+'px');h.style.setProperty('--hw',W+'px');h.style.left=Math.max(l0+W/2,x)+'px';const c=$('ctx');if(c)c.style.bottom=innerHeight-h.getBoundingClientRect().top+14+'px'};
+setInterval(()=>{try{fitHot()}catch(e){}},300);addEventListener('resize',()=>setTimeout(fitHot,50));
 /* ---- which online modes are open: they unlock with your best solo level ---- */
 const NEED={coop:0,arch:5,pvp:10,hero:15},NAME={arch:'Sandbox Arena',pvp:'PvP online',hero:'Hero Mode co-op',coop:'Co-op'};
 const soloL=()=>Math.max(PS.solo||0,window.TTPROG?TTPROG():0);
