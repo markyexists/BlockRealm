@@ -42,6 +42,14 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.72: the Phantom, a ghost you can't see**
+
+- A new enemy, the Phantom, can come from Level 25 on. Nobody can see it: not you, not your towers or soldiers, and not the map.
+- It floats through walls and over traps, straight to your castle, and shows itself with a shriek when it reaches your gate. Then it attacks the gate.
+- A cold wind and a message warn you when one is coming. Keep soldiers by your gate to meet it. Splash damage or a lucky swing can hurt it on the way.
+
+For whoever changes it: `TTPH` near the end of index.html. A hidden Phantom keeps `moonT` high (the same flag that hides moonshadows from every target search and from guests online) and drops it at the gate. Its model is `phantom` in the model code and in `models/chars2.js`.
+
 **v11.62: new heroes, new mythical creatures and the Mammoth**
 
 - The Knight, Paladin, Ranger and Mage have a new look. The Knight has a helmet with a plume.
