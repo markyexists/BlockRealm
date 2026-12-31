@@ -41,6 +41,14 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.09: tower upgrades worth seeing, a hero who flies, and no more guns**
+
+- **Tower upgrades:** every level builds something new. Level 2: timber and torches. Level 3: four corner turrets. Level 4: royal banners and a crown. Level 5: glowing runes and a ring of floating stones. Each kind of tower also gets its own parts, such as dragon heads on the flame tower. Archers stand on the archer tower. The parts fly in, drop and lock into place (`TTUP`).
+- **Falcon Knight:** a new hero with wings (1,000 XP). Press Jump twice to fly for up to 7 seconds, throw spears from the air, press Jump again to dive. The wings rest on the ground (`TTSKY`).
+- **Archers** carry a quiver, nock an arrow and pull the string back before they shoot, and so do the Ranger, enemy archers and the bows in the arena (`TTBOW`). Shooting speed is the same.
+- **No more guns:** the Musket, Long Rifle, Blunderbuss, Organ Gun, Hand Mortar, Fire Arrow Launcher and Void Launcher are gone. The Swivel gun tower is now the Bolt Thrower, and jetpacks are feather wings.
+- The crafting table shows its recipe grid again.
+
 **v10.99**: **Follow, Charge and Hold are back**, inside the Lines panel. An order stays until you give another one or the battle ends. Charge hits 40% harder for 6 seconds, then the army is tired for 8. On Follow the army still braces by itself when you stand still near danger. **Level 10 is a fair first boss fight:** one king with half the health and 2 ogres, instead of three kings and 10 ogres.
 
 **v10.89**: **You are always your hero.** Turning into one of your own soldiers is gone: the button next to a soldier, the ` key, "Play as this" in the Lines panel, and the side quest One of Us. Your skins, weapons and hero class matter again.

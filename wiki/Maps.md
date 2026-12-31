@@ -9,7 +9,7 @@ The solo game has 150 levels on 19 maps.
 | Poison Swamp | 18 to 24 | Puddles of poison everywhere hurt anyone who steps in, and enemy hits poison you. |
 | Endless Ocean | 25 to 31 | Only two islands, yours and theirs. Sail your boat, dive down to sea coral for wood, and build boats for your troops. |
 | Lava Falls | 32 to 38 | Giant volcanoes bubble around the edge, lava rivers cut across the land and lava bombs rain from the sky. Only the road bridges are safe. |
-| Chained Sky | 39 to 46 | Floating islands linked by chains you cannot walk on. Fly with your jetpack, but watch the fuel. Buy jetpacks for your troops. |
+| Chained Sky | 39 to 46 | Floating islands linked by chains you cannot walk on. Fly with feather wings, but watch how tired they get. Buy wings for your troops. |
 | Sawblade Fields | 47 to 54 | Nine giant saw blades slide back and forth across the battlefield. Time your moves! |
 | Fireball Gauntlet | 55 to 62 | Fire cannons on both sides shoot fireballs across the field. Dodge them! |
 | Frozen Isles | 63 to 70 | Icy islands high on a jagged frozen mountain, joined by narrow ice bridges. Everything slides, and giant icicles fall from the sky. Watch for their shadows! |

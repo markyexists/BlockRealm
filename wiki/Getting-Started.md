@@ -10,3 +10,13 @@
 Your progress is saved before every battle. If your castle falls, you try the same level again with the gold, towers and army you had before the battle, plus some extra gold. If you quit, Continue on the solo screen brings you back. Start Over begins the map again from its first level.
 
 If you are knocked out, you are back after 4 seconds.
+
+## Heroes
+
+| Hero | XP | What makes them special |
+|---|---|---|
+| Knight | Free | Sword and shield. Blocks 15% of damage. |
+| Paladin | Free | A shining sword you can level up, and a healing aura for nearby troops. |
+| Ranger | 600 | A fast archer with fire arrows. |
+| Mage | 800 | An elemental staff. Pick an element. |
+| Falcon Knight | 1,000 | Real wings. Press Jump twice to fly, throw spears from the air, and press Jump again to dive onto your enemies. |
