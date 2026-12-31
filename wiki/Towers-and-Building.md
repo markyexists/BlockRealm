@@ -27,6 +27,11 @@ Two kinds of towers hitting the same enemy do 30% more damage.
 | Dragon Perch | 14 stone, 5 crystal, 220 gold | A young dragon lives on top and breathes fire over a whole group. |
 | Spike trap | 4 wood, 2 iron, 20 gold | Enemies can walk over it, but get stabbed and slowed every half second. |
 | Buried powder keg | 3 iron, 2 bone, 35 gold | Hidden in the ground. Blows up the first enemies that step on it. One use. |
+| Bear trap | 6 iron, 30 gold | Iron jaws snap shut on one enemy, hurt it badly and hold it for 3 seconds. |
+| Spring plate | 6 wood, 4 iron, 40 gold | Throws everyone who steps on it high up and back the way they came. |
+| Stink mushrooms | 4 wood, 1 bone, 40 gold | Puff out a stinky cloud that poisons and slows everyone close by. |
+| Rolling logs | 14 wood, 55 gold | When enemies come near, three big logs roll down the road and knock them over. |
+| Trapdoor | 8 wood, 3 iron, 60 gold | Small enemies fall into the hole and are gone. Big ones only get hurt. |
 
 ## Upgrades
 

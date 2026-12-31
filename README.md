@@ -42,6 +42,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.12: five new traps**
+
+- Bear Trap: iron jaws bite one enemy and hold it for 3 seconds. From level 4.
+- Spring Plate: throws enemies high up and back the way they came. From level 5.
+- Stink Mushrooms: a poison cloud that also slows enemies. From level 6.
+- Rolling Logs: three logs roll down the road and knock enemies over. From level 7.
+- Trapdoor: small enemies fall in and are gone. Big ones only get hurt. From level 8.
+- You can upgrade each trap to level 5. It hits harder and is ready again sooner.
+
+For whoever changes it: `LT` holds the looks (A and B) of each trap, `TPICK` says which look is in the game, and the numbers are in `SV`, all in the towers block near the end of index.html. A new trap also goes into `TRAPS`, `BLD`, `BICO`, `UPB`, `UPC`, `UNL`, `COL` and at the end of `BTK`.
+
 **v12.02: every round starts at your own castle**
 
 - When you win a round, you and your army go back to your own castle. You can no longer wait at the enemy gate for the next round.
