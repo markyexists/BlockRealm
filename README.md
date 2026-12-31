@@ -41,6 +41,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v10.99**: **Follow, Charge and Hold are back**, inside the Lines panel. An order stays until you give another one or the battle ends. Charge hits 40% harder for 6 seconds, then the army is tired for 8. On Follow the army still braces by itself when you stand still near danger. **Level 10 is a fair first boss fight:** one king with half the health and 2 ogres, instead of three kings and 10 ogres.
+
 **v10.89**: **You are always your hero.** Turning into one of your own soldiers is gone: the button next to a soldier, the ` key, "Play as this" in the Lines panel, and the side quest One of Us. Your skins, weapons and hero class matter again.
 
 **v10.88: the medieval look, and an army that thinks for itself**

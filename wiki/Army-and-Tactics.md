@@ -4,9 +4,13 @@ You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlo
 
 ## How your army moves
 
-You do not give orders. The army follows you in formation and attacks the enemy castle together with you.
+The army follows you in formation and attacks the enemy castle together with you. To change that, open **Lines** and pick an order. It stays until you pick another one or the battle ends.
 
-- **Stand still to brace:** when danger is close and you stop walking, your soldiers stop too and take about half the damage. Walk on and they follow you again. This is how you stop a cavalry charge: Spearmen in front, then stand still.
+- **Follow:** the army marches with you. This is the normal order.
+- **Charge:** the army runs at the enemy castle. It hits 40% harder for 6 seconds, then 20% weaker for 8 seconds.
+- **Hold:** the army stays where it is and takes about half the damage, even when you walk away.
+
+- **Stand still to brace:** on Follow, when danger is close and you stop walking, your soldiers stop too and take about half the damage. Walk on and they follow you again. This is how you stop a cavalry charge: Spearmen in front, then stand still.
 - **Flank:** open **Lines** and press **Flank attack** (key 0). Half the army holds, the other half follows you. Against a line of pikes, that half runs around the side by itself. Press it again to call everybody back. Both halves get the same mix of troops. Hits from behind do 50% more and flash.
 
 ## Troops
