@@ -41,6 +41,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.10**: **The cube is bigger.** Every side of Upside-Down City is 48 blocks wide (it was 32), so the map has more than twice the ground, with more buildings to match. Saved runs move along with your castle, and custom levels with their own ground keep their size.
+
 **v11.09: tower upgrades worth seeing, a hero who flies, and no more guns**
 
 - **Tower upgrades:** every level builds something new. Level 2: timber and torches. Level 3: four corner turrets. Level 4: royal banners and a crown. Level 5: glowing runes and a ring of floating stones. Each kind of tower also gets its own parts, such as dragon heads on the flame tower. Archers stand on the archer tower. The parts fly in, drop and lock into place (`TTUP`).
