@@ -19,7 +19,6 @@ Two kinds of towers hitting the same enemy do 30% more damage.
 | Lightning Brazier | 8 iron, 4 crystal, 140 gold | Lightning that jumps between up to 5 enemies. |
 | Frost tower | 6 stone, 3 crystal, 100 gold | Freezing blasts that slow enemies a lot and sometimes freeze them solid. |
 | Mortar | 12 stone, 6 iron, 120 gold | Lobs explosive shells very far. Can't hit enemies right next to it. |
-| Bolt Thrower | 10 iron, 110 gold | Shoots crossbow bolts super fast. Shreds swarms of small enemies. |
 | Spike trap | 4 wood, 2 iron, 20 gold | Enemies can walk over it, but get stabbed and slowed every half second. |
 | Buried powder keg | 3 iron, 2 bone, 35 gold | Hidden in the ground. Blows up the first enemies that step on it. One use. |
 

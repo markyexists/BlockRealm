@@ -41,6 +41,11 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.22: the Bolt Thrower is gone**
+
+- The rapid-fire tower that used to be the Swivel gun has been removed.
+- If you had one in a saved game, you get its gold and iron back.
+
 **v11.21: new characters, with new animations**
 
 - Workers, soldiers, monsters, siege machines and flying units have a new look. You can tell them apart by their shape.
