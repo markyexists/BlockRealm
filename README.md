@@ -42,13 +42,23 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.92: six new towers**
+
+- Whirling Blades cut everyone who comes close. The War Drum makes your soldiers, your hero and your towers nearby hit harder.
+- The Oil Cauldron pours burning, sticky oil on the road. The Harpoon Tower hooks an enemy, drags it in and pulls flyers down.
+- Bees from the Beehive Tower chase enemies and sting them. A young dragon lives on the Dragon Perch and breathes fire.
+- Hiring soldiers works again.
+- Online, your friends now see towers, walls and soldiers in the right places on the whole map.
+
+For whoever changes the towers: `TTNT` near the end of index.html has the size, stats and actions of these six, and the moving parts are in `t.nx`. A tower type must also be in `BLD`, `BICO`, `UPB`, `UPC`, `UNL`, `TT`, `DCAT`, `BTK` (only add at the end) and in `D`, `COL` and `topY` of the upgrade parts. Online positions use `POSK`. The enemy war camps are `TTWCAMP`, because `TTCAMP` is the army's meeting place.
+
 **v11.82: war camps on the sides of the map**
 
 - From Level 3 on, enemies don't only come out of their castle. War camps on the left and right edges of the map send part of every wave straight at your castle.
 - Level 3 to 5 has one camp, Level 6 to 11 has two (one on each side), and from Level 12 there are three. About a third to a half of each wave comes from the camps.
 - The camps are there while you build, and they show on the map as red squares, so you can see where the attack will come from. Spread your towers and soldiers out: waiting at the enemy castle door doesn't stop them any more.
 
-For whoever changes it: `TTCAMP` near the end of index.html. Camps are placed on free, reachable ground on the enemy half of the map, only in solo games (not online, Hero Mode, archery or custom levels) and never on island maps. Kings and giant bosses still come from the castle.
+For whoever changes it: `TTWCAMP` near the end of index.html. Camps are placed on free, reachable ground on the enemy half of the map, only in solo games (not online, Hero Mode, archery or custom levels) and never on island maps. Kings and giant bosses still come from the castle.
 
 **v11.72: the Phantom, a ghost you can't see**
 

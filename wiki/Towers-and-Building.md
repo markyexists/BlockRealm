@@ -19,6 +19,12 @@ Two kinds of towers hitting the same enemy do 30% more damage.
 | Lightning Brazier | 8 iron, 4 crystal, 140 gold | Lightning that jumps between up to 5 enemies. |
 | Frost tower | 6 stone, 3 crystal, 100 gold | Freezing blasts that slow enemies a lot and sometimes freeze them solid. |
 | Mortar | 12 stone, 6 iron, 120 gold | Lobs explosive shells very far. Can't hit enemies right next to it. |
+| Whirling Blades | 6 wood, 6 iron, 80 gold | Giant spinning blades that cut every enemy close to the tower. Put it right next to the road. |
+| War Drum | 10 wood, 4 stone, 90 gold | Does not attack. While enemies are near, its beat makes your soldiers, your hero and your towers close by hit 20% harder. |
+| Oil Cauldron | 8 stone, 5 iron, 95 gold | Tips boiling oil onto the road. The puddle burns and slows everyone who walks through it. |
+| Harpoon Tower | 8 wood, 8 iron, 110 gold | Hooks one enemy far away and drags it to the tower. Pulls flying enemies down to the ground. |
+| Beehive Tower | 12 wood, 2 stone, 100 gold | Angry bees chase enemies and sting them with poison. Each bee stings up to three times. |
+| Dragon Perch | 14 stone, 5 crystal, 220 gold | A young dragon lives on top and breathes fire over a whole group. |
 | Spike trap | 4 wood, 2 iron, 20 gold | Enemies can walk over it, but get stabbed and slowed every half second. |
 | Buried powder keg | 3 iron, 2 bone, 35 gold | Hidden in the ground. Blows up the first enemies that step on it. One use. |
 
