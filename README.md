@@ -42,6 +42,14 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.02: every round starts at your own castle**
+
+- When you win a round, you and your army go back to your own castle. You can no longer wait at the enemy gate for the next round.
+- If you walk back to their castle while you prepare, you are sent home when the battle starts.
+- It works in solo and in Co-op, for every player.
+
+For whoever changes it: `TTHOME` just before the game starts at the end of index.html. It hooks into `visuals`, because a guest in Co-op never runs `step`.
+
 **v11.92: six new towers**
 
 - Whirling Blades cut everyone who comes close. The War Drum makes your soldiers, your hero and your towers nearby hit harder.

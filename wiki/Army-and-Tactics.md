@@ -53,3 +53,7 @@ The army follows you in formation and attacks the enemy castle together with you
 ## Enemy formations
 
 From level 4 on, red soldiers together with goblins, orcs or skeletons defend the enemy gate in a formation. They step up to you, turn to face you and fight. Their front is strong, their sides and backs are weak. The right lines break them quickly: press the yellow **Best Lines** button, or arrange the rows and the shape yourself.
+
+## Every round starts at home
+
+After each win, you and your army go back to your own castle. Anyone standing near the enemy castle when a battle starts is sent home too. This also works in Co-op.
