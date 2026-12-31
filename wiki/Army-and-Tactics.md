@@ -7,7 +7,7 @@ You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlo
 - **Follow:** the army walks with you in formation.
 - **Charge:** hits 40% harder for 6 seconds, then tires.
 - **Hold:** soldiers who stand still take about half the damage.
-- **Flank:** half the army holds, the other half follows you. Both halves get the same mix of troops. Hits from behind do 50% more and flash.
+- **Flank:** half the army holds, the other half follows you. Against a line of pikes, that half runs around the side by itself. Both halves get the same mix of troops. Hits from behind do 50% more and flash.
 
 ## Troops
 
@@ -44,3 +44,11 @@ You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlo
 | Grapplers & Ladders | 150 | Hooks ladders onto the enemy castle wall, pulls it down bit by bit and sends soldiers climbing inside. |
 | Giant Crossbow | 160 | Fires huge bolts from very far away that pierce through a whole line of enemies. |
 | War Elephant | 500 | Huge health and huge stomps, with an archer and a spearman riding on top. |
+
+## Groups
+
+Pick **All**, **Swords**, **Spears** or **Archers** first, then give the order. Only that group obeys. For example: Archers, Hold keeps your archers at home while everybody else follows you. All, Follow calls them back.
+
+## Enemy formations
+
+From level 4 on, goblins, orcs or skeletons defend the enemy gate in a formation. They step up to you, turn to face you and fight. Their front is strong, their sides and backs are weak. The right lines break them quickly: press the yellow **Best Lines** button, or arrange the rows and the shape yourself.
