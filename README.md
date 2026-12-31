@@ -42,6 +42,18 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.22: new looks for towers and traps**
+
+- Whirling Blades: four giant saw blades spin on the walls.
+- The War Drum is now the War Horn: a guard blows a giant horn. It still makes your army and towers hit harder.
+- Oil Cauldron: two guards tip a big pot over the rail.
+- Beehive Tower: a living tree with three beehives.
+- Dragon Perch: a rocky cliff with a cave and a green dragon.
+- Rolling Logs are now Rolling Barrels, with iron spikes. The Trapdoor is now the Hidden Pit, a hole under leaves.
+- Costs and strength are the same as before.
+
+For whoever changes it: `LK` (towers) and `LT` (traps) hold looks A and B, `NPICK` and `TPICK` say which one is in the game. The kinds are still called `drum`, `logs` and `pit` in the code, so old saves work.
+
 **v12.12: five new traps**
 
 - Bear Trap: iron jaws bite one enemy and hold it for 3 seconds. From level 4.
