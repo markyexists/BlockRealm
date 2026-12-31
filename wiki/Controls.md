@@ -15,7 +15,7 @@ You can change every key in Pause > Controls.
 | H, G, P | Army, Defenses, Powers |
 | C | Crafting table |
 | M | Map |
-| 0 | Army orders |
+| 0 | Flank attack on or off |
 | N | Attack now |
 | Tab | Target an enemy. Again: the next one. Hold: let go |
 | U | Upgrade what you stand next to |

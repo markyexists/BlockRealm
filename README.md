@@ -41,6 +41,14 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v10.88: the medieval look, and an army that thinks for itself**
+
+- Every menu now has a stone frame around parchment, wooden boards behind the buttons, and vines in the corners and on the big buttons.
+- Buttons have colors, light and shade: gold for the main button, red for attack, blue for Army and Lines, green for Defenses, purple for Powers.
+- The Follow, Charge and Hold orders are gone, and so are the group orders. The army follows you by itself. When danger is close and you stand still, it braces and takes half the damage.
+- Flank is now one button in the Lines panel (key 0). It also pops up by itself in front of a line of pikes.
+- The war lessons teach the new way. The lesson about groups is gone.
+
 **v10.78**: From player feedback on an iPad. **How to win:** new players see one card before the first battle with the goal in three pictures (protect the blue castle, build towers and lead an army, break the red castle) and how to move and hit; also in the pause menu (`TTGOAL`). **Tablet buttons** are smaller and sorted into groups: Dash, Run and Jump around Hit, Lines above Follow, Auto beside the pause button. Jump no longer covers Powers in small windows like the itch.io page. **No more getting stuck zoomed in:** two-finger and double-tap zoom are off in the menus too, and every menu uses the real window height (`--vh`). **Full Screen** is on the goal card and near the top of the pause menu on touch screens. Also in Spanish and French.
 
 **v10.68**: **The red soldiers are back.** They stand in the enemy formations side by side with the goblins, orcs or skeletons (`RDK`), and move, fight and get hurt like them. **The Lines button** is a big button of its own again on computers, with its picture, next to the army orders. It also shows on levels 2 and 3 now, and no longer waits for level 4.

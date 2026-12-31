@@ -2,12 +2,12 @@
 
 You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlocked in the Armory with XP.
 
-## Orders
+## How your army moves
 
-- **Follow:** the army walks with you in formation.
-- **Charge:** hits 40% harder for 6 seconds, then tires.
-- **Hold:** soldiers who stand still take about half the damage.
-- **Flank:** half the army holds, the other half follows you. Against a line of pikes, that half runs around the side by itself. Both halves get the same mix of troops. Hits from behind do 50% more and flash.
+You do not give orders. The army follows you in formation and attacks the enemy castle together with you.
+
+- **Stand still to brace:** when danger is close and you stop walking, your soldiers stop too and take about half the damage. Walk on and they follow you again. This is how you stop a cavalry charge: Spearmen in front, then stand still.
+- **Flank:** open **Lines** and press **Flank attack** (key 0). Half the army holds, the other half follows you. Against a line of pikes, that half runs around the side by itself. Press it again to call everybody back. Both halves get the same mix of troops. Hits from behind do 50% more and flash.
 
 ## Troops
 
@@ -44,10 +44,6 @@ You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlo
 | Grapplers & Ladders | 150 | Hooks ladders onto the enemy castle wall, pulls it down bit by bit and sends soldiers climbing inside. |
 | Giant Crossbow | 160 | Fires huge bolts from very far away that pierce through a whole line of enemies. |
 | War Elephant | 500 | Huge health and huge stomps, with an archer and a spearman riding on top. |
-
-## Groups
-
-Pick **All**, **Swords**, **Spears** or **Archers** first, then give the order. Only that group obeys. For example: Archers, Hold keeps your archers at home while everybody else follows you. All, Follow calls them back.
 
 ## Enemy formations
 
