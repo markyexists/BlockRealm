@@ -42,6 +42,16 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.62: new heroes, new mythical creatures and the Mammoth**
+
+- The Knight, Paladin, Ranger and Mage have a new look. The Knight has a helmet with a plume.
+- All mythical creatures have a new look and their own special move. The Seepers, Grapplers, War Elephant and Trojan Horse are new too.
+- New troop: the Mammoth. It costs more than the War Elephant, hits almost twice as hard and throws enemies back.
+- Seepers, Grapplers and Siege Towers now work from the edge of the moat. Before, they got stuck at a closed gate.
+- Creatures that evolve at level 10 are not invisible any more.
+
+For whoever changes the models: `TTM.hero` puts the picked hero look on the hero's old joints, so weapons, riding and dodging keep working; `PICK` in `models/game.js` says which look (A or B) is used. The sources in `models/` and the `TTM` block in index.html must stay the same. The Falcon Knight, legends, pets and bosses still have their old models.
+
 **v11.52: trees, stone and ore on every map**
 
 - Every map now has trees, stone, iron, gold and crystal. Bouncy Clouds, Giant Treehouse, Upside-Down City, Spider Web, Solar System and Cosmic Star had none.

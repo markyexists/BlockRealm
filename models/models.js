@@ -21,7 +21,7 @@ function hum(o){const A=o.st=='A',k=o.bulk||1,m=new M(),D=Object.assign(A?{th:.1
   if(o.nose!==0)m.b('head',A?.13:.08,A?.12:.12,A?.12:.09,0,hy2-(A?.07:.02),z+.03,o.noseC??sk);if(o.mouth!==0)m.b('head',D.hw*.34,A?.05:.03,.03,0,hy2-D.hh*.32,z,o.mouth??0x7a3a30);
   if(o.hair!=null){m.b('head',D.hw+.05,D.hh*.28,D.hd+.05,0,hy2+D.hh*.42,-.01,o.hair).b('head',D.hw+.05,D.hh*.6,D.hd*.35,0,hy2+D.hh*.12,-D.hd*.36,o.hair);if(A)m.b('head',D.hw*.4,.1,.1,.1,hy2+D.hh*.36,z+.02,o.hair)}
   if(o.beard!=null){m.b('head',D.hw+.03,D.hh*.36,.12,0,hy2-D.hh*.36,z,o.beard).b('head',D.hw*.7,D.hh*(o.bl??.3),.1,0,hy2-D.hh*.6,z+.01,o.beard).b('head',D.hw*.55,.06,.08,0,hy2-D.hh*.16,z+.06,o.beard);for(const[,s]of LR)m.b('head',.08,D.hh*.5,D.hd*.5,s*(D.hw/2),hy2-D.hh*.12,.06,o.beard)}}
- if(o.f)o.f(m,D);m.anim=(J,T,md,X)=>humA(m,J,T,md,X);return m}
+ if(o.girl){const h=o.hair??0x8a4a1a,z=-D.hd/2-.05,y=D.hc;m.b('head',D.hw+.04,D.hh*1.25,.13,0,y-.16,z,h).b('head',D.hw*.75,.16,.12,0,y-.5,z-.01,h);for(const[,s]of LR)m.b('head',.08,D.hh*1.05,.16,s*(D.hw/2+.02),y-.12,-.02,h)}if(o.f)o.f(m,D);m.anim=(J,T,md,X)=>humA(m,J,T,md,X);return m}
 /* gear. A thing in a hand points along +z of the hand, so it stands up when the elbow is bent */
 const W={
  axe(m,h='hR',L=.9,s=1,c=ST){m.b(h,.07,.07,L,0,-.05,L*.28,WO).b(h,.05,.34*s,.2*s,0,-.18*s,L*.68,c).b(h,.055,.44*s,.07,0,-.2*s,L*.68+.12*s,WH).b(h,.1,.12,.24*s,0,-.05,L*.68,SD)},
@@ -31,7 +31,7 @@ const W={
  spear(m,h='hR',L=1.9){m.b(h,.07,.07,L,0,-.05,L*.2,WO).b(h,.06,.17,.24,0,-.05,L*.7+.08,ST).b(h,.05,.09,.16,0,-.05,L*.7+.27,WH).b(h,.1,.1,.12,0,-.05,L*.7-.1,RD)},
  club(m,h='hR',L=.9,s=1){m.b(h,.1,.1,L*.6,0,-.05,L*.2,WD).b(h,.22*s,.22*s,L*.35,0,-.05,L*.55,WO).b(h,.3*s,.3*s,L*.35,0,-.05,L*.8,WD);for(let i=0;i<4;i++)m.b(h,i%2?.42*s:.07,i%2?.07:.42*s,.07,0,-.05,L*(.7+(i>>1)*.16),BO)},
  bow(m,h='hL',s=1){m.b(h,.08,.1,.3,0,-.06,0,LD);for(const q of[1,-1])m.b(h,.07,.08,.32*s,0,-.05,q*.28*s,WO,q*.25).b(h,.06,.07,.28*s,0,.05,q*.52*s,WD,q*.65).b(h,.05,.06,.1,0,.14,q*.64*s,GO);m.b(h,.015,.015,1.24*s,0,.15,0,WH)},
- shield(m,c=BL,s=1,r=GO,j='eL'){const x=.17;m.b(j,.08,.78*s,.62*s,x,-.18,.02,r).b(j,.1,.66*s,.5*s,x+.01,-.18,.02,c).b(j,.12,.66*s,.1,x+.01,-.18,.02,WH).b(j,.18,.18,.18,x+.02,-.13,.02,r)},
+ shield(m,c=BL,s=1,r=GO,j='eL'){const x=.17;m.b(j,.08,.78*s,.62*s,x,-.18,.02,r).b(j,.1,.66*s,.5*s,x+.018,-.18,.02,c).b(j,.12,.66*s,.1,x+.02,-.18,.02,WH).b(j,.18,.18,.18,x+.02,-.13,.02,r)},
  tower(m,c=BL){m.b('eL',.08,1.25,.78,.18,-.2,.05,SD).b('eL',.1,1.1,.64,.19,-.2,.05,c).b('eL',.12,1.1,.12,.19,-.2,.05,ST)},
  pads(m,D,c=ST,s=1,t=0){for(const[n,q]of LR){m.b('a'+n,D.aw+.14*s,.14*s,D.aw+.2*s,q*.03,.06,0,c).b('a'+n,D.aw+.09*s,.12*s,D.aw+.13*s,q*.03,-.05,0,t||SD)}},
  cape(m,D,c,L=.9,w=1){m.j('c1','back',0,0,-.03).j('c2','c1',0,-L*.36,0).j('c3','c2',0,-L*.34,0).b('c1',D.tw*w,L*.38,.05,0,-L*.17,-.02,c).b('c2',D.tw*w*1.08,L*.36,.05,0,-L*.16,-.02,c).b('c3',D.tw*w*1.14,L*.34,.05,0,-L*.15,-.02,c).b('c3',D.tw*w*1.14,.06,.06,0,-L*.3,-.02,GO)},

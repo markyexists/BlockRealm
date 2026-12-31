@@ -48,6 +48,7 @@ The army follows you in formation and attacks the enemy castle together with you
 | Grapplers & Ladders | 150 | Hooks ladders onto the enemy castle wall, pulls it down bit by bit and sends soldiers climbing inside. |
 | Giant Crossbow | 160 | Fires huge bolts from very far away that pierce through a whole line of enemies. |
 | War Elephant | 500 | Huge health and huge stomps, with an archer and a spearman riding on top. |
+| Mammoth | 800 | Giant curved tusks. It hits almost twice as hard as a war elephant and throws enemies back. |
 
 ## Enemy formations
 
