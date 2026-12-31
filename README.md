@@ -41,6 +41,16 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.32: knockback**
+
+- Your hits throw enemies back. Slow, heavy weapons throw them farther, and big monsters are harder to move.
+- Enemies throw you back too. Ogres and other big monsters hit hardest and can even knock you off your feet.
+- Knock an enemy into a wall, tower or rock to slam it: extra damage and a short stun. Knock one into its friends to bowl them over.
+- New XP upgrades (Armory > Upgrades): Heavy Blows I to V (+25% knockback each), Steady Feet I to V (15% less knockback from enemies each) and Wall Crusher (double slam damage, longer stun).
+- New potions at the crafting table: Ram (key .) throws enemies twice as far, Ironfoot (key ;) stops anything pushing you, and Shockwave (key ') blasts everyone around you back.
+
+For whoever changes it: the code is the `v11.32: knockback` block just before the game starts at the end of index.html (`TTKB2`). It wraps `hurt` (the pushes), `phys` (slams and bowling) and `ragdoll` (knocked-out enemies fly as far as the hit), and adds `TTPOTS.ram`, `iron` and `shock`.
+
 **v11.22: the Bolt Thrower is gone**
 
 - The rapid-fire tower that used to be the Swivel gun has been removed.
