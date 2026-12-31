@@ -41,6 +41,13 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.11: the game and the website keep themselves up to date**
+
+- An open or installed game notices a new version. On the home screen it loads it by itself. In a battle it waits until you go back to the home screen.
+- The website always shows the newest version and what's new in it.
+
+For whoever writes the next version: the website reads these notes (`cloudflare/news.mjs` turns the newest four into `version.json`). Write the bold first line and the bullets so that players can read them.
+
 **v11.10**: **The cube is bigger.** Every side of Upside-Down City is 48 blocks wide (it was 32), so the map has more than twice the ground, with more buildings to match. Saved runs move along with your castle, and custom levels with their own ground keep their size.
 
 **v11.09: tower upgrades worth seeing, a hero who flies, and no more guns**

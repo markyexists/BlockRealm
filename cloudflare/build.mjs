@@ -3,6 +3,7 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import page from '../page.js';
+import { news } from './news.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = root + 'dist/';
@@ -10,6 +11,7 @@ const out = root + 'dist/';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + 'app', { recursive: true });
 writeFileSync(out + 'index.html', page.addTags(readFileSync(root + 'index.html', 'utf8'), process.env));
+writeFileSync(out + 'version.json', JSON.stringify(news(readFileSync(root + 'index.html', 'utf8'), readFileSync(root + 'README.md', 'utf8'))));
 cpSync(root + 'app/install.html', out + 'install.html');
 cpSync(root + 'app/leaderboard.html', out + 'leaderboard.html');
 cpSync(root + 'app/manifest.webmanifest', out + 'manifest.webmanifest');
@@ -24,6 +26,9 @@ for (const f of readdirSync(root + 'music')) if (f.endsWith('.mp3')) cpSync(root
 writeFileSync(out + '_headers', `/
   Cache-Control: no-cache
   X-Agreas: 1
+/version.json
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
 /install
   Cache-Control: no-cache
 /leaderboard
