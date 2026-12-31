@@ -2,7 +2,7 @@
 
 1. **Gather.** Hit trees and rocks for wood and stone. Lumberjacks and miners do it for you.
 2. **Build.** Open Defenses and put towers near the road that leads to your gate.
-3. **Hire.** Open the Barracks and hire soldiers.
+3. **Hire.** Open the Barracks, tap a soldier to read about it, and press Hire.
 4. **Fight.** When the timer runs out, or when you press Attack Now, the battle starts. Break the enemy gate, then destroy the castle.
 
 ## Losing
