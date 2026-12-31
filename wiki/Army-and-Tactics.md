@@ -51,4 +51,4 @@ Pick **All**, **Swords**, **Spears** or **Archers** first, then give the order. 
 
 ## Enemy formations
 
-From level 4 on, goblins, orcs or skeletons defend the enemy gate in a formation. They step up to you, turn to face you and fight. Their front is strong, their sides and backs are weak. The right lines break them quickly: press the yellow **Best Lines** button, or arrange the rows and the shape yourself.
+From level 4 on, red soldiers together with goblins, orcs or skeletons defend the enemy gate in a formation. They step up to you, turn to face you and fight. Their front is strong, their sides and backs are weak. The right lines break them quickly: press the yellow **Best Lines** button, or arrange the rows and the shape yourself.
