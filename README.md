@@ -42,6 +42,14 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.52: trees, stone and ore on every map**
+
+- Every map now has trees, stone, iron, gold and crystal. Bouncy Clouds, Giant Treehouse, Upside-Down City, Spider Web, Solar System and Cosmic Star had none.
+- From the second map on, some of everything grows near your own castle, so you don't have to walk to the edge of the map.
+- Endless Ocean and Whirlpool Bay have palm trees and rocks on land. You can still dive for coral.
+
+For whoever changes the maps: `topNodes` (next to `layNodes`) fills up what the side strips could not place. The amounts are in `NMIN`. It uses the map seed, so online players see the same spots, and in PvP both castles get the same amount nearby.
+
 **v11.42: day and night, and a horse to ride**
 
 - The sun goes down and comes up again while you play. At night there are stars and a moon, and lanterns light up the towers, streets and castle gates.

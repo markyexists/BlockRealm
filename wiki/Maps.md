@@ -23,3 +23,7 @@ The solo game has 150 levels on 19 maps.
 | Whirlpool Bay | 127 to 134 | A stormy bay with a huge whirlpool in the middle and two more on the sides, ringed with sharp rocks. Whirlpools pull you in and spin you around. Buy boats to cross! |
 | Solar System | 135 to 142 | Planets floating in deep space around a blazing sun, joined by golden light bridges. The sun fires burning beams at the battlefield, and getting too close to it burns. |
 | Cosmic Star | 143 to 150 | A star-shaped island floating in space. The enemy castle hides behind three star-shaped walls you have to smash through, while a black hole pulls at everyone and blade planets circle around it. |
+
+## Wood, stone and ore
+
+Every map has trees, stone, iron, gold and crystal. From the second map on, some of everything is near your own castle. On the sea maps you can chop palm trees on land or dive for coral, which also gives wood.
