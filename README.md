@@ -41,6 +41,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v11.0**: **New characters.** Workers, soldiers, monsters, siege machines and flyers have new models, each with its own shape: 27 picked by the owner in the character lab and 34 more in the same style. Knees, elbows, capes, tails and three-part wings all move; there are new walks, swings, shield walls, wing flaps, glides, loops and rolls. The Battering Ram has a blue and white roof, and the bat looks like a bat. Every unit is one mesh moved by its joints on the graphics card, so big battles need about a third of the draw calls (`TTM`: `attach`, `step`, `limp`). The model sources are in `models/`; the same code sits in one block near the end of index.html, so change both. The heroes, pets, bosses and mythical animals still have their old models.
+
 **v11.11: the game and the website keep themselves up to date**
 
 - An open or installed game notices a new version. On the home screen it loads it by itself. In a battle it waits until you go back to the home screen.
