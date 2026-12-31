@@ -38,8 +38,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 | Build cannon | **8** |
 | Build mage | **9** |
 | Target an enemy | **Tab** (hold: let go) |
+| Ride your horse, or get off | **`** |
 
 ## Current version
+
+**v11.42: day and night, and a horse to ride**
+
+- The sun goes down and comes up again while you play. At night there are stars and a moon, and lanterns light up the towers, streets and castle gates.
+- A horse waits next to you in most realms. Walk up to it and press Ride the horse (on a computer, the key left of 1). It is much faster, and you can fight from the saddle. It follows you when you get off.
+- Hero Mode: a closed gate stops your shots. Climb the wall to shoot, or walk outside.
+
+For whoever works on this next: `TTDAY` (one day is 240 seconds; online it follows the clock, so everybody sees the same), `TTRIDE` and `TTGATE` near the end of index.html. Islands you sail or fly between have no horse, and space has no day.
 
 **v11.32: knockback**
 
