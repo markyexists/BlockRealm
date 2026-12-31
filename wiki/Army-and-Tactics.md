@@ -7,7 +7,7 @@ You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlo
 - **Follow:** the army walks with you in formation.
 - **Charge:** hits 40% harder for 6 seconds, then tires.
 - **Hold:** soldiers who stand still take about half the damage.
-- **Flank:** half the army holds, the other half follows you. Hits from behind do 50% more.
+- **Flank:** half the army holds, the other half follows you. Both halves get the same mix of troops. Hits from behind do 50% more and flash.
 
 ## Troops
 
@@ -36,6 +36,7 @@ You can have 16 soldiers, 4 siege machines and 6 workers. Better troops are unlo
 | Catapult | 100 | Lobs boulders at the enemy gate, castle and troops from far away. |
 | Battering Ram | 120 | Rolls to the enemy gate and smashes it open. |
 | Siege Tower | 180 | Rolls up to the enemy wall and drops 4 mercenaries inside. |
+| Trojan Horse | 280 | Looks like a gift, so the enemy pulls it inside their castle. Then 6 mercenaries jump out and open the gate. |
 | Seepers | 90 | Pour water into the dirt beside the enemy walls to soften the foundation: their castle takes 50% more damage, their gate protects it less, and the gate slowly crumbles. |
 | Necromancer | 140 | Casts poison bolts and raises fallen soldiers and monsters near it as skeletons that fight for you. |
 | War King | 300 | A mighty king who calls 2 minions to his side every few seconds (up to 6). |

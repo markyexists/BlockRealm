@@ -37,8 +37,11 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 | Build archer tower | **7** |
 | Build cannon | **8** |
 | Build mage | **9** |
+| Target an enemy | **Tab** (hold: let go) |
 
 ## Current version
+
+**v10.57**: Seven more things from the goals list. **Trojan Horse** (Army > Siege, 280 gold): the enemy takes it for a gift, leaves it alone and pulls it through the gate, then 6 mercenaries jump out and open the gate; it waits outside while a guard line stands (`TTHORSE`). **Targeting key:** Tab, or the TARGET button when enemies are near, picks an enemy; again for the next one, hold to let go. Hits, shots, auto fight and the camera stay on it, and its health shows with the other bars (`TTAIM`). **Hits from behind** flash with a star made of blocks (`TTBACK`). **Stamina:** the bar turns grey only when it is used up completely. Until then you can stop and run or dash again with what is left; a grey bar has to fill all the way first. **FLANK:** both halves get the same mix of troops, each kind in its own row; soldiers who join later go to the smaller half (`assign`, `evenOut`). **Nobody walks into walls:** passing heroes, enemies and soldiers go around trees, rocks, towers and walls (`TTNAV`), and the passing dragon really flies. **Flyers** attack in one piece, arms, wings and legs included, and so does your hero when flying or dashing. On sideways phones a full hotbar scrolls instead of covering the Hit button.
 
 **v10.47**: One look for every menu. Gold is the main button of a screen, red is attacking or danger, blue is what is picked, and everything else is cream; small buttons have rounded corners. **Home:** your name and Sign In at the top, Continue starts your saved level right away, and the other buttons are sorted into Your Hero and Community. **Settings:** a gear button with graphics, music, sounds, language, keys, full screen and credits. **Barracks, Defenses and Powers:** tabs, small cards, and a details panel with the Hire, Build or Cast button. Tap a card to see it, then use the button. **Battle:** Hit is the biggest button. On a computer the army orders are always open at the bottom left. The code is the last module in index.html (`ui47` styles, `TTDOCK`, `TTSETT`, `TTSHOPEL`).
 

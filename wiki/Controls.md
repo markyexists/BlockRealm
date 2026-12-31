@@ -6,10 +6,10 @@ You can change every key in Pause > Controls.
 |---|---|
 | W A S D or arrows | Move |
 | Click, F, J or Enter | Attack |
-| Shift or R | Run |
+| Shift or R | Run (not while your stamina bar is grey) |
 | Space | Jump |
 | Q and E | Dodge |
-| W twice | Dash |
+| W twice | Dash (not while your stamina bar is grey) |
 | 1 to 4 | Pick a weapon |
 | 5 to 9 | Build walls, barricades and towers |
 | H, G, P | Army, Defenses, Powers |
@@ -17,6 +17,7 @@ You can change every key in Pause > Controls.
 | M | Map |
 | 0 | Army orders |
 | N | Attack now |
+| Tab | Target an enemy. Again: the next one. Hold: let go |
 | U | Upgrade what you stand next to |
 | T | Talk to a passing hero |
 | Esc | Close a menu, or pause |
