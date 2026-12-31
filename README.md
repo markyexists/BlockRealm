@@ -41,6 +41,8 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v10.89**: **You are always your hero.** Turning into one of your own soldiers is gone: the button next to a soldier, the ` key, "Play as this" in the Lines panel, and the side quest One of Us. Your skins, weapons and hero class matter again.
+
 **v10.88: the medieval look, and an army that thinks for itself**
 
 - Every menu now has a stone frame around parchment, wooden boards behind the buttons, and vines in the corners and on the big buttons.
