@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v13.24</title>
+<title>Tower Tantrum v13.34</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -1327,7 +1327,7 @@ function computeFlow(F,[cx,cz],team,extra){F.fill(1e9);const H=[];
   for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.max(Math.abs(dx),Math.abs(dz))==2){const i=(cz+dz)*N+cx+dx;if(!(blockT[i]&1)&&i!=extra){F[i]=0;push(0,i)}}
   while(H.length){const[d,i]=pop();if(d>F[i]+1e-3)continue;const x=i%N,z=i/N|0;
     for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N)continue;const j=nz*N+nx;if((blockT[j]&1)||j==extra)continue;const w=wallF[j];
-      const nd=d+(road[j]?1:1.35)+(w&&w!=5&&wallTeam(w)!=team?6:0);if(nd<F[j]){F[j]=nd;push(nd,j)}}}}
+      const nd=d+(road[j]?1:1.35)+(blockT[j]==2?5:0)+(window.TTSOL?TTSOL.cost(j):0)+(w&&w!=5&&wallTeam(w)!=team?6:0);if(nd<F[j]){F[j]=nd;push(nd,j)}}}}
 function nextTile(F,i){const x=i%N,z=i/N|0;let bi=-1,bd=F[i];
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N)continue;const j=nz*N+nx;
     if(dx&&dz&&(F[z*N+nx]>=1e9||F[nz*N+x]>=1e9||wallF[z*N+nx]||wallF[nz*N+x]))continue;const f=F[j]+(dx&&dz?.4:0);if(f<bd){bd=f;bi=j}}return bi}
@@ -6374,7 +6374,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v13.24</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v13.34</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -7337,7 +7337,7 @@ function hold(u){if(u.dead||u.player||u.fly||u.civ||u.cv||u.remote||u.pup||u.wan
   if(d<4&&d>1e-6&&!at(u,ox,oz)){const n=Math.ceil(d/.2);let x=ox,z=oz;for(let i=0;i<n;i++){const sx=dx/n,sz=dz/n;if(!at(u,x+sx,z+sz)){x+=sx;z+=sz}else if(!at(u,x+sx,z))x+=sx;else if(!at(u,x,z+sz))z+=sz;else break}u.x=x;u.z=z}}
  out(u);if(KEEP.on)keepCollide(u);if(at(u,u.x,u.z)){if(ox!=null&&!at(u,ox,oz)&&Math.hypot(u.x-ox,u.z-oz)<4){u.x=ox;u.z=oz}else free(u)}
  u.bx=u.x;u.bz=u.z;if(u.g){u.g.position.x=u.x;u.g.position.z=u.z}}
-{const _s=step;step=function(){const r=_s.apply(this,arguments);apart();for(const u of units)hold(u);return r}}
+{const _s=step;step=function(dt){const r=_s.apply(this,arguments);apart();if(window.TTSOL)TTSOL.tick(dt);for(const u of units)hold(u);return r}}
 {const _s=startBattle;startBattle=function(){const r=_s.apply(this,arguments);for(const u of units)u.pw=null;return r}}
 /* walking around walls: when the straight line is blocked, follow a path through the gate */
 const STAY={stay:1};let Q=null;
@@ -10526,6 +10526,48 @@ $('go').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="t
 {const _d=drink;drink=function(){const n=()=>Object.values(POTN).reduce((a,b)=>a+(+b||0),0),a=n(),r=_d.apply(this,arguments);if(P&&n()<a)P._drk=time;return r}}
 /* v13.24: the Leviathan is gone. Whoever bought it gets the XP back */
 {const back=()=>{if(PS.own&&PS.own.m_g_water){delete PS.own.m_g_water;PS.xp+=2000;setTimeout(savePS,800);return true}},_s=setPS;setPS=function(){const r=_s.apply(this,arguments);back();return r};if(back())setTimeout(()=>msg('The Leviathan left the game. You got your 2000 XP back.','good'),2500)}
+/* ---------- v13.34: nobody walks through things. TTSOL makes props, moving machines, saw blades, towers and bodies solid.
+   grid: a fine picture (4 x 4 cells in a block) of everything on the map that stands on the ground and is at least as high as a person. It is made from the real models, a little in every step.
+   movers: the moving machines, as turned boxes that follow the real model ---------- */
+const SOL=window.TTSOL=(()=>{
+const S=4,V=()=>new THREE.Vector3(),a=V(),b=V(),c=V(),mi=new THREE.Matrix4(),mq=new THREE.Matrix4();let H=null,FL=null,W=0,job=null,key=null,wait=0,MV=[],old=null,cnt=0;
+const walks=u=>!u.dead&&!u.fly&&!u.civ&&!u.cv&&!u.sea&&!u.blink&&!(u.player&&(u.flyT>0||u.hover||u.swing))&&!(u.wander)&&u.kind!='kraken';
+/* what may be solid: no people, towers, castles, walls or things you can chop */
+function list(){const skip=new Set(),L=[],add=o=>o&&o.traverse&&o.traverse(q=>skip.add(q));for(const u of units){add(u.g);add(u.bar)}for(const t of towers)add(t.g);for(const q of[KEEP.g,castleP.g,castleE.g,wP,wS,wC,wCe,wB,...Object.values(gateM||{}),...TTXM.X.mv.map(m=>m[0]),...SAWS.map(s=>s.grp)])add(q);
+ /* only the land itself: no horse, no shops, no gifts */const go=o=>{if(!o.visible||skip.has(o))return;if(o.isMesh&&!o.isSkinnedMesh&&o.geometry&&o.geometry.attributes.position&&!(o.material&&(o.material.transparent||o.material.depthTest===false)))L.push([o,o.matrixWorld.clone()]);for(const q of o.children)go(q)};for(const o of scene.children)if(o===zGrp||o.isInstancedMesh)go(o);return L}
+function*scan(){const L=list(),Q=new Uint8Array(W*W);yield;let n=0;for(const[o,m0]of L){if(!o.parent||!m0.equals(o.matrixWorld))continue;/* it moves, so it is no wall */const p=o.geometry.attributes.position,ix=o.geometry.index,N3=ix?ix.count:p.count,K=o.isInstancedMesh?o.count:1,g=j=>ix?ix.getX(j):j;
+  for(let k=0;k<K;k++){mi.copy(m0);if(o.isInstancedMesh){o.getMatrixAt(k,mq);mi.multiply(mq)}for(let i=0;i+2<N3;i+=3){if(++n%700==0)yield;a.fromBufferAttribute(p,g(i)).applyMatrix4(mi);b.fromBufferAttribute(p,g(i+1)).applyMatrix4(mi);c.fromBufferAttribute(p,g(i+2)).applyMatrix4(mi);
+   if(Math.min(a.y,b.y,c.y)>1.8||Math.max(a.y,b.y,c.y)<.35||Math.max(a.x,b.x,c.x)<0||Math.min(a.x,b.x,c.x)>N||Math.max(a.z,b.z,c.z)<0||Math.min(a.z,b.z,c.z)>N)continue;const d=Math.max(a.distanceTo(b),a.distanceTo(c),b.distanceTo(c));if(d>60)continue;const m=Math.ceil(d/.22)+1;
+   for(let s=0;s<=m;s++)for(let t=0;t<=m-s;t++){const u=s/m,v=t/m,w=1-u-v,y=a.y*w+b.y*u+c.y*v;if(y<.35||y>1.8)continue;const x=(a.x*w+b.x*u+c.x*v)*S|0,z=(a.z*w+b.z*u+c.z*v)*S|0;if(x>=0&&z>=0&&x<W&&z<W)Q[z*W+x]|=y<1?1:y>1.35?2:0}}}}
+ yield;/* the road, the castles and the things you can chop stay free */for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(road[i]||terr[i]||ZT[i]==1||ZT[i]==2||nearCastle(x,z,4)||MOAT[i]||cheb(x,z,TABLE[0],TABLE[1])<2)for(let q=0;q<S;q++)Q.fill(0,(z*S+q)*W+x*S,(z*S+q)*W+x*S+S)}
+ for(const q of nodes){const r=5;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=(q.x*S|0)+i,z=(q.z*S|0)+j;if(x>=0&&z>=0&&x<W&&z<W)Q[z*W+x]=0}}yield;
+ /* pieces: keep what reaches up to the chest. Grass, flowers, stones and nuts are low, so people step over them */
+ const R=new Uint8Array(W*W),st=[];for(let i=0;i<Q.length;i++){if(!(i%40000))yield;if(!(Q[i]&1)||R[i])continue;st.length=0;st.push(i);R[i]=2;const P2=[i];let hi=0;while(st.length){const j=st.pop();if(Q[j]&2)hi++;const x=j%W;for(const k of[x?j-1:-1,x<W-1?j+1:-1,j-W,j+W])if(k>=0&&k<Q.length&&Q[k]&1&&!R[k]){R[k]=2;st.push(k);P2.push(k)}}if(hi)for(const j of P2)R[j]=1}
+ for(let i=0;i<R.length;i++)if(R[i]!=1)R[i]=0;yield;/* how full every block is, so that paths go around */const F=new Uint8Array(NN);for(let z=0;z<N;z++)for(let x=0;x<N;x++){let n=0;for(let j=0;j<S;j++)for(let i=0;i<S;i++)n+=R[(z*S+j)*W+x*S+i];F[z*N+x]=n>7?30:n>2?12:n?1:0}H=R;FL=F;flowDirty=true}
+/* moving machines: real parts that reach the ground and are not the size of a house */
+function movers(){MV=[];for(const m of TTXM.X.mv){const G=m[0];G.traverse(o=>{if(!o.isMesh||o.material!==MA)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const B=o.geometry.boundingBox,x=B.max.x-B.min.x,z=B.max.z-B.min.z,y=B.max.y-B.min.y;if(y<.55||Math.min(x,z)<.5||Math.max(x,z)>20||Math.min(x,z)>4.2)return;MV.push({o,G,B,hx:x/2,hz:z/2})})}}
+const slide=(u,nx,nz,k)=>{if(u.player)return;const vx=u.vx||0,vz=u.vz||0,sp=Math.hypot(vx,vz);if(sp<.2||-(vx*nx+vz*nz)/sp<.15)return;const tx=-nz,tz=nx,s2=vx*tx+vz*tz;if(u.sgF>time){}else if(Math.abs(s2)>.2*sp)u.sg=Math.sign(s2);else if(!u.sg||time>(u.sgT||0)){u.sg=(u.off||0)*10%2>1?1:-1}u.sgT=time+1.5;u.x+=tx*u.sg*k;u.z+=tz*u.sg*k};
+/* a piece of wood from the picture: push away from the cells that touch the body */
+function props(u,dt){if(!H)return;const r=Math.min(u.rad||.3,.42),R=Math.ceil(r*S),X=u.x*S,Z=u.z*S;let n=0,px=0,pz=0,deep=0;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const x=(X|0)+i,z=(Z|0)+j;if(x<0||z<0||x>=W||z>=W||!H[z*W+x])continue;const dx=X-x-.5,dz=Z-z-.5,d=Math.hypot(dx,dz)/S;if(d>r)continue;const w=r-d;n++;px+=dx/S/(d+.05)*w;pz+=dz/S/(d+.05)*w;if(w>deep)deep=w}
+ if(!n)return;let l=Math.hypot(px,pz);if(l<.01){px=u.x-(u.bx??u.x-.1);pz=u.z-(u.bz??u.z);l=Math.hypot(px,pz)||1;px=-px;pz=-pz}const nx=px/l,nz=pz/l,q=Math.min(deep,.12);u.x+=nx*q;u.z+=nz*q;slide(u,nx,nz,(u.spd||3)*dt*.9);u._tch=time}
+/* a turned box of a machine, in the plane of the ground */
+function boxes(u,dt){for(const m of MV){if(!m.on)continue;const dx=u.x-m.x,dz=u.z-m.z;if(Math.abs(dx)+Math.abs(dz)>(m.hx+m.hz)*1.5*m.s+1.5)continue;const r=Math.min(u.rad||.3,.6),lx=dx*m.c-dz*m.n,lz=dx*m.n+dz*m.c,ex=m.hx*m.s+r-Math.abs(lx),ez=m.hz*m.s+r-Math.abs(lz);if(ex<=0||ez<=0)continue;let ax=0,az=0;if(ex<ez)ax=(lx<0?-1:1)*Math.min(ex,.3);else az=(lz<0?-1:1)*Math.min(ez,.3);u.x+=ax*m.c+az*m.n;u.z+=-ax*m.n+az*m.c;u._tch=time}}
+/* the sliding saws: flat discs. Whoever runs into one is stopped, cut, and has to go around it */
+function saws(u,dt){for(const q of SAWS){const r=Math.min(u.rad||.3,.6),h=q.R*.92,dz=u.z-q.cz;if(Math.abs(dz)>r+1.2)continue;const ax=Math.max(q.x-h,Math.min(q.x+h,u.x)),dx=u.x-ax,w=.2+r;if(Math.abs(dx)>=w)continue;const side=Math.sign((u.bz??u.z)-q.cz)||Math.sign(dz)||1,past=Math.sign(dz)!=side&&Math.abs(dz)<1.2;if(Math.abs(dz)>=w&&!past)continue;if(Math.abs(dx)>.01&&!past){const d=Math.hypot(dx,dz);if(d>=w)continue;u.x=ax+dx/d*w;u.z=q.cz+dz/d*w}else u.z=q.cz+side*w;
+  /* go around: to the side the saw comes from */if(!u.player){const v=Math.cos(time*q.sp+q.ph)*q.sp;u.sg2=Math.abs(v)>.15?-Math.sign(v):Math.sign(u.x-q.x)||1;if(Math.hypot(u.vx||0,u.vz||0)>.2)u.x+=u.sg2*(u.spd||3)*dt*.9}u._tch=time}}
+/* towers stop enemies and giants too */
+function tows(u,dt){for(const t of towers){if(t.trap||t.dead||(t.team==u.team||HIRE[u.kind])&&!u.boss&&!u.king)continue;const r=t.r+Math.min(u.rad||.3,.55)*.9,dx=u.x-t.x,dz=u.z-t.z;if(Math.abs(dx)>r||Math.abs(dz)>r)continue;const d=Math.hypot(dx,dz);if(d>=r)continue;const nx=d>.01?dx/d:1,nz=d>.01?dz/d:0,q=Math.min(r-d,.2);u.x+=nx*q;u.z+=nz*q;slide(u,nx,nz,(u.spd||3)*dt*1.1);u._tch=time}}
+/* whoever is stuck for a while may slip through once, so that no battle ever hangs */
+function stuck(u,dt){if(u.player||u.team!='e'||!(u._tch>time-.3)||Math.hypot(u.vx||0,u.vz||0)<.3||u.stunT>0){if(!(u._tch>time-.6)){u.stk=0;u.stx=null}return}if(u.stx==null||Math.hypot(u.x-u.stx,u.z-u.stz)>1.1){u.stx=u.x;u.stz=u.z;u.stk=0}else if((u.stk+=dt)>1.3&&!(u.sgF>time-3)){/* first try the other way around */u.sg=-(u.sg||1);u.sgF=time+1.8}else if(u.stk>3.8){u.stk=0;u.stx=null;u.gn=(u.gn||0)+1;u.gho=time+.5+.6*Math.min(5,u.gn);cnt++}}
+function body(u,dt){if(!walks(u)||u.remote||u.pup||(u.y||0)>1.1||KEEP.on&&u.y>.3)return;if(u.gho>time)return;if(!u.siege){props(u,dt);boxes(u,dt);tows(u,dt)}if((u.y||0)<1.6&&SAWS.length)saws(u,dt);stuck(u,dt)}
+/* bodies: two people never stand in the same place. Heavy ones push light ones */
+const B=new Map();function crowd(){const L=[];for(const u of units)if(!u.dead&&u.team&&!u.civ&&!u.cv&&!u.siege&&!u.remote&&!u.pup&&!u.wander&&!u.sea&&!(u.gho>time)&&u.kind!='kraken'&&!(KEEP.on&&u.y>.3))L.push(u);B.clear();for(const u of L){const k=(u.x/2|0)*1000+(u.z/2|0);let q=B.get(k);if(!q)B.set(k,q=[]);q.push(u);u.ck=k}
+ for(const u of L)for(const o of[0,1,999,1000,1001]){const q=B.get(u.ck+o);if(!q)continue;for(const v of q){if(o==0&&!(v.nid>u.nid)||v===u)continue;if(HIRE[u.kind]&&HIRE[v.kind]&&u.team==v.team||!!u.fly!=!!v.fly||Math.abs((u.y||0)-(v.y||0))>1.2)continue;const ra=Math.min(u.rad||.3,1.1),rb=Math.min(v.rad||.3,1.1),rr=(ra+rb)*(u.team==v.team?.92:.8),dx=v.x-u.x,dz=v.z-u.z;if(Math.abs(dx)>rr||Math.abs(dz)>rr)continue;const d=Math.hypot(dx,dz);if(d>=rr)continue;const nx=d>.01?dx/d:Math.cos(u.nid||0),nz=d>.01?dz/d:Math.sin(u.nid||0),p=Math.min(.07,(rr-d)*.5),ma=u.player?40:u.boss||u.king?9:ra*ra,mb=v.player?40:v.boss||v.king?9:rb*rb,f=mb/(ma+mb);u.x-=nx*p*2*f;u.z-=nz*p*2*f;v.x+=nx*p*2*(1-f);v.z+=nz*p*2*(1-f)}}}
+function tick(dt){if(ARCH||state!='play')return;const k=curMap+'|'+N+'|'+(ISL&&ISL.seed||0)+'|'+zGrp.uuid+'|'+zGrp.children.length;if(k!==key){key=k;H=null;if(FL)flowDirty=true;FL=null;job=null;W=N*S;wait=1.2;movers()}
+ if(wait>0){if((wait-=dt)<=0)job=scan()}else if(job){const t=performance.now();while(performance.now()-t<3)if(job.next().done){job=null;break}}
+ for(const m of MV){const e=m.o.matrixWorld.elements;m.on=m.G.visible&&m.G.parent;if(!m.on)continue;a.set((m.B.min.x+m.B.max.x)/2,(m.B.min.y+m.B.max.y)/2,(m.B.min.z+m.B.max.z)/2).applyMatrix4(m.o.matrixWorld);m.s=Math.hypot(e[0],e[1],e[2]);const hy=(m.B.max.y-m.B.min.y)/2*m.s;if(a.y-hy>1||a.y+hy<.6){m.on=false;continue}m.x=a.x;m.z=a.z;const l=Math.hypot(e[8],e[10])||1;m.n=e[8]/l;m.c=e[10]/l}
+ if(isGuest()){if(P&&!P.dead)body(P,dt);return}for(const u of units)body(u,dt);crowd()}
+return{tick,cost:j=>FL?FL[j]:0,body,get H(){return H},get MV(){return MV},get cnt(){return cnt},S}})();
 syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(loop);window.TTFIRST&&TTFIRST.boot();
 }
 }

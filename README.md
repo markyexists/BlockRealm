@@ -42,6 +42,15 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.34: enemies cannot walk through things anymore**
+
+- Saw blades are solid. Whoever runs into one gets cut, pushed away, and has to go around it. The long spinning blade in the middle of the Sawblade Fields sweeps everybody in its way.
+- Enemies walk around houses, rocks, lamps, big mushrooms and machines on every map, and around your towers. Bosses do too.
+- Enemies do not stand inside each other, your soldiers or you. Big ones push small ones aside.
+- The same rules count for your hero and your soldiers.
+
+For whoever changes it: `TTSOL` does this. `scan()` makes a fine grid of everything solid from the real models when a map starts (a little in every step). `movers()` turns the moving machines of a map into boxes. `saws()`, `tows()` and `crowd()` handle saws, towers and bodies. `cost()` makes the enemy path go around solid things. An enemy that is stuck for about 4 seconds may slip through (`u.gho`), so that no battle can hang.
+
 **v13.24: new moves for everybody**
 
 - Every hero jumps in his own way: the Knight leaps with his sword high, the Paladin lands on one knee, the Ranger does a front flip, the Mage is pushed up by a spell, and the Falcon Knight dives head first.

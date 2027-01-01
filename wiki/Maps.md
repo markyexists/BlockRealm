@@ -48,3 +48,5 @@ Every map has trees, stone, iron, gold and crystal. From the second map on, some
 ## Trophies
 
 Every map you beat gives you its own trophy. There are 27: one for each of the 19 story maps, and one for each of the 8 New Maps. Story trophies are gold. On the New Maps, Easy gives bronze, Medium gives silver and Hard gives gold. Press **Trophies** on the home screen to see them.
+
+Nobody can walk through saw blades, houses, rocks, machines or towers. Enemies have to go around them.
