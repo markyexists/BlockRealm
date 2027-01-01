@@ -42,6 +42,15 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.53: a Sandbox to test your defenses, and better online games**
+
+- New mode under Solo: the Sandbox. Everything is free and your castle can't fall. Pick any enemy, how many, how strong and where they start, and see which tower does the most damage. You earn no XP there.
+- Online you can play on every map. The host picks it before the game starts.
+- When the host leaves a co-op game, the game goes on. The player who joined first is the new host, and everybody keeps their gold, towers and soldiers.
+- If your connection drops for a moment while you host, you join your own game again.
+
+For whoever changes it: the Sandbox is `TTSBX` just before the game starts at the end of index.html. It runs as a custom level without waves (`TTCUST.d.sbx`). The map for online games is `oMap`. A new host is made in `takeover` and `becomeHost` next to `guestRead`: guests keep the host's list of players (`h.ac`, in the order they joined), `hn` counts the hosts of a game, and `h.ow` says whose soldiers are whose. A PvP match still ends when the host leaves.
+
 **v12.43: the weapons you picked**
 
 - 36 weapons have a new look with more detail. Many have moving parts: the flail swings on its chain, the Fire Staff has a real fire in its cage, and the Sunfire Sword burns.
