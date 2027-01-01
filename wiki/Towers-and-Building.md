@@ -35,4 +35,4 @@ Two kinds of towers hitting the same enemy do 30% more damage.
 
 ## Upgrades
 
-Walk up to a tower and press Upgrade. Towers go up to level 5, and every level adds new parts: timber and torches, corner turrets, royal banners, and at level 5 a ring of floating stones. Upgrades cost gold. From level 6 of the solo game on, and in all other modes, they also cost materials, such as wood and stone for an archer tower.
+Walk up to a tower and press Upgrade. Level 2 is open from the start. Levels 3, 4 and 5 are unlocked with XP in the Armory (Your Army, then Towers), for each kind of tower. Towers go up to level 5, and every level adds new parts: timber and torches, corner turrets, royal banners, and at level 5 a ring of floating stones. Upgrades cost gold. From level 6 of the solo game on, and in all other modes, they also cost materials, such as wood and stone for an archer tower.

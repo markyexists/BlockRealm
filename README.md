@@ -42,6 +42,23 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.44: stronger soldiers, rowing boats, and Chinese**
+
+- Every soldier, worker and siege machine has 5 levels now. Buy them with XP in the Armory (Your Army, then Troops). Each level gives 12% more health and damage.
+- Tower levels 3, 4 and 5 are unlocked with XP in the Armory (Your Army, then Towers). Level 2 is free. In a battle an upgrade still costs gold and materials.
+- Lumberjacks and miners have six new upgrades in the Barracks: bigger baskets, faster boots, trees that grow back sooner, mine carts and lucky crystals.
+- On the sea everybody sits in a real rowing boat and rows with two oars. Your boats are blue, and the enemies have red ones.
+- You have a limited number of boats. One soldier sits in each, and the others wait on the beach until one is back. Buy up to 10.
+- The big waves in Whirlpool Bay throw you back when you run into them.
+- The horse is on every map. It swims through the sea, it is faster, and your hits do 30% more damage while you ride.
+- The saws in Sawblade Fields only hurt you and your army. Enemies still go around them, but they don't get cut.
+- The Ranger takes an arrow out of his quiver before every shot.
+- The pictures of all characters show the whole body. Nothing is cut off anymore.
+- The game speaks Chinese (中文). The story is still in English, like in Spanish and French.
+- Fixed: on phones, the buttons for Troops, Towers and Powers in the Armory were hidden.
+
+For whoever changes it: look for `v13.44` near the end of index.html. `TTLVL` has the levels. They are normal Armory entries (`tl_<soldier>_<1-5>` and `tu_<tower>_<3-5>`), and guests send their soldier levels as `tl` in an online game. Levels made by players and the Sandbox allow all tower levels. `TTBOATS` counts the boats, `_seat` says who sits in one, and `mkBoat` draws them. The horse in the water is `TTRIDE.wet`. A new line of text needs an entry in `L10N.es`, `L10N.fr` and `L10N.zh`.
+
 **v13.34: enemies cannot walk through things anymore**
 
 - Saw blades are solid. Whoever runs into one gets cut, pushed away, and has to go around it. The long spinning blade in the middle of the Sawblade Fields sweeps everybody in its way.

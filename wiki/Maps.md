@@ -10,7 +10,7 @@ The solo game has 150 levels on 19 maps.
 | Endless Ocean | 25 to 31 | A dark, deep sea with small islands. A giant kraken lives in the middle and grabs boats with its arms. Hit the arm three times to get free! |
 | Lava Falls | 32 to 38 | One huge volcano with lava running down its sides. Every two minutes it explodes! Run into a stone shelter and the fire rocks cannot hurt you. |
 | Chained Sky | 39 to 46 | Sky islands with waterfalls, held together by chains. Fly with feather wings, but watch how tired they get. Stand in the old temple and they are fresh again! |
-| Sawblade Fields | 47 to 54 | An iron floor full of turning gears. Stand on a gear and it carries you around. Giant saws slide back and forth, and a huge blade spins in the middle. Jump over it! |
+| Sawblade Fields | 47 to 54 | An iron floor full of turning gears. Stand on a gear and it carries you around. Giant saws slide back and forth, and a huge blade spins in the middle. They only hurt you and your army! |
 | Fireball Gauntlet | 55 to 62 | A burning village between two rows of catapults. Dodge the fireballs! Four catapults in the middle are free: stand next to one and it shoots at your enemies. |
 | Frozen Isles | 63 to 70 | A snowy Viking village at the foot of the ice mountains. Everything slides! If you stay in the cold too long you get slow, so warm up at a fire. |
 | Bouncy Clouds | 71 to 78 | A golden cloud palace with rainbow bridges. The clouds are bouncy, and a rainbow throws you up high so you can glide down slowly. |
@@ -43,7 +43,13 @@ You can also pick them online, in the Sandbox and in the level editor.
 
 ## Wood, stone and ore
 
-Every map has trees, stone, iron, gold and crystal. From the second map on, some of everything is near your own castle. On the sea maps you can chop palm trees on land or dive for coral, which also gives wood.
+Every map has trees, stone, iron, gold and crystal. From the second map on, some of everything is near your own castle. Your horse is on every map. It swims on the sea maps and waits for you on land on the sky maps.
+
+## Boats
+
+On the sea maps everybody rows a boat. You get yours for free. Your soldiers need boats too: buy them with the button at the top. One soldier sits in each boat, and the others wait on the beach until one is back. You start with 4 and can have up to 10.
+
+On the sea maps you can chop palm trees on land or dive for coral, which also gives wood.
 
 ## Trophies
 

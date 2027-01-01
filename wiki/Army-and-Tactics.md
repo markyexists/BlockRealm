@@ -13,6 +13,10 @@ The army follows you in formation and attacks the enemy castle together with you
 - **Stand still to brace:** on Follow, when danger is close and you stop walking, your soldiers stop too and take about half the damage. Walk on and they follow you again. This is how you stop a cavalry charge: Spearmen in front, then stand still.
 - **Flank:** open **Lines** and press **Flank attack** (key 0). Half the army holds, the other half follows you. Against a line of pikes, that half runs around the side by itself. Press it again to call everybody back. Both halves get the same mix of troops. Hits from behind do 50% more and flash.
 
+## Levels
+
+Every soldier, worker and siege machine has 5 levels. Buy them with XP in the Armory (Your Army, then Troops). Each level gives 12% more health and damage, and you keep them forever. Workers also work 10% faster with every level. In the Barracks you can buy more upgrades for lumberjacks and miners with gold.
+
 ## Troops
 
 | Name | Gold | What they do |
