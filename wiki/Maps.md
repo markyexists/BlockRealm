@@ -4,25 +4,25 @@ The solo game has 150 levels on 19 maps.
 
 | Map | Levels | About |
 |---|---|---|
-| Green Meadow | 1 to 10 | The classic island. Learn to gather, build and fight. |
-| Lazy River | 11 to 17 | A slow river loops all the way around the middle of the island. Anyone who steps in floats on an inner tube and drifts with the current. Use the bridges to cross fast. |
-| Poison Swamp | 18 to 24 | Puddles of poison everywhere hurt anyone who steps in, and enemy hits poison you. |
-| Endless Ocean | 25 to 31 | Only two islands, yours and theirs. Sail your boat, dive down to sea coral for wood, and build boats for your troops. |
-| Lava Falls | 32 to 38 | Giant volcanoes bubble around the edge, lava rivers cut across the land and lava bombs rain from the sky. Only the road bridges are safe. |
-| Chained Sky | 39 to 46 | Floating islands linked by chains you cannot walk on. Fly with feather wings, but watch how tired they get. Buy wings for your troops. |
-| Sawblade Fields | 47 to 54 | Nine giant saw blades slide back and forth across the battlefield. Time your moves! |
-| Fireball Gauntlet | 55 to 62 | Fire cannons on both sides shoot fireballs across the field. Dodge them! |
-| Frozen Isles | 63 to 70 | Icy islands high on a jagged frozen mountain, joined by narrow ice bridges. Everything slides, and giant icicles fall from the sky. Watch for their shadows! |
-| Bouncy Clouds | 71 to 78 | Puffy cloud islands tied together with rope bridges. The clouds are bouncy: everyone bounces, and the higher you fall the higher you bounce! |
-| Aztec Ruins | 79 to 86 | Crumbling ruins of a forgotten empire, swallowed by the jungle. A moss-covered pyramid still guards the middle, and its stone heads still shoot poison darts. |
+| Green Meadow | 1 to 10 | A green island with a small village, farms and a windmill. After every battle the villagers give you gold for each house that is safe. |
+| Lazy River | 11 to 17 | A jungle river loops around the middle of the map. You float on a tube if you fall in, but watch out: crocodiles live in the river and they bite! |
+| Poison Swamp | 18 to 24 | A witch swamp with crooked huts. Poison puddles hurt you, but the bubbling pots give you a surprise drink: strong, fast, healthy... or yuck! |
+| Endless Ocean | 25 to 31 | A dark, deep sea with small islands. A giant kraken lives in the middle and grabs boats with its arms. Hit the arm three times to get free! |
+| Lava Falls | 32 to 38 | One huge volcano with lava running down its sides. Every two minutes it explodes! Run into a stone shelter and the fire rocks cannot hurt you. |
+| Chained Sky | 39 to 46 | Sky islands with waterfalls, held together by chains. Fly with feather wings, but watch how tired they get. Stand in the old temple and they are fresh again! |
+| Sawblade Fields | 47 to 54 | An iron floor full of turning gears. Stand on a gear and it carries you around. Giant saws slide back and forth, and a huge blade spins in the middle. Jump over it! |
+| Fireball Gauntlet | 55 to 62 | A burning village between two rows of catapults. Dodge the fireballs! Four catapults in the middle are free: stand next to one and it shoots at your enemies. |
+| Frozen Isles | 63 to 70 | A snowy Viking village at the foot of the ice mountains. Everything slides! If you stay in the cold too long you get slow, so warm up at a fire. |
+| Bouncy Clouds | 71 to 78 | A golden cloud palace with rainbow bridges. The clouds are bouncy, and a rainbow throws you up high so you can glide down slowly. |
+| Aztec Ruins | 79 to 86 | A sunken jungle city with canals. A giant stone snake swims through the water and bites everyone it finds. The old pyramid still shoots poison darts! |
 | Giant Treehouse | 87 to 94 | The whole battlefield is one gigantic tree. Platforms sit on its branches around the trunk, and you swing between them on vines. Do not fall! |
-| Upside-Down City | 95 to 102 | The whole battlefield is a giant floating cube covered in city buildings. Walk off any edge and you walk onto the next side: gravity always pulls you toward the side you are on. The enemy castle is around the corner! |
-| Spider Web | 103 to 110 | A giant spider web stretched over a bottomless pit, with a red spider nest in the middle. The sticky threads slow everyone down, and giant spiders crawl out to attack. |
-| Giant Flower | 111 to 118 | A gigantic flower grows in the middle of the field. Its long leaves wall off the battlefield, and its glowing green pod puffs out clouds of poison pollen. |
-| The Labyrinth | 119 to 126 | A huge stone maze fills the battlefield. Enemies have to find their way through it, and so do you. Lead your army well! |
-| Whirlpool Bay | 127 to 134 | A stormy bay with a huge whirlpool in the middle and two more on the sides, ringed with sharp rocks. Whirlpools pull you in and spin you around. Buy boats to cross! |
-| Solar System | 135 to 142 | Planets floating in deep space around a blazing sun, joined by golden light bridges. The sun fires burning beams at the battlefield, and getting too close to it burns. |
-| Cosmic Star | 143 to 150 | A star-shaped island floating in space. The enemy castle hides behind three star-shaped walls you have to smash through, while a black hole pulls at everyone and blade planets circle around it. |
+| Upside-Down City | 95 to 102 | A night city on a giant floating cube. Walk over an edge and you walk on the next side. Step on a blue stair and it takes you to another side, but the stairs change every minute! |
+| Spider Web | 103 to 110 | A purple crystal cave with a giant web over a deep hole. The glowing threads are trampolines, the dark threads are sticky. The spider queen waits in the middle! |
+| Giant Flower | 111 to 118 | A wild garden full of hungry plants. They snap at everyone who comes close. When a plant eats an enemy, it sleeps for a while. |
+| The Labyrinth | 119 to 126 | A magic maze. The blue walls sink into the ground and come back up, so there is always a new way. Lead your army well! |
+| Whirlpool Bay | 127 to 134 | A sea monster sits in the middle of a giant whirlpool. Big waves roll over the bay and push your boat. Touch a barrel and it flies to the monster: a full monster sleeps! |
+| Solar System | 135 to 142 | A field of flying rocks and crystals around a burning sun. Jump on a moving rock and ride it to the next island. Watch out for the comets! |
+| Cosmic Star | 143 to 150 | A broken star around a giant black hole. It pulls everyone in, and pieces of the star fall into it too. The enemy castle hides behind three star walls, and blade planets circle around. |
 
 ## New Maps
 

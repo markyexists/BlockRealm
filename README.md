@@ -42,6 +42,21 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.84: all the story maps are rebuilt**
+
+- 18 story maps have a new look and a new surprise, and the Giant Treehouse has better colors, flowers and lanterns.
+- Green Meadow has a village now. After every battle you get gold for each house that is safe.
+- Look out for crocodiles in the Lazy River, a giant kraken in the Endless Ocean, and a stone snake in the Aztec Ruins.
+- The volcano in Lava Falls explodes every two minutes. Run into a stone shelter!
+- Sawblade Fields has gears that carry you around, and Fireball Gauntlet has four free catapults.
+- Frozen Isles is a Viking village. Warm up at a fire, or you get slow.
+- Rainbows and glowing spider threads throw you up into the air.
+- In the Upside-Down City, blue stairs take you to another side. In the Solar System you can ride flying rocks.
+- The blue walls of the Labyrinth sink and come back up.
+- Drink from the witch pots in the Poison Swamp, and feed barrels to the sea monster in Whirlpool Bay.
+
+For whoever changes it: look for `XU`. It has one entry for each story map, next to `XM` for the new maps: `t` (colors and text), `zone` (extra islands), `lay`, `draw` and `step`. Online, moving dangers use `clk()`, the clock of the host. Editor levels with their own ground and Hero Mode don't use `XU`.
+
 **v12.94: your account works on every device**
 
 - Sign in on any phone, tablet or computer and your levels, XP, unlocks, quests and trophies are there.
