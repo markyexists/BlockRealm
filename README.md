@@ -42,6 +42,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.84: the wardrobe, real pirates, and easy maps first**
+
+- New Wardrobe on the home screen: 40 new colors, 34 hats, 18 capes, 21 things for your back, 16 faces, 18 clothes and 12 trails. Some are free, some cost XP, and some you win by beating a map. Your friends see your outfit online.
+- Treasure Island is full of pirates now. Two big ships lie in the bays, and every 15 seconds a boat brings more. There are four kinds: Pirate, Pirate Archer, Pirate Bruiser and Pirate Captain.
+- Treasure Island is an easy map now: weaker enemies, a weaker enemy castle and more soldiers for you. It is the first of the New Maps.
+- The easy maps come first. We tested all 27 maps with the same army. Giant Flower, Spider Web, Frozen Isles and Fireball Gauntlet moved forward. Poison Swamp, Endless Ocean and Giant Treehouse moved back. You keep your level, your trophies and your story.
+- New players stay in the adventure until they beat Level 5. Then the home screen, multiplayer, new maps and the level editor open. If you have an account, you can sign in right away.
+- The snakes are gone. Wolves run with the goblins now, and a stone crocodile swims in the Aztec Ruins.
+
+For whoever changes it: look for `v13.84`. `CAMP` is the order of the maps and `CAMP_V1` the one before; `migOrd` changes old saves, also in `TTACC.merge`. `TTDRESS` has all items (blocks on the hero's joints), `TTWARD` the window, `PS.look` what you wear. Online the look is sent as numbers (`TTDRESS.pack`), so new items go at the end of their list. `TTL5.on()` is true while a new player has to finish Level 5 (`PS.l5`). The boats of Treasure Island follow the clock, so every player sees the same ones.
+
 **v13.74: bots to play with online**
 
 - Nobody else online? Bots join your game. They have normal names, like Bob, Alice, Beck and Burton.
