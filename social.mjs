@@ -145,15 +145,17 @@ export class Hub {
       this.send(c, { t: 'chatwarn' });
       return true;
     }
-    if (m.t === 'me') { this.ready.then(() => this.me(c, m)); return true; }
+    // Runs when everything is loaded. A mistake in one request is logged and hurts nobody else.
+    const run = (fn) => { this.ready.then(fn).catch((err) => console.error(m.t, err)); return true; };
+    if (m.t === 'me') return run(() => this.me(c, m));
     // The leaderboard: 'off' means the player closed it. While it is open, changes arrive by themselves.
     if (m.t === 'lb') {
-      if (m.off) this.watching.delete(c); else { this.watching.add(c); this.ready.then(() => this.sendBoard(c)); }
+      if (m.off) this.watching.delete(c); else { this.watching.add(c); run(() => this.sendBoard(c)); }
       return true;
     }
-    if (m.t === 'fr') { this.ready.then(() => this.friends(c, m)); return true; }
+    if (m.t === 'fr') return run(() => this.friends(c, m));
     if (m.t === 'k') return true;   // Kingdom Conquest is gone; games from before v12.74 may still ask for it
-    if (m.t === 'lv') { this.ready.then(() => this.levels(c, m)).catch(() => {}); return true; }
+    if (m.t === 'lv') return run(() => this.levels(c, m));
     return false;
   }
 

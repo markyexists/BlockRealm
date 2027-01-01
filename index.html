@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v13.54</title>
+<title>Tower Tantrum v13.64</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -1324,13 +1324,15 @@ function rebuildWalls(){let p=0,q=0,b=0,pc=0,pe=0;const hy=i=>wallLv[i]>1?1.35:1
 
 /* ---------- path finding: one flow field per side ---------- */
 const flowE=new Float32Array(MAXN*MAXN),flowA=new Float32Array(MAXN*MAXN),tmpF=new Float32Array(MAXN*MAXN);let flowDirty=true;
-function computeFlow(F,[cx,cz],team,extra){F.fill(1e9);const H=[];
-  const push=(d,i)=>{H.push([d,i]);let c=H.length-1;while(c>0){const p=(c-1)>>1;if(H[p][0]<=H[c][0])break;const t=H[p];H[p]=H[c];H[c]=t;c=p}};
-  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let c=0;for(;;){const a=2*c+1,b=a+1;let m=c;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m==c)break;const s=H[m];H[m]=H[c];H[c]=s;c=m}}return t};
-  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.max(Math.abs(dx),Math.abs(dz))==2){const i=(cz+dz)*N+cx+dx;if(!(blockT[i]&1)&&i!=extra){F[i]=0;push(0,i)}}
-  while(H.length){const[d,i]=pop();if(d>F[i]+1e-3)continue;const x=i%N,z=i/N|0;
-    for(const[dx,dz]of D4){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N)continue;const j=nz*N+nx;if((blockT[j]&1)||j==extra)continue;const w=wallF[j];
-      const nd=d+(road[j]?1:1.35)+(blockT[j]==2?5:0)+(window.TTSOL?TTSOL.cost(j):0)+(w&&w!=5&&wallTeam(w)!=team?6:0);if(nd<F[j]){F[j]=nd;push(nd,j)}}}}
+/* v13.64: the open list lives in two plain number arrays that are used again every time. It finds the same paths as before, many times faster.
+   FG keeps the exact distances. F rounds them, so comparing with F made every equally long way count as shorter, and whole areas were searched again and again */
+const FG=new Float64Array(MAXN*MAXN),FHD=new Float64Array(MAXN*MAXN*4+64),FHI=new Int32Array(MAXN*MAXN*4+64);
+function computeFlow(F,[cx,cz],team,extra){F.fill(1e9);FG.fill(1e9);const D=FHD,I=FHI,sol=window.TTSOL,n=N,nn=NN;let len=0;
+  const push=(d,i)=>{let c=len++;while(c>0){const p=(c-1)>>1;if(D[p]<=d)break;D[c]=D[p];I[c]=I[p];c=p}D[c]=d;I[c]=i};
+  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.max(Math.abs(dx),Math.abs(dz))==2){const i=(cz+dz)*n+cx+dx;if(!(blockT[i]&1)&&i!==extra){F[i]=FG[i]=0;push(0,i)}}
+  const go=(j,d)=>{const b=blockT[j];if((b&1)||j===extra)return;const w=wallF[j],nd=d+(road[j]?1:1.35)+(b==2?5:0)+(sol?sol.cost(j):0)+(w&&w!=5&&wallTeam(w)!=team?6:0);if(nd<FG[j]){F[j]=FG[j]=nd;push(nd,j)}};
+  while(len){const d=D[0],i=I[0];if(--len){const ld=D[len],li=I[len];let c=0;for(;;){let m=2*c+1;if(m>=len)break;if(m+1<len&&D[m+1]<D[m])m++;if(D[m]>=ld)break;D[c]=D[m];I[c]=I[m];c=m}D[c]=ld;I[c]=li}
+    if(d>FG[i])continue;const x=i%n;if(x<n-1)go(i+1,d);if(x)go(i-1,d);if(i+n<nn)go(i+n,d);if(i>=n)go(i-n,d)}}
 function nextTile(F,i){const x=i%N,z=i/N|0;let bi=-1,bd=F[i];
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=N||nz>=N)continue;const j=nz*N+nx;
     if(dx&&dz&&(F[z*N+nx]>=1e9||F[nz*N+x]>=1e9||wallF[z*N+nx]||wallF[nz*N+x]))continue;const f=F[j]+(dx&&dz?.4:0);if(f<bd){bd=f;bi=j}}return bi}
@@ -5617,7 +5619,7 @@ function phys(u,dt){const ox0=u.x,oz0=u.z;const rd=road[tileAt(u.x,u.z)]?1.25:1,
   const push=(ox,oz,r)=>{const dx=u.x-ox,dz=u.z-oz;if(Math.abs(dx)>r+1.5||Math.abs(dz)>r+1.5)return;const d=Math.hypot(dx,dz),rr=r+u.rad;if(d<rr&&d>1e-4){const nx=dx/d,nz=dz/d;u.x=ox+nx*rr;u.z=oz+nz*rr;
     if(!u.player){const sp=Math.hypot(vx,vz);if(sp>.2&&-(vx*nx+vz*nz)/sp>.15){const tx=-nz,tz=nx,s2=vx*tx+vz*tz,sg=Math.abs(s2)>.08*sp?Math.sign(s2):((u.off||0)*10%2>1?1:-1);u.x+=tx*sg*sp*dt*1.15;u.z+=tz*sg*sp*dt*1.15}}}};
   const airborne=u.fly||(u.player&&(u.flyT>0||u.hover));
-  if(!airborne){push(castleP.x,castleP.z,castleP.r);push(castleE.x,castleE.z,castleE.r);for(const t of towers)if(!t.trap&&(t.team==u.team||HIRE[u.kind])&&!u.boss&&!u.king)push(t.x,t.z,t.r);push(TABLE[0]+.5,TABLE[1]+.5,.5);if(MODE=='pvp')push(TABLE2[0]+.5,TABLE2[1]+.5,.5);for(const n of nodes)if(n.alive)push(n.x,n.z,n.r)}
+  if(!airborne){push(castleP.x,castleP.z,castleP.r);push(castleE.x,castleE.z,castleE.r);for(const t of towers)if(!t.trap&&(t.team==u.team||HIRE[u.kind])&&!u.boss&&!u.king)push(t.x,t.z,t.r);push(TABLE[0]+.5,TABLE[1]+.5,.5);if(MODE=='pvp')push(TABLE2[0]+.5,TABLE2[1]+.5,.5);const ux=u.x,uz=u.z;for(const n of nodes){if(!n.alive)continue;const q=n.r+1.6,dx=ux-n.x,dz=uz-n.z;if(dx<q&&dx>-q&&dz<q&&dz>-q)push(n.x,n.z,n.r)}}
   u.blockW=-1;if(!u.civ&&!airborne){const tx=u.x|0,tz=u.z|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N)continue;const j=z*N+x;if(!terr[j]&&!wallBlocks(j,u)&&!(MOAT[j]&&moatBlocks(j,u)))continue;
     if(KEEP.on&&u.y>KH-.8)continue;const cx=Math.max(x+.05,Math.min(x+.95,u.x)),cz=Math.max(z+.05,Math.min(z+.95,u.z)),ddx=u.x-cx,ddz=u.z-cz,d=Math.hypot(ddx,ddz),r=u.rad;
     if(d<r){if(wallF[j]&&wallF[j]!=5)u.blockW=j;else if(MGATE[j]>=0&&wallF[MGATE[j]]&&u.team!=(MGATE[j]==OG?'p':'e'))u.blockW=MGATE[j];if(d>1e-4){const nx=ddx/d,nz=ddz/d;u.x=cx+nx*r;u.z=cz+nz*r;if(!u.player&&(wallF[j]==5||terr[j]||(MOAT[j]&&MGATE[j]<0))){const sp=Math.hypot(vx,vz);if(sp>.2&&-(vx*nx+vz*nz)/sp>.15){const tx=-nz,tz=nx,s2=vx*tx+vz*tz,sg=Math.abs(s2)>.08*sp?Math.sign(s2):((u.off||0)*10%2>1?1:-1);u.x+=tx*sg*sp*dt;u.z+=tz*sg*sp*dt}}}else{const l=u.x-x,rt=x+1-u.x,t=u.z-z,b=z+1-u.z,m=Math.min(l,rt,t,b);if(m==l)u.x=x-r;else if(m==rt)u.x=x+1+r;else if(m==t)u.z=z-r;else u.z=z+1+r}}}}
@@ -6077,16 +6079,18 @@ const SOC=(()=>{let send=null,code='',lb=null,fr={f:[],i:[],o:[]},seenAsk=null,b
     openFR(){$('frov').hidden=false;renderFR();if(up()){send({t:'fr',a:'get'});clearInterval(frT);frT=setInterval(()=>{if(up())send({t:'fr',a:'get'})},30000)}else if(blocked())showBlock()},
     badge};
 })();
-function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}catch(e){}};let ws=null;return new Promise(res=>{let me=null,done=false;const rooms=new Map();
+function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}catch(e){}};let ws=null;return new Promise(res=>{let me=null,done=false,key='',tries=0,heard=0,asked=0;const rooms=new Map();
   const send=m=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))};
   function mk(name){const others=new Map();let pres={};const hs=[];return{name,_o:others,_p:()=>pres,_h:hs,send(d,to){send(to?{t:'m',r:name,d,to}:{t:'m',r:name,d})},onMsg(f){hs.push(f)},myId(){return me},
     presence(patch){for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}pres=JSON.parse(JSON.stringify(pres));send({t:'p',r:name,d:pres});return Promise.resolve()},
     peers(){const a=[];if(me)a.push({peer:me,isMe:true,sameTab:true,kind:'viewer',guest:false,by:null,presence:pres});for(const[k,v]of others)a.push({peer:k,isMe:false,sameTab:false,kind:'viewer',guest:false,by:null,presence:v});return a},
     join(n){return Promise.resolve(get('nr:'+n))},leave(){send({t:'leave',r:name});rooms.delete(name);return Promise.resolve()}}}
   function get(n){let r=rooms.get(n);if(!r){r=mk(n);rooms.set(n,r);send({t:'join',r:n})}return r}
-  function open(){if(ctl.stopped)return;try{ws=new WebSocket(url)}catch(e){setTimeout(open,3000);return}
-    ws.onopen=()=>{for(const[n,r]of rooms){r._o.clear();send({t:'join',r:n});send({t:'p',r:n,d:r._p()})}SOC.open(send)};
-    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t=='hello'){me=m.peer;if(!done){done=true;res(get('lobby'))}return}
+  /* v13.64: after a short break (every game update restarts the server) the game is back in well under a second, and key tells the server it is still the same player. So nobody is thrown out of a running game */
+  const again=()=>{if(ctl.stopped)return;const d=[250,600,1200,2500,5000,10000][Math.min(5,tries++)];setTimeout(open,Math.max(d+Math.random()*250,Math.min(60000,(ctl.until||0)-Date.now())))};
+  function open(){if(ctl.stopped)return;const w=(()=>{try{return new WebSocket(url+(key?(url.includes('?')?'&':'?')+'k='+key:''))}catch(e){return null}})();if(!w){again();return}ws=w;heard=Date.now();asked=0;
+    ws.onopen=()=>{setTimeout(()=>{if(ws===w&&w.readyState==1)tries=0},5000);for(const[n,r]of rooms){r._o.clear();send({t:'join',r:n});send({t:'p',r:n,d:r._p()})}SOC.open(send)};
+    ws.onmessage=e=>{if(ws!==w)return;heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t=='hello'){me=m.peer;key=m.k||'';if(!done){done=true;res(get('lobby'))}return}
       /* leaderboard, friends, and the warning for kicked or banned players */
       if(m.t=='blocked'){const w=ws;ctl.until=Date.now()+(+m.left||0);if(m.kick)setTimeout(()=>{try{w.close()}catch(_){}},(+m.left||0)+1500);SOC.got(m);return}
       if(m.t=='you'||m.t=='lb'||m.t=='fr'||m.t=='inv'){SOC.got(m);return}
@@ -6094,8 +6098,8 @@ function wsRoom(url,ctl={}){ctl.stop=()=>{ctl.stopped=true;try{ws&&ws.close()}ca
       if(m.t=='chatwarn'){dispatchEvent(new Event('tt-chatwarn'));return}
       const r=rooms.get(m.r);if(!r)return;if(m.t=='peers'){r._o.clear();for(const x of m.list||[])r._o.set(x.peer,Object.freeze(x.d||{}))}
       else if(m.t=='p')r._o.set(m.peer,Object.freeze(m.d||{}));else if(m.t=='bye'){r._o.delete(m.peer);for(const f of r._h)try{f(m.peer,{k:'bye'})}catch(_){}}else if(m.t=='m'&&m.d){for(const f of r._h)try{f(m.peer,m.d)}catch(_){}}};
-    ws.onclose=()=>{SOC.open(null);if(!ctl.stopped)setTimeout(open,Math.max(2000,Math.min(60000,(ctl.until||0)-Date.now())))};ws.onerror=()=>{}}
-  setInterval(()=>{if(!ctl.stopped&&ws&&ws.readyState==1)ws.send('ping')},25000);/* so the server knows this player is still here */
+    ws.onclose=()=>{if(ws!==w)return;SOC.open(null);again()};ws.onerror=()=>{}}
+  setInterval(()=>{if(ctl.stopped||!ws||ws.readyState!=1)return;/* no answer since the last ping: the line is dead, even if the browser hasn't noticed */if(asked&&heard<asked){const o=ws;ws=null;try{o.close()}catch(e){}SOC.open(null);again();return}asked=Date.now();ws.send('ping')},25000);/* so the server knows this player is still here */
   open();setTimeout(()=>{if(!done){done=true;res(null)}},90000)})}
 let srvAddr='',wsCtl=null;try{srvAddr=localStorage.getItem('blockrealm-server')||''}catch(e){}
 function srvURL(a){a=(a||'').trim();if(!a)return null;const m=a.match(/^(https?|wss?):\/\/([^\/\s?#]+)/i);let proto,host;
@@ -6134,7 +6138,10 @@ function netEv(t,...a){if(!isHost())return;NET.ev.push([++NET.evq,t,...a.map(v=>
 function byNid(id){for(const u of units)if(u.nid===id&&!u.dead)return u;return null}
 function setTag(u,name,team){u.tagName=name;if(team=='n'){if(u.tag)scene.remove(u.tag);const sp=new THREE.Sprite(new THREE.SpriteMaterial({depthWrite:false,transparent:true,map:tagTex(name,'#ffd36b',u.wander?'FOR HIRE · tap him':null)}));sp.scale.set(3.6,.9,1);scene.add(sp);u.tag=sp;return}if(u.tag){scene.remove(u.tag);if(u.tag.material.map)u.tag.material.map.dispose()}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({depthWrite:false,transparent:true,map:tagTex(name,team=='e'?'#ff9a9a':'#a8d0ff')}));sp.scale.set(2.6,.65,1);scene.add(sp);u.tag=sp}
-function puppetAnim(u,dt){const f=Math.min(1,dt*10),ox=u.x,oz=u.z;u.x+=(u.tx-u.x)*f;u.z+=(u.tz-u.z)*f;u.y+=((u.ty!=null?u.ty:u.fly?(EN[u.kind]&&EN[u.kind].low?1.1:2.1):0)-u.y)*f;
+/* v13.64: o glides to the newest reported place (tx, tz) at an even speed, and gets there about when the next report comes in. Before, it rushed after every report and then slowed down, which looked like stuttering */
+function glide(o,tx,tz,dt){o._gc=(o._gc||0)+dt;if(tx!==o._gx||tz!==o._gz){if(o._gx!=null&&o._gc<.35)o._gi=(o._gi||.11)*.75+Math.max(.05,Math.min(.25,o._gc))*.25;o._gx=tx;o._gz=tz;o._gc=0;const dx=tx-o.x,dz=tz-o.z;if(dx*dx+dz*dz>64){o.x=tx;o.z=tz;o._gl=0}else{const w=(o._gi||.11)*1.15;let vx=dx/w,vz=dz/w;/* still going about the same way: change speed softly, because reported places are rounded */if(o._gl>-.1&&vx*o._gvx+vz*o._gvz>0){vx=(vx+o._gvx)/2;vz=(vz+o._gvz)/2}o._gl=w;o._gvx=vx;o._gvz=vz}}
+  if(o._gl>0){const k=Math.min(dt,o._gl);o.x+=o._gvx*k;o.z+=o._gvz*k;o._gl-=dt}else{o._gl-=dt;const f=Math.min(1,dt*10);o.x+=(tx-o.x)*f;o.z+=(tz-o.z)*f}}
+function puppetAnim(u,dt){const f=Math.min(1,dt*10),ox=u.x,oz=u.z;glide(u,u.tx,u.tz,dt);u.y+=((u.ty!=null?u.ty:u.fly?(EN[u.kind]&&EN[u.kind].low?1.1:2.1):0)-u.y)*f;
   animU(u,dt,Math.hypot(u.x-ox,u.z-oz)/Math.max(dt,1e-3))}
 function myP(){const o={n:nick,hg:OWN.h_gold?1:0,c:CLSK.indexOf(PS.cls),s:SKK.indexOf(PS.skin),e:PS.elem};if(!NET||NET.role!='guest')return o;o.pk=PERKS.map((k,i)=>OWN[k]?i:-1).filter(i=>i>=0);
   if(NET.live&&P){Object.assign(o,{g:NET.gid,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),r:+P.face.toFixed(2),d:P.dead?1:0,a:atkSeq,hp:Math.ceil(Math.max(0,P.hp)),mx:Math.round(P.max),o:P.order,q:NET.q.slice()});if(window.TTFORM){o.fk=['line','column','wedge','box'].indexOf(TTFORM.k);o.fw=TTFORM.rows}if(P.mnt)o.rd=1;if(P&&(P.dgU>time||P.dashT>0))o.dg=1
@@ -6287,8 +6294,11 @@ function applySnap(h){TTXM.sync(h.ct);if(ARCH&&Array.isArray(h.as)){ARS.me=num(h
   const nd=typeof h.nd=='string'?h.nd:'';if(nd!==NET.nd){NET.nd=nd;nodes.forEach((n,i)=>{const v=B64I[nd[(i/6)|0]],al=v!=null&&!!((v>>(i%6))&1);if(al!=n.alive){n.alive=al;if(al){n.hp=n.max;n.g=.05}else n.g=0;nodesDirty=true}})}
   const pd=typeof h.pd=='string'?h.pd:'';if(pd!==NET.pd){NET.pd=pd;puds=puds.filter(q=>{if(q.t<1e8){scene.remove(q.m);return false}return true});
     for(let k=0;k+7<=pd.length;k+=7){const f=dec(pd,k+5,1);mkPool(dec(pd,k,2)/10,dec(pd,k+2,2)/10,Math.max(.5,dec(pd,k+4,1)/10),dec(pd,k+6,1)*2,f&16?'oil':f&8?'water':f&4?'lava':'pois',9999,f&8?'none':['e','p','all'][f&3]||'e')}}
-  const sh=typeof h.sh=='string'?h.sh:'';let si=0;for(let k=0;k+6<=sh.length;k+=6,si++){const kb=dec(sh,k,1),m=shotMesh(si,kb>>1,kb&1),x=dec(sh,k+1,2)/POSK,z=dec(sh,k+3,2)/POSK,y=dec(sh,k+5,1)/6;
-    if(!m.visible||!m.userData.t){m.position.set(x,y,z)}m.userData.t=[x,y,z];m.visible=true}for(let i=si;i<NET.sm.length;i++){NET.sm[i].visible=false;NET.sm[i].userData.t=null}
+  /* the list of shots has no names, and every new shot moves the others one place. So find each one again by where it should be by now */
+  {const sh=typeof h.sh=='string'?h.sh:'',L=[],free=new Set(NET.sm.keys());for(let k=0;k+6<=sh.length;k+=6)L.push({kb:dec(sh,k,1),x:dec(sh,k+1,2)/POSK,z:dec(sh,k+3,2)/POSK,y:dec(sh,k+5,1)/6,i:-1});
+   for(const q of L){let b=-1,bd=16;for(const i of free){const d=NET.sm[i].userData,t=d.t;if(!t||d.kb!==q.kb)continue;const e=(t[0]+d.v[0]-q.x)**2+(t[2]+d.v[1]-q.z)**2;if(e<bd){bd=e;b=i}}if(b>=0){q.i=b;free.delete(b)}}
+   for(const q of L){const was=q.i>=0;if(!was){const f=free.values().next();q.i=f.done?NET.sm.length:f.value;free.delete(q.i)}const m=shotMesh(q.i,q.kb>>1,q.kb&1),d=m.userData;d.v=was?[q.x-d.t[0],q.z-d.t[2]]:[0,0];if(!was){m.position.set(q.x,q.y,q.z);d.g={x:q.x,z:q.z}}d.t=[q.x,q.y,q.z];d.kb=q.kb;m.visible=true}
+   for(const i of free){NET.sm[i].visible=false;NET.sm[i].userData.t=null}}
   const us=['u0','u1','u2','u3'].map(k=>typeof h[k]=='string'?h[k]:'').join(''),seen=new Set(),my=h.pr&&NET.me!=null?h.pr[pk(NET.me)]:-1,heroes=new Map();
   if(Array.isArray(h.hs))for(const e of h.hs)if(Array.isArray(e))heroes.set(e[0],e);
   for(let k=0;k+11<=us.length;k+=11){const id=dec(us,k,2);if(id===my)continue;const kind=KT[dec(us,k+2,2)];if(!kind)continue;seen.add(id);
@@ -6322,7 +6332,7 @@ function guestStep(dt){time+=dt;if(flowDirty){computeFlow(flowE,OC,'e');computeF
   puds=puds.filter(q=>{q.t-=dt;if(!P.dead&&P.y<1&&(q.hurts=='all'||q.hurts==P.team)&&Math.hypot(P.x-q.x,P.z-q.z)<q.r){P.hp-=q.dps*dt;if(q.kind=='pois')P.poisT=Math.max(P.poisT,1);else{P.burnT=Math.max(P.burnT,1);P.burnD=Math.max(P.burnD,6)}
       if(time-(P.hzT||0)>4){P.hzT=time;msg(q.kind=='lava'?'Lava! Get out!':'Poison! Get out!','bad')}}q.m.material.opacity=Math.min(.6,q.t*.4);if(q.t<=0){scene.remove(q.m);return false}return true});
   for(const n of nodes){if(n.bump>0){n.bump-=dt;nodesDirty=true}if(n.alive&&n.g<1){n.g=Math.min(1,n.g+dt*.8);nodesDirty=true}}
-  const f=Math.min(1,dt*10);for(const m of NET.sm)if(m.visible&&m.userData.t){const t=m.userData.t,ox=m.position.x,oz=m.position.z;m.position.x+=(t[0]-ox)*f;m.position.y+=(t[1]-m.position.y)*f;m.position.z+=(t[2]-oz)*f;
+  const f=Math.min(1,dt*10);for(const m of NET.sm)if(m.visible&&m.userData.t){const t=m.userData.t,G=m.userData.g,ox=G.x,oz=G.z;glide(G,t[0],t[2],dt);m.position.set(G.x,m.position.y+(t[1]-m.position.y)*f,G.z);
     if(Math.abs(t[0]-ox)+Math.abs(t[2]-oz)>.01)m.lookAt(t[0],t[1],t[2])}
   units=units.filter(v=>{if(v.dead&&!v.player){scene.remove(v.g);scene.remove(v.bar);if(v.tag)scene.remove(v.tag);return false}return true})}
 
@@ -6381,13 +6391,13 @@ function renderLobby(){const w=$('lobw'),pb=$('play');if(!w)return;
     const lh=gs.length?gs.map(g=>`<div class="lg"><span><b>${esc(g.n)}</b> · ${esc(g.map)} · ${g.k}/${g.max} players</span><button class="mid" data-join="${g.c}" data-jm="${g.m}">JOIN</button></div>`).join('')
       :`<p class="lnote">No open ${selMode=='pvp'?'PvP matches':'co-op games'} right now. Tap Quick Play to start one.</p>`;if(lh!==gl._h){gl._h=lh;gl.innerHTML=lh}}}
 function netTick(dt){if(!NET||!NET.nr)return;
-  if(NET.role=='host'){hostRead();if(!NET||NET.role!='host')return;if((NET.pt-=dt)<=0){NET.pt=NET.live?.1:.5;const p=myP();NET.nr.presence({p,h:hostSnap(p)}).catch(e=>{NET&&(NET.err=String(e&&e.message||e))})}
+  if(NET.role=='host'){hostRead();if(!NET||NET.role!='host')return;if((NET.pt-=dt)<=0){NET.pt=Math.max(0,NET.pt+(NET.live?.1:.5));const p=myP();NET.nr.presence({p,h:hostSnap(p)}).catch(e=>{NET&&(NET.err=String(e&&e.message||e))})}
     if(room&&(NET.lt-=dt)<=0){NET.lt=1.5;const n=1+NET.peers.size;room.presence({lob:NET.priv?null:{m:NET.mode,c:NET.code,n:nick,map:NET.live?curMap:oMap(),k:n,h:NET.hero?1:0,a:NET.arena?1:0,live:NET.live?1:0,lv:NET.live?level:0,open:(NET.mode=='pvp'?!NET.live&&n<2:n<4)?1:0}}).catch(()=>{})}}
-  else{guestRead();if(NET&&NET.role=='guest'&&(NET.pt-=dt)<=0){NET.pt=NET.live?.066:.5;NET.nr.presence({p:myP()}).catch(()=>{})}}}
+  else{guestRead();if(NET&&NET.role=='guest'&&(NET.pt-=dt)<=0){NET.pt=Math.max(0,NET.pt+(NET.live?.066:.5));NET.nr.presence({p:myP()}).catch(()=>{})}}}
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v13.54</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v13.64</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -6512,12 +6522,14 @@ let hudT=0,mmT=0,last=performance.now(),fAcc=0,fN=0,lastDrop=0,panT=0;
 function tune(dt,now){fAcc+=dt;fN++;if(fAcc<1.5)return;const fps=fN/fAcc;fAcc=0;fN=0;
   if(SET.q=='auto'&&!document.hidden){if(fps<47&&autoS>.6){autoS=Math.max(.6,+(autoS-.1).toFixed(2));lastDrop=now;resize()}else if(fps>57&&autoS<autoCap&&now-lastDrop>8000){autoS=Math.min(autoCap,+(autoS+.05).toFixed(2));resize()}}
   if(SET.fps)$('fpsv').textContent=`${Math.round(fps)} fps · ${Math.round(prFor()*100)}% resolution`}
+/* an error in one frame is written to the console once. The picture keeps moving */
+const oopsS=new Set();function oops(w,e){const k=w+(e&&e.message);if(!oopsS.has(k)){oopsS.add(k);console.error(w,e)}}
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw)*(slowT>0?.35:1);last=now;lastSim=performance.now();
   if(state=='play'&&!runInit)initRun();if(state=='play')stepPets(Math.min(.05,raw)),stepTown(Math.min(.05,raw));stepShadows(Math.min(.05,raw));stepDN(Math.min(.05,raw));if(P){stepVoid(state=='play'?dt:0);stepArc(state=='play'?dt:0);gdPassive(state=='play'?dt:0)}stepSwarm(state=='play'?dt:0);stepZones(state=='play'?dt:0);stepHaz(Math.min(.05,raw));stepCreatures(Math.min(.05,raw));stepGates(Math.min(.05,raw));stepStatusFx(Math.min(.05,raw));lockStep();stepMapFx(Math.min(.05,raw));if(window.MAPS5)maps5Step(Math.min(.05,raw));if(window.MAPS6)maps6Step(Math.min(.05,raw));legAura(dt);const live=state=='play'||(!!NET&&NET.live&&['pause','map','craft','hire','pow','wand','defs','rack'].includes(state));
-  if(live){if(isGuest())guestStep(dt);else step(dt);if((hudT+=dt)>.1){hudT=0;hud()}if((mmT+=dt)>.35){mmT=0;drawWorld(mc,4,false);drawOnline()}}
+  if(live){try{if(isGuest())guestStep(dt);else step(dt)}catch(e){oops('step',e)}if((hudT+=dt)>.1){hudT=0;hud()}if((mmT+=dt)>.35){mmT=0;drawWorld(mc,4,false);drawOnline()}}
   if((state=='hire'||state=='pow'||state=='wand')&&(panT-=raw)<=0){panT=1;if(state=='pow')renderPow();if(state=='wand'){if(!wTgt||wTgt.dead||!wTgt.wander){closeWand();msg('He left the island.','bad')}else renderWand()}}
   netTick(dt);syncOnline(dt);if(state=='menu'&&(ostT-=dt)<=0){ostT=.5;updOst();renderLobby()}
-  if(live||state=='menu'||state=='over')visuals(dt);updateCam(dt);R.render(scene,cam);tune(raw,now)}
+  if(live||state=='menu'||state=='over')try{visuals(dt)}catch(e){oops('visuals',e)}updateCam(dt);R.render(scene,cam);tune(raw,now)}
 
 /* full screen */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;

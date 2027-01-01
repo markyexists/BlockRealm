@@ -63,7 +63,11 @@ const MAX_ROOMS = 16;        // rooms one player may be in at once
 const MAX_PEERS = 64;        // players per room
 const QUIET = 150e3;         // drop a player not heard from for this long (the game says "ping" every 25 seconds)
 const ROOM_NAME = /^(lobby|nr:br-[a-z0-9]{5})$/;
+const SAVE_EVERY = 2000;     // what players share changes many times a second, so it is kept at most this often
+const KEY = /^([0-9a-f]{16})\.([0-9a-f]{32})$/;
 const enc = new TextEncoder();
+// True if the text is more than max bytes. Only counts the bytes when it could be close.
+const tooBig = (text, max) => text.length > max || (text.length * 3 > max && enc.encode(text).length > max);
 
 export class Relay extends DurableObject {
   constructor(ctx, env) {
@@ -99,6 +103,7 @@ export class Relay extends DurableObject {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     ctx.blockConcurrencyWhile(async () => {
       await this.hub.ready;
+      await this.loadSecret();
       for (const ws of ctx.getWebSockets()) {
         const a = ws.deserializeAttachment();
         if (!a) continue;
@@ -132,13 +137,33 @@ export class Relay extends DurableObject {
     members.set(c.id, c);
     c.rooms.set(room, state);
   }
+  // For changes that come many times a second: saves once, a moment later.
+  saveSoon(c) { if (!c.saving) c.saving = setTimeout(() => this.save(c), SAVE_EVERY); }
   save(c) {
+    clearTimeout(c.saving);
+    c.saving = null;
     // Kept with each connection, so rooms and what players shared survive the object going to sleep.
     const who = { id: c.id, ip: c.ip, fc: c.fc || '', jail: c.jail ? this.watch.keyOf(c.jail) : '' };
     try { c.ws.serializeAttachment({ ...who, rooms: [...c.rooms] }); } catch {
       // Over 16 KB: keep the rooms only. Each player's next update fills in the rest.
       try { c.ws.serializeAttachment({ ...who, rooms: [...c.rooms.keys()].map((r) => [r, {}]) }); } catch { /* closed */ }
     }
+  }
+
+  // Every connection gets a key. A game that lost its connection shows it to come back as the same player,
+  // also after an update restarted this object. Keys are signed, so nobody can come back as someone else.
+  async loadSecret() {
+    let raw = await this.ctx.storage.get('comeback');
+    if (!raw) { raw = crypto.getRandomValues(new Uint8Array(32)); await this.ctx.storage.put('comeback', raw); }
+    this.secret = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  }
+  async keyFor(id) {
+    const sig = new Uint8Array(await crypto.subtle.sign('HMAC', this.secret, enc.encode(id)));
+    return id + '.' + [...sig.subarray(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  async idFrom(key) {
+    const m = KEY.exec(key || '');
+    return m && (await this.keyFor(m[1])) === key ? m[1] : '';
   }
 
   // Drops players whose connection died without saying goodbye.
@@ -158,14 +183,17 @@ export class Relay extends DurableObject {
     if (new URL(request.url).pathname.startsWith('/api/admin/')) return this.admin(request);
     this.sweep();
     const ip = request.headers.get('CF-Connecting-IP') || '';
-    const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    const id = (await this.idFrom(new URL(request.url).searchParams.get('k'))) || crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    const key = await this.keyFor(id);
+    // The same player's old connection may not have noticed yet that it is dead.
+    for (const [ws, o] of [...this.clients]) if (o.id === id) { this.gone(ws); try { ws.close(1001, 'replaced'); } catch { /* already closed */ } }
     const pair = new WebSocketPair();
     const [user, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     const c = this.client(server, id);
     c.ip = ip;
     this.save(c);
-    this.send(server, { t: 'hello', peer: c.id });
+    this.send(server, { t: 'hello', peer: c.id, k: key });
     this.hub.connect(c, ip);
     return new Response(null, { status: 101, webSocket: user });
   }
@@ -198,10 +226,10 @@ export class Relay extends DurableObject {
   send(ws, msg) {
     try { ws.send(JSON.stringify(msg)); } catch { /* closed */ }
   }
-  broadcast(room, msg, except) {
+  broadcast(room, msg, except) { this.broadcastText(room, JSON.stringify(msg), except); }
+  broadcastText(room, text, except) {
     const members = this.rooms.get(room);
     if (!members) return;
-    const text = JSON.stringify(msg);
     for (const [id, c] of members) if (id !== except) { try { c.ws.send(text); } catch { /* closed */ } }
   }
   leave(c, room) {
@@ -229,7 +257,10 @@ export class Relay extends DurableObject {
     try { m = JSON.parse(data); } catch { if (data !== 'ping') this.watch.bad(c.id, 'broken message'); return; }
     if (m && this.hub.message(c, m)) return;   // leaderboard, friends, or a kicked player
     if (!m || typeof m.r !== 'string' || !ROOM_NAME.test(m.r)) return this.watch.bad(c.id, 'unknown room');
-    if ((m.t === 'p' || m.t === 'm') && enc.encode(JSON.stringify(m.d || null)).length > MAX_STATE) return this.watch.bad(c.id, 'too big');
+    // What the player shares ('p') or says ('m'), as text. Made once, checked once, and passed on as it is.
+    const shares = m.t === 'p' || m.t === 'm';
+    const body = shares ? JSON.stringify(m.d || null) : '';
+    if (shares && tooBig(body, MAX_STATE)) return this.watch.bad(c.id, 'too big');
     this.watch.seen(c.id, m);
 
     if (m.t === 'join') {
@@ -241,22 +272,19 @@ export class Relay extends DurableObject {
       const list = [];
       for (const [id, o] of this.rooms.get(m.r)) if (id !== c.id) list.push({ peer: id, d: o.rooms.get(m.r) || {} });
       this.send(ws, { t: 'peers', r: m.r, list });
-    } else if (m.t === 'p') {
+    } else if (shares) {
       if (!c.rooms.has(m.r) || !m.d || typeof m.d !== 'object' || Array.isArray(m.d)) return;
-      if (enc.encode(JSON.stringify(m.d)).length > MAX_STATE) return;
-      c.rooms.set(m.r, m.d);
-      this.save(c);
-      this.broadcast(m.r, { t: 'p', r: m.r, peer: c.id, d: m.d }, c.id);
-    } else if (m.t === 'm') {
-      // a one-off message (chat, or setting up voice chat), to everyone in the room or to one player
-      if (!c.rooms.has(m.r) || !m.d || typeof m.d !== 'object' || Array.isArray(m.d)) return;
-      if (enc.encode(JSON.stringify(m.d)).length > MAX_STATE) return;
-      const out = { t: 'm', r: m.r, peer: c.id, d: m.d };
-      if (typeof m.to === 'string') {
-        const members = this.rooms.get(m.r);
-        const o = members && members.get(m.to);
-        if (o && o.id !== c.id) this.send(o.ws, out);
-      } else this.broadcast(m.r, out, c.id);
+      const text = `{"t":"${m.t}","r":${JSON.stringify(m.r)},"peer":"${c.id}","d":${body}}`;
+      if (m.t === 'p') {
+        // the player's live state: remembered for whoever joins next
+        c.rooms.set(m.r, m.d);
+        this.saveSoon(c);
+        this.broadcastText(m.r, text, c.id);
+      } else if (typeof m.to === 'string') {
+        // a one-off message (chat, or setting up voice chat) to one player
+        const o = this.rooms.get(m.r)?.get(m.to);
+        if (o && o !== c) try { o.ws.send(text); } catch { /* closed */ }
+      } else this.broadcastText(m.r, text, c.id);   // or to everyone in the room
     } else if (m.t === 'leave') {
       this.leave(c, m.r);
       this.save(c);
@@ -266,6 +294,7 @@ export class Relay extends DurableObject {
   gone(ws) {
     const c = this.clients.get(ws);
     if (!c) return;
+    clearTimeout(c.saving);
     for (const room of [...c.rooms.keys()]) this.leave(c, room);
     this.clients.delete(ws);
     this.hub.closed(c);

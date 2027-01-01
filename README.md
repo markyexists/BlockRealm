@@ -42,6 +42,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.64: no more freezes, and smoother online games**
+
+- The game no longer freezes for a moment when a wall breaks, a gate falls or you build something. Finding the way for the enemies is about 20 times faster now.
+- In online games, other players, soldiers and enemies glide evenly instead of stuttering.
+- Arrows and cannonballs in online games fly straight. They no longer jump from one place to another.
+- If your internet drops for a moment, or the game gets an update, you are back in the same game in about a second, as the same player.
+- The server does less work for every message, so it has more room for big games.
+- If something goes wrong in one frame, the picture keeps moving.
+
+For whoever changes it: `computeFlow` keeps exact distances in `FG`. Compare with those, not with the rounded ones in `F`, or it searches everything again and again. `glide` moves everything that comes from another computer. `wsRoom` shows the server its `key` to come back as the same player, and `keyFor` and `idFrom` in cloudflare/worker.js make and check it. What players share is saved at most every 2 seconds (`saveSoon`).
+
 **v13.54: new pets that evolve**
 
 - All seven pets have new looks. They are round and furry now, not a few big blocks.
