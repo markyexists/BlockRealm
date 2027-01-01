@@ -42,6 +42,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.84: 80 side quests, and a trophy for every map**
+
+- There are 80 side quests now (there were 13). They are in groups: Fighting, Castle and Towers, Your Army, Work and Craft, Magic and Treasure, Map Adventures, and Trophies and Game Modes.
+- Every new map has its own quest, like bursting pumpkins, digging up treasure or stealing gold from the dragon.
+- Quests you finished are at the top, and CLAIM ALL takes every reward at once.
+- Every map you beat gives you its own trophy made of blocks: 19 for the story maps and 8 for the New Maps. On the New Maps, Easy gives bronze, Medium gives silver and Hard gives gold.
+- Look at them with the new Trophies button on the home screen, or in the Quest Log. Maps you beat before count too.
+- The Sandbox and level tests don't count for quests anymore.
+
+For whoever changes it: look for `TTTRO`. `Q(group, counter, [[id, name, text, goal, XP]])` adds quests, `qAdd(counter)` counts, and `TOP` has the blocks on top of each trophy. A new map needs an entry in `TOP`, or it gets the Green Meadow one. Translations are on the v12.84 line in `L10N`.
+
 **v12.74: Easy, Medium and Hard, and Half Cash**
 
 - Play the adventure on Easy, Medium or Hard. Easy has weaker enemies and gives 25% less XP. Hard has stronger enemies and gives 50% more XP.

@@ -44,3 +44,7 @@ You can also pick them online, in the Sandbox and in the level editor.
 ## Wood, stone and ore
 
 Every map has trees, stone, iron, gold and crystal. From the second map on, some of everything is near your own castle. On the sea maps you can chop palm trees on land or dive for coral, which also gives wood.
+
+## Trophies
+
+Every map you beat gives you its own trophy. There are 27: one for each of the 19 story maps, and one for each of the 8 New Maps. Story trophies are gold. On the New Maps, Easy gives bronze, Medium gives silver and Hard gives gold. Press **Trophies** on the home screen to see them.
