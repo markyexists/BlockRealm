@@ -42,6 +42,19 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.24: new moves for everybody**
+
+- Every hero jumps in his own way: the Knight leaps with his sword high, the Paladin lands on one knee, the Ranger does a front flip, the Mage is pushed up by a spell, and the Falcon Knight dives head first.
+- Heroes also run, roll, fly, swim, climb on vines, drink potions, celebrate and get knocked out with new moves. Stand still for a while and your hero sits down and nods off.
+- Soldiers march in step, leap into the fight, cheer with both arms up, stumble when they get hit, and fall over stiff like a board.
+- Dragons, griffins, phoenixes, bats, gargoyles, Thunderbirds and Pegasus fly in new ways.
+- Goblins, Giant Spiders, Lava Golems, dragons and most mythical creatures fight with new attacks. The Ogre sometimes swings his club and sometimes sits on you.
+- Cloaks bend like cloth and legs no longer poke through them. Heroes really bend their knees and elbows now.
+- Flying Knights, Sky Rangers and Valkyries have new wings with real feathers.
+- The Leviathan is gone. If you owned it, you get your 2000 XP back.
+
+For whoever changes it: the moves are in `MOV` inside `TTM` (one function per move, `E` has the helpers). `MK` says which creature uses which move and when the hit lands; `alt` is how often the old attack is used. `moves()` picks the move for creatures and troops. `heroMove()` picks it for heroes and `heroPose()` puts it on the hero's own joints. `capeOut()` keeps the cloak away from the legs. A hero's forearms, shins, head and cloak now really hang on their joints: `soak()` used to skip them.
+
 **v13.14: shiny new buttons, and a much cooler attack button**
 
 - Every button has rounded corners, a shiny top and a gold, bronze or silver rim.

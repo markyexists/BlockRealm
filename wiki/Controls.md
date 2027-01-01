@@ -8,7 +8,7 @@ You can change every key in Pause > Controls.
 | Click, F, J or Enter | Attack |
 | Shift or R | Run (not while your stamina bar is grey) |
 | Space | Jump |
-| Q and E | Dodge |
+| Q and E | Dodge: roll to the left or right |
 | W twice | Dash (not while your stamina bar is grey) |
 | 1 to 4 | Pick a weapon |
 | 5 to 9 | Build walls, barricades and towers |
