@@ -42,6 +42,10 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.54: the Baby Dragon has two wings**
+
+- The Baby Dragon pet is a small version of the big dragon now. It has two wings, and they flap.
+
 **v12.53: a Sandbox to test your defenses, and better online games**
 
 - New mode under Solo: the Sandbox. Everything is free and your castle can't fall. Pick any enemy, how many, how strong and where they start, and see which tower does the most damage. You earn no XP there.

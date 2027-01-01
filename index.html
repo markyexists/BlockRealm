@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v12.53</title>
+<title>Tower Tantrum v12.54</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -6626,7 +6626,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v12.53</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v12.54</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -9933,6 +9933,8 @@ function step(dt){if(P&&P.wm){const m=P.dead?null:P.wm.find(q=>q.visible),k=m&&m
 {const _a=addUnit;addUnit=function(kind,x,z,opt){const u=_a.apply(this,arguments);if(kind=='hero'&&opt&&u.aR){const k={knight:'isword',paladin:'psword',ranger:'rbow',mage:'mstaff',sky:'fspear'}[opt.cls]||'wsword',m=u.aR.children.find(c=>c.geometry===WG[k]);if(m){m._jw='arm';u._wpm=m;u._wpk=k}}return u}}
 window.TTWPN={deck,geo:k=>geo(k).b,pot:()=>new THREE.Mesh(thr('gas',.1,1.5),MA),WL};
 }
+/* ---------- v12.54: the Baby Dragon pet had one wing. It is a small version of the new dragon now, with two wings that flap ---------- */
+{const _a=addUnit;addUnit=function(kind){const u=_a.apply(this,arguments);if(kind=='pet_dragon'&&!u.nm)try{u.kind='dragon';try{TTM.attach(u,false,null,'')}finally{u.kind=kind}u.nm.sk.scale.multiplyScalar(.6);u.nm.sk.position.y*=.6;TTM.step(u,0,0,false)}catch(e){console.warn(e)}return u}}
 /* ================= v12.53: the Sandbox. Everything is free, your castle can't fall, and you choose which enemies come, to see which defenses work.
    It runs as a custom level without waves (TTCUST.d.sbx), so nothing here counts for your progress ================= */
 {const S=window.TTSBX={k:'gob',n:5,lv:10,at:'castle',inf:true,res:{},kills:0,hitC:0},on=()=>!!(window.TTCUST&&TTCUST.d&&TTCUST.d.sbx)&&state!='menu';S.on=on;
