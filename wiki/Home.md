@@ -13,5 +13,6 @@ Tower Tantrum is a 3D tower defense game made of blocks. You play a hero on the 
 - [[Towers and Building]]
 - [[Army and Tactics]]
 - [[Maps]]
+- [[Pets]]
 - [[Game Modes]]
 - [[Potions]]

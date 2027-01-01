@@ -42,6 +42,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.54: new pets that evolve**
+
+- All seven pets have new looks. They are round and furry now, not a few big blocks.
+- Every pet starts small and cute. At level 5 it evolves: Fox to Red Fox, Wolf to Grey Wolf, Boar to Wild Boar, Bear to Grizzly, Eagle to Bald Eagle, Lion to Lion King, Dragon to Great Dragon.
+- An evolved pet is bigger and has 50% more power. Your pet changes right away when you buy the level.
+- The Baby Dragon is called Dragon now.
+- The Armory shows a picture of every pet, and what it will evolve into.
+- In two-player games you see each other's evolved pets, and your friend's pet levels count.
+
+For whoever changes it: the pet models are in `models/pets.js` (in index.html inside `TTM`, before `DEF`). `pet_bear` is stage 1 and `pet_bear2` is stage 2. `evAt()` says at which level something evolves, `EVO` has the names, `TTPET.evolve()` swaps the model, and `PICP` has the pictures.
+
 **v13.44: stronger soldiers, rowing boats, and Chinese**
 
 - Every soldier, worker and siege machine has 5 levels now. Buy them with XP in the Armory (Your Army, then Troops). Each level gives 12% more health and damage.
