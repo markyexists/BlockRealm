@@ -42,6 +42,15 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.05: menus scroll on phones, and no more scroll bars**
+
+- You can scroll every menu by swiping anywhere, also when your finger starts on a button. Before, buttons blocked the swipe.
+- The rows of tabs scroll sideways the same way.
+- All scroll bars in the game are gone. A small blue arrow shows when there is more below, and it goes away when you scroll.
+- On a touch screen, weapons and potions are picked when you lift your finger, so swiping along the bar can't drink a potion by accident.
+
+For whoever changes it: look for `MENU` near the end of index.html. Buttons outside of a menu keep `touch-action:none` for the battle controls. A new menu that isn't an `.ov` must be added to `MENU`.
+
 **v13.04: all the story maps are rebuilt**
 
 - 18 story maps have a new look and a new surprise, and the Giant Treehouse has better colors, flowers and lanterns.

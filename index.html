@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v13.04</title>
+<title>Tower Tantrum v13.05</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -6375,7 +6375,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v13.04</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v13.05</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -6607,7 +6607,10 @@ const toggleOrder=()=>{if(state!='play'||window.TTFIRST&&TTFIRST.quiet(level))re
 btn('atk',()=>{atkHeld=true;act.atk=1},()=>{atkHeld=false});btn('dash',()=>{act.dash=1});btn('jump',e=>{act.jump=e&&e.pointerType!='mouse'?2:1;jumpHeld=true},()=>{jumpHeld=false});btn('spr',()=>{sprintTog=!sprintTog});
 for(const b of document.querySelectorAll('[data-b]'))b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pBuild(b.dataset.b)});
 const pick=i=>{const hb=hotbar();if(i<hb.length&&i!=sel){sel=i;equip();hc.hot=null;msg(WP[hb[i]].n)}};
-$('hot').addEventListener('pointerdown',e=>{const b=e.target.closest('.hs');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.p)drink(b.dataset.p);else pick(+b.dataset.i)});
+/* a finger picks when it lifts, so a swipe along the bar can't drink a potion by accident */
+const hotB=new Map(),hotGo=b=>{if(b.dataset.p)drink(b.dataset.p);else pick(+b.dataset.i)};
+$('hot').addEventListener('pointerdown',e=>{const b=e.target.closest('.hs');if(!b)return;e.preventDefault();e.stopPropagation();if(e.pointerType=='touch')hotB.set(e.pointerId,[b,e.clientX,e.clientY]);else hotGo(b)});
+addEventListener('pointerup',e=>{const h=hotB.get(e.pointerId);if(!h)return;hotB.delete(e.pointerId);if(Math.hypot(e.clientX-h[1],e.clientY-h[2])<14)hotGo(h[0])});addEventListener('pointercancel',e=>hotB.delete(e.pointerId));
 $('upg').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();doUpg()});
 $('crb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openCraft()});
 $('go').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state=='play')startBattle()});
@@ -10272,6 +10275,24 @@ setInterval(()=>{const b=$('stac'),h=!!ACC||!STORE_OK||$('sty').hidden||!!NET||M
 $('stac').addEventListener('click',e=>{e.stopPropagation();e.preventDefault();let n=0,t=0;const go=()=>{if($('sty').hidden||++n>20){clearInterval(t);toTitle();openAcct('in');const g=()=>{const c=$('goalc');if(c)c.hidden=true};g();setTimeout(g,250);return true}$('sts').click()};if(!go()&&!go())t=setInterval(go,80)});
 document.head.insertAdjacentHTML('beforeend','<style>#acct .acf [hidden],#acct .acf[hidden]{display:none!important}#stac{position:absolute;z-index:3;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));min-height:44px;padding:8px 16px;background:#14102a;color:#fff;border:3px solid #ffcf40;font:700 14px Rubik,sans-serif;cursor:pointer}#stac[hidden]{display:none}#acnote{border-left:6px solid #c0322f;padding:6px 12px;margin:10px 0;gap:12px;align-items:center;justify-content:space-between;font-weight:600}#acnote span{flex:1}#acnote .mid{width:auto}</style>')}
 
+/* ---------- v13.05: menus scroll with your finger, and there are no scroll bars ----------
+   Every button has touch-action:none (good for the battle buttons), so a swipe that started on a button in a menu did nothing.
+   Buttons inside a menu now let the finger scroll. A new menu that isn't an .ov must be added to MENU.
+   #more is the small arrow that shows when there is more below */
+{
+const MENU=':is(.ov,#mapov,#lved,#goalc,#alin,#t48t,#tutc,#chatbar,#cpan)';
+document.head.insertAdjacentHTML('beforeend',`<style>*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html body ${MENU} :is(button,[role=button],summary,label,.card *):not(.ach):not(#lvc):not(input){touch-action:pan-x pan-y}
+html body ${MENU} .card{touch-action:pan-y;overflow-x:hidden;overscroll-behavior:contain}html body #alin{touch-action:pan-y}html body #hot .hs{touch-action:pan-x}
+#more{position:fixed;z-index:60;width:40px;height:34px;margin:-44px 0 0 -20px;pointer-events:none;background:#2f6fd0;border:3px solid #2b2420;box-shadow:0 4px 0 #2b2420;display:grid;place-items:center;animation:mord 1s steps(4) infinite alternate}#more[hidden]{display:none}#more svg{width:20px;height:14px;display:block}@keyframes mord{to{transform:translateY(6px)}}</style>`);
+document.body.insertAdjacentHTML('beforeend','<div id="more" hidden aria-hidden="true"><svg viewBox="0 0 10 7" fill="#fff" shape-rendering="crispEdges"><path d="M0 1h2v1h1v1h1v1h2v-1h1v-1h1v-1h2v2h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1z"/></svg></div>');
+const M=$('more'),z=e=>+getComputedStyle(e).zIndex||0;
+const look=()=>{let best=null,ar=0;
+ if(state!='play'){const top=[...document.querySelectorAll('.ov:not([hidden]),#lved:not([hidden]),#goalc:not([hidden])')].filter(e=>e.offsetWidth).sort((a,b)=>z(a)-z(b)).pop();
+  if(top)for(const e of top.querySelectorAll('.card,.xrow>:first-child,.epb,.gw,.lvl,.chlist,.rl')){if(e.scrollHeight-e.clientHeight<30||e.scrollTop>20||!/auto|scroll/.test(getComputedStyle(e).overflowY))continue;const a=e.clientWidth*e.clientHeight;if(a>ar){ar=a;best=e}}}
+ if(!best){M.hidden=true;return}const r=best.getBoundingClientRect();M.style.left=r.left+r.width/2+'px';M.style.top=Math.min(r.bottom,innerHeight)+'px';M.hidden=false};
+setInterval(look,300);addEventListener('scroll',look,{capture:true,passive:true});
+}
 syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(loop);window.TTFIRST&&TTFIRST.boot();
 }
 }
