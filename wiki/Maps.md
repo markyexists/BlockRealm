@@ -24,6 +24,23 @@ The solo game has 150 levels on 19 maps.
 | Solar System | 135 to 142 | Planets floating in deep space around a blazing sun, joined by golden light bridges. The sun fires burning beams at the battlefield, and getting too close to it burns. |
 | Cosmic Star | 143 to 150 | A star-shaped island floating in space. The enemy castle hides behind three star-shaped walls you have to smash through, while a black hole pulls at everyone and blade planets circle around it. |
 
+## New Maps
+
+These eight maps are not part of the 150 levels. Press Solo, then New Maps. Every map is one big battle: destroy the enemy castle to win XP. The three squares under a map show if you won it on Easy, Medium and Hard.
+
+| Map | The danger |
+|---|---|
+| Candy Kingdom | The chocolate river is sticky and makes everyone slow. Use the bridges. |
+| Mushroom Woods | Small flat mushrooms throw everyone high into the air. |
+| Old Gold Mine | Carts full of gold race over four rails and hit everyone in the way. |
+| Harvest Farm | Hit a pumpkin and it bursts. Every enemy next to it gets hurt. |
+| Treasure Island | Stand on a red X to dig up treasure. Pirates land on the beach in boats. |
+| Giant's Chess Board | Giant chess pieces slide over the board and crush everyone in the way. |
+| Red Canyon | Rocks fall from the cliffs. Their shadows show where. |
+| Dragon's Gold | Stand on the gold to grab it. Take too much and the dragon wakes up and burns everyone. |
+
+You can also pick them online, in the Sandbox and in the level editor.
+
 ## Wood, stone and ore
 
 Every map has trees, stone, iron, gold and crystal. From the second map on, some of everything is near your own castle. On the sea maps you can chop palm trees on land or dive for coral, which also gives wood.

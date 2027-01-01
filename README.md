@@ -42,6 +42,23 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.64: eight new maps**
+
+- Press Solo, then New Maps. Every map is one big battle, and every map has its own danger.
+- Candy Kingdom: the chocolate river makes everyone slow. Use the bridges.
+- Mushroom Woods: small flat mushrooms throw you high into the air.
+- Old Gold Mine: carts full of gold race over the rails and hit everyone in the way.
+- Harvest Farm: hit a pumpkin and it bursts next to your enemies.
+- Treasure Island: dig up treasure at the red X, and watch out for pirates in boats.
+- Giant's Chess Board: giant chess pieces slide over the board and crush everyone.
+- Red Canyon: rocks fall from the cliffs. Look at the shadows.
+- Dragon's Gold: stand on the gold to grab it, but take too much and the dragon wakes up.
+- Win on Easy, Medium and Hard to fill the three squares under each map. The first win gives the most XP.
+- You can also play the new maps online, in the Sandbox and in your own levels.
+- The small map now has the colors of the map you are on.
+
+For whoever changes it: everything is in one block, look for `TTXM`. `XM` has one entry for each map: the theme, the enemies, `lay` (the ground), `draw` (the blocks) and `step` (the danger). `TTMAPL` is the list of all maps for the online, Sandbox and editor menus, and `CAMP` is still only the 19 story maps. Online, the host sends its clock in every snapshot (`ct`), so carts and chess pieces are at the same place for everybody.
+
 **v12.54: the Baby Dragon has two wings**
 
 - The Baby Dragon pet is a small version of the big dragon now. It has two wings, and they flap.

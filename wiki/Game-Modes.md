@@ -1,6 +1,7 @@
 # Game Modes
 
 - **Solo:** 150 levels with a story.
+- **New Maps:** one big battle on a special map, like a candy village or a giant chess board. See [[Maps]].
 - **Hero Mode:** you hold a castle town against endless waves. No army to hire, but there are shops. A closed gate stops your shots, so shoot from the wall.
 - **Sandbox:** test your defenses. Everything is free and your castle can't fall. Pick the enemies, and see which tower does the most damage. You earn no XP here.
 - **Co-op online:** 2 to 4 players defend one castle on the map the host picks. Everybody has their own gold, and more players mean more and stronger enemies. You can join late. When the host leaves, the player who joined first is the new host.
