@@ -42,6 +42,16 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.43: the weapons you picked**
+
+- 36 weapons have a new look with more detail. Many have moving parts: the flail swings on its chain, the Fire Staff has a real fire in its cage, and the Sunfire Sword burns.
+- Every weapon leaves a band of color when you swing it, and has its own sparks when it hits.
+- You hold two Twin Daggers now, one in each hand. Javelins, throwing axes and pots fly in their own shape.
+- The Viking Axe, the Viking Bow and the Pitchfork are gone.
+- Damage, reach and prices are the same as before.
+
+For whoever changes it: the looks are `WL` in the v12.43 block just before the game starts, and they win over `shape` from v12.33. `deck` puts glowing and moving parts on a weapon, `trail` is the band of color and `chips` are the sparks. `TTWPN` is the way in from outside.
+
 **v12.33: new weapons, a better horse, and you choose who you hit**
 
 - Every weapon has a new look, and the small pictures show the real weapons and towers. The Lumberjack has his new picture too.
