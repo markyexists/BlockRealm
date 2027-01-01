@@ -42,6 +42,12 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.23: the Falcon Knight works on phones and tablets**
+
+- The Jump button is now a FLY button for the Falcon Knight on touch screens. One tap takes off, the next tap dives. Before, you had to tap twice very fast.
+- A bar on the button shows how much wing power is left. With tired wings the button is a normal jump.
+- On a keyboard it is the same as before: press Jump twice.
+
 **v12.22: new looks for towers and traps**
 
 - Whirling Blades: four giant saw blades spin on the walls.
