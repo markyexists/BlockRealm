@@ -42,6 +42,15 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v12.74: Easy, Medium and Hard, and Half Cash**
+
+- Play the adventure on Easy, Medium or Hard. Easy has weaker enemies and gives 25% less XP. Hard has stronger enemies and gives 50% more XP.
+- You pick it on the home screen, and you can change it before every game. Your levels stay the same.
+- Half Cash: the first enemy of every kind pays full gold and XP. Every one of the same kind after it pays half. Turn it on next to Hard, and see how far you get.
+- Kingdom Conquest is gone.
+
+For whoever changes it: `TTADV` just before the game starts at the end of index.html has both. `f` makes the enemies, the guards and their castle stronger or weaker (`dFac`), `xp` is the XP. They only work in the solo adventure. `realm.mjs` is deleted, and the server ignores old games that still ask for Kingdom Conquest. What players had saved there is still in the server's storage, but nothing reads it.
+
 **v12.64: eight new maps**
 
 - Press Solo, then New Maps. Every map is one big battle, and every map has its own danger.
