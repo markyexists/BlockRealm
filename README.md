@@ -42,7 +42,7 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
-**v12.84: all the story maps are rebuilt**
+**v13.04: all the story maps are rebuilt**
 
 - 18 story maps have a new look and a new surprise, and the Giant Treehouse has better colors, flowers and lanterns.
 - Green Meadow has a village now. After every battle you get gold for each house that is safe.
