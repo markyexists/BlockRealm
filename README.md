@@ -42,6 +42,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.74: bots to play with online**
+
+- Nobody else online? Bots join your game. They have normal names, like Bob, Alice, Beck and Burton.
+- They work in Co-op, Hero Mode co-op, PvP and the Sandbox Arena, on every map.
+- A bot is a real teammate or enemy: it chops trees, builds towers, hires soldiers, upgrades the castle, attacks, and runs home when it is hurt.
+- In Quick Play they fill the empty places after a few seconds. You can turn that off next to the Quick Play button. When you host a game, you can add or remove bots yourself.
+- A real player always gets the place of a bot.
+- A PvP match against a bot gives half the XP and does not count for the online quests.
+
+For whoever changes it: look for `v13.74` near the end of index.html. `TTBOT` has the bots, and `NAMES` has their names. A bot is a player in `NET.peers` with `G.bot`, and it lives only in the host's game. It buys things with `hostAct`, like a guest. Guests get the names in `h.bt`. A bot counts as half a player when the game decides how many enemies come.
+
 **v13.64: no more freezes, and smoother online games**
 
 - The game no longer freezes for a moment when a wall breaks, a gate falls or you build something. Finding the way for the enemies is about 20 times faster now.

@@ -10,3 +10,7 @@
 - **Sandbox Arena:** archery duels. Opens at solo level 5.
 - **Hero Mode co-op:** opens at solo level 15.
 - **Create & Play Levels:** make your own maps and enemy waves, and play levels other people made.
+
+## Bots
+
+No friends online? Bots with normal names, like Bob and Alice, can play with you or against you in every online mode. Quick Play fills empty places with them, and you can turn that off. When you host a game, tap **Add a bot** or **Remove a bot**. A real player always gets the place of a bot. PvP against a bot gives half the XP.
