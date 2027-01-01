@@ -38,7 +38,7 @@ function step(u,dt,sp,near){const n=u.nm,o=n.D.m.o,at=u.atkT>0,ty=o.atk,per=o.pe
 /* knocked out: everything goes loose */
 function limp(u){const n=u.nm;for(const[b]of n.list)b.scale.setScalar(1);const s=(k,x,y,z)=>{const i=n.D.names.indexOf(k);if(i>=0)n.list[i][0].rotation.set(x,y,z)},r=()=>Math.random()*.7;s('aL',-1.6-r(),0,.5+r());s('aR',-1.6-r(),0,-.5-r());s('eL',-.4-r(),0,0);s('eR',-.4-r(),0,0);s('lL',-.7+r(),0,.2);s('lR',-.2-r(),0,-.2);s('kL',.5+r(),0,0);s('kR',.3+r(),0,0);s('head',-.4+r(),r()-.3,.2);s('wL',0,0,.9);s('wR',0,0,-.9)}
 /* ---- the hero you play: the picked looks as parts on the hero's own body, so every weapon, dodge, ride and spell still works ---- */
-const HERO={knight:'A',paladin:'A',ranger:'A',mage:'A'},HGEO={};
+const HERO={knight:'A',paladin:'A',ranger:'A',mage:'A',sky:'A'},HGEO={};
 const isHero=cls=>!!HERO[cls];
 /* o: cls, skin color (null = as picked), girl, face (the hero has a moving face), armor color */
 function heroGeo(o,GB){const key=[o.cls,o.col,o.girl,o.face,o.armor].join();if(HGEO[key])return HGEO[key];XT.HO=Object.assign(o.face?{eyes:0,nose:0,mouth:0}:{},o.girl?{girl:1,beard:null,hair:o.cls=='paladin'?0xe8c04a:0x7a4420}:{});let m;try{m=C.find(c=>c.cat=='Heroes'&&c.id==o.cls)[HERO[o.cls]].f()}finally{delete XT.HO}

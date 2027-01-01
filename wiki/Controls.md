@@ -20,7 +20,7 @@ You can change every key in Pause > Controls.
 | Tab | Target an enemy. Again: the next one. Hold: let go |
 | U | Upgrade what you stand next to |
 | T | Talk to a passing hero |
-| ` | Ride your horse, or get off |
+| ` | Buy the horse (120 gold), ride it, or get off |
 | Esc | Close a menu, or pause |
 
 On a phone, slide your left thumb to walk, drag on the right to look, and use the buttons for the rest.

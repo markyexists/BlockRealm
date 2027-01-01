@@ -38,9 +38,20 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 | Build cannon | **8** |
 | Build mage | **9** |
 | Target an enemy | **Tab** (hold: let go) |
-| Ride your horse, or get off | **`** |
+| Buy the horse, ride it, or get off | **`** |
 
 ## Current version
+
+**v12.33: new weapons, a better horse, and you choose who you hit**
+
+- Every weapon has a new look, and the small pictures show the real weapons and towers. The Lumberjack has his new picture too.
+- The horse costs 120 gold, once per game. It has a health bar and takes half of every hit while you ride. When it is hurt it goes home to rest for 30 seconds.
+- The horse walks around towers now. It can't go through them any more, with or without you on it.
+- New button above Target: Free aim, Closest or Strongest. Your hero then hits the enemy you face, the closest one, or the strongest one. It is also in the settings.
+- The Armory is in the pause menu. Upgrades and weapons you buy during a battle work right away.
+- The Falcon Knight has a falcon helmet, feathered armor and bigger wings. The caravan is a real covered wagon with a driver, treasure and two horses.
+
+For whoever changes it: the weapons are `shape` and the pictures are `towerPic` and `wpPic` in the v12.33 block before the game starts (`TTSHOT` takes a picture of any model). The horse is in `TTRIDE` (`way` finds its path), the aim is `TTAIM.auto` and `SET.aimm`, and `TTARMN` puts new purchases to work in a running game. The Falcon Knight is `H('sky')` in the model code and in `models/chars2.js`.
 
 **v12.23: the Falcon Knight works on phones and tablets**
 
