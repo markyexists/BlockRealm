@@ -42,6 +42,18 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.94: special skills for your soldiers, and the Tower Breaker**
+
+- Every soldier and siege machine learns a special skill at level 3 and another one at level 5. Archers shoot 2 arrows at once, and then 3. Swordsmen block hits, Champions get up again, and Catapults throw 3 rocks. The Armory shows them all (Your Army, then Troops).
+- A new enemy from level 15 on: the Tower Breaker. It walks past your soldiers and smashes your towers with a giant hammer. A tower loses a level, and a level 1 tower falls down. Stop it on the way!
+- Enemies dress for their map. They wear ice armor in the ice, black rock and embers at the lava, coral at sea, leaves in the trees, and more.
+- You get twice as much XP from battles.
+- While you build, your hero does not hit anybody. You can still chop and mine.
+- Comments open inside the game now. You can read them and write your own.
+- Nothing has more than 5 upgrades. The fast boots of the miners are part of the Mine carts now. If you had bought them in a saved game, you get the gold back.
+
+For whoever changes it: look for `v13.94` near the end of index.html. `TTPERK` has the skills: `FX` says what each one does and `PK` which two a soldier gets. `TTBRK` is the Tower Breaker; a tower counts its blows in `t.ck`. `TTARMR` has the clothes (`WEAR` says which map uses which), and `make` in the model code puts them on. `TWICE` has the XP that counts double. `TTCMT` is the Comments window; it uses `/api/comments`, so on other websites it only says where to go.
+
 **v13.84: the wardrobe, real pirates, and easy maps first**
 
 - New Wardrobe on the home screen: 40 new colors, 34 hats, 18 capes, 21 things for your back, 16 faces, 18 clothes and 12 trails. Some are free, some cost XP, and some you win by beating a map. Your friends see your outfit online.

@@ -15,7 +15,7 @@ The army follows you in formation and attacks the enemy castle together with you
 
 ## Levels
 
-Every soldier, worker and siege machine has 5 levels. Buy them with XP in the Armory (Your Army, then Troops). Each level gives 12% more health and damage, and you keep them forever. Workers also work 10% faster with every level. In the Barracks you can buy more upgrades for lumberjacks and miners with gold.
+Every soldier, worker and siege machine has 5 levels. Buy them with XP in the Armory (Your Army, then Troops). Each level gives 12% more health and damage, and you keep them forever. Soldiers and machines also learn a special skill at level 3 and another one at level 5. Archers, for example, shoot 2 arrows at once and then 3. The Armory shows the skills of everybody. Workers also work 10% faster with every level. In the Barracks you can buy more upgrades for lumberjacks and miners with gold.
 
 ## Troops
 
