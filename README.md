@@ -12,7 +12,7 @@ An all-inclusive, epic tower defense by Mark Yanko and Noah Blake. Free, no down
 
 ## [COMMENT: WHAT SHOULD WE DO BETTER?](https://towertantrum.com/#comments)
 
-> Played before on the old address? Use a **Save code** to bring your progress along.
+> Make an account to keep your progress on every device.
 
 ---
 
@@ -41,6 +41,18 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 | Buy the horse, ride it, or get off | **`** |
 
 ## Current version
+
+**v12.94: your account works on every device**
+
+- Sign in on any phone, tablet or computer and your levels, XP, unlocks, quests and trophies are there.
+- Accounts you already have connect by themselves. Open the game once on the device where you made yours.
+- Did you play on two devices? Your progress is put together, and you keep the best level on every map.
+- A new device shows "I Have an Account" at the start of the story, so you can sign in right away.
+- Your friends and your place on the leaderboard go with your account too.
+- No internet? Keep playing. Your progress goes to your account when you are back online.
+- Fixed: the Sign In window showed boxes that only belong to making a new account.
+
+For whoever changes it: the server part is `cloudflare/accounts.js` (D1 tables `accounts`, `signins` and `tries`, which it makes by itself) and the game part is `TTACC` in index.html. Passwords are never saved. Names are first come, first served, and there is no way to reset a password. `merge()` decides what happens when two devices both changed something: a new number in `PS` that may only go up belongs in `UP`, and one that is earned and spent belongs in `ADD`.
 
 **v12.84: 80 side quests, and a trophy for every map**
 

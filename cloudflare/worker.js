@@ -8,6 +8,7 @@ import { Watch, PAGE } from '../admin.mjs';
 import { d1Board, leaderboard } from './leaderboard.js';
 import { Hub } from '../social.mjs';
 import { MailLink } from './maillink.js';
+import accounts from './accounts.js';
 
 const MUSIC = /^\/music\/[A-Za-z0-9_-]+\.mp3$/;
 
@@ -43,6 +44,7 @@ export default {
     // The control board: its page here, and its questions go to the Relay, which sees every player.
     if (path === '/admin') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
     if (path.startsWith('/api/admin/')) return env.RELAY.getByName('main').fetch(request);
+    if (path.startsWith('/api/account/')) return accounts(request, env, path);
     if (request.method !== 'GET' && request.method !== 'HEAD' && path !== '/api/comments') {
       return new Response('Not allowed', { status: 405 });
     }
