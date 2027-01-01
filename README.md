@@ -42,6 +42,15 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.14: shiny new buttons, and a much cooler attack button**
+
+- Every button has rounded corners, a shiny top and a gold, bronze or silver rim.
+- The Hit button has light rays behind your weapon, a moving gold rim and a flash when you swing. It glows when your finishing blow is ready.
+- Attack Now has crossed swords, a light that runs across it and a red glow.
+- Messages in a battle are plain text again. They looked like buttons.
+
+For whoever changes it: all of it is the style `#uibtn` just before the game starts at the end of index.html. `--c` is the colour of a button, `--k` its dark edge and `--r` its rim.
+
 **v13.05: menus scroll on phones, and no more scroll bars**
 
 - You can scroll every menu by swiping anywhere, also when your finger starts on a button. Before, buttons blocked the swipe.

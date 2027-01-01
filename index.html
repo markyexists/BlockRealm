@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v13.05</title>
+<title>Tower Tantrum v13.14</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -6375,7 +6375,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v13.05</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v13.14</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -8415,21 +8415,21 @@ const corner=(w,h,k,fl)=>vine(w,h,k,v=>{v.side(0,1,w-4);for(let x=1;x<w-6;x+=4+r
 const V={brick:brick('#8b8d92',1),dark:brick('#3b3a3e',0),plank:plank('#8a5a30'),pdark:plank('#5d3b20'),parch,grain,vc:corner(46,34,3,1),vs:corner(24,15,3,1),vt:corner(18,9,3,0),vb:vine(30,8,3,v=>{v.side(2,3,24);for(let i=0;i<8;i++)v.leaf(3+i*3,3+ri(2),i%2?1:-1);v.bud(12,4,'#f2a0c0')})};
 document.head.insertAdjacentHTML('beforeend',`<style>:root{${Object.keys(V).map(k=>`--t-${k}:${V[k]}`).join(';')}}</style><style id="ui78">
 /* one painted button: colour, grain, light on top and left, shade below and right */
-:where(.big,.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,.bb,.ab,#go,#bestb,#ffmo,.xup button,#ctx .cx,#goalc button){--c:#80552f;--k:#2b1c10}
-html body :is(.big:not(.slot),.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,.bb,.ab,#go,#bestb,#ffmo,.xup button,#ctx .cx,#goalc button){background:var(--t-grain),linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(0,0,0,.05) 54%,rgba(0,0,0,.24)),var(--c);color:#fff6e0;border:3px solid var(--k);box-shadow:inset 0 3px 0 rgba(255,255,255,.38),inset 3px 0 0 rgba(255,255,255,.16),inset 0 -4px 0 rgba(0,0,0,.3),inset -3px 0 0 rgba(0,0,0,.16),0 5px 0 var(--k),0 8px 0 rgba(0,0,0,.22);text-shadow:0 2px 0 rgba(0,0,0,.45);opacity:1}
-html body :is(.big:not(.slot),.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,.bb,#go,#bestb,#ctx .cx):hover{filter:brightness(1.09)}
-html body :is(.big:not(.slot),.mid,.h8g,.h8p,.hgrps button,#gearb,#go):active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 1px 0 var(--k)}
-html body :is(.big:not(.slot),.h8g,.hgrps button,#go,#bestb),html body #tr .bb .lbl,html body #atk>span{font-family:Cinzel,Rubik,serif;font-weight:900;letter-spacing:.01em}
+:where(.big:not(.m),.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,.bb,.ab,#go,#bestb,#ffmo,.xup button,#ctx .cx,#goalc button){--c:#80552f;--k:#2b1c10}
+html body :is(.big:not(.slot,.m),.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,.bb,.ab,#go,#bestb,#ffmo,.xup button,#ctx .cx,#goalc button){background:var(--t-grain),linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(0,0,0,.05) 54%,rgba(0,0,0,.24)),var(--c);color:#fff6e0;border:3px solid var(--k);box-shadow:inset 0 3px 0 rgba(255,255,255,.38),inset 3px 0 0 rgba(255,255,255,.16),inset 0 -4px 0 rgba(0,0,0,.3),inset -3px 0 0 rgba(0,0,0,.16),0 5px 0 var(--k),0 8px 0 rgba(0,0,0,.22);text-shadow:0 2px 0 rgba(0,0,0,.45);opacity:1}
+html body :is(.big:not(.slot,.m),.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,.bb,#go,#bestb,#ctx .cx):hover{filter:brightness(1.09)}
+html body :is(.big:not(.slot,.m),.mid,.h8g,.h8p,.hgrps button,#gearb,#go):active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 1px 0 var(--k)}
+html body :is(.big:not(.slot,.m),.h8g,.hgrps button,#go,#bestb),html body #tr .bb .lbl,html body #atk>span{font-family:Cinzel,Rubik,serif;font-weight:900;letter-spacing:.01em}
 /* gold = the main button, red = attack, and every other place has its own colour */
-html body :is(.big:not(.slot),#bestb,#ffmo,#gcgo),html body .hubc.s .h8g,html body #card[data-ff="1"] .hubc.s .h8g,html body #ov #rtyck{--c:#f0b428;--k:#4a2c0c;background:var(--t-grain),linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,0) 46%,rgba(140,70,0,.08) 54%,rgba(140,70,0,.34)),var(--c)!important;color:#33200a!important;text-shadow:0 1px 0 rgba(255,255,255,.45)!important}
+html body :is(.big:not(.slot,.m),#bestb,#ffmo,#gcgo),html body .hubc.s .h8g,html body #card[data-ff="1"] .hubc.s .h8g,html body #ov #rtyck{--c:#f0b428;--k:#4a2c0c;background:var(--t-grain),linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,0) 46%,rgba(140,70,0,.08) 54%,rgba(140,70,0,.34)),var(--c)!important;color:#33200a!important;text-shadow:0 1px 0 rgba(255,255,255,.45)!important}
 html body :is(.mid.warn,#go){--c:#b5322a;--k:#3a0f0c}
 html body .hubc.mp .h8g{--c:#2d61b4;--k:#122746}html body .hubc:not(.s):not(.mp) .h8g{--c:#b4591c;--k:#43200a}html body .hubc.s .h8p{--c:#3f7d2c;--k:#173010}
 html body .hgrps [data-hu=armt]{--c:#4a6487;--k:#1a2636}html body .hgrps [data-hu=spbo]{--c:#7440ad;--k:#28143f}html body .hgrps [data-hu=qlo]{--c:#3f7d2c;--k:#173010}html body .hgrps [data-hu=frt]{--c:#1f7674;--k:#0b2c2c}html body .hgrps [data-hu=lbt]{--c:#ab6410;--k:#3f2406}html body .hgrps [data-hu=cmt]{--c:#a83c4c;--k:#3c1219}
 html body #gearb{--c:#646b77;--k:#23262c}html body #gearb svg path{fill:#fff6e0}
 /* vines on the big ones */
-#gcgo,:where(.big,.h8g,#go){position:relative}
-html body :is(.card .big:not(.slot),.h8g,#gcgo)::before{content:'';position:absolute;left:-9px;top:-9px;width:72px;height:45px;background:var(--t-vs) 0 0/72px 45px no-repeat;pointer-events:none}
-html body :is(.card .big:not(.slot),.h8g,#gcgo)::after{content:'';position:absolute;right:-7px;bottom:-9px;width:54px;height:27px;background:var(--t-vt) 0 0/54px 27px no-repeat;transform:scale(-1);pointer-events:none}
+#gcgo,:where(.big:not(.m),.h8g,#go){position:relative}
+html body :is(.card .big:not(.slot,.m),.h8g,#gcgo)::before{content:'';position:absolute;left:-9px;top:-9px;width:72px;height:45px;background:var(--t-vs) 0 0/72px 45px no-repeat;pointer-events:none}
+html body :is(.card .big:not(.slot,.m),.h8g,#gcgo)::after{content:'';position:absolute;right:-7px;bottom:-9px;width:54px;height:27px;background:var(--t-vt) 0 0/54px 27px no-repeat;transform:scale(-1);pointer-events:none}
 html body #atk::before{content:'';position:absolute;left:-21px;top:42%;transform:rotate(-90deg);width:54px;height:27px;background:var(--t-vt) 0 0/54px 27px no-repeat;pointer-events:none}
 html body #go::before{content:'';position:absolute;left:-8px;top:-8px;width:54px;height:27px;background:var(--t-vt) 0 0/54px 27px no-repeat;pointer-events:none}
 /* what is behind the buttons: a stone frame around parchment, with vines in the corners */
@@ -8476,7 +8476,7 @@ html body #alin .aq.o button{--c:#7440ad;background:var(--t-grain),linear-gradie
 html body #alin .ar{background:rgba(255,255,255,.75);border-color:#3a2412}
 /* the joystick is made of blocks too */
 #joy,#jk{border-radius:0!important}#joy{background:rgba(60,38,20,.3)!important;border:3px solid rgba(255,230,174,.5)!important}#jk{background:var(--t-grain),linear-gradient(rgba(255,255,255,.4),rgba(0,0,0,.2)),#c9b48a!important;border:3px solid #24160b}
-@media (max-height:520px),(max-width:760px){html body :is(.card,#alin,#goalc .gw){border-width:9px!important;background-size:92px 68px,92px 68px,100% 3px,100% 3px,3px 100%,3px 100%,auto,auto,48px 24px!important}html body :is(.card .big:not(.slot),.h8g,#gcgo)::before{width:48px;height:30px;background-size:48px 30px}html body :is(.card .big:not(.slot),.h8g,#gcgo)::after,html body :is(#go,#atk)::before{width:36px;height:18px;background-size:36px 18px}html body .hubc{background-size:48px 30px,auto,auto,auto!important}html body .hgrps>div{padding:0 0 4px}html body #tr::before{inset:-5px -5px -9px}}
+@media (max-height:520px),(max-width:760px){html body :is(.card,#alin,#goalc .gw){border-width:9px!important;background-size:92px 68px,92px 68px,100% 3px,100% 3px,3px 100%,3px 100%,auto,auto,48px 24px!important}html body :is(.card .big:not(.slot,.m),.h8g,#gcgo)::before{width:48px;height:30px;background-size:48px 30px}html body :is(.card .big:not(.slot,.m),.h8g,#gcgo)::after,html body :is(#go,#atk)::before{width:36px;height:18px;background-size:36px 18px}html body .hubc{background-size:48px 30px,auto,auto,auto!important}html body .hgrps>div{padding:0 0 4px}html body #tr::before{inset:-5px -5px -9px}}
 @media (max-width:760px){html body .hhead h1{font-size:22px}html body #ffc{transform:translate(-50%,-46px)}html body #ffc b{font-size:22px}body:has(#ffc:not([hidden])) #onl{visibility:hidden}html body .hubc .h8r .h8g{font-size:15px}html body .hgrps button{font-size:12.5px;letter-spacing:-.01em}html body .card .go .mid{font-size:12.5px;padding-left:3px;padding-right:3px}}
 </style>`);
 /* the same vines for the right side, mirrored */
@@ -10293,6 +10293,63 @@ const look=()=>{let best=null,ar=0;
  if(!best){M.hidden=true;return}const r=best.getBoundingClientRect();M.style.left=r.left+r.width/2+'px';M.style.top=Math.min(r.bottom,innerHeight)+'px';M.hidden=false};
 setInterval(look,300);addEventListener('scroll',look,{capture:true,passive:true});
 }
+/* ---------- v13.14: rounded, shiny buttons with a metal rim. --c is the colour, --k the dark edge (both from #ui78), --r the rim.
+   The two attack buttons get their own look: #atk (Hit) and #go (Attack Now) ---------- */
+{document.head.insertAdjacentHTML('beforeend',`<style id="uibtn">
+@property --an{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--gold:linear-gradient(160deg,#fff3b8,#e9b23a 32%,#9c6512 62%,#ffd970 82%,#b57a1c);--bronze:linear-gradient(160deg,#f0cf9a,#b88347 34%,#6d431c 64%,#d6a468 84%,#7c4e22);--silver:linear-gradient(160deg,#fff,#b9c2cc 34%,#68727e 64%,#e2e8ee 84%,#77818d);--shine:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.16) 42%,rgba(255,255,255,0) 50%,rgba(0,0,0,.06) 62%,rgba(0,0,0,.34))}
+html body button:not(#x#y){border-radius:13px}html body :is(.seg button,.hs):not(#x#y){border-radius:10px}html body .seg{border-radius:14px}
+:where(.big,.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,.bb,.ab,#go,#bestb,#ffmo,.xup button,.cx,#goalc button){--r:var(--bronze)}
+html body :is(.big:not(.slot,.m),.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,.bb,.ab:not(#atk),#bestb,#ffmo,.xup button,#ctx .cx,#goalc button):not(#x#y){border:3px solid transparent!important;background:var(--t-grain) padding-box,var(--shine) padding-box,linear-gradient(var(--c),var(--c)) padding-box,var(--r) border-box!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.26),0 0 0 2px var(--k),0 5px 0 2px var(--k),0 9px 8px 1px rgba(0,0,0,.34)!important;transition:transform .12s,filter .12s,box-shadow .08s}
+html body :is(.big:not(.slot,.m),#bestb,#ffmo,#gcgo,.hubc .h8g,.hubc .h8p):not(#x#y){--r:var(--gold);border-radius:17px}html body :is(#gearb,#auto):not(#x#y){--r:var(--silver)}
+html body :is(#armyb,#defb,#powb,#dash,#jump,#spr,#form,#wgd,#aim,.hgrps button):not(#x#y){--r:var(--gold)}html body .ab:not(#x#y){border-radius:18px}
+html body :is(.chip2,.tog):not(#x#y){border-radius:12px;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -3px 0 rgba(110,70,20,.26),0 3px 0 rgba(43,28,16,.55)}html body :is(.chip2.on,.tog.on):not(#x#y){box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #ffd24a}
+@media (hover:hover){html body :is(.big:not(.slot,.m),.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,#goalc button):not(#x#y):not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.1) saturate(1.08)}html body :is(.bb,#ctx .cx,.chip2,.tog,.ab):not(#x#y):hover{filter:brightness(1.1)}}
+html body :is(.big:not(.slot,.m),.mid,.h8g,.h8p,.hgrps button,.hubbar button,#gearb,#goalc button,.bb):not(#x#y):not(:disabled):active{transform:translateY(4px);box-shadow:inset 0 3px 4px rgba(0,0,0,.35),0 0 0 2px var(--k),0 1px 0 2px var(--k)!important}
+html body :is(.xbuy.no,.xpan .big:disabled,#z#z){--r:var(--silver)}
+html body #ffsk:not(#x#y){background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 50%),rgba(20,18,26,.82);border:2px solid rgba(255,230,174,.6);color:#fff6e0}
+html body :is(#tr,#hot)::before{border-radius:20px}html body #hot{border-radius:18px}html body .hs{border-radius:12px}html body :is(.hc,.cl,.xpan,.lg,.hubc):not(.card){border-radius:16px}html body .hubc{border-radius:20px}html body .xmg button img{border-radius:10px 10px 0 0}
+/* rows of tabs are one rounded bar */
+html body :is(.seg,#htabs,#dtabs,#ptabs,#rtabs,#ctabs,#qtabs,#sbtabs.tabs):not(#x#y){border-radius:15px;overflow:hidden}html body :is(.seg,#htabs,#dtabs,#ptabs,#rtabs,#ctabs,#qtabs,#sbtabs.tabs) button:not(#x#y){border-radius:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(110,70,20,.22)}html body :is(.seg,#htabs,#dtabs,#ptabs,#rtabs,#ctabs,#qtabs,#sbtabs.tabs) button.on:not(#x#y){box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.28)}
+html body .ddl>div:not(#x#y){border-radius:14px;overflow:hidden}html body .ddl>div button:not(#x#y){border-radius:0}
+html body .card :is(.xml button,.advs span):not(#x#y){background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,0) 60%,rgba(120,80,30,.2)),#f3e3c0;border-color:#2b1c10;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(110,70,20,.26),0 3px 0 rgba(43,28,16,.55)}html body .card :is(.xml button,.advs span).on:not(#x#y){background:var(--t-grain),var(--shine),#2d61b4;color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #ffd24a;text-shadow:0 2px 0 rgba(0,0,0,.4)}html body .card .advs span:not(#x#y){border-radius:10px}
+/* a button that stays at the bottom of a list hides what scrolls under it */
+html body :is(.wcard>button:last-child,#cclose):not(#x#y#z){box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.26),0 0 0 2px var(--k),0 5px 0 2px var(--k),0 0 0 10px #f3e6c8,0 34px 0 10px #f3e6c8!important}
+/* messages are not buttons */
+html body .m.big:not(#x#y){color:#ffe08a!important}@media (pointer:coarse){html body .m.big:not(#x#y){font-size:18px!important;line-height:1.2}}
+@media (pointer:coarse){html body #rideb{translate:0 -12px}}
+/* ---- Hit ---- */
+html body #atk:not(#x#y){--k:#2a0806;border:6px solid transparent!important;border-radius:28px;overflow:visible;background:radial-gradient(closest-side at 50% 42%,rgba(255,226,140,.62),rgba(255,120,50,.28) 55%,rgba(255,80,40,0)) padding-box,repeating-conic-gradient(from 6deg at 50% 42%,rgba(255,205,110,.2) 0 12deg,rgba(0,0,0,.05) 12deg 24deg) padding-box,linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 40%,rgba(40,0,0,.42)) padding-box,linear-gradient(#d4281f,#d4281f) padding-box,conic-gradient(from var(--an),#8a5a10,#ffe79a 9%,#fffbe0 12%,#ffd24a 16%,#a36a14 30%,#e9b23a 48%,#ffe79a 58%,#a36a14 74%,#e0a530 90%,#8a5a10) border-box!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.42),inset 0 -7px 0 rgba(60,0,0,.38),inset 0 0 0 2px rgba(60,8,4,.65),0 0 0 3px var(--k),0 8px 0 3px var(--k),0 13px 12px 2px rgba(0,0,0,.42)!important;animation:atkrim 5s linear infinite;transition:transform .07s}
+@keyframes atkrim{to{--an:360deg}}
+html body #atk:not(#x#y)::before{content:none}
+html body #atk .wi{filter:drop-shadow(0 3px 0 rgba(50,0,0,.65)) drop-shadow(0 0 5px rgba(255,214,120,.75));animation:atkbob 2.4s ease-in-out infinite;transition:transform .09s}
+@keyframes atkbob{50%{translate:0 -3px;rotate:-3deg}}
+html body #atk.swg .wi{transform:rotate(-52deg) scale(1.28);animation:none}
+html body #atk>span{color:#ffe9a8!important;letter-spacing:.06em!important;text-shadow:0 2px 0 #4a0b06,0 -1px 0 #4a0b06,2px 0 0 #4a0b06,-2px 0 0 #4a0b06,0 4px 0 rgba(0,0,0,.35)!important}
+html body #atk::after{content:'';position:absolute;inset:0;border-radius:20px;pointer-events:none;opacity:0;background:linear-gradient(122deg,transparent 42%,rgba(255,240,190,.2) 45%,#fff 49.5%,#ffe79a 51%,rgba(255,200,90,.2) 55%,transparent 58%) 0 0/100% 100% no-repeat}
+html body #atk.swg::after{animation:atkslash .24s ease-out}
+@keyframes atkslash{0%{opacity:1;clip-path:inset(0 100% 0 0)}45%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(0 0 0 70%)}}
+html body #atk.press:not(#x#y){transform:translateY(7px) scale(.97);box-shadow:inset 0 5px 6px rgba(40,0,0,.5),0 0 0 3px var(--k),0 1px 0 3px var(--k)!important}
+html body #atk .cb{top:7px;right:10px;gap:5px}html body #atk .cb i{width:10px;height:10px;border-radius:2px;transform:rotate(45deg);background:rgba(50,0,0,.65);border:1px solid #2a0806}html body #atk .cb i.on{background:linear-gradient(135deg,#fffbe0,#ffc42e);box-shadow:0 0 7px #ffd24a}
+html body #atk .pw{left:11px;right:11px;bottom:8px;height:9px;border-radius:5px;overflow:hidden;border-color:#2a0806}html body #atk .pw i{border-radius:4px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}html body #atk .cd{border-radius:20px;background:rgba(40,0,0,.34)}html body #atk .ky{left:9px;top:6px;color:#ffe9a8!important;text-shadow:0 1px 0 #2a0806}
+/* two hits in a row: the next one is the finishing blow */
+html body #atk:has(.cb i:nth-child(2).on):not(.tired) .wi{filter:drop-shadow(0 3px 0 rgba(50,0,0,.65)) drop-shadow(0 0 10px #fff0a0) brightness(1.15)}
+html body #atk:has(.cb i:nth-child(2).on):not(.tired):not(#x#y):not(.press){box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -7px 0 rgba(60,0,0,.38),0 0 0 3px #2a0806,0 8px 0 3px #2a0806,0 0 26px 9px rgba(255,190,60,.85)!important}
+html body #atk.tired:not(#x#y){filter:saturate(.25) brightness(.8);animation:none}
+/* ---- Attack Now ---- */
+html body #go:not(#x#y):not([hidden]){--k:#2a0806;display:flex;align-items:center;justify-content:center;gap:8px;border:4px solid transparent;border-radius:17px;padding:5px 8px;color:#ffe9a8;text-shadow:0 2px 0 #4a0b06,0 0 1px #4a0b06;line-height:1.05;background:linear-gradient(112deg,rgba(255,255,255,0) 42%,rgba(255,246,210,.8) 50%,rgba(255,255,255,0) 58%) 130% 0/260% 100% no-repeat padding-box,var(--t-grain) padding-box,linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.08) 46%,rgba(60,0,0,.08) 52%,rgba(50,0,0,.42)) padding-box,linear-gradient(#d4281f,#d4281f) padding-box,var(--gold) border-box;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(60,0,0,.35),0 0 0 2px var(--k),0 6px 0 2px var(--k),0 0 12px 4px rgba(255,90,40,.35);animation:gosweep 3.2s ease-in-out infinite,goglow 1.6s ease-in-out infinite;transition:transform .08s,filter .12s}
+@keyframes gosweep{0%,35%{background-position:130% 0,0 0,0 0,0 0,0 0}75%,100%{background-position:-60% 0,0 0,0 0,0 0,0 0}}
+@keyframes goglow{50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(60,0,0,.35),0 0 0 2px #2a0806,0 6px 0 2px #2a0806,0 0 20px 9px rgba(255,120,50,.7)}}
+html body #go:not(#x#y)::before{content:none}html body #go svg{width:26px;height:26px;flex:none;filter:drop-shadow(0 2px 0 #4a0b06)}
+html body #go:not(#x#y):hover{filter:brightness(1.12)}html body #go:hover svg{animation:goclash .45s ease-in-out}@keyframes goclash{40%{transform:scale(1.3) rotate(14deg)}}
+html body #go:not(#x#y):active{transform:translateY(5px);animation:none;box-shadow:inset 0 4px 5px rgba(40,0,0,.45),0 0 0 2px var(--k),0 1px 0 2px var(--k)}
+@media (pointer:coarse) and (max-height:520px){html body #go svg{display:none}html body #go:not(#x#y){font-size:14px;border-radius:14px;padding:4px 3px}}
+@media (pointer:coarse){html body #atk:not(#x#y){border-width:5px!important;border-radius:25px}}
+@media (prefers-reduced-motion:reduce){html body :is(#atk,#atk .wi,#go):not(#x#y){animation:none!important}}
+</style>`);
+/* two crossed swords for Attack Now */
+$('go').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><g id="gosw"><path d="M20.5 1.5h2v2L11 15l-2-2z" fill="#f4f8fb"/><path d="M22.5 1.5v2L11 15l-1-1z" fill="#b9c6d1"/><path d="M6.2 11.6 12.4 17.8 11 19.2 8.6 16.8 4.2 21.2 2.8 19.8 7.2 15.4 4.8 13z" fill="#ffd24a"/><path d="M1.8 20.2h3.2v3H1.8z" fill="#b57a1c"/></g><use href="#gosw" transform="translate(24 0) scale(-1 1)"/></svg>')}
+
 syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(loop);window.TTFIRST&&TTFIRST.boot();
 }
 }
