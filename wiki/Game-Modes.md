@@ -1,7 +1,13 @@
 # Game Modes
 
 - **Solo:** 150 levels with a story. Play it on Easy (weaker enemies, 25% less XP), Medium or Hard (stronger enemies, 50% more XP). You can change it before every game.
-- **Half Cash:** a switch for Solo. The first enemy of every kind pays full gold and XP, and every one of the same kind after it pays half.
+- **Challenges:** switches for Solo, on the home screen. Each one gives 50% more castle XP for every level you win, and you can turn on more than one.
+  - **Half Cash:** the first enemy of every kind pays full gold and XP, and every one of the same kind after it pays half.
+  - **No Towers:** you can't build towers. Walls and traps are allowed.
+  - **No Soldiers:** you can't hire soldiers or siege machines. Workers are allowed.
+  - **Glass Hero:** every hit on your hero hurts twice as much.
+  - **Fast Enemies:** all enemies run 35% faster.
+  - **Paper Castle:** your castle takes twice as much damage.
 - **New Maps:** one big battle on a special map, like a candy village or a giant chess board. See [[Maps]].
 - **Hero Mode:** you hold a castle town against endless waves. No army to hire, but there are shops. A closed gate stops your shots, so shoot from the wall.
 - **Sandbox:** test your defenses. Everything is free and your castle can't fall. Pick the enemies, and see which tower does the most damage. You earn no XP here.

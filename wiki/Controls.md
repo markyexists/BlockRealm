@@ -18,7 +18,7 @@ You can change every key in Pause > Controls.
 | 0 | Flank attack on or off |
 | N | Attack now |
 | Tab | Target an enemy. Again: the next one. Hold: let go |
-| U | Upgrade what you stand next to |
+| U | Upgrade what you stand next to, or ride your horse and get off |
 | T | Talk to a passing hero |
 | ` | Buy the horse (120 gold), ride it, or get off |
 | Esc | Close a menu, or pause |

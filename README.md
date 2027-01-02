@@ -42,6 +42,25 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.04: challenges, and a horse that runs by itself**
+
+- New Challenges on the home screen: No Towers, No Soldiers, Glass Hero, Fast Enemies, Paper Castle, and Half Cash. Each one gives you 50% more castle XP for every level you win. You can turn on more than one.
+- Harder levels give more XP. At level 40 you get half as much again, and it keeps growing until level 120.
+- The horse has its own stamina: the blue bar under its health. Yours fills up while you ride.
+- On a computer you can ride and get off with U now. The button next to the horse shows it.
+- Nobody can hurt you while you build.
+- Potions add up. Drink the same one again and its time goes on top, up to 360 seconds.
+- You can't run through the caravan anymore.
+- Chests cost half as much, with the same prizes.
+- Bram, Nib and Captain Wren have much more detail, in the game and in their pictures.
+- On iPads the buttons are smaller, so you see more of the battle.
+- Online games with bots have 4 players now.
+- Fixed: other players no longer show up in your solo game.
+- The next level is saved at once when you win. If you lose on level 10, you start level 10 again.
+- Isaac Lin is in the credits as co-founder.
+
+For whoever changes it: look for `v14.04` near the end of index.html. `TTADV.CH` has the challenges, `PS.chl` which ones are on (Half Cash is still `PS.hc`), and `TTADV.on(k)` asks for one. With No Towers and No Soldiers your saved towers and soldiers rest in `kept` and come back when you turn it off. `TTFOLK` has the story people. `dist()` measures to the nearest part of the caravan. `B` in `playerUpdate` is the one who runs out of breath: you or the horse (`TTRIDE.stam`).
+
 **v13.95: online games end, and then you go home**
 
 - Co-op maps have an end now. Beat all levels of the map (7 to 10) and everybody gets a victory screen and bonus XP. Before, the game went on forever.
