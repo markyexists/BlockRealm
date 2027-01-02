@@ -42,6 +42,14 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v13.95: online games end, and then you go home**
+
+- Co-op maps have an end now. Beat all levels of the map (7 to 10) and everybody gets a victory screen and bonus XP. Before, the game went on forever.
+- After every online game (won or lost, co-op or PvP) you go to the home screen after 12 seconds. Press Home to go right away, or the host can press Play Again.
+- When the host goes home first, the other players go home too.
+
+For whoever changes it: look for `TTHOME2`. `NET.over=2` tells the guests that the map is finished.
+
 **v13.94: special skills for your soldiers, and the Tower Breaker**
 
 - Every soldier and siege machine learns a special skill at level 3 and another one at level 5. Archers shoot 2 arrows at once, and then 3. Swordsmen block hits, Champions get up again, and Catapults throw 3 rocks. The Armory shows them all (Your Army, then Troops).
