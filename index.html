@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v14.16</title>
+<title>Tower Tantrum v14.17</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -4167,7 +4167,7 @@ function applyView(){const c=$('card');if(!c||state!='menu'||!$('play'))return;c
    <button class="hubc mp" data-hub="multi"><span class="h8b">Multiplayer</span><span class="h8d">Play online with friends</span><span class="h8g">PLAY ONLINE</span></button>
    <button class="hubc c" data-hub="create"><span class="h8b">Create &amp; Play Levels</span><span class="h8d">Make your own maps</span>${nMine()?`<span class="h8x">You've made ${nMine()} level${nMine()>1?'s':''}</span>`:''}<span class="h8g">OPEN THE EDITOR</span></button></div>
    <div class="hubu hbmain"><button data-hu="armt">Armory</button><button data-hu="qlo">Quests</button><button data-hu="frt">Friends</button><button data-hu="spbo">Spellbook</button></div><div class="hubu hbextra"><button data-hu="lbt">Leaderboard</button><button data-hu="must">${SET.mus?'Music on':'Music off'}</button><button data-hu="fst">Full screen</button><button data-hu="sgt">My songs</button><button data-hu="crd">Credits</button><button data-hu="cmt">Comments</button><span class="hubl"><b>Language</b>${Object.keys(LANGS).map(l=>`<button data-lg="${l}"${SET.lang==l?' class="on"':''}>${LANGS[l]}</button>`).join('')}</span></div>
-   <div class="hubbar ${HUBV=='multi'?'mp':'s'}"><b>${HUBV=='multi'?'Multiplayer':'Solo Tower Defense'}</b><button data-hub="hub">BACK</button></div>`)}
+   <div class="hubbar ${HUBV=='multi'?'mp':'s'}"><b>${HUBV=='multi'?'Multiplayer':'Solo Tower Defense'}</b><button data-hub="hub">BACK</button><button id="hbarm" data-hu="armt">ARMORY</button></div>`)}
  const bar=c.querySelector('.hubbar');if(bar){bar.className='hubbar '+(HUBV=='multi'?'mp':'s');bar.querySelector('b').textContent=HUBV=='multi'?'Multiplayer':'Solo Tower Defense'}
  if(HUBV=='solo'&&!['solo','hero','sbx','xm'].includes(selMode)&&!NET){selMode='solo';try{renderLobby()}catch(e){}}
  if(HUBV=='multi'&&['solo','hero','sbx','xm'].includes(selMode)&&!NET){selMode='coop';try{renderLobby()}catch(e){}}
@@ -6423,7 +6423,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.16</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.17</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b> <span style="white-space:nowrap">· <span>Co-founder:</span> <b>Isaac Lin</b></span></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -11413,7 +11413,7 @@ window.TTHOME2={win,len};
 {const _c=campEnd;campEnd=function(L){const r=_c.apply(this,arguments);if(!r&&coop()&&NET.role=='host'&&L>=len()){win();return true}return r}}
 {const _h=hostStart;hostStart=function(){const r=_h.apply(this,arguments);if(state=='play'&&coop())setTimeout(()=>{if(state=='play'&&coop())bmsg(`Beat ${len()} levels to finish this map!`,'big good','all')},2500);return r}}
 /* every end screen of an online game: go home by yourself after a few seconds. Waits while you look at the Armory */
-let t0=0,left=0;const home=()=>{t0=0;toTitle();try{if($('card').dataset.v!='hub'){const b=document.querySelector('#card .hubbar button');if(b)b.click()}}catch(e){}};
+let t0=0,left=0;const home=()=>{t0=0;toTitle();try{if($('card').dataset.v!='hub'){const b=document.querySelector('#card .hubbar [data-hub=hub]');if(b)b.click()}}catch(e){}};
 setInterval(()=>{const b=state=='over'&&NET&&NET.live&&!$('ov').hidden&&document.querySelector('#card #totitle'),n=Date.now();if(!b){t0=0;return}if(!t0){t0=n;left=WAIT}if($('arm').hidden)left-=Math.min(1.5,(n-t0)/1000);t0=n;if(left<=0){home();return}const t=`HOME (${Math.ceil(left)})`;if(b.textContent!=t)b.textContent=t},250);
 /* the host goes home first: the game is over, so nobody takes it over and nobody waits for him */
 {const _t=takeover;takeover=function(now){if(NET&&NET.live&&state=='over'){if(NET.hl1||now-NET.hostSeen>4500)home();return true}return _t.apply(this,arguments)}}
@@ -11550,6 +11550,8 @@ html body #ctx#ctx{bottom:calc(174px + var(--sb))}html body #ctx#ctx .cx{min-hei
 /* ================= v14.16: back buttons stay where they are, no squares at the crafting table ================= */
 document.head.insertAdjacentHTML('beforeend',`<style id="stay16">
 /* BACK in Solo and Multiplayer is centred with a transform. The general hover and press styles replaced it, and the button fell down half its height */
+/* the Armory is on the left of the bar, Back on the right */
+html body .hubbar #hbarm{left:10px;right:auto}html body #card .hubbar b{padding:0 104px}@media (max-width:700px){html body #card .hubbar b{padding:0 92px 0 98px;width:100%;text-align:center;font-size:16px;line-height:1.1}}
 html body .hubbar button:not(#x#y#z#w):not(:disabled):hover{transform:translateY(-50%)}
 html body .hubbar button:not(#x#y#z#w):not(:disabled):active{transform:translateY(calc(-50% + 2px))}
 /* windows with tabs keep one height, so that Done and Close don't jump when you pick another tab */

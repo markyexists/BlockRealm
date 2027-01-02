@@ -42,6 +42,13 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.17: the Armory is one tap away**
+
+- The Solo and Multiplayer menus have an Armory button in the top bar. You don't have to go back to the first screen anymore.
+- It works while you wait in an online room too. You stay in the room.
+
+For whoever changes it: the button is `#hbarm` in `.hubbar`.
+
 **v14.16: back buttons stay in place, and a calm home cloud**
 
 - The Back button in Solo and Multiplayer no longer jumps down when you point at it or press it.
