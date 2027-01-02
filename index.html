@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v14.37</title>
+<title>Tower Tantrum v14.38</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -5833,13 +5833,13 @@ function chestHTML(){psFix();const xpps=XPM.filter(m=>PS.xpp[m]>0);
 function drinkXP(m){psFix();if(!(PS.xpp[m]>0))return;if(PS.boost){msg(`You already have a ×${PS.boost} boost waiting. Play a game first!`,'bad');sfx('no');return}PS.xpp[m]--;PS.boost=m;savePS();sfx('cap');msg(`×${m} XP for your whole next game!`,'big good');renderArm()}
 function rollChest(ti){psFix();const C=CHESTS[ti],L=luckL(),am=1+(L-1)*.35,out=[],pick=w=>{let t=w.reduce((a,b)=>a+b,0),r=Math.random()*t;for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0};
   const spec=[['pet_dragon','Dragon pet',[0,0,0,.01,.03,.04,.05,.06,.08,.1],3000],['el_void','VOID MAGE',[0,0,0,0,.0001,.0002,.0004,.001,.002,.003],6000]];for(const[k,M]of Object.entries(ARC))spec.push(['el_'+k,M.n.toUpperCase()+' MAGE',M.ch,ARCT[M.tier].comp]);
-  for(const[id,n,ch,comp]of spec){if(Math.random()<ch[ti]*L*.4){if(owns(id)){out.push({t:'xp',v:Math.round(Math.min(comp*.25,C.x*.5)),why:`${n} (already owned)`})}else{PS.own[id]=true;out.push({t:'mage',n,id})}}}
+  for(const[id,n,ch,comp]of spec){if(Math.random()<ch[ti]*L*.4){if(owns(id)){out.push({t:'xp',v:Math.round(Math.min(comp*.25,C.w*.5)),why:`${n} (already owned)`})}else{PS.own[id]=true;out.push({t:'mage',n,id})}}}
   const W=[45-ti*2,35-ti,15,(4+ti)*L,(3+ti*1.2)*Math.sqrt(L)];
   for(let r=0;r<C.rolls;r++){const k=pick(W);
-    if(k==0){const v=Math.round(C.x*rnd(.03,.08)*am);out.push({t:'xp',v})}
+    if(k==0){const v=Math.round(C.w*rnd(.03,.08)*am);out.push({t:'xp',v})}
     else if(k==1){const v=Math.round(rnd(50,140)*(ti+1)*.6*am);out.push({t:'gold',v})}
     else if(k==2){const pk=Object.keys(POTS),p=pk[Math.random()*pk.length|0],v=1+(Math.random()*(ti/2+1)|0);out.push({t:'pot',p,v})}
-    else if(k==3){const sk=PERM.filter(p=>p.cat=='Skins'&&!owns(p.id));if(sk.length){const p=sk[Math.random()*sk.length|0];PS.own[p.id]=true;out.push({t:'skin',n:p.n})}else out.push({t:'xp',v:Math.round(Math.min(C.x*.08,800)*am)})}
+    else if(k==3){const sk=PERM.filter(p=>p.cat=='Skins'&&!owns(p.id));if(sk.length){const p=sk[Math.random()*sk.length|0];PS.own[p.id]=true;out.push({t:'skin',n:p.n})}else out.push({t:'xp',v:Math.round(Math.min(C.w*.08,800)*am)})}
     else{const w=XPW[ti].map((x,i)=>i==4?x*L:x),m=XPM[pick(w)];out.push({t:'xpp',m})}}
   for(const o of out){if(o.t=='xp')PS.xp+=o.v;if(o.t=='gold')PS.bank+=o.v;if(o.t=='pot')PS.stash[o.p]=(PS.stash[o.p]||0)+o.v;if(o.t=='xpp')PS.xpp[o.m]=(PS.xpp[o.m]||0)+1}return out}
 const przTxt=o=>o.t=='xp'?`${o.v} XP${o.why?' · '+o.why:''}`:o.t=='gold'?`${o.v} gold for your next game`:o.t=='pot'?`${o.v} ${POTS[o.p].n} potion${o.v>1?'s':''}`:o.t=='skin'?`New skin: ${o.n}`:o.t=='xpp'?`×${o.m} XP potion`:`${o.n} unlocked!`;
@@ -6425,7 +6425,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.37</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.38</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b> <span style="white-space:nowrap">· <span>Co-founder:</span> <b>Isaac Lin</b></span></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -11479,8 +11479,8 @@ const army=u=>!u.dead&&u.team=='p'&&!u.player&&!u.hero&&!u.remote&&!u.summ&&!u.p
   const a=[f-(BK-q),FT+q-f,W+q-Math.abs(l)],m=Math.min(...a);let F=f,L=l;if(m==a[2])L=(l<0?-1:1)*(W+q);else if(m==a[1])F=FT+q;else F=BK-q;u.x=w.x+F*s+L*c;u.z=w.z+F*c-L*s}return r}}
 
 
-/* ---------- chests cost half. What is inside stays the same (c.w) ---------- */
-for(const c of CHESTS){c.w=c.x;c.x=Math.round(c.x/2)}
+/* ---------- v14.38: chests cost a quarter of the first price (they cost half before). What is inside stays the same: c.w is the old price, and the XP prizes count with it ---------- */
+for(const c of CHESTS){c.w=c.x;c.x=Math.round(c.x/4)}
 
 /* ---------- Bram, Nib and Captain Wren. TTFOLK.body is the person by your castle, TTFOLK.face the portrait with 32 x 32 pixels ---------- */
 const MK={

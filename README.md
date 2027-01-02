@@ -42,6 +42,13 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.38: cheaper chests**
+
+- All chests cost half as much as before: Rare 250 XP, Legendary 750, Exotic 1,250, Ancient 6,250 and Inferno 1,250,000.
+- Your chances stay the same. There is twice as much XP inside as yesterday, because the last price change cut it by mistake.
+
+For whoever changes it: the price is `c.x`. `c.w` is the first price, and it decides how much XP is inside.
+
 **v14.37: control your towers and your army from the map, and a builder shield**
 
 - Open the map (M, or tap the little map). Tap one of your towers to upgrade it or take it down. Tap your castle to upgrade it.
