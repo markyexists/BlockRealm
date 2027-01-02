@@ -42,6 +42,14 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.41: the Inferno chest is worth it**
+
+- 9 out of 10 Inferno chests have a top mage you don't have yet: Cosmos, Soul, Void, Radiant, Inferno or Chaos & Order. Sometimes you get two.
+- Half of them also have the Dragon pet, until you own it.
+- The Fire Staff, the Staff of the Void and the Stormbolt Wand are gone from the crafting table. The Mage hero keeps the Elemental Staff.
+
+For whoever changes it: look for `W9` in `rollChest`. The numbers say how likely each mage is.
+
 **v14.40: chests cost 5 times less**
 
 - Rare 50 XP, Legendary 150, Exotic 250, Ancient 1,250 and Inferno 250,000.
