@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v14.15</title>
+<title>Tower Tantrum v14.16</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -2927,14 +2927,16 @@ function cubeCam(dt){const want=TH&&TH.cube&&P&&state!='menu';if(!want){if(CUBE.
 {const _uc=updateCam;updateCam=function(dt){_uc(dt);cubeCam(dt)}}
 /* ---- per-frame map mechanics ---- */
 function hazHurt(x,z,r,d,o){for(const v of units){if(v.dead||v.civ||v.siege||Math.hypot(v.x-x,v.z-z)>r+(v.rad||.3)||v.y>2.5)continue;hurt(v,v.player?Math.min(d,v.max*.1):d,null,o)}}
+/* v14.16: the cloud your own castle stands on does not bounce (against other players, neither does theirs). ISL.I: the last island is yours, the first one is the enemy's */
+function calmCloud(u){const I=ISL&&ISL.I;if(!I||!I.length)return false;for(const s of MODE=='pvp'?[I[I.length-1],I[0]]:[I[I.length-1]])if(Math.abs(u.x-s[0]*N)<=s[2]*N&&Math.abs(u.z-s[1]*N)<=s[3]*N&&ZT[(u.z|0)*N+(u.x|0)]!=4)return true;return false}
 function maps5Step(dt){if(!P||ARCH)return;const T=TH,host=!isGuest();
   for(const q of RTUBES){q.t=(q.t+dt*q.v)%1;const p=RIVL[(q.t*RIVL.length)|0];if(p){q.m.position.set(p[0],-.08+Math.sin(time*2+q.t*40)*.04,p[1]);q.m.rotation.y+=dt*.4}}
   if(state!='play')return;
   if(ZON=='river'&&RFL)for(const u of units){if(u.dead||u.remote&&!u.pup)continue;const i=(u.z|0)*N+(u.x|0),on=ZT[i]==5&&!u.fly&&!u.siege&&!u.civ&&u.y<.5;
     if(on&&!u.tubeM){u.tubeM=new THREE.Mesh(TUBEG,MA);u.g.add(u.tubeM)}if(u.tubeM)u.tubeM.visible=on&&!u.hg;u._swim=on&&!!u.hg;
     if(on&&(host||u===P)){const nx=u.x+RFL[i*2]*1.3*dt,nz=u.z+RFL[i*2+1]*1.3*dt,j=tileAt(nx,nz);if(!terr[j]&&!blockT[j]){u.x=nx;u.z=nz}if(Math.random()<dt*3)burst(u.x+rnd(-.4,.4),.02,u.z+rnd(-.4,.4),0xd8f4ff,1,.25)}}
-  if(T.bouncy){if(!P.dead){const t=ZT[(P.z|0)*N+(P.x|0)];if(P.y<=.02&&P.vy===0&&t!=2&&!P.swing){P.vy=Math.max(7.5,Math.min(15,-(P._pv||0)*.9+2));P.kx=(P.kx||0)+rnd(-5,5);P.kz=(P.kz||0)+rnd(-5,5);burst(P.x,.1,P.z,0xffffff,6,.6);sfx('jump')}P._pv=P.vy}
-    if(host)for(const u of units){if(u===P||u.dead||u.fly||u.siege||u.civ||u.remote||u.flyT>0||u.hover)continue;if(u.y<=.02&&Math.random()<dt*3&&ZT[(u.z|0)*N+(u.x|0)]!=2)u.vy=6+Math.random()*3}}
+  if(T.bouncy){if(!P.dead){const t=ZT[(P.z|0)*N+(P.x|0)];if(P.y<=.02&&P.vy===0&&t!=2&&!P.swing&&!calmCloud(P)){P.vy=Math.max(7.5,Math.min(15,-(P._pv||0)*.9+2));P.kx=(P.kx||0)+rnd(-5,5);P.kz=(P.kz||0)+rnd(-5,5);burst(P.x,.1,P.z,0xffffff,6,.6);sfx('jump')}P._pv=P.vy}
+    if(host)for(const u of units){if(u===P||u.dead||u.fly||u.siege||u.civ||u.remote||u.flyT>0||u.hover)continue;if(u.y<=.02&&Math.random()<dt*3&&ZT[(u.z|0)*N+(u.x|0)]!=2&&!calmCloud(u))u.vy=6+Math.random()*3}}
   if(T.cube&&CUBEF&&!P.dead){const f=CUBEF[(P.z|0)*N+(P.x|0)];if(f>=0&&f!==CUBE.face){const F=ISL.F||[],was=CUBE.face;CUBE.face=f;if(was<0){if(!!F[f]!==!!CUBE.flip)setFlip(F[f]?1:0)}else if(!!F[f]!==!!F[was])gravFlip(F[f]?1:0)}}
   if(T.icicles&&(iciT-=dt)<=0){iciT=rnd(.8,1.6);const al=units.filter(u=>!u.dead&&!u.fly&&!u.civ&&!u.siege&&!nearCastle(u.x|0,u.z|0,5));const tg=Math.random()<.35&&!P.dead?P:al[Math.random()*al.length|0];
     if(tg){const x=tg.x+rnd(-1.5,1.5),z=tg.z+rnd(-1.5,1.5),grp=new THREE.Group(),ic=new THREE.Mesh(ICICG,MA),sh=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x2a4a6a,transparent:true,opacity:.35,depthWrite:false}));
@@ -6421,7 +6423,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.15</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.16</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b> <span style="white-space:nowrap">· <span>Co-founder:</span> <b>Isaac Lin</b></span></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -11545,6 +11547,20 @@ html body #ctx#ctx{bottom:calc(174px + var(--sb))}html body #ctx#ctx .cx{min-hei
 #abar#abar,#vbar#vbar{bottom:calc(238px + var(--sb))}#abar#abar{grid-template-columns:repeat(4,64px);gap:8px}html body .vb.vb{width:64px;height:64px;font-size:11px}}</style>`);
 }
 {const T={"You dodged the plant! It bites right after it rears back.":["¡Esquivaste la planta! Muerde justo después de echarse atrás.","Tu as esquivé la plante ! Elle mord juste après s'être cabrée.","你躲开了植物！它后仰之后就会立刻咬下来。"],"Bah! The plant spits you out.":["¡Puaj! La planta te escupe.","Beurk ! La plante te recrache.","呸！植物把你吐了出来。"]};if(window.L10N)['es','fr','zh'].forEach((l,i)=>{if(L10N[l])for(const k in T)L10N[l][k]=T[k][i]})}
+/* ================= v14.16: back buttons stay where they are, no squares at the crafting table ================= */
+document.head.insertAdjacentHTML('beforeend',`<style id="stay16">
+/* BACK in Solo and Multiplayer is centred with a transform. The general hover and press styles replaced it, and the button fell down half its height */
+html body .hubbar button:not(#x#y#z#w):not(:disabled):hover{transform:translateY(-50%)}
+html body .hubbar button:not(#x#y#z#w):not(:disabled):active{transform:translateY(calc(-50% + 2px))}
+/* windows with tabs keep one height, so that Done and Close don't jump when you pick another tab */
+html body :is(#arm,#spb,#qlog,#ward,#craft)>.card{display:flex;flex-direction:column;height:860px}
+html body :is(#arm,#spb,#qlog,#ward,#craft)>.card>*{flex:none}
+html body :is(#spb,#qlog)>.card>button:last-child,html body #craft>.card>#cclose{margin-top:auto!important}
+/* the recipe is a list of materials, not nine squares */
+#craft :is(#cg3,.arr){display:none}#craft .cbox{justify-content:center}
+</style>`);
+/* going to the crafting table ends building, so the squares on the ground are gone too */
+{const _c=openCraft;openCraft=function(){const r=_c.apply(this,arguments);if(state=='craft'){if(wallMode){wallMode=0;P.wallTile=-1}TTGRID.off()}return r}}
 syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(loop);window.TTFIRST&&TTFIRST.boot();
 }
 }

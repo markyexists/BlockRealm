@@ -42,6 +42,15 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.16: back buttons stay in place, and a calm home cloud**
+
+- The Back button in Solo and Multiplayer no longer jumps down when you point at it or press it.
+- The Armory, Spellbook, Quest Log, Wardrobe and crafting table keep the same size when you change tabs, so Done and Close stay in the same place.
+- Bouncy Clouds: the cloud your own castle stands on doesn't bounce anymore. All the other clouds still do.
+- The crafting table is simpler: no more nine squares, just the item and the materials you need. Going to the table also turns off building, so the squares on the ground are gone.
+
+For whoever changes it: look for `v14.16` near the end of index.html. `stay16` has the styles, and `calmCloud(u)` says who stands on a cloud that doesn't bounce (in PvP both castles have one).
+
 **v14.15: everything in the wardrobe looks better**
 
 - All hats, capes, back items, faces, shirts and trails have new looks. They are rounder and have many more details, like a pirate captain's hat with a skull, a night sky cape, or a backpack with a pan and a lantern.
