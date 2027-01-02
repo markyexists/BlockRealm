@@ -42,6 +42,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.15: everything in the wardrobe looks better**
+
+- All hats, capes, back items, faces, shirts and trails have new looks. They are rounder and have many more details, like a pirate captain's hat with a skull, a night sky cape, or a backpack with a pan and a lantern.
+- The Black helm is now the Demon helm, with a skull face and long horns.
+- There are seven moustaches: Curly, Ginger, Walrus, Twirly, Rider, Captain's and Golden.
+- The Fire beard is gone. If you wore it, you get the Ginger moustache. You still win that one on Lava Falls.
+- Trails do more: an ice path, a rainbow band, a whirlwind of petals, shadow copies of yourself, and comets that circle around you.
+- Everything you had is still yours.
+
+For whoever changes it: the looks are in `TTM`, in the block that starts with `const COL`. `Q` is the pen that draws blocks. Keep the order of the items, because it is sent to other players as a number, and add new ones at the end. A trail has `go(time, add, count)`.
+
 **v14.05: the hungry plants really eat you**
 
 - The plants on the Giant Flower map have new heads with eyes, teeth, a tongue and petals, and a stem that bends.
