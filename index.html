@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v14.04</title>
+<title>Tower Tantrum v14.05</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -6421,7 +6421,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.04</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.05</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b> <span style="white-space:nowrap">· <span>Co-founder:</span> <b>Isaac Lin</b></span></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -10332,6 +10332,71 @@ const pool=(o,v,cs,rim,G)=>{for(let i=0;i<NN;i++){if(ZT[i]!=v)continue;const x=i
 /* holes in the islands look better with something around them: k things in the air outside the battlefield */
 const around=(n,a,b,f)=>{for(let i=0;i<n;i++){const q=i*2.4,r=N*(a+hs(i,3)*(b-a));f(N/2+Math.cos(q)*r,N/2+Math.sin(q)*r,hs(i,5),i)}};
 const sleepT=h=>h.sl>time;
+/* ---------- v14.05: the hungry plants. Each one has a stem that bends, and a bite in steps (h.q = seconds since it started):
+   rear back with the mouth wide open, lunge, snap. Who is caught gets lifted and shaken. Small ones are swallowed (a lump goes down the stem, then it sleeps), heroes are spat out.
+   h.m: 0 nothing, 1 only a bite, 2 swallow, 3 spit out. h.p is where the head is: x y z, a turned, r tilted (minus = up), o how far the mouth is open ---------- */
+const PLT={SN:8,fly:[],T:{bite:.5,lift:.62,gulp:1.55,spit:1.3,burp:2.75},
+ draw(o){const P0=X.L.pl||[],SN=PLT.SN;
+  all('pl',h=>{const s=h.s=1.9+h.r*.8;h.cd=0;h.m=0;h.t0=-99;h.a=h.r*6;h.p={x:h.x,y:3*s,z:h.z,a:h.a,r:.1,o:.4};
+   o.B(1.5*s,.3*s,1.5*s,h.x,.12*s,h.z,0x6a4a2a);o.B(1.1*s,.3*s,1.1*s,h.x,.34*s,h.z,0x3f8a34);for(let a=0;a<4;a++)o.B(.34*s,.5*s,.34*s,h.x+Math.sin(a*1.57+.8)*.75*s,.3*s,h.z+Math.cos(a*1.57+.8)*.75*s,0xd84a8a);
+   /* the head: two jaws that turn around the same place */
+   for(const u of[0,1])o.move((B,G)=>{const g=u?0x6ac04a:0x58ac4c,g2=u?0x4f9a3a:0x468c3c,d=u?1:-1;B(1.9,.4,1.9,0,d*.24,.95,g);B(1.5,.26,1.4,0,d*.52,.85,g2);B(.9,.2,.9,0,d*.7,.7,g);B(2.06,.2,2.02,0,d*.08,.96,0xc8385e);G(1.55,.1,1.6,0,d*.02,.9,0xff5a86);
+     for(let k=0;k<5;k++)B(.15,k%2?.34:.52,.15,-.76+k*.38,-d*(k%2?.1:.18),1.86,WH);for(const a of[-.92,.92])for(let k=0;k<4;k++)B(.15,k%2?.5:.32,.15,a,-d*(k%2?.18:.09),.35+k*.42,WH);
+     if(u){for(const a of[-.5,.5]){B(.44,.4,.4,a,.72,1.12,g2);G(.3,.24,.08,a,.74,1.34,0xffe04a);B(.1,.24,.1,a,.74,1.36,0x1a1418);B(.5,.12,.5,a,.96,1.14,0x35702a)}for(const[x,z]of[[-.2,.5],[.3,.3],[0,1.5]])B(.24,.08,.24,x,.68,z,0xb4f07a)}
+     else{B(.6,.14,1.3,0,.1,.95,0xff8ab0);B(.5,.14,.4,0,.16,1.7,0xff9abc)}
+     /* a collar of petals */for(let k=-2;k<3;k++)B(.5,.9,.16,k*.42,d*(.55-Math.abs(k)*.1),-.05,k%2?0xff8ac8:0xe0489a,0,0,-d*.35)},
+    (m,t)=>{const p=h.p;m.position.set(p.x,p.y,p.z);m.scale.setScalar(s);m.rotation.set(p.r+(u?-p.o*.62:p.o*.38),p.a,p.w||0,'YXZ')})});
+  if(!o.grp||!P0.length){all('pl',h=>{for(let k=0;k<5;k++)o.B(.5*h.s,.62*h.s,.5*h.s,h.x,(.3+k*.55)*h.s,h.z,k%2?0x4aa03a:0x3f9032)});return}
+  /* all stems and leaves together are one mesh, so 18 plants cost as much as one */
+  const g=new GB();up(g,0,t=>g.box(1,1,1,0,0,0,t,0xffffff));const LF=7,n=P0.length*(SN+LF),M=new THREE.InstancedMesh(g.geo(),MA,n);M.frustumCulled=false;M.castShadow=true;o.grp.add(M);const C=new THREE.Color();P0.forEach((h,i)=>{for(let k=0;k<SN+LF;k++)M.setColorAt(i*(SN+LF)+k,C.setHex(k<SN?(k%2?0x4aa03a:0x3a8a30):(k%2?0x5ab04a:0x72c460)))});
+  const O=new THREE.Object3D(),V=(a,b,c,k)=>(1-k)*(1-k)*a+2*k*(1-k)*b+k*k*c;let T0=0,fr=0;
+  X.mv.push([new THREE.Group(),(_,t)=>{const dt=Math.max(0,Math.min(.1,t-T0));T0=t;fr++;P0.forEach((h,i)=>{const far=P&&Math.abs(h.x-P.x)+Math.abs(h.z-P.z)>75;if(far&&(fr+i)%12)return;PLT.pose(h,t,far?.3:dt);
+    const s=h.s,p=h.p,sa=Math.sin(p.a),ca=Math.cos(p.a),bx=p.x-sa*.1*s,bz=p.z-ca*.1*s,mx=h.x-sa*.9*s,mz=h.z-ca*.9*s,my=Math.max(1.6*s,p.y*.95);let lx=h.x,ly=.2*s,lz=h.z;
+    for(let k=0;k<SN;k++){const f=(k+1)/SN,x=V(h.x,mx,bx,f),y=V(.2*s,my,p.y,f),z=V(h.z,mz,bz,f),dx=x-lx,dy=y-ly,dz=z-lz,l=Math.hypot(dx,dy,dz),bu=h.lump>0?Math.max(0,1-Math.abs(h.lump-f)*4.5):0,w=(.56-.2*f)*s*(1+bu*.95);O.position.set((x+lx)/2,(y+ly)/2,(z+lz)/2);O.rotation.set(Math.atan2(Math.hypot(dx,dz),dy),Math.atan2(dx,dz),0,'YXZ');O.scale.set(w,l*1.14,w);O.updateMatrix();M.setMatrixAt(i*(SN+LF)+k,O.matrix);lx=x;ly=y;lz=z}
+    for(let k=0;k<LF;k++){const a=k*TAU/LF+h.r*3,up0=(h.lf||0)*.55+Math.sin(t*1.6+k+h.i)*.06,L=(1.5+(k%2)*.35)*s;O.rotation.set(-.12-up0,a,0,'YXZ');const c=Math.cos(.12+up0),q=Math.sin(.12+up0);O.position.set(h.x+Math.sin(a)*c*L*.62,.24*s+q*L*.62,h.z+Math.cos(a)*c*L*.62);O.scale.set(.74*s,.14*s,L);O.updateMatrix();M.setMatrixAt(i*(SN+LF)+SN+k,O.matrix)}});M.instanceMatrix.needsUpdate=true}])},
+ /* where the head wants to be now; p follows it, slowly when nothing happens and very fast in a lunge */
+ pose(h,t,dt){const s=h.s,p=h.p,q=t-h.t0,T=PLT.T,sl=sleepT(h);let d=-.3,y=2.95+.12*Math.sin(t*1.7+h.i),r=.12+.07*Math.sin(t*1.3+h.i*2),o=.34+.16*Math.sin(t*2+h.i),a=h.a+.22*Math.sin(t*.8+h.i),sp=5,w=0,lf=0;h.lump=0;
+  if(h.m&&q<(h.m==2?T.burp+.5:h.m==3?1.9:1)){sp=16;a=h.a;const reach=Math.max(.2,(h.bd||3)/s-1.15);
+   if(q<.34){const k=q/.34;d=-.75;y=3.35;r=-.5;o=1.2+.1*Math.sin(t*60)*k;lf=k;sp=13}
+   else if(q<T.bite){d=reach;y=.95;r=.22;o=1.35;sp=34;lf=-.3}
+   else if(h.m==1){d=reach*.85;y=1.05;r=.2;o=q<.72?0:.3+.3*Math.sin(q*26);w=Math.sin(q*40)*.12;sp=q<.72?40:12}
+   else if(q<T.lift){d=reach;y=.95;r=.15;o=.18;sp=40}
+   else if(h.m==3&&q>=T.spit){d=.9;y=2.3;r=.15;o=1.35;sp=24;lf=.6}
+   else if(h.m==3&&q>T.spit-.22){d=-.9;y=3.2;r=-.6;o=.12;sp=16;lf=.8}
+   else if(q<T.gulp){/* shaking it from side to side and chewing */d=.1;y=3.05+.25*Math.sin(q*19);r=-.28+.15*Math.sin(q*19);a=h.a+.75*Math.sin(q*12.5);w=.3*Math.sin(q*12.5+1);o=.2+.22*Math.max(0,Math.sin(q*25));lf=.4+.3*Math.sin(q*19);sp=20}
+   else if(q<T.gulp+.35){d=-.45;y=3.5;r=-1.25;o=.05+.2*Math.max(0,Math.sin(q*18));sp=12}
+   else if(q<T.burp){d=-.3;y=2.9;r=-.2;o=.04;sp=6;h.lump=Math.max(.01,1-(q-T.gulp-.3)/.85)}
+   else{d=.2;y=2.9;r=-.3;o=1.05;sp=18;w=.05*Math.sin(q*50)}}
+  else if(sl){d=.55;y=1.75+.1*Math.sin(t*1.5+h.i);r=.62;o=.04+.05*(1+Math.sin(t*1.5+h.i));a=h.a;sp=3.5;lf=-.15}
+  else if(h.nr){/* somebody is close: it looks at him, and its mouth waters */a=h.na;o=.62+.3*Math.sin(t*5+h.i);d=.15;y=2.7;r=.2;sp=6;lf=.25}
+  const f=1-Math.exp(-sp*dt),sa=Math.sin(a),ca=Math.cos(a);p.x+=(h.x+sa*d*s-p.x)*f;p.y+=(y*s-p.y)*f;p.z+=(h.z+ca*d*s-p.z)*f;p.r+=(r-p.r)*f;p.o+=(Math.max(0,o)-p.o)*f;p.w=(p.w||0)+(w-(p.w||0))*f;let da=(a-p.a)%TAU;if(da>PI)da-=TAU;if(da<-PI)da+=TAU;p.a+=da*f;h.lf=(h.lf||0)+(lf-(h.lf||0))*Math.min(1,f*1.5)},
+ /* the middle of the mouth */
+ mouth(h,k=1){const p=h.p,s=h.s,r=p.r;return[p.x+Math.sin(p.a)*Math.cos(r)*k*s,p.y-Math.sin(r)*k*s,p.z+Math.cos(p.a)*Math.cos(r)*k*s]},
+ free(h){const b=h.b;h.b=null;if(b){b.plt=null;if(b.g&&!b.dead)b.g.visible=true;if(b.g)b.g.rotation.x=b.g.rotation.z=0}},
+ step(dt,host){const T=PLT.T;
+  /* spat out: fly forward until a wall is in the way */PLT.fly=PLT.fly.filter(f=>{const u=f.u;if(time>f.t||u.dead||f.t-time>1)return false;const x=u.x+f.x*dt,z=u.z+f.z*dt,i=tileAt(x,z);if(x<2||z<2||x>N-2||z>N-2||terr[i]||wallF[i])return false;u.x=x;u.z=z;if(u.g&&u!==P)u.g.rotation.x=-.5;return true});
+  all('pl',h=>{if(!h.p)return;const q=time-h.t0,b=h.b;
+  if(h.m){const was=h.q||0;h.q=q;const at=k=>was<k&&q>=k;
+   if(q<.3&&b&&!b.dead){h.a=Math.atan2(b.x-h.x,b.z-h.z);h.bd=Math.hypot(b.x-h.x,b.z-h.z)}
+   if(at(.02)&&P&&Math.hypot(P.x-h.x,P.z-h.z)<22)for(let i=0;i<3;i++){const m=PLT.mouth(h,.6);burst(m[0],m[1],m[2],0xd8ffb0,2,.5)}
+   if(at(T.bite)){sfx('chop');const tx=h.x+Math.sin(h.a)*h.bd,tz=h.z+Math.cos(h.a)*h.bd;burst(tx,.9,tz,0xff5a7a,10,1);burst(tx,.2,tz,0x7a5a3a,8,.9);
+    if(!b||b.dead||b.plt||(b.y||0)>2.4||Math.hypot(b.x-tx,b.z-tz)>1.5+(b.rad||.3)){/* too slow: you got away */h.m=1;h.b=null;h.cd=time+1.8;if(b===P&&!P.dead)tell('pld',40,'You dodged the plant! It bites right after it rears back.');return}
+    const me=mine(b,host),small=!b.player&&!b.hero&&!b.remote&&!b.boss&&!b.king&&!b.siege&&(b.rad||.3)<1;h.m=b.player||b.hero||b.remote?3:small&&b.hp-b.max*.34<(b.team=='e'?b.max*.35:1)?2:1;
+    if(b===P)tell('pl',20,'The hungry plants snap at you! Stay away from them.');
+    if(h.m!=2&&me)hz(b,.34);if(b.dead){h.b=null;h.m=1;return}
+    if(h.m==1){if(me)kick(b,h.x,h.z,7);h.b=null;h.cd=time+2;return}b.plt=h;h.cd=time+3.6}
+   if(h.m>=2&&q>=T.bite&&h.b){const u=h.b,me=mine(u,host);if(u.dead||u!==P&&!units.includes(u)||Math.hypot(u.x-h.x,u.z-h.z)>h.s*5){PLT.free(h);if(h.m==3)h.m=1;return}
+    const m=PLT.mouth(h,h.m==2&&q>T.gulp?Math.max(.1,1.7-(q-T.gulp)*5):1.7),k=Math.min(1,(q-T.bite)/.12);if(me){u.x+=(m[0]-u.x)*k;u.z+=(m[2]-u.z)*k;u.y=(u.y||0)+(Math.max(0,m[1]-.75*(u.g?u.g.scale.y:1))-(u.y||0))*k;u.vx=u.vz=u.vy=0;u.kx=u.kz=0;if(u!==P)u.stunT=Math.max(u.stunT||0,.2);else u.inv=Math.max(u.inv||0,.15)}
+    else if(!u.remote&&u.g){/* another player's game moves it; here it only has to look right */u.g.position.set(m[0],Math.max(0,m[1]-.75*u.g.scale.y),m[2])}
+    if(u.g){u.g.rotation.z=.5*Math.sin(q*14);u.g.rotation.x=-.4}
+    if(q>T.lift&&q<T.gulp&&Math.floor(q*4)!=Math.floor(was*4)){sfx('chop');burst(m[0],m[1],m[2],h.m==2?0xff5a7a:0xb4f07a,5,.8)}
+    if(h.m==3&&q>=T.spit){const a=h.a;PLT.free(h);sfx('dash');burst(m[0],m[1],m[2],0xb4f07a,16,1.3);u.plc=time+3.5;if(me){const e=PLT.mouth(h,1.2);u.x=h.x+Math.sin(a)*1.3*h.s;u.z=h.z+Math.cos(a)*1.3*h.s;u.y=Math.max(.5,e[1]-1);u.vy=5;PLT.fly.push({u,x:Math.sin(a)*12,z:Math.cos(a)*12,t:time+.75});u.inv=.9;if(u===P)tell('plz',60,'Bah! The plant spits you out.')}}
+    else if(h.m==2&&q>=T.gulp+.28){if(u.g)u.g.visible=false;PLT.free(h);if(u.g)u.g.visible=false;if(me){hurt(u,u.hp*4+200,null);if(!u.dead)kill(u);if(u.team=='e')qAdd('hz_'+curMap)}}}
+   if(h.m==2&&at(T.burp)){const m=PLT.mouth(h,1.3);burst(m[0],m[1],m[2],0xb4f07a,18,1.2);burst(m[0],m[1],m[2],0xe8e0c8,6,1);sfx('block')}
+   if(q>(h.m==2?T.burp+.5:h.m==3?1.9:1)){if(h.m==2)h.sl=time+14;PLT.free(h);h.m=0;h.q=0}return}
+  if(sleepT(h)){h.nr=0;if(P&&Math.random()<dt*.9&&Math.hypot(P.x-h.x,P.z-h.z)<24)burst(h.p.x,h.p.y+.6*h.s,h.p.z,0xf4fff0,1,.5);return}
+  /* who is close? */let n=null,nd=h.s*2+6;for(const u of units)if(!u.dead&&!u.fly&&!u.civ&&!u.siege&&!u.plt&&!(u.plc>time&&u.plc<time+5)&&(u.y||0)<2){const d=Math.hypot(u.x-h.x,u.z-h.z);if(d<nd){nd=d;n=u}}
+  h.nr=n?1:0;if(!n)return;h.na=Math.atan2(n.x-h.x,n.z-h.z);if(nd<h.s*2+1.2&&time>=h.cd){h.m=1;h.b=n;h.bd=nd;h.a=h.na;h.t0=time;h.q=0;h.cd=time+2.4}})}};
 const XU={
 meadow:{t:{g:'#4f8a36',gs:['#5e9a42','#447c2c','#6aa84c','#4e8a34'],d:'A green island with a small village, farms and a windmill. After every battle the villagers give you gold for each house that is safe.',flow:[0xffe066,0xff6b8a,0xffffff,0xff8ac8]},
  lay(){big('mill',mid()-34,40,7,7);put('house',7,5,5,8,true,offC(12));put('field',5,11,9,5,false,offC(10));put('tr',46,1,1,4,true,offC(8));put('fl',170,1,1,1,false);put('pen',2,8,7,10,false,offC(12))},
@@ -10436,10 +10501,9 @@ web:{t:{xweb:1,deep:0x140c28,br:0x5a4a80,d:'A purple crystal cave with a giant w
  step(dt,host){const W=X.L.w;if(state!='play'||!W)return;for(const u of units){if(u.dead||u.fly||u.civ||u.siege||!mine(u,host))continue;if(W[tileAt(u.x,u.z)]!=2)continue;u.slowT=0;if((u.y||0)<=.06&&time>(u._wb||0)){u._wb=time+.9;u.vy=u===P?11:8;u.y=Math.max(u.y||0,.1);if(u===P){burst(u.x,.2,u.z,0xc8a0ff,8,.8);sfx('jump');tell('web',80,'Glowing threads throw you up!')}}}}},
 flower:{t:{flower:0,d:'A wild garden full of hungry plants. They snap at everyone who comes close. When a plant eats an enemy, it sleeps for a while.',terrN:0,g:'#467e34',gs:['#528e3e','#3c702c','#5c9a48','#48823a'],rg:'#8a7448',r:0xc8ac74,sky:[0xdcf0b8,0x5aa8a0]},
  lay(){put('pl',18,3,3,10);put('po',5,9,7,16,false);for(const p of X.L.po||[])for(let z=-4;z<=4;z++)for(let x=-5;x<=5;x++)if(el(x,z,0,0,4.6,3.4)<1)mark((p.x|0)+x,(p.z|0)+z,10);put('bl',26,1,1,6);put('bu',60,2,2,3,false);put('fl',110,1,1,1,false);put('gr',40,1,1,4)},
- draw(o){pool(o,10,[0xd84ab0,0xe05aba,0xc840a2],[0x6ac04a,0x5ab040]);all('pl',h=>{const s=h.s=1.9+h.r*.8,y=0;h.cd=0;for(let k=0;k<5;k++)o.B(.5*s,.62*s,.5*s,h.x+Math.sin(k*.8)*.22*s,.3*s+k*.55*s,h.z,k%2?0x4aa03a:0x3f9032);for(let a=0;a<6;a++)o.B(.7*s,.16*s,1.7*s,h.x+Math.sin(a)*.9*s,.2*s+(a%2)*.1,h.z+Math.cos(a)*.9*s,a%2?0x5ab04a:0x6ac05a,0,a,-.12);
-   for(const u of[0,1])o.move((B,G)=>{B(1.7,.45,1.7,0,0,.85,u?0x6ac04a:0x5ab040);G(1.4,.1,1.4,0,u?-.25:.25,.85,0xff5a7a);for(let k=0;k<4;k++)B(.16,.4,.16,-.6+k*.4,u?-.4:.4,1.66,WH);for(const a of[-.8,.8])for(let k=0;k<3;k++)B(.16,.4,.16,a,u?-.4:.4,.4+k*.45,WH)},(m,t)=>{const sl=sleepT(h),bt=h.b>t,q=sl?0:bt?0:.45+.25*Math.sin(t*2+h.i);m.scale.setScalar(s);const a=h.a||0,f=bt?.8:0;m.position.set(h.x+Math.sin(a)*(f-.3)*s,(2.85-(bt?1.3:0)-(sl?.5:0))*s,h.z+Math.cos(a)*(f-.3)*s);m.rotation.set(u?-.2-q:.1+q*.6,a,0,'YXZ')})});
+ draw(o){pool(o,10,[0xd84ab0,0xe05aba,0xc840a2],[0x6ac04a,0x5ab040]);PLT.draw(o);
   const C=[0xff5a7a,0xffa03a,0xb46af0,WH,0x5a9aff];all('bl',h=>bloom(at(o,h.x,h.z,1.5),0,0,0,2+h.r*2,1,C[h.i%5]));all('bu',h=>bush(at(o,h.x,h.z,1.6),0,0,0,h.r,h.i%2?0x3f8a34:0x52a044));all('fl',h=>flow(o,h.x,h.z,0,C[h.i%5],0xffe04a,.9));all('gr',h=>tree(at(o,h.x,h.z,1.6),0,0,0,h.r,0x3f8a34,0x52a044))},
- step(dt,host){if(state!='play')return;all('pl',h=>{if(sleepT(h)||time<h.cd)return;let b=null,bd=h.s*2+1.2;for(const u of units)if(!u.dead&&!u.fly&&!u.civ&&!u.siege&&(u.y||0)<2){const d=Math.hypot(u.x-h.x,u.z-h.z);if(d<bd){bd=d;b=u}}if(!b)return;h.a=Math.atan2(b.x-h.x,b.z-h.z);h.cd=time+2.4;h.b=time+.35;sfx('chop');burst(b.x,1,b.z,0xff5a7a,8,.9);if(!mine(b,host))return;const was=b.hp;if(hz(b,.34)){kick(b,h.x,h.z,7);if(b===P)tell('pl',20,'The hungry plants snap at you! Stay away from them.');if(b.team=='e'&&(b.dead||b.hp<=0||was<b.max*.35)){h.sl=time+14;if(!b.dead&&b.hp<=b.max*.05)hurt(b,b.hp+1,null)}}})}},
+ step(dt,host){if(state=='play')PLT.step(dt,host)}},
 maze:{t:{xmaze:1,d:'A magic maze. The blue walls sink into the ground and come back up, so there is always a new way. Lead your army well!',g:'#6c76a2',gs:['#7882ae','#626c96','#808ab4','#6a749e'],rg:'#a8b0d0',r:0xd8dcf0,sky:[0xc0d4f8,0x4a6ab8],hemiG:0x5a648a,sand:0xa8b0d0,tuft:[0x8a94c4,0x6a74a4],flow:[0xa8e8ff,0xffd24a]},
  lay(){const G=X.L.g=[0,1,2,3].map(()=>({T:[],up:true}));for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(terr[i]!=3)continue;const a=x/5|0,b=z/5|0;if(x%5!=3&&z%5!=0||true){if(hs(a,b,4)<.4&&(x-3)%5&&1||hs(a,b,4)<.4&&(z-15)%5)G[hs(a,b,7)*4|0].T.push(i)}}for(const g of G)for(const i of g.T)terr[i]=4},
  draw(o){const c=[0x8a94c0,0x808ab6,0x949eca];for(let i=0;i<NN;i++){if(terr[i]!=3)continue;const x=i%N,z=i/N|0;o.B(1,2.5,1,x+.5,1.25,z+.5,c[(x+z*3)%3],1);if((x+z)%2)o.B(.7,.3,.7,x+.5,2.6,z+.5,0xc8d0e8);if((x*3+z*5)%29==0){o.G(.36,.6,.36,x+.5,3.1,z+.5,0xffd24a)}}
@@ -11364,6 +11428,7 @@ html body #ctx#ctx{bottom:calc(174px + var(--sb))}html body #ctx#ctx .cx{min-hei
 #tl#tl{zoom:.8}#tc#tc{zoom:.82}#joy#joy{width:150px;height:150px}#jk#jk{width:70px;height:70px;margin:-35px 0 0 -35px}
 #abar#abar,#vbar#vbar{bottom:calc(238px + var(--sb))}#abar#abar{grid-template-columns:repeat(4,64px);gap:8px}html body .vb.vb{width:64px;height:64px;font-size:11px}}</style>`);
 }
+{const T={"You dodged the plant! It bites right after it rears back.":["¡Esquivaste la planta! Muerde justo después de echarse atrás.","Tu as esquivé la plante ! Elle mord juste après s'être cabrée.","你躲开了植物！它后仰之后就会立刻咬下来。"],"Bah! The plant spits you out.":["¡Puaj! La planta te escupe.","Beurk ! La plante te recrache.","呸！植物把你吐了出来。"]};if(window.L10N)['es','fr','zh'].forEach((l,i)=>{if(L10N[l])for(const k in T)L10N[l][k]=T[k][i]})}
 syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(loop);window.TTFIRST&&TTFIRST.boot();
 }
 }

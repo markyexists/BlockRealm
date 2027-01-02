@@ -42,6 +42,15 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.05: the hungry plants really eat you**
+
+- The plants on the Giant Flower map have new heads with eyes, teeth, a tongue and petals, and a stem that bends.
+- They look at you when you come close. Then they rear back, lunge and snap. Be quick and you can dodge the bite!
+- If a plant catches you, it lifts you up, shakes you and spits you out. It leaves you alone for a few seconds after that.
+- Weak enemies get swallowed. You see the lump go down the stem, the plant burps and falls asleep.
+
+For whoever changes it: look for `PLT`. `PLT.pose` is the animation, `PLT.step` the bite. All stems and leaves are one instanced mesh.
+
 **v14.04: challenges, and a horse that runs by itself**
 
 - New Challenges on the home screen: No Towers, No Soldiers, Glass Hero, Fast Enemies, Paper Castle, and Half Cash. Each one gives you 50% more castle XP for every level you win. You can turn on more than one.
