@@ -21,6 +21,7 @@ You can change every key in Pause > Controls.
 | U | Upgrade what you stand next to, or ride your horse and get off |
 | T | Talk to a passing hero |
 | ` | Buy the horse (120 gold), ride it, or get off |
+| Space twice while you ride | Fly, if your horse has Horse Wings from the Armory. Space again: land |
 | Esc | Close a menu, or pause |
 
 On a phone, slide your left thumb to walk, drag on the right to look, and use the buttons for the rest.

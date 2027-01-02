@@ -42,6 +42,17 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.27: horses that fly**
+
+- The horse has a new neck and head. The neck leaned backwards before.
+- New in the Armory, under Creatures and Horse: Horse Wings (2000 XP). Your horse flies for 10 seconds. Great Horse Wings (3500 XP) make it 20 seconds.
+- Press Jump twice while you ride to take off, and Jump again to land. On a phone, tap FLY and DIVE. The wings fill up again on the ground.
+- From the air you throw spears, or shoot with your own bow or staff.
+- Flying is a bit faster now, on a horse and for the Falcon Knight.
+- In online games you see each other's wings.
+
+For whoever changes it: `TTSKY` is the flying code for the Falcon Knight and the horse. `ZS` and `ZH` are their wing power. The horse is in `TTRIDE`, and `wings()` moves its feathers. Online, `rd` is 1 for a horse, 2 with wings, 3 with great wings.
+
 **v14.17: the Armory is one tap away**
 
 - The Solo and Multiplayer menus have an Armory button in the top bar. You don't have to go back to the first screen anymore.
