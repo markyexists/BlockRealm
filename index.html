@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tower Tantrum v14.27</title>
+<title>Tower Tantrum v14.37</title>
 <meta name="claude:search" content="An all-inclusive, epic 3D tower defense by Mark Yanko and Noah Blake. Two castles face each other: monsters pour out of the enemy castle while you gather wood, stone and iron, craft weapons and potions, build towers, walls and barricades, hire troops, catapults, rams and siege towers, and call down meteors and tsunamis to break their gate and destroy their castle. Pick a knight, paladin, ranger or elemental mage, earn XP and unlock permanent upgrades in the Armory. Minecraft-style crafting mixed with tower defense and siege strategy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -6425,7 +6425,7 @@ function netTick(dt){if(!NET||!NET.nr)return;
 
 /* ---------- title screen, game flow & menus ---------- */
 function renderTitle(){const c=$('card');
-  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.27</small></h1>
+  c.innerHTML=`<h1><img src="/app/logo.png?v=3" alt="" width="46" height="46" style="vertical-align:-9px;margin-right:8px" onerror="this.remove()"><em>TOWER TANTRUM</em> <small class="ver">v14.37</small></h1>
   <p class="by">An all-inclusive, epic tower defense by <b>Mark Yanko</b> and <b>Noah Blake</b> <span style="white-space:nowrap">· <span>Co-founder:</span> <b>Isaac Lin</b></span></p>
   <p class="tag">The crown that held the realms together is broken, and its nineteen gems are scattered, one in each. You wake up outside the last castle standing, with no memory and no boots. Build, gather, raise an army, and win the gems back. In every realm you decide what happens to its ruler, and it changes how the story ends.</p>
   ${window.BR_MOVE?`<p class="lnote"><b>Tower Tantrum has a new address.</b> Take your XP, unlocks and accounts with you. Your own songs stay here, so add them again there.</p><button class="big" id="mvgo" style="width:100%;margin-bottom:8px">MOVE MY PROGRESS</button>`:''}<button class="mid fsrow" id="fst">FULL SCREEN</button> <button class="mid" id="must" style="width:100%;margin-top:8px">${SET.mus?'MUSIC ON':'MUSIC OFF'}</button> <button class="mid" id="lbt" style="width:100%;margin-top:8px">LEADERBOARD</button> <button class="mid" id="frt" style="width:100%;margin-top:8px">FRIENDS</button> <button class="mid" id="sgt" style="width:100%;margin-top:8px">MY SONGS</button> <button class="mid" id="cmt" style="width:100%;margin-top:8px">COMMENTS: HELP US IMPROVE</button>
@@ -11467,9 +11467,7 @@ const army=u=>!u.dead&&u.team=='p'&&!u.player&&!u.hero&&!u.remote&&!u.summ&&!u.p
  const b=20*L*TH.xp;addXP(Math.round(b*Math.min(3,L/40)),'harder level');if(on.length){addXP(Math.round(b*on.length*(b<6000?1:.5)),on.length>1?'challenges':'challenge');PS.chb=PS.chb||{};for(const k of on)if(k!='hc'&&L>(PS.chb[k]|0))PS.chb[k]=L;savePS()}
  /* the next level is saved at once, not a moment later */if(A.solo())try{TTSV.save(true)}catch(e){}return r}}
 
-/* ---------- you are safe while you build ---------- */
-{let told=-99;const building=()=>P&&!P.dead&&!ARCH&&MODE!='pvp'&&!TTAUTO.on&&(TTGRID.on||wallMode>0&&state=='play'||state=='defs');
-{const _u=visuals;visuals=function(){if(building()&&(state=='play'||state=='defs'||state=='pause')){if(!(P.fx.shield>.25)){P.fx.shield=.3;if(time-told>90||time<told){told=time;msg('Nobody can hurt you while you build','good')}}}return _u.apply(this,arguments)}}}
+/* v14.37: the builder shield (safe while you build, with a cooldown) is in the v14.37 block near the end */
 
 /* ---------- drinking the same potion again adds its time on top, up to 360 seconds ---------- */
 {const F={str:'str',swift:'speed',stone:'stone',vamp:'vamp',luck:'luck',ram:'ram',iron:'iron'},MAX=360;const _d=drink;drink=function(k){if(!P)return _d.apply(this,arguments);const f=F[k],b=k=='fly'?Math.max(0,P.flyT||0):f?Math.max(0,P.fx[f]||0):0,n0=POTN[k]||0;
@@ -11574,6 +11572,111 @@ html body :is(#spb,#qlog)>.card>button:last-child,html body #craft>.card>#cclose
 </style>`);
 /* going to the crafting table ends building, so the squares on the ground are gone too */
 {const _c=openCraft;openCraft=function(){const r=_c.apply(this,arguments);if(state=='craft'){if(wallMode){wallMode=0;P.wallTile=-1}TTGRID.off()}return r}}
+/* ================= v14.37: control your towers and your army from the map, and a builder shield with a cooldown ================= */
+document.head.insertAdjacentHTML('beforeend',`<style id="map27">
+#big{cursor:pointer}
+#mctl{margin:10px 0 12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);line-height:1.35}
+#mctl h3{font:900 16px/1.15 Cinzel,serif;margin:0 0 4px}
+#mctl p{margin:0 0 6px;opacity:.85}
+#mctl .mrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#mctl button{font:800 13px/1.15 Rubik,sans-serif;padding:8px 10px;border-radius:8px;border:2px solid #14212b;background:#2f6fd0;color:#fff;box-shadow:0 3px 0 #14212b;text-align:left}
+#mctl button small{display:block;font-weight:600;font-size:11px;opacity:.9;margin-top:2px}
+#mctl button.on{background:#f2c230;color:#1b2630}
+#mctl button.red{background:#c0392b}
+#mctl button.grey{background:#5a6670}
+#mctl button:disabled{opacity:.55;cursor:default}
+#mctl .mnote{margin-top:6px;font-weight:700;color:#ffe08a;min-height:1em}
+#bshd{margin-top:4px;padding:2px 8px;border-radius:999px;font:700 11px/1.3 Rubik,sans-serif;text-align:center;background:rgba(242,194,48,.85);color:#1b2630}
+#bshd.cd{background:rgba(255,255,255,.18);color:#fff}
+#bshd[hidden]{display:none}
+/* short screens (phones held sideways): no color list, and the side panel scrolls by itself */
+@media (max-height:560px){#mapov #keyl{display:none}#mapov #leg{max-height:calc(var(--vh,100vh) - 24px);overflow-y:auto;align-self:center}#leg h2{font-size:17px;margin:0 0 4px}#kr{line-height:1.35;font-size:12px}#mctl{margin:6px 0 8px;padding:7px 9px}#mctl h3{font-size:14px}#mctl p{font-size:12px;margin:0 0 4px}#mctl .mrow{gap:5px;margin-top:5px}#mctl button{padding:6px 8px;font-size:12px}#mapx{padding:8px 14px;font-size:13px}}
+</style>`);
+$('kr').insertAdjacentHTML('afterend','<div id="mctl"></div>');
+{/* ---------- the map: tap a tower, your castle or the ground ---------- */
+ let MS=null,note='',hcM='',conf=0;
+ const armyOK=()=>P&&!HERO&&!ARCH;
+ const mine=t=>t&&!t.dead&&t.team==myTeam();
+ const tname=t=>(BLD[t.type]||{}).n||t.type;
+ const canUp=t=>t&&!t.trap&&UPC[t.type]&&t.lv<5;
+ const lockLv=t=>window.TTLVL&&t.lv>=TTLVL.tower(t.type);
+ const label=tg=>{const o=upTgt;upTgt=tg;let s='';try{s=upLabel()||''}catch(e){}upTgt=o;const[a,b]=s.split('|');return{a:a||'',b:b||''}};
+ const toWorld=e=>{const r=big.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*N,z:(e.clientY-r.top)/r.height*N}};
+ function paint(){if(state!='map')return;drawBig();const s=10,c=bc;
+  if(MS&&MS.t&&MS.t.dead)MS=null;
+  /* where the army was sent */
+  if(P&&P.ordH&&P.order=='hold'&&P.holdAt){const x=P.holdAt.x*s,z=P.holdAt.z*s;c.fillStyle='#14212b';c.fillRect(x-2,z-34,4,36);c.fillStyle='#3d8bfd';c.fillRect(x+2,z-34,22,14);c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(x+2,z-34,22,14)}
+  if(!MS)return;c.lineWidth=4;c.strokeStyle='#ffe27a';
+  if(MS.t){const t=MS.t;c.strokeRect(t.x*s-s-6,t.z*s-s-6,2*s+12,2*s+12)}
+  else if(MS.c){const k=castleOf(myTeam());c.strokeRect((k.x-2.2)*s,(k.z-2.2)*s,4.4*s,4.4*s)}
+  else{const x=MS.x*s,z=MS.z*s;c.setLineDash([6,5]);c.strokeStyle='#fff';c.strokeRect(x-12,z-12,24,24);c.setLineDash([])}}
+ function panel(force){const el=$('mctl');if(!el)return;let h='';const ord=P&&(P.order=='hold'&&!P.ordH?'follow':P.order);
+  if(MS&&MS.t){const t=MS.t;h+=`<h3>${esc(tname(t))} · Lv ${t.lv}</h3>`;
+   if(canUp(t)){if(lockLv(t)){const p=window.PI2&&PI2[`tu_${t.type}_${t.lv+1}`];h+=`<p>Level ${t.lv+1} is locked. Unlock it in the Armory${p?` (${p.x} XP)`:''}.</p><div class="mrow"><button data-mm="arm">OPEN THE ARMORY</button></div>`}
+    else{const L=label({t});h+=`<div class="mrow"><button data-mm="up">${esc(L.a.toUpperCase())}<small>${esc(L.b)}</small></button></div>`}}
+   else h+=`<p>${t.trap?'Traps can\'t be upgraded.':t.lv>=5?'This one is at the highest level.':'This one can\'t be upgraded.'}</p>`;
+   h+=`<div class="mrow">${armyOK()?'<button data-mm="guard">ARMY: GUARD IT</button>':''}${!NET&&!t.trap&&!(BLD[t.type]||{}).xp?`<button data-mm="down" class="red">${conf?'TAP AGAIN TO TAKE IT DOWN':'TAKE DOWN'}</button>`:''}</div>`}
+  else if(MS&&MS.c){const k=castleOf(myTeam());h+=`<h3>Your castle · Lv ${k.lv}</h3>`;
+   if(k.lv<5){const L=label({c:1});h+=`<div class="mrow"><button data-mm="up">${esc(L.a.toUpperCase())}<small>${esc(L.b)}</small></button></div>`}else h+='<p>Your castle is at the highest level.</p>';
+   if(armyOK())h+='<div class="mrow"><button data-mm="guard">ARMY: DEFEND THE CASTLE</button></div>'}
+  else if(MS&&armyOK()){h+='<h3>This spot</h3><p>Your army marches here and holds it until you give another order.</p><div class="mrow"><button data-mm="go">SEND THE ARMY HERE</button></div>'}
+  else h+=`<h3>Control from the map</h3><p>Tap a tower or your castle to upgrade it.${armyOK()?' Tap the ground to send your army there.':''}</p>`;
+  if(armyOK())h+=`<div class="mrow"><button data-mm="follow" class="${ord=='follow'?'on':''}">ARMY: FOLLOW ME</button><button data-mm="charge" class="${ord=='charge'?'on':''}">ARMY: CHARGE</button></div>`;
+  if(MS)h+='<div class="mrow"><button data-mm="x" class="grey">DONE</button></div>';
+  h+=`<div class="mnote">${esc(note)}</div>`;
+  if(force||h!==hcM){hcM=h;el.innerHTML=h}}
+ window.TTMAPC={paint,panel,get sel(){return MS}};
+ const say=(t,k)=>{note=t;msg(t,k||'');panel(true)};
+ function send(x,z,what){if(!armyOK())return;if(P.dead){say('You are knocked out. Give orders when you are back.','bad');return}
+  TTORD('hold');P.ordH=true;P.holdAt={x:Math.max(1,Math.min(N-1,x)),z:Math.max(1,Math.min(N-1,z))};for(const u of units)if(u.team==myTeam()&&!u.player){u.think=0;u.stay=0;u.brT=0}
+  say(what||'Army: marching to the blue flag','good')}
+ big.addEventListener('pointerdown',e=>{if(state!='map')return;e.preventDefault();const p=toWorld(e),T=myTeam();conf=0;note='';
+  let b=null,bd=1.9;for(const t of towers)if(mine(t)){const d=Math.max(Math.abs(t.x-p.x),Math.abs(t.z-p.z));if(d<bd){bd=d;b=t}}
+  const k=castleOf(T);if(b)MS={t:b};else if(k&&Math.max(Math.abs(k.x-p.x),Math.abs(k.z-p.z))<2.6)MS={c:1};else if(armyOK()&&p.x>=0&&p.z>=0&&p.x<N&&p.z<N)MS={x:p.x,z:p.z};else MS=null;
+  sfx('cap');paint();panel(true)});
+ $('mctl').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b||state!='map')return;const a=b.dataset.mm;
+  if(a=='x'){MS=null;conf=0;note='';paint();panel(true);return}
+  if(a=='follow'||a=='charge'){if(!P||P.dead){say('You are knocked out. Give orders when you are back.','bad');return}TTORD(a);say(a=='charge'?'Army: CHARGE the enemy castle!':'Army: following you','good');paint();return}
+  if(a=='arm'){closeMap();TAB.arm='Towers';if(MS&&MS.t&&window.TTLVL)TTLVL.show=MS.t.type;pauseGame();openOv('arm');return}
+  if(a=='go'&&MS&&MS.x!=null){const m=MS;MS=null;send(m.x,m.z);paint();return}
+  if(a=='guard'&&MS){if(MS.t){const t=MS.t,c=castleOf(myTeam()),dz=Math.sign(c.z-t.z)||1;send(t.x,t.z+dz*1.6,`Army: guarding the ${tname(t).toLowerCase()}`)}else{const c=castleOf(myTeam()),dz=myTeam()=='p'?-1:1;send(c.x,c.z+dz*(FB()?FR(myTeam())+3:5),'Army: defending the castle')}paint();return}
+  if(a=='up'&&MS){const tg=MS.t?{t:MS.t}:{c:1};if(MS.t&&(!canUp(MS.t)||lockLv(MS.t)))return;const g0=INV.gold,s0=state;upTgt=tg;state='play';try{doUpg()}catch(err){oops('mapupg',err)}finally{if(state=='play')state=s0;upTgt=null}
+   note=INV.gold<g0?'Upgraded!':label(tg).b?`Not enough: ${label(tg).b}`:'';if(INV.gold>=g0)sfx('no');paint();panel(true);return}
+  if(a=='down'&&MS&&MS.t&&!NET){if(!conf){conf=1;panel(true);setTimeout(()=>{if(conf){conf=0;panel(true)}},2500);return}conf=0;const t=MS.t,c=(BLD[t.type]||{}).c||{};for(const k in c)gain(k,Math.floor(c[k]*.6));burst(t.x,1,t.z,0xb0aaa0,22,1.4);removeTower(t);sfx('boom');MS=null;say(`${tname(t)} taken down. You got some of it back.`,'good');paint();return}});
+ {const _o=openMap;openMap=function(){const r=_o.apply(this,arguments);if(state=='map'){MS=null;conf=0;note='';paint();panel(true)}return r}}
+ /* the map stays up to date while it is open (online games keep running) */
+ setInterval(()=>{if(state=='map'){paint();panel()}},400);
+}
+{/* ---------- the builder shield: safe while you build or craft, but only for a while ---------- */
+ const SAFE=10;/* seconds you are safe */const back=used=>Math.round(Math.max(10,used*3));/* then it needs a rest: 3 times as long as you used it, at least 10 seconds */
+ const BS=window.TTBSH={on:false,st:0,end:0,ready:0,hp:0,seen:0,warn:false,att:false,lt:0};
+ const live=()=>!!(NET&&NET.live);
+ const building=()=>P&&!P.dead&&!ARCH&&!(window.TTAUTO&&TTAUTO.on)&&(state=='play'&&(TTGRID.on||wallMode>0)||live()&&(state=='defs'||state=='craft'));
+ $('fx').insertAdjacentHTML('afterend','<div id="bshd" hidden></div>');
+ let hcS='';const show=(t,cd)=>{const k=t+'|'+cd;if(k===hcS)return;hcS=k;const d=$('bshd');d.hidden=!t;d.textContent=t;d.classList.toggle('cd',!!cd)};
+ function stop(why){if(!BS.on)return;BS.on=false;const used=Math.max(0,time-BS.st),w=back(used);BS.ready=time+w;
+  if(why=='time')msg(`Your builder shield is gone! It comes back in ${w} seconds.`,'bad');else if(why=='attack')msg('You attacked, so your builder shield is gone.','bad')}
+ function tick(){if(!P)return;const now=performance.now();
+  if(time<BS.lt-.5||state=='menu'||state=='over'){BS.on=false;BS.ready=0;BS.warn=false}BS.lt=time;
+  const b=building();if(b)BS.seen=now;
+  if(BS.on){if(P.dead)stop('dead');else if(BS.att)stop('attack');else if(time>=BS.end)stop('time');else if(!b&&now-BS.seen>400)stop('left')}
+  else if(b&&time>=BS.ready){BS.on=true;BS.st=time;BS.end=time+SAFE;BS.hp=P.hp;BS.att=false;BS.warn=false;msg(`Builder shield: nobody can hurt you for ${SAFE} seconds`,'good')}
+  else if(b&&!BS.warn){BS.warn=true;msg(`Builder shield comes back in ${Math.ceil(BS.ready-time)}s. Enemies can hit you now!`,'bad')}
+  if(!b&&!BS.on)BS.warn=false;
+  if(BS.on){if(!(P.fx.shield>.3))P.fx.shield=.3;if(P.hp<BS.hp)P.hp=BS.hp;BS.hp=P.hp}
+  show(BS.on?`Builder shield ${Math.ceil(BS.end-time)}s`:time<BS.ready?`Builder shield back in ${Math.ceil(BS.ready-time)}s`:'',!BS.on)}
+ {const _u=visuals;visuals=function(){try{tick()}catch(e){oops('bshield',e)}return _u.apply(this,arguments)}}
+ /* nothing hurts you while the shield is up, and hitting an enemy ends it */
+ {const _h=hurt;hurt=function(v,d,s,o){if(BS.on&&P&&v===P&&!P.dead&&d>0){if(Math.random()<.3)burst(P.x,P.y+1.1,P.z,0xffe27a,3);return}
+  if(BS.on&&P&&v&&v!==P&&!v.dead&&v.team&&v.team!=P.team&&s===P&&d>0)BS.att=true;return _h.apply(this,arguments)}}
+ /* enemies are not drawn to a player under the shield (yours, and other players' in an online game you host) */
+ {const hid=[];const hide=()=>{if(BS.on&&P&&!P.dead){P.dead=true;hid.push(P)}if(NET&&NET.peers)for(const G of NET.peers.values()){const u=G.proxy;if(G.bs&&u&&!u.dead){u.dead=true;hid.push(u)}}};
+  const unhide=()=>{while(hid.length)hid.pop().dead=false};
+  const _e=enemyAI;enemyAI=function(u,dt){if(!(BS.on||NET&&NET.peers&&NET.peers.size)){return _e.apply(this,arguments)}if(u.tgt&&((u.tgt===P&&BS.on)||u.tgt.remote&&(NET.peers.get(u.tgt.remote)||{}).bs))u.tgt=null;hide();try{return _e.apply(this,arguments)}finally{unhide()}}}
+ /* online: guests tell the host when their shield is up, so the host's enemies leave them alone too */
+ {const _m=myP;myP=function(){const o=_m.apply(this,arguments);if(BS.on)o.bs=1;return o}}
+ {const _r=hostRead;hostRead=function(){const r=_r.apply(this,arguments);try{if(NET&&NET.nr&&NET.peers.size)for(const pe of NET.nr.peers()){const G=NET.peers.get(pe.peer),p=pe.presence&&pe.presence.p;if(G){G.bs=!!(p&&typeof p=='object'&&p.bs);if(G.bs&&G.proxy&&!G.proxy.dead)G.proxy.fx.shield=Math.max(G.proxy.fx.shield||0,.3)}}}catch(e){}return r}}
+}
 syncSet();initFort();newGame();state='menu';renderTitle();requestAnimationFrame(loop);window.TTFIRST&&TTFIRST.boot();
 }
 }

@@ -42,3 +42,11 @@ Walk up to a tower and press Upgrade. Level 2 is open from the start. Levels 3, 
 From level 15 on, a Tower Breaker can come. It walks past your soldiers to the nearest tower and smashes it with a giant hammer. After a few blows the tower loses a level, and a level 1 tower falls down (you get half of it back). An orange bar over the tower shows how much it can still take. Towers are repaired when the battle is over.
 
 While you build, your hero does not hit anybody. Stop building to fight.
+
+## Control from the map
+
+Open the map (M, or tap the little map in the corner). Tap one of your towers to upgrade it or take it down, or tap your castle to upgrade it. Tap the ground to send your army there: it marches to a blue flag and holds that spot.
+
+## Builder shield
+
+While you build, nobody can hurt you and enemies leave you alone. In an online game this also works at the crafting table and in the Defenses menu. The shield lasts 10 seconds. Then it needs a rest before it works again: 3 times as long as you used it, and at least 10 seconds. If you hit an enemy, the shield is gone.

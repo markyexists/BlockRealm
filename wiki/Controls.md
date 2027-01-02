@@ -14,7 +14,7 @@ You can change every key in Pause > Controls.
 | 5 to 9 | Build walls, barricades and towers |
 | H, G, P | Army, Defenses, Powers |
 | C | Crafting table |
-| M | Map |
+| M | Map (tap a tower to upgrade it, or the ground to send your army) |
 | 0 | Flank attack on or off |
 | N | Attack now |
 | Tab | Target an enemy. Again: the next one. Hold: let go |

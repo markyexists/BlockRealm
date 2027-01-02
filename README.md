@@ -42,6 +42,15 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.37: control your towers and your army from the map, and a builder shield**
+
+- Open the map (M, or tap the little map). Tap one of your towers to upgrade it or take it down. Tap your castle to upgrade it.
+- Tap the ground on the map and press Send the army here. Your army marches to the blue flag and holds it. Army: Guard it sends them to a tower or your castle. Follow me and Charge work from the map too.
+- Builder shield: while you build, or use the crafting table or the Defenses menu in an online game, nobody can hurt you and enemies leave you alone. It lasts 10 seconds. Then it needs a rest before it works again: 3 times as long as you used it, and at least 10 seconds. You see the time under your health bar.
+- The builder shield also works against other players now. If you hit an enemy, the shield is gone.
+
+For whoever changes it: look for `v14.37` near the end of index.html. `TTMAPC` is the map panel (`#mctl`), and `TTBSH` is the builder shield. `SAFE` is how long it lasts and `back()` is how long it needs to come back.
+
 **v14.27: horses that fly**
 
 - The horse has a new neck and head. The neck leaned backwards before.
