@@ -42,6 +42,13 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.39: chests cost 5 times less**
+
+- Rare 50 XP, Legendary 150, Exotic 250, Ancient 1,250 and Inferno 250,000.
+- The XP prizes inside are 5 times smaller too, so nobody can get endless XP. Gold, potions, skins and your chances for mages stay the same.
+
+For whoever changes it: the price is `c.x`, and `c.w` decides how much XP is inside. Keep `c.w` at 4 times `c.x` or less.
+
 **v14.38: cheaper chests**
 
 - All chests cost half as much as before: Rare 250 XP, Legendary 750, Exotic 1,250, Ancient 6,250 and Inferno 1,250,000.
