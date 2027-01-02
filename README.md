@@ -42,6 +42,16 @@ Build up your castle, defend it with towers and mages, and battle your friends o
 
 ## Current version
 
+**v14.51: fits every phone, tablet and monitor**
+
+- Small phones: the battle buttons shrink to fit, so nothing covers the level panel, Defenses or Powers any more.
+- Phones on their side: the map and the level sit next to each other, the joystick has its own corner, and Attack now is always on the screen.
+- iPads and open folding phones: weapons, Ride, Target and Free aim no longer lie on top of each other, and the button names in the title menu are not cut off.
+- Very small screens: the menus fit without sliding sideways. Very large monitors: menus and buttons grow.
+- If a device can't show 3D, or runs out of memory, the game says so and has a button to load again.
+
+For whoever changes it: it all lives in `<style id="fitall">` and the small script after it, at the end of `index.html`. The script sets the classes `ph`, `php` (upright phone), `phl` (phone on its side), `phs` (small) and `big` (large monitor) on `<html>`, and the sizes `--fk` (shrink) and `--fz` (grow). Tablet rules now start at 641 px wide.
+
 **v14.41: the Inferno chest is worth it**
 
 - 9 out of 10 Inferno chests have a top mage you don't have yet: Cosmos, Soul, Void, Radiant, Inferno or Chaos & Order. Sometimes you get two.
